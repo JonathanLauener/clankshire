@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body { background: #07080b; }
+.map { position: absolute; left: 0; top: 0; bottom: 0; width: 460px; overflow: hidden;
+  background: radial-gradient(ellipse at 18% 92%, rgba(255,190,110,.35), transparent 55%),
+              radial-gradient(ellipse at 50% 50%, #a88d60 0%, #7c6440 60%, #3a2c1a 100%); }
+.map::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 50px 8px rgba(20,12,4,.75); pointer-events: none; }
+.map svg { position: absolute; inset: 0; }
+.mt { position: absolute; left: 30px; top: 22px; font: 52px Jacquard24; color: #2a1a10; line-height: 1; z-index: 2; }
+.mt span { color: #8e1418; }
+.mt small { display: block; font: 27px Bastarda; color: #2a1a10; margin-top: 2px; }
+.s { position: absolute; z-index: 2; }
+.ml { position: absolute; font: 18px Bastarda; color: #2a1a10; z-index: 2; white-space: nowrap; }
+.ml.blk { color: #8e1418; }
+.seal { position: absolute; width: 44px; height: 44px; border-radius: 50%; z-index: 3;
+  background: radial-gradient(circle at 40% 35%, #d8262c, #8e1418 60%, #5a080c); box-shadow: 0 2px 4px rgba(0,0,0,.5), 0 0 22px rgba(229,56,59,.55); }
+.seal i { position: absolute; inset: 7px 13px; background: url(../../../assets/px/brand-white-30.png) center / contain no-repeat; image-rendering: pixelated; opacity: .9; }
+.legend { position: absolute; left: 30px; top: 132px; font: 18px Bastarda; color: #2a1a10; z-index: 2; line-height: 1.25; }
+.legend b { color: #8e1418; font-weight: 400; }
+.tabs { position: absolute; left: 460px; right: 0; top: 0; height: 38px; display: flex; align-items: flex-end; gap: 2px; padding: 0 12px; background: #0a0b0e;
+  border-bottom: 1px solid var(--line); }
+.tab { font: 11px var(--mono); color: var(--moon-dim); padding: 8px 16px; }
+.tab.on { color: var(--bone); background: #12141c; border: 1px solid var(--line); border-bottom: 0; }
+.tab .d { display: inline-block; width: 7px; height: 7px; margin-right: 7px; }
+.pane { position: absolute; left: 472px; right: 16px; background: #0a0b0e; border: 1px solid rgba(162,176,206,.3); }
+.pane.focus { border: 2px solid; border-image: linear-gradient(45deg, #eef2f9, #a2b0ce) 1; }
+.ph { height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid rgba(162,176,206,.14); font: 11px var(--mono); color: var(--moon); }
+.ph b { color: var(--bone); }
+</style></head><body>
+<div class="map">
+  <svg viewBox="0 0 460 864"><g fill="none" stroke="#3a2616" stroke-width="2">
+    <path d="M-10 300 C60 280 90 330 150 320 S250 260 300 300 S420 360 470 330" stroke-dasharray="1 0" opacity=".7"/>
+    <path d="M40 864 C80 760 60 700 120 640 S180 520 160 460" stroke="#4a5a6a" stroke-width="5" opacity=".55"/>
+    <path d="M130 250 L210 214" stroke="#2a1a10" stroke-dasharray="6 5"/>
+    <path d="M300 520 L250 430" stroke="#8e1418" stroke-dasharray="6 5"/>
+    <path d="M286 640 L330 600" stroke="#2a1a10" stroke-dasharray="6 5"/>
+    <circle cx="270" cy="470" r="38" stroke="#8e1418" stroke-width="3" opacity=".85"/>
+    <g transform="translate(380 140)" stroke="#2a1a10" stroke-width="1.5"><circle r="26"/><path d="M0 -36 L5 0 L0 36 L-5 0 Z M-36 0 L0 5 L36 0 L0 -5 Z" fill="#3a2616"/></g>
+  </g><g fill="#3a2616" opacity=".55"><path d="M330 760 l10 -18 l10 18 z M350 770 l12 -22 l12 22 z M372 762 l9 -16 l9 16 z"/></g></svg>
+  <div class="mt"><span>K</span>riegsrat<small>Die Lage im Morgengrauen</small></div>
+
+  <div class="s" data-sp="tower:5" data-pal='{"k":"#2a1a10","S":"#5a4028","y":"#ffd27a"}' style="left:100px;top:226px"></div>
+  <div class="ml" style="left:60px;top:268px">Feste api</div>
+  <div class="s" data-sp="piece:4" data-pal='{"k":"#2a1a10","S":"#3a4a68"}' style="left:200px;top:186px"></div>
+
+  <div class="s" data-sp="tower:5" data-pal='{"k":"#2a1a10","S":"#8e1418","y":"#ffd27a"}' style="left:290px;top:520px"></div>
+  <div class="ml blk" style="left:236px;top:560px">Burg web</div>
+  <div class="s" data-sp="piece:4" data-pal='{"k":"#2a1a10","S":"#c8161d"}' style="left:258px;top:446px"></div>
+  <div class="seal" style="left:300px;top:418px"><i></i></div>
+
+  <div class="s" data-sp="tower:5" data-pal='{"k":"#2a1a10","S":"#5a4028","y":"#ffd27a"}' style="left:268px;top:640px"></div>
+  <div class="ml" style="left:220px;top:680px">Turm docs</div>
+  <div class="s" data-sp="flagpiece:4" data-pal='{"k":"#2a1a10","S":"#3a4a68","r":"#8e1418"}' style="left:340px;top:600px"></div>
+
+  <div class="s" data-sp="tower:5" data-pal='{"k":"#2a1a10","S":"#5a4028","y":"#5a4028"}' style="left:100px;top:420px"></div>
+  <div class="ml" style="left:70px;top:460px">Lager infra</div>
+  <div class="s" data-sp="piece:4" data-pal='{"k":"#2a1a10","S":"#6a5a48"}' style="left:150px;top:410px;transform:rotate(90deg)"></div>
+
+  <div class="s" data-sp="candle:6" style="left:26px;top:700px"></div>
+  <div class="legend">⟶ marschiert · <b>Siegel</b> = wartet auf dich<br>Fahne = Sieg · liegend = ruht</div>
+</div>
+
+<div class="tabs">
+  <span class="tab on"><span class="d" style="background:var(--torch)"></span>api</span>
+  <span class="tab"><span class="d" style="background:var(--blood-bright)"></span>web</span>
+  <span class="tab"><span class="d" style="background:var(--sage)"></span>docs</span>
+  <span class="tab"><span class="d" style="background:var(--muted)"></span>infra</span>
+</div>
+<div class="pane focus" style="top:50px;height:500px"><div class="ph"><b>api</b> claude-code</div><div class="term" data-term="work"></div></div>
+<div class="pane" style="top:562px;height:286px"><div class="ph"><b>infra</b> zsh</div><div class="term" data-term="shell"></div></div>
+
+<div class="cap" style="left:998px">03 · Konzept „Kriegsrat“<small>Pergamentkarte · Feste = Space · Figur = Agent · Wachssiegel = blockiert</small></div>
+<script src="px.js"></script>
+</body></html>

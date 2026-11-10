@@ -1,0 +1,99 @@
+{
+  "edda": {
+    "body": "female",
+    "parts": [
+      {"def": "body/body", "color": "olive"},
+      {"def": "head/heads/human/heads_human_female", "color": "olive"},
+      {"def": "hair/braids/hair_high_ponytail", "color": "dark_brown"},
+      {"def": "torso/armour/torso_armour_plate", "color": "steel"},
+      {"def": "legs/legs_armour", "color": "steel"},
+      {"def": "feet/feet_armour", "color": "steel"},
+      {"def": "torso/cape/cape_solid", "color": "red"}
+    ]
+  },
+  "bruno": {
+    "body": "male",
+    "parts": [
+      {"def": "body/body", "color": "bronze"},
+      {"def": "head/heads/human/heads_human_male_plump", "color": "bronze"},
+      {"def": "hair/bald/hair_balding", "color": "black"},
+      {"def": "hair/beards/beards_winter", "color": "black"},
+      {"def": "torso/armour/torso_armour_leather", "colors": ["walnut"]},
+      {"def": "legs/pants/legs_pants", "color": "charcoal"},
+      {"def": "feet/boots/feet_boots_basic", "color": "brown"}
+    ]
+  },
+  "mira": {
+    "body": "female",
+    "parts": [
+      {"def": "body/body", "color": "light"},
+      {"def": "head/heads/human/heads_human_female", "color": "light"},
+      {"def": "hair/short/hair_messy1", "color": "redhead"},
+      {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve", "color": "forest"},
+      {"def": "legs/pants/legs_pants", "color": "brown"},
+      {"def": "feet/boots/feet_boots_basic", "color": "leather"},
+      {"def": "torso/cape/cape_tattered", "color": "green"}
+    ]
+  },
+  "anselm": {
+    "body": "male",
+    "parts": [
+      {"def": "body/body", "color": "light"},
+      {"def": "head/heads/human/heads_human_male_elderly", "color": "light"},
+      {"def": "hair/bald/hair_balding", "color": "gray"},
+      {"def": "hair/beards/beards_medium", "color": "gray"},
+      {"def": "headwear/accessories/glasses/facial_glasses_round", "variant": "black"},
+      {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve", "color": "purple"},
+      {"def": "legs/pants/legs_pants", "color": "charcoal"},
+      {"def": "feet/boots/feet_boots_basic", "color": "black"},
+      {"def": "torso/cape/cape_solid", "color": "navy"}
+    ]
+  },
+  "till": {
+    "body": "male",
+    "parts": [
+      {"def": "body/body", "color": "amber"},
+      {"def": "head/heads/human/heads_human_male", "color": "amber"},
+      {"def": "hair/short/hair_parted", "color": "blonde"},
+      {"def": "torso/shirts/shortsleeve/torso_clothes_shortsleeve", "color": "tan"},
+      {"def": "legs/pants/legs_pants", "color": "walnut"},
+      {"def": "feet/boots/feet_boots_basic", "color": "brown"}
+    ]
+  },
+  "du": {
+    "body": "male",
+    "parts": [
+      {"def": "body/body", "color": "light"},
+      {"def": "head/heads/human/heads_human_male", "color": "light"},
+      {"def": "hair/short/hair_plain", "color": "chestnut"},
+      {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve", "color": "sky"},
+      {"def": "legs/pants/legs_pants", "color": "navy"},
+      {"def": "feet/boots/feet_boots_basic", "color": "charcoal"}
+    ]
+  },
+  "vater": {
+    "body": "male",
+    "parts": [
+      {"def": "body/body", "color": "light"},
+      {"def": "head/heads/human/heads_human_male_plump", "color": "light"},
+      {"def": "hair/bald/hair_buzzcut", "color": "gray"},
+      {"def": "hair/mustaches/beards_mustache", "color": "gray"},
+      {"def": "headwear/accessories/glasses/facial_glasses", "variant": "black"},
+      {"def": "torso/shirts/longsleeve/torso_clothes_longsleeve", "color": "blue"},
+      {"def": "legs/pants/legs_pants", "color": "gray"},
+      {"def": "feet/boots/feet_boots_basic", "color": "brown"}
+    ]
+  },
+  "bruder": {
+    "body": "male",
+    "parts": [
+      {"def": "body/body", "color": "light"},
+      {"def": "head/heads/human/heads_human_male", "color": "light"},
+      {"def": "hair/short/hair_messy1", "color": "dark_brown"},
+      {"def": "hair/beards/beards_5oclock_shadow", "color": "dark_brown"},
+      {"def": "torso/shirts/shortsleeve/torso_clothes_shortsleeve", "color": "red"},
+      {"def": "legs/pants/legs_pants", "color": "navy"},
+      {"def": "feet/boots/feet_boots_basic", "color": "charcoal"}
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+/* v0 concept drafts: shared tokens (Griffith Castle palette), pixel fonts, fake terminals.
+   Logical canvas 1536x864, rendered at 1.25 = the real 1920x1080 monitors. */
+@font-face { font-family: Jacquard24; src: url(../../../assets/fonts/Jacquard24-Regular.ttf); }
+@font-face { font-family: Jacquard12; src: url(../../../assets/fonts/Jacquard12-Regular.ttf); }
+@font-face { font-family: Bastarda; src: url(../../../assets/fonts/JacquardaBastarda9-Regular.ttf); }
+@font-face { font-family: Pixelify; src: url("../../../assets/fonts/PixelifySans%5Bwght%5D.ttf"); }
+@font-face { font-family: Silkscreen; src: url(../../../assets/fonts/Silkscreen-Regular.ttf); }
+@font-face { font-family: VT323; src: url(../../../assets/fonts/VT323-Regular.ttf); }
+:root {
+  --void: #050607; --bg: #0a0b0e; --surface: #101219; --line: #252a3a; --muted: #4d5470;
+  --moon-dim: #7d849c; --moon: #a2b0ce; --fg: #ddd5d2; --bone: #eef2f9;
+  --blood-deep: #2a0103; --blood-dark: #600507; --blood: #a10203; --blood-bright: #c8161d; --ember: #e5383b;
+  --parch: #d9b98a; --sage: #a9b8a3; --violet: #8d7f9c; --gold: #e6cc9f; --torch: #ffcf73;
+  --mono: 'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1536px; height: 864px; overflow: hidden; background: var(--void); }
+body { position: relative; font: 12px/1.4 var(--mono); color: var(--fg); -webkit-font-smoothing: antialiased; }
+canvas { display: block; image-rendering: pixelated; }
+.abs { position: absolute; }
+.pxi { image-rendering: pixelated; }
+.cap { position: absolute; left: 50%; transform: translateX(-50%); bottom: 8px; z-index: 999; font: 700 12px var(--mono);
+  color: #fff; background: rgba(0,0,0,.82); padding: 5px 12px; border: 1px dashed rgba(255,255,255,.45); letter-spacing: .02em; }
+.cap small { font-weight: 400; color: #bbb; margin-left: 8px; }
+
+/* fake terminals */
+.term { font: 12.5px/1.45 var(--mono); color: var(--fg); white-space: pre; padding: 10px 12px; overflow: hidden; }
+.t-dim { color: #6f6468; } .t-b { color: #eee8e6; font-weight: 700; } .t-acc { color: #e5383b; }
+.t-ok { color: #a9b8a3; } .t-ember { color: #e0805f; } .t-del { color: #e5383b; background: #2a0a0e; }
+.t-add { color: #a9b8a3; background: #13201a; } .t-prompt { color: #c8161d; font-weight: 700; }
+.t-path { color: #d6454b; } .t-gold { color: #d9b98a; } .t-vio { color: #a99bb8; }
+.ask { border: 1px solid #c8161d; padding: 6px 10px; margin: 6px 0; white-space: pre; display: inline-block; min-width: 440px; }
+
+/* glows used across drafts */
+.glow-red { box-shadow: 0 0 10px 3px rgba(229,56,59,.85), 0 0 46px 14px rgba(200,22,29,.45); }
+.glow-torch { box-shadow: 0 0 6px 3px rgba(255,170,60,.85), 0 0 24px 8px rgba(255,140,40,.35); }

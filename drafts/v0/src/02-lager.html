@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="common.css"><style>
+body { background: #07080b; }
+.top { position: absolute; left: 0; right: 0; top: 0; height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: #0a0b0e;
+  border-bottom: 1px solid var(--line); }
+.top .br { width: 18px; height: 30px; background: url(../../../assets/px/brand-white-30.png) center / contain no-repeat; image-rendering: pixelated; margin-right: 10px; }
+.tab { font: 8px Silkscreen; color: var(--moon-dim); padding: 7px 12px; border: 1px solid transparent; }
+.tab.on { color: var(--bone); border-color: var(--moon); background: #141722; }
+.tab.blk { color: #fff; background: var(--blood); }
+.pane { position: absolute; top: 46px; height: 534px; background: #0a0b0e; border: 1px solid rgba(162,176,206,.3); }
+.pane.focus { border: 2px solid; border-image: linear-gradient(45deg, #eef2f9, #a2b0ce) 1; }
+.pane.blk { border-color: var(--blood-bright); }
+.ph { height: 26px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid rgba(162,176,206,.14); font: 11px var(--mono); color: var(--moon); }
+.ph b { color: var(--bone); }
+.strip { position: absolute; left: 0; right: 0; top: 596px; bottom: 0; overflow: hidden;
+  background: linear-gradient(#06050b 0%, #0f0a16 55%, #1d0c18 100%); }
+.wall { position: absolute; left: 0; right: 0; top: 588px; height: 16px; z-index: 5;
+  background: repeating-linear-gradient(90deg, #2b2a31 0 24px, transparent 24px 40px) top / 100% 8px no-repeat,
+              linear-gradient(#2b2a31, #2b2a31) bottom / 100% 8px no-repeat; border-bottom: 2px solid #121116; }
+.stars { position: absolute; left: 0; right: 0; top: 10px; height: 140px; }
+.moon { position: absolute; right: 70px; top: 26px; width: 40px; height: 40px; background: #dfe4f0; box-shadow: 0 0 30px 8px rgba(162,176,206,.25);
+  clip-path: polygon(30% 0,70% 0,70% 10%,90% 10%,90% 30%,100% 30%,100% 70%,90% 70%,90% 90%,70% 90%,70% 100%,30% 100%,30% 90%,10% 90%,10% 70%,0 70%,0 30%,10% 30%,10% 10%,30% 10%); }
+.castle { position: absolute; left: 1240px; top: 30px; width: 176px; height: 176px; background: url(../../../assets/px/castle-crop.png) center / 100% 100%;
+  image-rendering: pixelated; mix-blend-mode: lighten; opacity: .9;
+  -webkit-mask-image: radial-gradient(circle at 50% 55%, #000 50%, transparent 71%); }
+.hill { position: absolute; left: 0; right: 0; top: 150px; height: 70px; background: #120c18;
+  clip-path: polygon(0 40%,8% 40%,8% 30%,18% 30%,18% 20%,30% 20%,30% 35%,44% 35%,44% 25%,58% 25%,58% 40%,70% 40%,70% 15%,80% 15%,80% 30%,100% 30%,100% 100%,0 100%); }
+.ground { position: absolute; left: 0; right: 0; top: 208px; bottom: 0; background: #0b0908; border-top: 4px solid #1a1410; }
+.firelight { position: absolute; left: 470px; top: 120px; width: 340px; height: 150px; background: radial-gradient(ellipse at 50% 70%, rgba(255,138,61,.28), transparent 65%); }
+.bloodlight { position: absolute; left: 820px; top: 110px; width: 260px; height: 160px; background: radial-gradient(ellipse at 50% 65%, rgba(200,22,29,.35), transparent 65%); }
+.s { position: absolute; }
+.lab { position: absolute; top: 218px; font: 8px Silkscreen; color: var(--moon-dim); transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.6; }
+.lab b { display: block; font: 16px Silkscreen; font-weight: 400; color: var(--bone); }
+.lab.blk b { color: #ff5a5a; } .lab.done b { color: var(--gold); }
+.tl { position: absolute; font: 8px Silkscreen; color: var(--parch); transform: translateX(-50%); }
+.title { position: absolute; left: 22px; top: 14px; font: 30px Jacquard24; color: var(--moon); line-height: 1; }
+.title small { display: block; font: 8px Silkscreen; color: var(--moon-dim); margin-top: 6px; }
+.zzz { position: absolute; font: 8px Silkscreen; color: var(--moon-dim); }
+.spark { position: absolute; width: 4px; height: 4px; background: var(--torch); }
+</style></head><body>
+<div class="top"><span class="br"></span>
+  <span class="tab on">api ⚔</span><span class="tab blk">web !</span><span class="tab">docs ✓</span><span class="tab">infra</span></div>
+
+<div class="pane focus" style="left:16px;width:746px"><div class="ph"><b>api</b> claude-code</div><div class="term" data-term="work"></div></div>
+<div class="pane blk" style="left:774px;width:746px"><div class="ph" style="color:#ff8a8a"><b>web</b> claude-code · blockiert</div><div class="term" data-term="blocked"></div></div>
+
+<div class="wall"></div>
+<div class="strip">
+  <div class="stars" data-stars="140"></div>
+  <div class="moon"></div>
+  <div class="castle"></div>
+  <div class="s" data-sp="hawk:3" data-pal='{"k":"#7d849c"}' style="left:380px;top:40px"></div>
+  <div class="s" data-sp="hawk:2" data-pal='{"k":"#7d849c"}' style="left:470px;top:70px"></div>
+  <div class="s" data-sp="hawk:3" data-pal='{"k":"#7d849c"}' style="left:1010px;top:52px"></div>
+  <div class="hill"></div>
+  <div class="ground"></div>
+  <div class="firelight"></div><div class="bloodlight"></div>
+  <div class="title">Lager der Falken<small>4 SÖLDNER · 1 WARTET AUF DICH</small></div>
+
+  <div class="s" data-sp="tent:5" style="left:70px;top:163px"></div><div class="tl" style="left:112px;top:150px">API</div>
+  <div class="s" data-sp="fight:4" style="left:190px;top:148px"></div>
+  <div class="spark" style="left:244px;top:150px"></div><div class="spark" style="left:252px;top:142px"></div><div class="spark" style="left:238px;top:138px"></div>
+  <div class="lab" style="left:214px"><b>API</b>KÄMPFT · 41S</div>
+
+  <div class="s" data-sp="sit:4" style="left:520px;top:156px"></div>
+  <div class="zzz" style="left:556px;top:136px">z z</div>
+  <div class="s" data-sp="fire:5" style="left:610px;top:173px"></div>
+  <div class="lab" style="left:560px"><b>INFRA</b>AM FEUER</div>
+
+  <div class="s" data-sp="tent:5" style="left:800px;top:163px"></div><div class="tl" style="left:842px;top:150px">WEB</div>
+  <div class="s" data-sp="bubble:3" style="left:934px;top:110px"></div>
+  <div class="s" data-sp="merc:4" data-pal='{"c":"#e5383b","C":"#c8161d"}' style="left:920px;top:148px"></div>
+  <div class="lab blk" style="left:944px"><b>WEB</b>BRAUCHT DEINEN BEFEHL</div>
+
+  <div class="s" data-sp="tent:5" style="left:1050px;top:163px"></div><div class="tl" style="left:1092px;top:150px">DOCS</div>
+  <div class="s" data-sp="banner:4" style="left:1160px;top:140px"></div>
+  <div class="lab done" style="left:1184px"><b>DOCS</b>SIEG ✓</div>
+</div>
+
+<div class="cap" style="top:5px;bottom:auto;left:auto;right:12px;transform:none">02 · Konzept „Lager der Falken“<small>Pixel-Streifen unten · Zelt = Space · Söldner = Agent · Pose = Status</small></div>
+<script src="px.js"></script>
+</body></html>

@@ -1,0 +1,23 @@
+# Dev instances of the app, build output, caches
+.dev/
+build/
+__pycache__/
+*.pyc
+**/.cache/
+drafts/.impeccable/
+
+# Third-party sources and downloads (re-fetchable)
+research/src/
+assets/lpc/
+assets/tiles/
+archive/assets/
+
+# Reference images without a cleared licence stay local
+content/_referenzen/*
+!content/_referenzen/LIESMICH.md
+drafts/v1/refrence.jpg
+drafts/v1/guts.png
+drafts/v1/*.webp
+assets/castle-hd.png
+assets/eclipse-hd.png
+assets/px/

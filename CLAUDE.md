@@ -1,0 +1,54 @@
+# Herdr Castle: Arbeitsregeln für jede Claude-Sitzung in diesem Projekt
+
+Begehbare Pixel-Welt als Oberfläche der Herdr-Desktop-App: Die Figur des Nutzers läuft über eine Karte, jeder KI-Agent
+ist eine Figur. Gesamtplan: `plan/PLAN.md`. Stand: `plan/STATUS.md`. Übergabe zwischen Sitzungen: `handoff.md`.
+
+## Welche Quelle gilt
+Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, sondern in der Rückmeldung nennen.
+1. `plan/FACTS.md` und `plan/facts/*.md`: am laufenden Programm geprüft.
+2. `plan/specs/*.md`: die Verträge (Formate, Schnittstellen, Verhalten).
+3. `plan/PLAN.md`: Reihenfolge, Zuständigkeiten, Gates.
+4. `research/*.md`: aus Quelltext gelesen, nicht am Programm geprüft.
+
+## Feste Regeln
+- **Stil-neutral.** Die Engine enthält keine Grafik und keine Annahme über Bildgröße, Animationszahl oder Zeichenstil.
+  Alles Sichtbare kommt aus `content/` (Spec 01). Niemand trifft Stil-Entscheidungen oder verbessert Grafik.
+  Zum Entwickeln gibt es genau eine Platzhalter-Figur (`platzhalter`).
+- **Eigene Inhalte.** Keine Figuren, Embleme, Grafiken, Töne oder Musik aus bestehenden Werken. Nur selbst Erzeugtes
+  oder frei Lizenziertes mit Quellenangabe in `content/**/CREDITS.md`.
+- **Sprache.** Pläne, Doku und Texte in der Oberfläche: Deutsch. Code, Bezeichner, Kommentare, Commit-Texte: Englisch.
+- **Abhängigkeiten.** Python 3 nur mit Standardbibliothek plus `tools/px.py`. JavaScript ohne npm-Pakete.
+  Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`.
+- **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh`. Verboten ohne ausdrückliche
+  Freigabe des Nutzers (die holt nur der Orchestrator ein): `~/.config/herdr-app`, `~/.claude`, `~/.local/bin`, ufw,
+  systemd, SSH-Konfiguration, Installieren von Programmen.
+- **App nur über `tools/dev.sh` starten**, immer mit eigener Instanz (`INST=<paket-id>`), nie mit dem echten Home.
+- **Tests gehören zum Paket.** Reine Logik: `node --test tests/unit/`. Werkzeuge: `python3 -m unittest discover -s tests/tools`.
+  Verhalten in der App: `python3 tools/e2e.py <muster>`. Ein Paket ist erst fertig, wenn seine Abnahme-Befehle grün sind.
+- **Git.** Unteragenten committen nicht. Der Orchestrator committet nach bestandener Abnahme, ein Commit pro Paket.
+
+## Regeln für Unteragenten
+- Lies zuerst deinen Auftrag in `plan/prompts/<ID>.md` und nur die dort genannten Dateien und Abschnitte.
+  Große Dateien (`research/src/herdr-app/defaults/AGENTS.md`, 63 KB) mit `grep` durchsuchen, nicht ganz lesen.
+- Dir gehören nur die im Auftrag genannten Dateien und Ordner. Brauchst du eine Änderung woanders: nicht selbst ändern,
+  sondern in der Rückmeldung unter „Braucht Änderung außerhalb“ nennen.
+- Bilder nur ansehen, wenn dein Auftrag es verlangt. Prüfe über Zahlen (Dump, Pixelvergleich), nicht über Bildbetrachtung.
+- Blockiert oder unklar: anhalten und berichten. Nicht raten, nicht den Vertrag umdeuten.
+- Rückmeldung am Ende, höchstens 30 Zeilen, in dieser Form:
+  1. **Ergebnis:** fertig / teilweise / blockiert.
+  2. **Abnahme:** jeder Punkt aus dem Auftrag mit Befehl und Ergebnis.
+  3. **Abweichungen vom Vertrag** und warum.
+  4. **Braucht Änderung außerhalb** (Datei, was, warum).
+  5. **Offene Fragen an den Nutzer.**
+  6. **Geänderte Dateien** (Liste).
+
+## Befehle
+| Zweck | Befehl |
+|---|---|
+| App-Instanz starten / stoppen | `INST=<name> tools/dev.sh start` / `stop` |
+| Mod, Layout und Build in die Instanz kopieren | `INST=<name> tools/dev.sh install` |
+| Befehl an die App | `INST=<name> tools/dev.sh do <befehl> [json]` |
+| Bildschirmfoto in Gerätepixeln | `INST=<name> tools/dev.sh shot <datei.png>` |
+| Mod-Fehler ansehen | `INST=<name> tools/dev.sh status` |
+| `hc` der Instanz | `INST=<name> tools/dev.sh hc <argumente>` |
+| Inhalte prüfen und bauen | `tools/castle validate` / `tools/castle build` |
