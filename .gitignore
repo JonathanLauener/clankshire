@@ -29,3 +29,7 @@ spike/**/herdr.d.ts
 
 # Generated per machine (absolute hook path): tools/castle hooks install
 hooks/settings.castle.json
+# written by `herdr-app check <dir>` into the checked folder
+mod/**/gpui-kit.d.ts
+mod/**/herdr.d.ts
+mod/**/jsconfig.json

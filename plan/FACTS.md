@@ -47,8 +47,9 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 - Gesperrte Sitzung: gedrosseltes Zeichnen (etwa 26 Bilder/s), Fokus lässt sich nicht setzen. Bildschirm aus: kein
   Zeichnen. Messungen von Bildrate und Fokus nur bei entsperrter Sitzung.
 - `shot` liefert Gerätepixel in Fenstergröße; zwei Fenster auf einem Arbeitsbereich kacheln sich.
-- Frische Home: `tools/dev.sh start` schreibt `"frame.welcomed":"finished"` nach `shared.json`, sonst bleibt die
-  Begrüßung offen (`overlay.close` schließt sie nicht).
+- Frische Home: `tools/dev.sh start` schreibt `"frame.welcomed":"finished"` nach `shared.json` (sonst bleibt die
+  Begrüßung offen) und `update-notes.json` mit `last_run` (sonst zeichnet die App im ganzen ersten Lauf die Pille
+  „Updated to …“ unten rechts, nicht in `status.overlays`; A3).
 - Echte Claude-Sitzungen schreiben selbst nach `~/.claude/projects/`, `~/.claude/plans/`, `~/.claude.json`.
 - Hot-Reload: Jedes Schreiben in eine Mod-Datei (auch `tools/dev.sh install` in eine laufende App) ersetzt die
   Kopie **ohne** `close()`. Ein Layoutwechsel ruft `close()`, schließt Dialoge aber nicht.
@@ -67,14 +68,13 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 03 §5 | `SessionEnd`, Unter-Agenten, `background_tasks`, Zwischenspeicher je Sitzung, `CASTLE_STATE_DIR` | S3 |
 | 03 §6, §7, §9 | `send --force` nie bei `permission`; Schnellantworten nur Bash/Datei; `hc run` mit `herdr.seen=0` + `tab.rename` | S3 |
 | 04 §3 | Schrift mit Farbsäumen im MVP hingenommen | S1 |
-| 02 §3, 03 §2 | Figuren-Zustand `rest`, Ziel-Felder; Agent-Feld `created` | A2 |
+| 02 §3, 03 §2, 04 §8 | Figuren-Zustand `rest`, Ziel-Felder; Agent-Feld `created`; „braucht mich“ umfasst `error` | A2 |
 | 03 §7 | nach Schnellantwort „Nein“ `markSeen`, sonst gilt der Agent als `done` | A2, S3 |
-| 04 §8 | „braucht mich“ umfasst `error` | A2 |
 | 03 §5 | Zwischenspeicher `<act>/<tool>`, `end/` nach `SessionEnd`, `CASTLE_HC_TIMEOUT`, Ereignis `end` | B2 |
 | 02 §1 | ohne Toast-Senke und Wurzel-Option `"toast"`; neu `keys/castle.json` | S2 |
 | 02 §9–§12 | Fokus-Muster, Tab-Selbstbindung, Befehle `closed`/`termbar`/`hello`/`tab`; Dump mit Token, `mv`; e2e-Wartezeiten | S2 |
 | 03 §2, §8, §9 | Regel „beendet“ für `tab.new`-Terminals; Leiste ruft `closed:<id>`; Karte schließt ihren und verwaiste Dialoge | S2, S3 |
 | 04 §4 | `notify` ist ein App-Toast: nur für Agenten, die die App nicht selbst meldet (Kinder) | S2 |
 | 01 §5, §8 | Töne als MP3; `install` trägt `keys/castle.json` ein (nicht bei `--real`) | S2 |
-| 03 §10, §11 | keine Toast-Senke in 0.1.14; Akkord-Tabelle, Schließen in `layout:castle` statt `global` | S2 |
-| 04 §1, §17 | Tab → `castle.tab` (ohne Wirkung); Töne unter 2 s, MP3; Musik endet auch beim Hot-Reload | S2 |
+| 01 §6, 02 §8, §9, §11 | `positions.json`/`client.json`-Felder; `ctx` erweitert, `key()` für Systeme, Panel-`init`/`focusTarget`; Debug-Befehle | A3 |
+| 03 §10, §11, 04 §1, §17 | keine Toast-Senke in 0.1.14; Akkord-Tabelle (Schließen in `layout:castle`), Tab → `castle.tab` ohne Wirkung; Töne unter 2 s, MP3; Musik endet auch beim Hot-Reload | S2 |

@@ -62,7 +62,7 @@ Karten-Fixtures). Kein `mod/castle-toast/`: 0.1.14 lässt keine Toast-Senke zu (
 - Jedes bewegte Element braucht eine feste `.id()` und erklärt seine `transition` in jedem Render, auch im Stand.
 - `render()` rechnet keine Wege und liest keine Dateien.
 - Zeitgeber anhalten, wenn der Mod versteckt oder das Fenster inaktiv ist; sie laufen sonst weiter.
-- Größen aus `on_size_change` enthalten den Zoom.
+- Größen aus `on_size_change` sind logische Pixel ohne Zoom (Spec 02 §2, S1 Q3); den Zoom in jedem Render aus `settings().zoom` lesen.
 - Nach vielen Hot Reloads kann der Speicher des Mods volllaufen: Instanz neu starten, nicht den Code verdächtigen.
 - Keine Eingabe-Logik, keine Agenten-Daten: Das sind A4 und B1.
 - `castle.<befehl>` erreicht den Mod nur, wenn er sichtbar im gezeigten Layout steht (sonst Exit 1): e2e schaltet
