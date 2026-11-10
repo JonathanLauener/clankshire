@@ -132,9 +132,10 @@ Erweiterungen hängen sich ein, ohne die Hauptansicht zu ändern. `registry.js` 
 ```js
 export default {
   id: "daynight",
-  init(ctx) {},                              // ctx: { world, assets, store, strings, emit, sfx, notify, units }
+  init(ctx) {},                              // ctx: siehe unten
   tick(world, now) {},                       // Logik-Takt
   onEvent(evt, world) {},                    // Ereignisse siehe unten
+  key(e, world) { return false; },           // Taste ohne offenes Panel; true = verbraucht (A3)
   layers(world, r) { return { overWorld: [], hud: [] }; },   // Elemente für §4 Ebenen 5 und 7
   commands: { "debug:time": (arg, world) => {} },            // zusätzliche Debug-Befehle
   dump(world) { return {}; }                 // eigener Teil des Dumps
@@ -144,13 +145,22 @@ Ereignisse (`ctx.emit(type, data)`): `agent.new`, `agent.gone`, `agent.status` (
 `agent.turn`, `figure.arrived`, `player.moved` (Kachel), `player.map`, `project.changed`, `notice.new`,
 `notice.resolved`, `time.phase`, `ui.open`, `ui.close`, `settings.changed`.
 `ctx.sfx(key)` spielt einen Ton des Themas. Bis Paket E4 ist es eine leere Funktion.
+`ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
+walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }`. `notify` ist der App-Toast (Spec 04 §4),
+`walk(fig, path, speed)`/`walkTo(fig, tile, speed)`/`stop(fig)` setzen Wegstücke nach §6, `redraw()` fordert ein
+Neuzeichnen an, `after(ms, fn)` ist ein Einzel-Job im gemeinsamen Zeitgeber, `focusMap()` gibt der Karte die
+Tastatur zurück, `settle(cx)` am Ende eines Rückrufs, den die Engine nicht selbst gestartet hat (z. B. `submit`
+eines Textfelds). Jedes System läuft als `Object.create(def)`: Zustand gehört in `init`, nie ins Modul-Objekt.
+Tasten gehen zuerst an das offene Panel, ohne Panel der Reihe nach an `key()` der Systeme.
 
 ## §9 Panels und Modi
 Ein Panel ist eine Datei in `ui/` mit:
 ```js
 export default {
   id: "dialog",
+  init(ctx) {},                              // optional, dasselbe ctx wie Systeme (§8)
   open(world, args) {}, close(world) {},
+  focusTarget(world) { return null; },       // Textfeld des Panels oder null: Fokusziel der Rückwege (§10)
   key(e, world) { return true; },            // true = Taste verbraucht
   render(world, r) { return element; },
   dump(world) { return {}; }
@@ -213,10 +223,13 @@ auf `hello`, die Welt ignoriert `hello`.
 | `debug:dump[:<token>]` | schreibt `state/dump.json` über `state/dump.json.tmp` und `mv` (nie halb lesbar); das Token steht im Feld `req` |
 | `key:down:<taste>`, `key:up:<taste>` | Taste drücken, loslassen |
 | `debug:tp:<x>,<y>[,<karte>]` | Spieler versetzen |
-| `debug:spawn:<n>` | n Test-Figuren ohne Agent, die umherlaufen |
+| `debug:spawn:<n>[:walk\|stand[:<x>,<y>]]` | n Test-Figuren ohne Agent, die umherlaufen oder stehen; `0` entfernt sie |
 | `debug:fake:<szenario>` | Fake-Quelle mit `tests/fixtures/<szenario>.json` einschalten; `debug:fake:off` zurück |
 | `debug:step:<ms>` | Fake-Zeit vorstellen |
-| `debug:open:<panel>[:<argument>]`, `debug:close` | Panel öffnen, schließen |
+| `debug:open:<panel>[:<argument>]`, `debug:close` | Panel öffnen, schließen (`test` = Test-Panel) |
+| `debug:set:<key>:<wert>` | Einstellung nur für diesen Lauf: `n`, `animations`, `hide` (`hud,tags`), `debug_overlay` |
+| `debug:fig:<id>:<feld>:<json>` | ein Feld einer Figur setzen (`state`, `bubble`, `dim`, `anim`, `dir`, `name`, `agentId`) |
+| `debug:system:faulty`, `debug:clear[:errors]` | absichtlich fehlerhaftes Test-System; Fehlerliste leeren |
 | weitere | aus `commands` der Systeme |
 Dump (Felder dürfen wachsen, nie wegfallen):
 ```json

@@ -1,0 +1,28 @@
+// registry.js - the systems and panels of the world (Spec 02 §8, §9). One line per entry.
+//
+// A system is a file in systems/ that default-exports { id, init(ctx), tick(world, now), onEvent(evt, world),
+// key(e, world), layers(world, r), commands: { "debug:x": (arg, world) => {} }, dump(world) } (every member
+// optional but id). key(e, world) gets the keys of the world (no panel open; e.key, e.action from input.js, A4)
+// and returns true when it used one (e.g. notices: 1, 2, 3, N, G, R, X).
+// A panel is a file in ui/ that default-exports { id, init(ctx), open(world, args), close(world), key(e, world),
+// render(world, r), onEvent(evt, world), focusTarget(world), dump(world) } (every member optional but id).
+// To add one: import it below and put it into SYSTEMS or PANELS. Order of SYSTEMS = order of calls and layers.
+// ctx (engine.js, handed to init of systems and panels): { world, assets, store, strings, units, emit, sfx,
+//   notify, walk, walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }.
+// State: the engine runs every entry as Object.create(<entry>), one object per world, and `this` is that object.
+//   Set all state in init() (a layout switch makes a new world from the same module objects, AGENTS.md). Never
+//   mutate objects or arrays written into the literal itself: those stay shared between worlds.
+// r (render context, main.js): { world, u (units: a, dp, aLoop), N, now, assets, theme, skin, strings, camera,
+//   viewArt, animOn }. render() and layers() only describe elements: no paths, no files, no cx.notify().
+// Events (ctx.emit / onEvent): Spec 02 §8; A3 sends ui.open, ui.close, figure.arrived, player.moved,
+//   player.map, settings.changed.
+// Test-only entries (systems/wander.js, systems/faulty.js, ui/testpanel.js) are added by debug.js, not here.
+//
+// Planned entries: systems/agents.js (B1), systems/notices.js (B4), systems/daynight.js and systems/weather.js
+// (E1), …; panels ui/dialog.js (B3), ui/pause.js and ui/help.js (A4), ui/overview.js (C3), …
+
+export const SYSTEMS = [
+];
+
+export const PANELS = [
+];

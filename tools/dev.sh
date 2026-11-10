@@ -56,6 +56,11 @@ case $cmd in
     if pid >/dev/null; then echo "dev.sh: $INST already running (pid $(pid))"; exit 0; fi
     # A fresh home opens the welcome overlay, which overlay.close cannot dismiss (plan/facts/S3.md).
     [ -f "$HERDR_APP_HOME/shared.json" ] || echo '{"frame.welcomed":"finished"}' > "$HERDR_APP_HOME/shared.json"
+    # The first launch of a home draws an "Updated to <version>" pill for the whole run (A3 pixel probe).
+    if [ ! -f "$HERDR_APP_HOME/update-notes.json" ]; then
+      v=$(herdr-app --version 2>/dev/null | awk '{print $NF}')
+      if [ -n "$v" ]; then printf '{"last_run":"%s","presented":[]}\n' "$v" > "$HERDR_APP_HOME/update-notes.json"; fi
+    fi
     # Hyprland 0.56 takes Lua: exec with a rules table keeps the window on the test workspace.
     envs="HERDR_APP_HOME=$HERDR_APP_HOME HC_SESSION=$HC_SESSION HERDR_APP_BENCH=$HERDR_APP_BENCH HERDR_TELEMETRY=0${HERDR_APP_NO_SOUND:+ HERDR_APP_NO_SOUND=1}"
     hyprctl dispatch "hl.dsp.exec_cmd(\"env $envs herdr-app\", { workspace = \"$(workspace) silent\" })" >/dev/null
@@ -80,7 +85,12 @@ case $cmd in
     ;;
   status) exec herdr-app status ;;
   ls) exec herdr-app ls ;;
-  check) exec herdr-app check "$@" ;;
+  check)
+    # A bare mod name means the installed copy in this instance (check writes .d.ts files into the folder).
+    if [ $# -ge 1 ] && [ ! -e "$1" ] && [ -d "$HERDR_APP_HOME/mods/$1" ]; then
+      m=$1; shift; set -- "$HERDR_APP_HOME/mods/$m" "$@"
+    fi
+    exec herdr-app check "$@" ;;
   shot) exec herdr-app shot "$@" ;;
   do) exec herdr-app do "$@" ;;
   hc) exec hc "$@" ;;

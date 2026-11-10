@@ -1,0 +1,456 @@
+// main.js - Herdr Castle: a walkable pixel world as a Herdr mod (plan/specs/02-engine.md).
+//
+// Roles (props.role): "world" (default; the full-screen map) and "termbar" (the bar over the terminal dialog,
+// a second copy of this mod; package B3 builds it, here only a placeholder that answers "hello").
+//
+// The world view (technique from spike/s1/mods/renderlab/ and spike/s2/mods/focuslab/):
+// - boot: state files (host/store.js), manifest (host/assets.js), theme, start map, player, systems
+// - units: display scale from hyprctl, N from the window width, zoom read in every render (host/units.js)
+// - drawing: ui/world.js in the order of Spec 02 §4, screen layer (HUD, system layers, panel) on top
+// - clocks (Spec 02 §5): no timer per frame; movement = native transitions; one shared animation timer
+//   (125 ms) that notifies only when a shown frame changes and stops when nothing animates, the window is
+//   inactive, the mode is "terminal" or animations are off; a logic tick (500 ms) for the systems; one-shot
+//   jobs (end of a leg) in one scheduler timer (engine.js)
+// - commands from outside: nextCommand(), handled in order; debug channel and dump in debug.js
+// Hook points for later packages: SYSTEMS/PANELS in registry.js (systems and panels reach the engine through
+// ctx: events, panels, jobs, focus; keys through engine.key), input.js (A4), this.camera() (A4 camera.js),
+// command verbs for the terminal (B3) and notices (B4) below.
+import { View, div } from "gpui-kit";
+import { props, nextCommand, run, layout, notify as appNotify, window as appWindow } from "herdr";
+import S from "./src/strings.de.js";
+import { SYSTEMS, PANELS } from "./src/registry.js";
+import { makeUnits, chooseN, detectScale, readZoom, deviceSize, MIN_TILES } from "./src/host/units.js";
+import { loadManifest, makeAssets } from "./src/host/assets.js";
+import { makeStore } from "./src/host/store.js";
+import { createWorld, setMap, placePlayer, targetOf } from "./src/state.js";
+import { Engine } from "./src/engine.js";
+import { walkPath, walkTo, stopWalk } from "./src/walk.js";
+import { createInput } from "./src/input.js";
+import { debugCommand, writeDump, debugOverlay } from "./src/debug.js";
+import { makeSkin } from "./src/ui/skin.js";
+import { worldLayer } from "./src/ui/world.js";
+import { hudElements, clockText } from "./src/ui/hud.js";
+import { figureFrame, propFrame, animates, STAND_MS } from "./src/ui/figure.js";
+
+const MOD = "castle";
+const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
+const LOGIC_MS = 500;      // logic tick (Spec 02 §5)
+// Verbs of Spec 02 §10 that A3 receives but other packages handle: focus/tab/key (A4, input.js),
+// close-terminal/closed/termbar (B3), notice (B4). "hello" is for the terminal bars only.
+const LATER = new Set(["focus", "tab", "key", "close-terminal", "closed", "termbar", "notice"]);
+
+export default class Castle extends View {
+  init(p, cx) {
+    this.role = p?.role ?? props()?.role ?? "world";
+    if (this.role === "termbar") {
+      this.initTermbar(cx);
+      return;
+    }
+    this.t0 = Date.now();
+    this.strings = S;
+    this.world = createWorld();
+    this.units = makeUnits();
+    this.store = makeStore();
+    this.input = createInput(this);
+    this.assets = null;
+    this.engine = null;
+    this.skin = null;
+    this.size = null;
+    this.scale = null;
+    this.scaleHow = null;
+    this.scaleGen = 0;
+    this.detecting = false;
+    this.N = null;
+    this.viewArt = null;
+    this.renders = 0;
+    this.seq = 0;
+    this.ready = false;
+    this.readyMs = null;
+    this.bootError = null;
+    this.animTask = null;
+    this.logicOn = true;
+    this.cam = null;
+    this.drawn = [];
+    this.drawnProps = [];
+    this.lastDepth = [];
+    this.hudMinute = null;
+
+    try {
+      this.input.init(cx);
+    } catch (e) {
+      this.world.errors.push({ t: Date.now(), where: "input.init", msg: String(e) });
+    }
+    // State files first: client.json can steer the scale detection (scale_via, scale) and N.
+    this.storeReady = new Promise((resolve) => {
+      cx.spawn(async () => {
+        try {
+          await this.store.loadAll();
+        } catch (e) {
+          this.store.errors.push(String(e));
+        }
+        resolve();
+      });
+    });
+    this.redetect(cx);
+    this.booting = new Promise((resolve) => {
+      cx.spawn(async (cx) => {
+        await this.boot();
+        resolve();
+        this.settle(cx);
+      });
+    });
+    this.logicTask = cx.timer.every(LOGIC_MS, (cx) => this.logic(cx));
+    cx.spawn(async (cx) => {
+      for (;;) {
+        const c = await nextCommand();
+        try {
+          await this.command(c, cx);
+        } catch (e) {
+          this.error(`command ${c}`, e);
+        }
+        this.settle(cx);
+      }
+    });
+  }
+
+  // ---- start ---------------------------------------------------------------------------------
+  async boot() {
+    const w = this.world;
+    try {
+      await this.storeReady;
+      for (const e of this.store.errors) w.errors.push({ t: Date.now(), where: "store", msg: e });
+      w.settings = Object.assign({}, this.store.data["client.json"]);
+      w.worldFile = this.store.data["world.json"];
+      const manifest = await loadManifest();
+      this.assets = makeAssets(manifest);
+      w.manifest = manifest;
+      w.theme = this.assets.theme(w.worldFile.default_theme);
+      w.themeId = w.theme.id;
+      this.skin = makeSkin(w.theme, this.units, this.assets);
+      this.engine = new Engine(w, {
+        assets: this.assets, store: this.store, strings: S, units: this.units,
+        sfx: () => {},                                    // sounds: package E4
+        notify: (n) => appNotify(n),
+        walk: walkPath, walkTo, stop: stopWalk,
+        onPanel: (what) => { if (what === "open") this.input.clear("panel"); },
+        focusMap: () => this.input.focusMap(),
+        settle: (cx) => this.settle(cx),
+      });
+      for (const pnl of PANELS) this.engine.addPanel(pnl);
+      this.startMap();
+      for (const sys of SYSTEMS) this.engine.addSystem(sys);
+    } catch (e) {
+      this.bootError = e && e.message ? e.message : String(e);
+      this.error("boot", e);
+    }
+    w.dirty = true;
+  }
+
+  /** Start map: map of the last position (positions.json "last", Spec 04 §14), else the theme's template. */
+  startMap() {
+    const w = this.world, A = this.assets;
+    const pos = this.store.data["positions.json"] || {};
+    const candidates = [pos.last, w.theme.map_template, A.mapIds()[0]];
+    const mapId = candidates.find((id) => id && A.map(id));
+    if (!mapId || !setMap(w, A, mapId)) throw new Error("no map in the manifest");
+    w.player.charId = w.settings.char || w.theme.player_character || w.theme.fallback_character;
+    const saved = pos.maps && pos.maps[mapId];
+    const spawn = (w.map.spawns && w.map.spawns.default) || [0, 0, "down"];
+    const ok = Array.isArray(saved) && w.map.grid.free(saved[0], saved[1]);
+    const at = ok ? saved : spawn;
+    placePlayer(w, [at[0], at[1]], at[2] || "down", mapId);
+  }
+
+  // ---- display scale -------------------------------------------------------------------------
+  redetect(cx) {
+    const gen = ++this.scaleGen;
+    this.detecting = true;
+    cx.spawn(async (cx) => {
+      await this.storeReady;
+      const r = await detectScale(this.store.data["client.json"]);
+      if (gen !== this.scaleGen) return;
+      this.detecting = false;
+      if (r.scale !== this.scale) this.world.dirty = true;
+      this.scale = r.scale;
+      this.scaleHow = r.how;
+      this.settle(cx);
+    });
+  }
+
+  sizeChanged(size, cx) {
+    const changed = !this.size || this.size.width !== size.width || this.size.height !== size.height;
+    this.size = { width: size.width, height: size.height };
+    if (changed && !this.detecting) this.redetect(cx);      // another monitor may have another scale
+    if (changed) cx.notify();
+  }
+
+  // ---- turns: every callback ends here ------------------------------------------------------
+  /** Delivers events, arms the job timer, starts or stops the animation timer, redraws when needed. */
+  settle(cx) {
+    const w = this.world;
+    if (this.engine) {
+      this.engine.flush();
+      this.engine.sched.arm(cx, (cx) => this.due(cx));
+    }
+    if (w.dirty) {
+      w.dirty = false;
+      cx.notify();
+    } else if (this.ready && !this.animTask && this.animAllowed() && this.animKey(Date.now()).any) {
+      cx.notify();     // e.g. the window became active again: the render restarts the animation timer
+    }
+  }
+
+  due(cx) {
+    this.engine.sched.runDue(Date.now(), (k, e) => this.error(`job ${k}`, e));
+    this.settle(cx);
+  }
+
+  logic(cx) {
+    if (!this.engine) return;
+    this.logicOn = this.isShown();
+    if (!this.logicOn) return;                      // hidden: no logic (Spec 02 §5)
+    const now = Date.now();
+    this.world.now = now;
+    this.engine.tick(now);
+    if (this.ready && clockText(now, S) !== this.hudMinute) this.world.dirty = true;
+    this.settle(cx);
+  }
+
+  /** Whether the shown layout shows this mod as the world (not hidden, not a background stack child). */
+  isShown() {
+    let tree = null;
+    try {
+      tree = layout();
+    } catch {
+      this.shownHow = "no-layout";
+      return true;
+    }
+    if (!tree || typeof tree !== "object") {
+      this.shownHow = "no-layout";
+      return true;
+    }
+    const walk = (n) => {
+      if (!n || typeof n !== "object" || n.hidden) return false;
+      const c = n.content;
+      if (c && c.mod === MOD && (c.props?.role ?? "world") === "world") return true;
+      const kids = Array.isArray(n.children) ? n.children : [];
+      if (n.type === "stack" && n.active) return kids.some((k) => k && k.id === n.active && walk(k));
+      return kids.some(walk);
+    };
+    const shown = walk(tree);
+    this.shownHow = shown ? "layout" : "hidden";
+    return shown;
+  }
+
+  // ---- animation timer -----------------------------------------------------------------------
+  animAllowed() {
+    return this.world.settings.animations !== false && appWindow()?.active !== false
+      && this.world.mode !== "terminal" && this.logicOn;
+  }
+
+  /** Frames of everything drawn that animates: a key that changes when a shown frame changes. */
+  animKey(now) {
+    let key = "", any = false;
+    if (!this.assets) return { key, any };
+    const w = this.world;
+    const figs = this.drawn.slice();
+    if (w.player.mapId === w.mapId) figs.push(w.player);
+    for (const f of figs) {
+      const ch = this.assets.character(f.charId, w.theme);
+      if (!ch.sprite) continue;
+      const fr = figureFrame(f, ch.sprite, now, true);
+      f.frame = fr.col - fr.anim.col;
+      if (animates(f, fr.anim)) any = true;
+      key += `${fr.row}.${fr.col},`;
+    }
+    for (const p of this.drawnProps) {
+      any = true;
+      key += `${propFrame(p, now, true)},`;
+    }
+    return { key, any };
+  }
+
+  syncAnim(cx, needed) {
+    const want = needed && this.animAllowed();
+    if (want && !this.animTask) {
+      this.animTask = cx.timer.every(ANIM_MS, (cx) => this.animTick(cx));
+    } else if (!want && this.animTask) {
+      this.animTask.cancel();
+      this.animTask = null;
+    }
+  }
+
+  animTick(cx) {
+    const k = this.animKey(Date.now());
+    if (!k.any || !this.animAllowed()) {
+      if (this.animTask) this.animTask.cancel();
+      this.animTask = null;
+      if (k.key !== this.frameKey) cx.notify();     // draw the resting frame 0
+      return;
+    }
+    if (k.key !== this.frameKey) {
+      this.frameKey = k.key;
+      cx.notify();
+    }
+  }
+
+  // ---- camera (package A4 replaces this with camera.js) --------------------------------------
+  /** Follows the player, clamped to the map; a map smaller than the view stands in the middle. */
+  camera(viewArt) {
+    const w = this.world, m = w.map;
+    const mw = m.size[0] * m.tile, mh = m.size[1] * m.tile;
+    const p = w.player;
+    const t = p.mapId === w.mapId ? targetOf(p) : [mw / 2, mh / 2];
+    const fit = (pv, vv, mv) => Math.round(mv <= vv ? (mv - vv) / 2 : Math.max(0, Math.min(mv - vv, pv - vv / 2)));
+    const x = fit(t[0], viewArt[0], mw), y = fit(t[1], viewArt[1], mh);
+    const dur = p.leg ? p.leg.dur : STAND_MS;
+    const now = Date.now();
+    const prev = this.cam;
+    let from = null, since = now;
+    if (prev && prev.map === w.mapId) {
+      if (prev.x !== x || prev.y !== y) from = { x: prev.x, y: prev.y };
+      else if (prev.from && now - prev.since < prev.dur) { from = prev.from; since = prev.since; }
+    }
+    this.cam = { x, y, dur, from, since, map: w.mapId };
+    return this.cam;
+  }
+
+  // ---- player --------------------------------------------------------------------------------
+  /** Puts the player on a tile (debug:tp; A4: doors). Another map id switches the map. */
+  teleport(tile, mapId) {
+    const w = this.world;
+    const target = mapId || w.mapId;
+    const other = target !== w.mapId;
+    if (other && !setMap(w, this.assets, target)) throw new Error(`unknown map ${target}`);
+    this.engine.sched.cancel("leg:player");
+    w.player.legs = [];
+    placePlayer(w, tile, null, target);
+    this.engine.emit("player.moved", { tile: [tile[0], tile[1]], map: target, teleport: true });
+    if (other) this.engine.emit("player.map", { map: target });
+  }
+
+  // ---- commands from outside -----------------------------------------------------------------
+  async command(c, cx) {
+    const [verb, ...rest] = c.split(":");
+    if (verb === "debug" && rest[0] === "dump") {
+      await writeDump(this, rest.slice(1).join(":") || null);
+      return;
+    }
+    if (verb === "hello") return;                   // for the terminal bars (Spec 02 §11)
+    await this.booting;
+    if (!this.engine) throw new Error(`not started: ${this.bootError}`);
+    if (this.input.command(verb, rest, cx)) return;
+    if (verb === "debug") {
+      await debugCommand(this, rest[0] || "", rest.slice(1).join(":"), cx);
+      return;
+    }
+    if (this.engine.command(c)) return;
+    if (LATER.has(verb)) return;
+    throw new Error(`unknown command ${c}`);
+  }
+
+  error(where, e) {
+    const msg = e && e.message ? e.message : String(e);
+    if (this.engine) this.engine.error(where, e);
+    else this.world.errors.push({ t: Date.now(), where, msg });
+    this.world.dirty = true;
+  }
+
+  /** An error inside render(): recorded once per distinct message, without asking for another render. */
+  renderError(where, e) {
+    const msg = e && e.message ? e.message : String(e);
+    this.renderErrors = this.renderErrors || {};
+    if (this.renderErrors[where] === msg) return;
+    this.renderErrors[where] = msg;
+    const w = this.world;
+    const dirty = w.dirty;
+    if (this.engine) this.engine.error(where, e);
+    else w.errors.push({ t: Date.now(), where, msg });
+    w.dirty = dirty;
+  }
+
+  // ---- drawing -------------------------------------------------------------------------------
+  render(cx) {
+    if (this.role === "termbar") return this.renderTermbar();
+    this.renders++;
+    const w = this.world;
+    try {
+      this.input.render(cx);
+    } catch (e) {
+      this.renderError("input.render", e);
+    }
+    const backdrop = (w.theme && w.theme.ui && w.theme.ui.colors && w.theme.ui.colors.backdrop) || "#000000";
+    let root = div().id("root").relative().size_full().overflow_hidden().bg(backdrop)
+      .on_size_change((size, cx) => this.sizeChanged(size, cx));
+    root = this.input.decorate(root);
+    if (this.bootError && !w.map) {
+      return root.child(div().absolute().left(16).top(16).text_color("#ffffff").child(S.manifestMissing));
+    }
+    if (!this.size || !this.scale || !w.map || !this.engine) {
+      this.syncAnim(cx, false);
+      return root;
+    }
+    const now = Date.now();
+    w.now = now;
+    const dev = deviceSize(this.size, this.scale);
+    const scales = this.assets.scales.filter((n) => w.map.chunks && w.map.chunks[String(n)]);
+    const N = chooseN(dev[0], scales, w.map.tile, MIN_TILES, w.settings.n);
+    this.N = N;
+    this.units.set(readZoom(), this.scale, N);
+    const viewArt = [this.units.devToArt(dev[0]), this.units.devToArt(dev[1])];
+    this.viewArt = viewArt;
+    const camera = this.camera(viewArt);
+    w.camera = { x: camera.x, y: camera.y };
+    const animOn = this.animAllowed();
+    const r = {
+      world: w, u: this.units, N, now, assets: this.assets, theme: w.theme, skin: this.skin, strings: S,
+      camera, viewArt, animOn,
+    };
+    const layers = this.engine.layers(r);
+    const drawn = worldLayer(w, r, layers.overWorld);
+    this.lastDepth = drawn.depth;
+    this.drawn = drawn.figures;
+    this.drawnProps = (w.map.props || []).filter((p) => p.frames > 1 && drawn.depth.some((d) => d[0] === `prop-${p.id}`));
+    root = root.child(drawn.el);
+    if (!w.hide.hud) root = root.children(hudElements(w, r));
+    root = root.children(layers.hud);
+    const panel = this.engine.panelRender(r);
+    if (panel) root = root.child(panel);
+    if (w.settings.debug_overlay) root = root.child(debugOverlay(this, r));
+    this.hudMinute = clockText(now, S);
+    const k = this.animKey(now);
+    this.frameKey = k.key;
+    this.syncAnim(cx, k.any);
+    if (!this.ready) {
+      this.ready = true;
+      this.readyMs = now - this.t0;
+    }
+    return root;
+  }
+
+  async close(cx) {
+    if (this.role === "termbar") return;
+    if (this.animTask) this.animTask.cancel();
+    this.animTask = null;
+    if (this.logicTask) this.logicTask.cancel();
+    if (this.engine) this.engine.sched.stop();
+  }
+
+  // ---- role termbar (placeholder; package B3 builds the bar in ui/termbar.js) ----------------
+  initTermbar(cx) {
+    cx.spawn(async () => {
+      for (;;) {
+        const c = await nextCommand();
+        if (c !== "hello") continue;                // every other command is the world's
+        const p = props() || {};
+        if (p.overlay) run(`${MOD}.termbar:${p.overlay}:${p.terminal ?? ""}`);
+      }
+    });
+  }
+
+  renderTermbar() {
+    const p = props() || {};
+    return div().id("termbar").size_full().px(12).flex().items_center().bg("#000000").text_color("#ffffff")
+      .child(S.termbar(p.terminal));
+  }
+}
