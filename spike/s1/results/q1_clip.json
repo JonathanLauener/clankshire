@@ -1,0 +1,116 @@
+{
+ "t": "2026-11-10 10:54:52",
+ "win": {
+  "platform": "linux",
+  "titlebar": "none",
+  "buttons": false,
+  "maximized": true,
+  "fullscreen": false,
+  "active": false
+ },
+ "detect": {
+  "t": 1794304368956,
+  "zoom": 1,
+  "size": {
+   "width": 1516,
+   "height": 817.5999755859375
+  },
+  "viewport": {
+   "width": 1516,
+   "height": 818
+  },
+  "pid": "1163942",
+  "client": {
+   "monitor": 1,
+   "size": [
+    1516,
+    818
+   ],
+   "at": [
+    10,
+    36
+   ],
+   "workspace": 9
+  },
+  "hypr": {
+   "name": "DP-1",
+   "scale": 1.25,
+   "width": 1920,
+   "height": 1080
+  },
+  "shotMs": 21,
+  "shot": {
+   "width": 1895,
+   "height": 1023
+  },
+  "shotRatio": 1.25
+ },
+ "runs": [
+  {
+   "N": 2,
+   "zoom": 1.0,
+   "zoom_in_app": 1,
+   "shot": "q1_clip_N2_z1.0_r0.png",
+   "cells": 64,
+   "pixels": 393216,
+   "diff_total": 0,
+   "ring_leak_total": 0,
+   "bad_cells": []
+  },
+  {
+   "N": 3,
+   "zoom": 1.0,
+   "zoom_in_app": 1,
+   "shot": "q1_clip_N3_z1.0_r0.png",
+   "cells": 48,
+   "pixels": 663552,
+   "diff_total": 0,
+   "ring_leak_total": 0,
+   "bad_cells": []
+  },
+  {
+   "N": 3,
+   "zoom": 1.0,
+   "zoom_in_app": 1,
+   "shot": "q1_clip_N3_z1.0_r2.png",
+   "cells": 48,
+   "pixels": 663552,
+   "diff_total": 0,
+   "ring_leak_total": 0,
+   "bad_cells": []
+  },
+  {
+   "N": 2,
+   "zoom": 1.2,
+   "zoom_in_app": 1.2000000476837158,
+   "shot": "q1_clip_N2_z1.2_r0.png",
+   "cells": 64,
+   "pixels": 393216,
+   "diff_total": 0,
+   "ring_leak_total": 0,
+   "bad_cells": []
+  },
+  {
+   "N": 3,
+   "zoom": 1.2,
+   "zoom_in_app": 1.2000000476837158,
+   "shot": "q1_clip_N3_z1.2_r0.png",
+   "cells": 48,
+   "pixels": 663552,
+   "diff_total": 0,
+   "ring_leak_total": 0,
+   "bad_cells": []
+  },
+  {
+   "N": 3,
+   "zoom": 1.2,
+   "zoom_in_app": 1.2000000476837158,
+   "shot": "q1_clip_N3_z1.2_r2.png",
+   "cells": 48,
+   "pixels": 663552,
+   "diff_total": 0,
+   "ring_leak_total": 0,
+   "bad_cells": []
+  }
+ ]
+}

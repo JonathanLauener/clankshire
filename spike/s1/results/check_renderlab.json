@@ -1,0 +1,108 @@
+{
+ "t": "2026-11-10 11:33:33",
+ "summary": {
+  "shots": 12,
+  "diff_total": 0,
+  "unmatched": 0,
+  "camera_positions": 1,
+  "status_errors": []
+ },
+ "shots": [
+  {
+   "shot": 0,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 1,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 2,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 3,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 4,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 5,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 6,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 7,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 8,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 9,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 10,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  },
+  {
+   "shot": 11,
+   "N": 2,
+   "map_x": 0,
+   "map_y": 354,
+   "diff": 0,
+   "pixels": 379000
+  }
+ ]
+}

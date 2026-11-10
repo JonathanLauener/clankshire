@@ -1,0 +1,79 @@
+{
+ "t": "2026-11-10 11:08:07",
+ "locked": "true",
+ "states": [
+  {
+   "state": "inactive (session locked, throttled frames)",
+   "active": false,
+   "visible": true,
+   "win_active": false,
+   "bench": {
+    "label": "inactive (session locked, throttled frames)",
+    "seconds": 4.03,
+    "cpu_pct": 2.7,
+    "draws_per_s": 26.5,
+    "frame_ms_avg": 0.294,
+    "window_ms_avg": 0.04,
+    "scripts_per_s": 4.5,
+    "script_ms_avg": 0.154,
+    "materialize_per_s": 26.5,
+    "materialize_ms_avg": 0.057,
+    "frame_ms_per_s": 7.78,
+    "rss_mb": 239.8,
+    "gpu_mb": 156,
+    "active": false,
+    "visible": true,
+    "bench_seconds": 2
+   },
+   "shots": 28,
+   "elements": {
+    "mover": {
+     "distinct": 28,
+     "first": [
+      352,
+      387,
+      421,
+      454
+     ]
+    },
+    "timer": {
+     "distinct": 4,
+     "first": [
+      "ff0000",
+      "ff0000",
+      "00ff00",
+      "00ff00"
+     ]
+    },
+    "gif": {
+     "distinct": 1,
+     "first": [
+      "ff0000",
+      "ff0000",
+      "ff0000",
+      "ff0000"
+     ]
+    },
+    "loop": {
+     "distinct": 22,
+     "first": [
+      "030303",
+      "383838",
+      "c1c1c1",
+      "fafafa"
+     ]
+    },
+    "frames": {
+     "distinct": 4,
+     "first": [
+      "5743db3c",
+      "5743db3c",
+      "f6bfbd99",
+      "f6bfbd99"
+     ]
+    }
+   },
+   "timer_ticks_during": 38
+  }
+ ]
+}

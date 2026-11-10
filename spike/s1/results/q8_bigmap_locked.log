@@ -1,0 +1,2 @@
+big        first paint 0.188s mem before {'rss': 180.40625, 'gpu': 92} loaded {'rss': 239.8359375, 'gpu': 156} after pan {'rss': 256.93359375, 'gpu': 156} pan: draws/s 25.7 frame 0.218ms cpu 2.2% stalls 191/258 diff max 0
+bigchunks  first paint 0.196s mem before {'rss': 180.53125, 'gpu': 92} loaded {'rss': 242.5625, 'gpu': 184} after pan {'rss': 257.22265625, 'gpu': 184} pan: draws/s 25.7 frame 0.279ms cpu 2.5% stalls 187/254 diff max 0
