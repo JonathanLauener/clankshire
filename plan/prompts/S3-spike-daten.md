@@ -13,7 +13,7 @@ Daten-Schnappschüsse, aus denen später Test-Szenarien werden.
   the spike“.
 - `plan/specs/03-herdr.md` ganz (der Vertrag, den deine Ergebnisse bestätigen oder ändern).
 - `plan/FACTS.md`.
-- Per `grep`: `research/src/herdr-app/defaults/AGENTS.md`, `research/src/herdr-core/` (README, `hc`-Befehle),
+- Per `grep`: `research/herdr-app-0.1.14/AGENTS.md`, `research/src/herdr-core/` (README, `hc`-Befehle),
   `research/evidence/*.txt`.
 
 ## Dir gehören
