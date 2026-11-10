@@ -1,0 +1,16 @@
+{
+  "session_id": "3499f8fa-91d0-4446-b67c-1f475ca0d3ea",
+  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea.jsonl",
+  "cwd": "/home/deep/herdr-castle/spike/s3/work/b",
+  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea/scratchpad",
+  "prompt_id": "12506010-6ba9-412e-8c52-5851a5b54c01",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "Stop",
+  "stop_hook_active": false,
+  "last_assistant_message": "Zeile 3 von liste.txt steht jetzt auf „vier“, und die Zeilen 1–3 lauten „eins“, „drei“, „vier“. Die Datei endet danach noch mit einer leeren Zeile 4, die vorher schon da war.",
+  "background_tasks": [],
+  "session_crons": []
+}

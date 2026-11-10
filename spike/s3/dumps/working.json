@@ -1,0 +1,198 @@
+{
+  "state": "working",
+  "subject": "t2",
+  "captured_ms": 1794302900695,
+  "terminals": [
+    {
+      "address": "t1",
+      "argv": [
+        "/usr/bin/bash"
+      ],
+      "cols": 120,
+      "created_ms": 1794302525366,
+      "cwd": "/home/deep/herdr-castle/spike/s3/work",
+      "die_with_parent": false,
+      "exit_code": null,
+      "finished_ms": null,
+      "identity": "ghostty",
+      "keep": true,
+      "labels": {
+        "castle.act": "read",
+        "castle.last": "Fertig. Alles gut: Grüße 🏰",
+        "castle.nl": "Zeile eins\nZeile zwei: Grüße 🏰",
+        "castle.tool": "Read",
+        "herdr.seen": "0",
+        "herdr.space": "sp843d059392df52f89e5ac69e2c92076c",
+        "herdr.tab": "tb9932c88fe706e7b964afe09c9cbf3f66",
+        "where": "lab / 1"
+      },
+      "name": null,
+      "notify": true,
+      "parent": null,
+      "pid": 375080,
+      "reason": null,
+      "reported": false,
+      "rm": false,
+      "rows": 40,
+      "screen": "exact",
+      "signal": null,
+      "state": "live",
+      "foreground": {
+        "argv": [
+          "/usr/bin/bash"
+        ],
+        "cwd": "/home/deep/herdr-castle/spike/s3/work",
+        "name": "bash",
+        "pid": 375080
+      },
+      "status_ms": null,
+      "template": null,
+      "title": "deep@omarchy-desktop:~/herdr-castle/spike/s3/work",
+      "turn": 0,
+      "status": null,
+      "program": {
+        "key": "shell",
+        "name": "bash",
+        "icon": "icons/shell.svg",
+        "tint": true,
+        "tile": "#16241a",
+        "color": "#4ec95f",
+        "shell": true,
+        "agent": false
+      },
+      "report": null
+    },
+    {
+      "address": "t2",
+      "argv": [
+        "/usr/bin/bash",
+        "-ic",
+        "\"$@\"; exec \"$0\" -i",
+        "/usr/bin/bash",
+        "claude",
+        "--model",
+        "haiku",
+        "--settings",
+        "/home/deep/herdr-castle/spike/s3/settings.json",
+        "-n",
+        "ProbeA",
+        "Führe mit dem Bash-Werkzeug den Befehl date aus und nenne das Ergebnis in einem Satz."
+      ],
+      "cols": 120,
+      "created_ms": 1794302896504,
+      "cwd": "/home/deep/herdr-castle/spike/s3/work/a",
+      "die_with_parent": false,
+      "exit_code": null,
+      "finished_ms": null,
+      "identity": "ghostty",
+      "keep": true,
+      "labels": {
+        "castle.act": "shell",
+        "castle.tool": "Bash",
+        "herdr.seen": "0",
+        "herdr.space": "sp843d059392df52f89e5ac69e2c92076c",
+        "herdr.tab": "tb3e9d622582aaf2f12126022bbd0e7fba",
+        "where": "lab / probe-a"
+      },
+      "name": null,
+      "notify": true,
+      "parent": null,
+      "pid": 559034,
+      "reason": null,
+      "reported": true,
+      "rm": false,
+      "rows": 40,
+      "screen": "exact",
+      "signal": null,
+      "state": "live",
+      "records": {},
+      "status_ms": null,
+      "template": null,
+      "title": "ProbeA",
+      "turn": 0,
+      "foreground": {
+        "argv": [
+          "claude",
+          "--model",
+          "haiku",
+          "--settings",
+          "/home/deep/herdr-castle/spike/s3/settings.json",
+          "-n",
+          "ProbeA",
+          "Führe mit dem Bash-Werkzeug den Befehl date aus und nenne das Ergebnis in einem Satz."
+        ],
+        "cwd": "/home/deep/herdr-castle/spike/s3/work/a",
+        "name": "claude",
+        "pid": 559137
+      },
+      "status": "working",
+      "program": {
+        "key": "claude",
+        "name": "Claude Code",
+        "icon": "icons/claude.svg",
+        "tint": false,
+        "tile": "#1c1d21",
+        "color": "#ffffff",
+        "shell": false,
+        "agent": true
+      },
+      "report": {
+        "app": "claude-code",
+        "msg": "Printing current date and time",
+        "state": "working"
+      }
+    }
+  ],
+  "spaces": [
+    {
+      "id": "sp843d059392df52f89e5ac69e2c92076c",
+      "index": 1,
+      "name": "lab",
+      "named": true,
+      "folder": "/home/deep/herdr-castle/spike/s3/work",
+      "machine": null,
+      "branch": "main",
+      "active": true,
+      "status": "working",
+      "tabs": [
+        {
+          "id": "tb9932c88fe706e7b964afe09c9cbf3f66",
+          "index": 1,
+          "name": "1",
+          "named": false,
+          "active": false,
+          "status": null,
+          "panes": 1,
+          "zoomed": false,
+          "settled": false,
+          "settled_at": null,
+          "changed_at": null,
+          "working_since": null
+        },
+        {
+          "id": "tb3e9d622582aaf2f12126022bbd0e7fba",
+          "index": 2,
+          "name": "probe-a",
+          "named": true,
+          "active": true,
+          "status": "working",
+          "panes": 1,
+          "zoomed": false,
+          "settled": false,
+          "settled_at": null,
+          "changed_at": 1794302897643,
+          "working_since": 1794302897643
+        }
+      ]
+    }
+  ],
+  "focused": {
+    "space": "sp843d059392df52f89e5ac69e2c92076c",
+    "tab": "tb3e9d622582aaf2f12126022bbd0e7fba",
+    "terminal": "t2",
+    "shown": null,
+    "pane": "ped6aed1e728729f6412cbdf456c4b4c5",
+    "agent": "t2",
+    "cwd": "/home/deep/herdr-castle/spike/s3/work/a"
+  }
+}

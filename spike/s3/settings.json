@@ -1,0 +1,91 @@
+{
+  "env": {
+    "CASTLE_STATE": "/home/deep/herdr-castle/spike/s3/state",
+    "CASTLE_RUN": "/home/deep/herdr-castle/spike/s3/state/run",
+    "CASTLE_HOOK_DUMP": "/home/deep/herdr-castle/spike/s3/hook-inputs/raw"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -22,7 +22,8 @@ if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -d "${XDG_RUNTIME_DIR:-/run/us
   export HYPRLAND_INSTANCE_SIGNATURE
 fi
 
-workspace() { cat "$root/.dev/workspace" 2>/dev/null || echo 9; }
+# WS=<n> overrides the test workspace for one instance (parallel packages that measure pixels).
+workspace() { [ -n "${WS:-}" ] && echo "$WS" && return; cat "$root/.dev/workspace" 2>/dev/null || echo 9; }
 
 # PID of this instance's window: the herdr-app process whose environment names our home.
 pid() {
