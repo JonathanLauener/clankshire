@@ -26,3 +26,6 @@ assets/px/
 spike/*/work/
 spike/**/gpui-kit.d.ts
 spike/**/herdr.d.ts
+
+# Generated per machine (absolute hook path): tools/castle hooks install
+hooks/settings.castle.json
