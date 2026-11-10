@@ -23,9 +23,9 @@ aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 | Hilfe | `F1` oder `H` | überall |
 | Zurück, schließen, Pausenmenü | `Esc` | überall |
 | Auswahl | Pfeile oder `W S`, `Enter` | Panels |
-| Terminal schließen | `Strg+Umschalt+W` oder `Strg+Umschalt+X` | Welt, Terminal |
-| Klassische Ansicht ↔ Welt | `Strg+Umschalt+G` | überall |
-| Notfall: Tastatur auf die Karte | `Strg+Umschalt+Leertaste` | Welt, Terminal |
+| Terminal schließen | `Strg+Q` (auch `Strg+Umschalt+W`/`X`) | Welt, Terminal |
+| Klassische Ansicht ↔ Welt | `Strg+G` | überall |
+| Notfall: Tastatur auf die Karte | `Strg+Leertaste` | Welt, Terminal |
 Akkorde laut Spec 03 §11. `Tab` hat keine Aktion: Es ist auf `castle.tab` gebunden, nur damit es der Karte nicht
 die Tastatur nimmt (Spec 02 §10). Einzelne Buchstaben wirken nur, wenn die Karte den Fokus hat, nie in Terminals
 oder Textfeldern.

@@ -102,10 +102,17 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
   Zeit. Richtungswechsel: an der nächsten Kachelgrenze. Zuletzt gedrückte Richtung gewinnt. Auto-Wiederholungen
   (`is_held`) werden ignoriert, auch ihre `modifiers` (GPUI kopiert sie unter Wayland vom ersten Druck; Umschalt
   zählt nur aus frischem Druck, `key_up` und `on_modifiers_changed`). Ein Wechsel der Geschwindigkeit (Umschalt
-  während des Laufens) wirkt an der nächsten Kachelmitte: GPUI behält die Dauer einer laufenden Transition, solange
-  das Ziel gleich bleibt. Erneutes Antippen in Laufrichtung verlängert das Mindestziel um eine Kachel; Antippen in
-  eine andere Richtung wird gemerkt und nach dem Wegstück gegangen. `player.moved` kommt gesammelt (Ende eines
+  während des Laufens, auch beim schnellen Tippen) wirkt an der nächsten Kachelmitte: GPUI behält die Dauer einer
+  laufenden Transition, solange das Ziel gleich bleibt, darum wird das Wegstück dort geschnitten.
+  **Reaktion (G2, Nutzer):** Druck aus dem Stand → Transition im selben Render (gemessen ≤ 3 ms). Umkehr wirkt
+  sofort (zurück zur Kachel, von der die Figur kam). Kein Rückstau: Ein erneuter Druck in Laufrichtung heißt
+  „mindestens eine Kachel über die nächste Kachelmitte hinaus“, nie eine Schlange (bei 10 Drücken/s läuft die Figur
+  nach dem letzten Loslassen noch etwa 1,2 Kacheln). Ein rechtwinkliger Wechsel wirkt an der nächsten Kachelmitte;
+  gemerkt wird nur die neueste Richtung, der neueste Druck gewinnt. `player.moved` kommt gesammelt (Ende eines
   Wegstücks, Umlenken, Logik-Takt, vor jedem Dump), nie über einen Zeitgeber je Kachel.
+  **Sitzen:** Steht der Spieler `sit_after_s` Sekunden (`client.json`, Standard 10, 0 = nie) ohne Eingabe, zeigt
+  seine Figur den Slot `sit` (Frames laut Inhalt; ohne `sit` bleibt sie im ersten `idle`-Bild). Geprüft im
+  Logik-Takt. Jede Bewegungstaste läuft sofort los, `E` steht auf.
   `close()` der Karte speichert die Kachel, an der der Spieler beim Loslassen stünde (über `exec`, weil
   `fs.writeFile` beim Schließen des Fensters nicht mehr fertig wird). Zeigt `plan/FACTS.md`, dass Kachel-für-Kachel besser läuft, wird nur
   `pure/motion.js` anders benutzt, die Schnittstelle bleibt.
