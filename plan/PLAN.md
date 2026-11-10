@@ -114,6 +114,8 @@ Modell: Empfehlung. Opus für alles mit Fokus, Zeitverhalten oder Architektur, S
 | | G7 | Gate: zwei Personen | Nutzer | F2 | | |
 | 8 Abschluss | Z1 | Unabhängige Prüfung | Opus | alles | | Mängelliste, dann Korrekturen |
 
+**Modell (Nutzer, 2026-11-10):** Alle Pakete laufen mit Opus 5.5, auch wo die Tabelle Sonnet nennt.
+
 Phasen 5, 6 und 7 hängen nur von G4 ab und dürfen in anderer Reihenfolge laufen, wenn der Nutzer es wünscht.
 
 ## 7. Gates: was der Nutzer prüft

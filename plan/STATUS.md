@@ -9,7 +9,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | ID | Issue | Zustand | Commit | Anmerkung |
 |---|---|---|---|---|
 | P0 | #1 | abgenommen | 8b417d5 | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
-| S1 | #2 | abgenommen (Rest offen) | | Weg A, N=2, 8-Hz-Takt bestätigt; Bildrate, Ruckeln, aktives/verstecktes Fenster nachmessen, sobald die Sitzung entsperrt ist: `INST=s1 python3 spike/s1/run_all.py cost motion freeze bigmap` |
+| S1 | #2 | abgenommen | f1ad060 | Weg A, N=2, 8 Hz; bei 60 fps: 1,9 % CPU (20 Figuren), Laufen gleichmäßig, Kamera ohne Zittern (Rest in #20) |
 | S2 | #3 | wartet | | braucht entsperrte Sitzung (Fokus, Tasten) |
 | S3 | #4 | abgenommen | b15c4a5 | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
 | G1 | #5 | Teil 1 fertig | | Teil 1 (S1, S3) eingearbeitet, A1/A2 freigegeben; Teil 2 nach S2, vor A3 |
@@ -19,7 +19,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | A4 | #9 | offen | | |
 | G2 | #10 | offen | | |
 | B1 | #11 | offen | | |
-| B2 | #12 | offen | | |
+| B2 | #12 | läuft | | vorgezogen (hängt nur an S3); auf Opus neu gestartet |
 | B3 | #13 | offen | | |
 | B4 | #14 | offen | | |
 | G3 | #15 | offen | | |
@@ -50,6 +50,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | Privates GitHub-Repo anlegen | 2026-11-10 | Ja („leg dafür ein neues Repo an“) |
 | MVP-Umfang | 2026-11-10 | bis G3 |
 | Vorgehen | 2026-11-10 | wie im Plan, mit Unteragenten |
+| Modell | 2026-11-10 | jede Aufgabe mit Opus 5.5 |
 
 ## Wünsche und Mängel aus den Gates
 (leer)

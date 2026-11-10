@@ -1,0 +1,298 @@
+{
+ "t": "2026-11-10 12:23:48",
+ "reduced_motion_portal": "Error: GDBus.Error:org.freedesktop.portal.Error.NotFound: Requested setting not found",
+ "states": [
+  {
+   "state": "active",
+   "active": true,
+   "visible": true,
+   "win_active": true,
+   "bench": {
+    "label": "active",
+    "seconds": 4.03,
+    "cpu_pct": 4.7,
+    "draws_per_s": 60.0,
+    "frame_ms_avg": 0.281,
+    "window_ms_avg": 0.039,
+    "scripts_per_s": 4.5,
+    "script_ms_avg": 0.169,
+    "materialize_per_s": 60.0,
+    "materialize_ms_avg": 0.055,
+    "frame_ms_per_s": 16.87,
+    "rss_mb": 379.3,
+    "gpu_mb": 248,
+    "active": true,
+    "visible": true,
+    "bench_seconds": 2
+   },
+   "shots": 30,
+   "elements": {
+    "mover": {
+     "distinct": 28,
+     "first": [
+      482,
+      512,
+      542,
+      572
+     ]
+    },
+    "timer": {
+     "distinct": 4,
+     "first": [
+      "0000ff",
+      "0000ff",
+      "0000ff",
+      "ffff00"
+     ]
+    },
+    "gif": {
+     "distinct": 4,
+     "first": [
+      "0000ff",
+      "0000ff",
+      "0000ff",
+      "ffff00"
+     ]
+    },
+    "loop": {
+     "distinct": 14,
+     "first": [
+      "737373",
+      "dedede",
+      "fdfdfd",
+      "fefefe"
+     ]
+    },
+    "frames": {
+     "distinct": 4,
+     "first": [
+      "5743db3c",
+      "f6bfbd99",
+      "f6bfbd99",
+      "11f04a64"
+     ]
+    }
+   },
+   "timer_ticks_during": 39
+  },
+  {
+   "state": "inactive",
+   "active": true,
+   "visible": true,
+   "win_active": false,
+   "bench": {
+    "label": "inactive",
+    "seconds": 4.03,
+    "cpu_pct": 2.7,
+    "draws_per_s": 28.5,
+    "frame_ms_avg": 0.298,
+    "window_ms_avg": 0.038,
+    "scripts_per_s": 4.0,
+    "script_ms_avg": 0.169,
+    "materialize_per_s": 27.5,
+    "materialize_ms_avg": 0.058,
+    "frame_ms_per_s": 8.51,
+    "rss_mb": 379.3,
+    "gpu_mb": 248,
+    "active": false,
+    "visible": true,
+    "bench_seconds": 2
+   },
+   "shots": 30,
+   "elements": {
+    "mover": {
+     "distinct": 30,
+     "first": [
+      182,
+      149,
+      112,
+      144
+     ]
+    },
+    "timer": {
+     "distinct": 4,
+     "first": [
+      "ff0000",
+      "ff0000",
+      "00ff00",
+      "00ff00"
+     ]
+    },
+    "gif": {
+     "distinct": 1,
+     "first": [
+      "00ff00",
+      "00ff00",
+      "00ff00",
+      "00ff00"
+     ]
+    },
+    "loop": {
+     "distinct": 20,
+     "first": [
+      "646464",
+      "0d0d0d",
+      "000000",
+      "0a0a0a"
+     ]
+    },
+    "frames": {
+     "distinct": 4,
+     "first": [
+      "bfe4b234",
+      "bfe4b234",
+      "5743db3c",
+      "5743db3c"
+     ]
+    }
+   },
+   "timer_ticks_during": 40
+  },
+  {
+   "state": "hidden",
+   "active": true,
+   "visible": true,
+   "win_active": true,
+   "bench": {
+    "label": "hidden",
+    "seconds": 4.03,
+    "cpu_pct": 3.0,
+    "draws_per_s": 35.0,
+    "frame_ms_avg": 0.225,
+    "window_ms_avg": 0.026,
+    "scripts_per_s": 3.0,
+    "script_ms_avg": 0.162,
+    "materialize_per_s": 30.0,
+    "materialize_ms_avg": 0.042,
+    "frame_ms_per_s": 7.86,
+    "rss_mb": 379.3,
+    "gpu_mb": 248,
+    "active": false,
+    "visible": false,
+    "bench_seconds": 2
+   },
+   "shots": 30,
+   "elements": {
+    "mover": {
+     "distinct": 30,
+     "first": [
+      479,
+      448,
+      414,
+      383
+     ]
+    },
+    "timer": {
+     "distinct": 4,
+     "first": [
+      "ff0000",
+      "ff0000",
+      "ff0000",
+      "00ff00"
+     ]
+    },
+    "gif": {
+     "distinct": 4,
+     "first": [
+      "ff0000",
+      "00ff00",
+      "00ff00",
+      "0000ff"
+     ]
+    },
+    "loop": {
+     "distinct": 21,
+     "first": [
+      "747474",
+      "171717",
+      "000000",
+      "030303"
+     ]
+    },
+    "frames": {
+     "distinct": 4,
+     "first": [
+      "bfe4b234",
+      "bfe4b234",
+      "bfe4b234",
+      "5743db3c"
+     ]
+    }
+   },
+   "timer_ticks_during": 40
+  },
+  {
+   "state": "active again",
+   "active": true,
+   "visible": true,
+   "win_active": true,
+   "bench": {
+    "label": "active again",
+    "seconds": 4.03,
+    "cpu_pct": 4.5,
+    "draws_per_s": 60.0,
+    "frame_ms_avg": 0.273,
+    "window_ms_avg": 0.035,
+    "scripts_per_s": 4.0,
+    "script_ms_avg": 0.159,
+    "materialize_per_s": 60.0,
+    "materialize_ms_avg": 0.053,
+    "frame_ms_per_s": 16.39,
+    "rss_mb": 379.3,
+    "gpu_mb": 248,
+    "active": true,
+    "visible": true,
+    "bench_seconds": 2
+   },
+   "shots": 30,
+   "elements": {
+    "mover": {
+     "distinct": 30,
+     "first": [
+      642,
+      672,
+      702,
+      692
+     ]
+    },
+    "timer": {
+     "distinct": 4,
+     "first": [
+      "ff0000",
+      "ff0000",
+      "ff0000",
+      "00ff00"
+     ]
+    },
+    "gif": {
+     "distinct": 4,
+     "first": [
+      "ff0000",
+      "00ff00",
+      "00ff00",
+      "0000ff"
+     ]
+    },
+    "loop": {
+     "distinct": 20,
+     "first": [
+      "5d5d5d",
+      "101010",
+      "000000",
+      "030303"
+     ]
+    },
+    "frames": {
+     "distinct": 4,
+     "first": [
+      "bfe4b234",
+      "bfe4b234",
+      "bfe4b234",
+      "5743db3c"
+     ]
+    }
+   },
+   "timer_ticks_during": 40
+  }
+ ]
+}
