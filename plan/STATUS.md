@@ -10,7 +10,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 |---|---|---|---|---|
 | P0 | #1 | abgenommen | 8b417d5 | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
 | S1 | #2 | abgenommen | f1ad060 | Weg A, N=2, 8 Hz; bei 60 fps: 1,9 % CPU (20 Figuren), Laufen gleichmäßig, Kamera ohne Zittern (Rest in #20) |
-| S2 | #3 | wartet | | braucht entsperrte Sitzung (Fokus, Tasten) |
+| S2 | #3 | abgenommen | | 16 Nummern belegt, 13 Befunde der Nachprüfung behoben; `drive.sh walk 10` 3× grün |
 | S3 | #4 | abgenommen | b15c4a5 | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
 | G1 | #5 | Teil 1 fertig | | Teil 1 (S1, S3) eingearbeitet, A1/A2 freigegeben; Teil 2 nach S2, vor A3 |
 | A1 | #6 | abgenommen | | 96 Tool-Tests, Build byte-gleich; 7 Figuren (alle Platzhalter), Karten lager + testfeld mit Innenräumen |

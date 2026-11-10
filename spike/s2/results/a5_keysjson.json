@@ -1,0 +1,101 @@
+{
+ "mod_section": {
+  "events": [
+   {
+    "type": "command",
+    "c": "tab",
+    "chord": null,
+    "key": null,
+    "keystroke": null,
+    "why": null
+   },
+   {
+    "type": "up",
+    "c": null,
+    "chord": null,
+    "key": "tab",
+    "keystroke": "tab",
+    "why": null
+   },
+   {
+    "type": "command",
+    "c": "chord:ctrl-e",
+    "chord": null,
+    "key": null,
+    "keystroke": null,
+    "why": null
+   },
+   {
+    "type": "up",
+    "c": null,
+    "chord": null,
+    "key": "e",
+    "keystroke": "ctrl-e",
+    "why": null
+   },
+   {
+    "type": "command",
+    "c": "chord:mod-ctrl-shift-y",
+    "chord": null,
+    "key": null,
+    "keystroke": null,
+    "why": null
+   },
+   {
+    "type": "up",
+    "c": null,
+    "chord": null,
+    "key": "y",
+    "keystroke": "ctrl-shift-y",
+    "why": null
+   },
+   {
+    "type": "command",
+    "c": "debug:dump",
+    "chord": null,
+    "key": null,
+    "keystroke": null,
+    "why": null
+   },
+   {
+    "type": "command",
+    "c": "debug:dump",
+    "chord": null,
+    "key": null,
+    "keystroke": null,
+    "why": null
+   }
+  ],
+  "map_focused_after_tab": true
+ },
+ "emergency_ctrl-shift-space": {
+  "keyboard_was_lost": true,
+  "map_focused_after": true
+ },
+ "emergency_f1": {
+  "keyboard_was_lost": true,
+  "map_focused_after": true
+ },
+ "in_terminal_dialog": {
+  "map_got": {
+   "alt-y: global + terminal \"terminal\"": [],
+   "alt-t: nur global": [
+    "chord:global-alt-t"
+   ],
+   "f1: layout + terminal \"terminal\"": [],
+   "escape": [],
+   "ctrl-shift-y: global, mod, terminal \"terminal\"": []
+  },
+  "program_line_cat_v": "a^[ybc^[OPd^[ef",
+  "overlay_open_after_escape": true
+ },
+ "ctrl_shift_space_in_dialog": {
+  "overlays": [],
+  "map_focused": true,
+  "mode": "walk"
+ },
+ "toggle_ctrl_shift_g": [
+  "main",
+  "s2f-both"
+ ]
+}

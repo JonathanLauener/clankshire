@@ -1,0 +1,152 @@
+{
+ "palette": {
+  "app_focused_open": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "with_opener": [
+   "layout",
+   "frame-palette"
+  ],
+  "after_escape": [
+   "layout"
+  ],
+  "typed_reached_terminal": true,
+  "app_focused_after": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "map_focused": false,
+  "mode": "terminal",
+  "term_refocus": [
+   [
+    "term-refocus",
+    null
+   ]
+  ]
+ },
+ "settings": {
+  "app_focused_open": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "with_opener": [
+   "layout",
+   "frame-settings"
+  ],
+  "after_escape": [
+   "layout"
+  ],
+  "typed_reached_terminal": true,
+  "app_focused_after": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "map_focused": false,
+  "mode": "terminal",
+  "term_refocus": [
+   [
+    "term-refocus",
+    null
+   ],
+   [
+    "term-refocus",
+    null
+   ]
+  ]
+ },
+ "help": {
+  "app_focused_open": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "with_opener": [
+   "layout",
+   "help"
+  ],
+  "after_escape": [
+   "layout"
+  ],
+  "typed_reached_terminal": true,
+  "app_focused_after": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "map_focused": false,
+  "mode": "terminal",
+  "term_refocus": [
+   [
+    "term-refocus",
+    null
+   ],
+   [
+    "term-refocus",
+    null
+   ],
+   [
+    "term-refocus",
+    null
+   ]
+  ]
+ },
+ "bar_click": {
+  "typed_reached_terminal": true,
+  "app_focused_after": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "overlays": [
+   "layout"
+  ]
+ },
+ "pane_focus": {
+  "reply": {
+   "error": "no such pane"
+  },
+  "typed_reached_terminal": true,
+  "app_focused": {
+   "space": "sp77af4fdb939d0944766adaebd65c1650",
+   "tab": "tbac518f1b0caaa07a28985b1508f6c991",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  }
+ }
+}

@@ -1,0 +1,4 @@
+{ "id": "root", "type": "column", "background": "#000000",
+  "children": [
+    { "id": "world", "type": "block", "content": { "mod": "renderlab" } },
+    { "id": "lab", "type": "block", "size": { "px": 22 }, "content": { "mod": "s2lab" } } ] }

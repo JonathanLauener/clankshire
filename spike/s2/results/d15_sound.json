@@ -1,0 +1,258 @@
+{
+ "sound_enabled_in_app_env": true,
+ "single": [
+  {
+   "fmt": "wav",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 174
+  },
+  {
+   "fmt": "wav",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 2,
+   "player_alive_ms": 185
+  },
+  {
+   "fmt": "wav",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 172
+  },
+  {
+   "fmt": "wav",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 178
+  },
+  {
+   "fmt": "wav",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 178
+  },
+  {
+   "fmt": "ogg",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 184
+  },
+  {
+   "fmt": "ogg",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 177
+  },
+  {
+   "fmt": "ogg",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 177
+  },
+  {
+   "fmt": "ogg",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 2,
+   "player_alive_ms": 181
+  },
+  {
+   "fmt": "ogg",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 2,
+   "player_alive_ms": 170
+  },
+  {
+   "fmt": "mp3",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 2,
+   "player_alive_ms": 176
+  },
+  {
+   "fmt": "mp3",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 184
+  },
+  {
+   "fmt": "mp3",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 2,
+   "player_alive_ms": 176
+  },
+  {
+   "fmt": "mp3",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 2,
+   "player_alive_ms": 174
+  },
+  {
+   "fmt": "mp3",
+   "players": [
+    "paplay"
+   ],
+   "call_to_player_ms": 1,
+   "player_alive_ms": 184
+  }
+ ],
+ "three": {
+  "players": [
+   [
+    "paplay",
+    "blip.wav",
+    7,
+    177
+   ],
+   [
+    "paplay",
+    "blip2.wav",
+    51,
+    180
+   ],
+   [
+    "paplay",
+    "blip3.wav",
+    88,
+    172
+   ]
+  ],
+  "max_concurrent_players": 3,
+  "max_sink_inputs": 5
+ },
+ "long": [
+  {
+   "fmt": "mp3",
+   "players": [
+    [
+     "paplay",
+     6,
+     15009
+    ],
+    [
+     "pw-play",
+     15029,
+     15002
+    ],
+    [
+     "ffplay",
+     30046,
+     15003
+    ],
+    [
+     "mpg123",
+     45062,
+     2932
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "start": {
+   "t": 1794314286696,
+   "type": "music-start",
+   "pid": 1714877,
+   "file": "/home/deep/herdr-castle/spike/s2/sounds/long20.ogg",
+   "vol": 20,
+   "started": 1794314286685,
+   "exec_ms": 11
+  },
+  "running_after_start": [
+   1714877
+  ],
+  "pid_matches": true,
+  "parent_after_start": "1105",
+  "volume": {
+   "t": 1794314288164,
+   "type": "music-vol",
+   "want": 35,
+   "set": "{\"request_id\":0,\"error\":\"success\"}",
+   "get": "{\"data\":35.000000,\"request_id\":0,\"error\":\"success\"}",
+   "err": "",
+   "ms": 41
+  },
+  "running_after_32s": true,
+  "running_after_stop": [],
+  "after_layout_switch": {
+   "pid": 1717078,
+   "still_running": false,
+   "close_marker": [
+    "closed-1794314323200.txt"
+   ]
+  },
+  "after_window_close": {
+   "pid": 1717349,
+   "still_running": false,
+   "close_marker": [
+    "closed-1794314324235.txt"
+   ]
+  },
+  "quit_check": {
+   "before_window_close": [
+    1728338
+   ],
+   "stop_s": 0.54,
+   "after_window_close": [],
+   "new_close_markers": [],
+   "before_sigkill": [
+    1728732
+   ],
+   "after_sigkill_of_app": [
+    1728732
+   ],
+   "cleaned": []
+  },
+  "guard": {
+   "stop_command": {
+    "running": [
+     1731909
+    ],
+    "gone_after_s": 0.02
+   },
+   "layout_switch": {
+    "running": [
+     1731994
+    ],
+    "gone_after_s": 0.03
+   },
+   "window_close": {
+    "running": [
+     1732284
+    ],
+    "gone_after_s": 0.03
+   },
+   "app_sigkill": {
+    "running": [
+     1733980
+    ],
+    "gone_after_s": 0.99
+   }
+  }
+ }
+}

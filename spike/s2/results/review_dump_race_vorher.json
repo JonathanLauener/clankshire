@@ -1,0 +1,9 @@
+{
+ "parallel_reader": {
+  "reads": 12397,
+  "empty": 107,
+  "bad": 9
+ },
+ "drive_walk": "drive.sh: 10 von 10 Schritten richtig",
+ "drive_rc": 0
+}

@@ -1,0 +1,28 @@
+{
+ "tab_terminal": "t20",
+ "argv_in_hc": [
+  null
+ ],
+ "tab_exit_once": {
+  "overlays": [
+   "layout"
+  ],
+  "screen_tail": [
+   "",
+   "~ ❯"
+  ],
+  "tab_still_there": true,
+  "mode": "terminal"
+ },
+ "tab_exit_twice": {
+  "overlays": [],
+  "tab_still_there": false,
+  "mode": "walk",
+  "focused": true
+ },
+ "hc_run_no_parent_exit_once": {
+  "overlays": [],
+  "mode": "walk",
+  "focused": true
+ }
+}

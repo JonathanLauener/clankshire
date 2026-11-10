@@ -1,0 +1,53 @@
+{
+ "keys_json_has_tab": false,
+ "rows": [
+  {
+   "when": "nach Neustart 1",
+   "focused_100ms": true,
+   "tab_cmds": 1,
+   "tab_actions": 1,
+   "ups": [
+    "tab"
+   ],
+   "downs": [],
+   "refocus": []
+  },
+  {
+   "when": "nach Neustart 1",
+   "focused_100ms": true,
+   "tab_cmds": 1,
+   "tab_actions": 1,
+   "ups": [
+    "tab"
+   ],
+   "downs": [],
+   "refocus": []
+  },
+  {
+   "when": "nach touch keys.json",
+   "focused_100ms": true,
+   "tab_cmds": 0,
+   "tab_actions": 0,
+   "ups": [
+    "tab"
+   ],
+   "downs": [
+    "tab"
+   ],
+   "refocus": []
+  },
+  {
+   "when": "nach touch keys.json",
+   "focused_100ms": true,
+   "tab_cmds": 0,
+   "tab_actions": 0,
+   "ups": [
+    "tab"
+   ],
+   "downs": [
+    "tab"
+   ],
+   "refocus": []
+  }
+ ]
+}

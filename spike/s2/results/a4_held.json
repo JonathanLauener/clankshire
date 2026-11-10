@@ -1,0 +1,49 @@
+{
+ "rows": [
+  {
+   "case": "Terminal-Dialog aus dem Mod (open-terminal)",
+   "downs_at_map": 10,
+   "repeats_at_map": 9,
+   "key_up_at_map": false,
+   "held_cleared": [
+    {
+     "why": "overlay",
+     "ms_after_steal": 6
+    }
+   ],
+   "steps_more_than_200ms_after_steal": 0,
+   "held_after": [],
+   "moving_after": false
+  },
+  {
+   "case": "Befehlspalette (app.palette)",
+   "downs_at_map": 10,
+   "repeats_at_map": 9,
+   "key_up_at_map": false,
+   "held_cleared": [
+    {
+     "why": "focus-lost",
+     "ms_after_steal": 9
+    }
+   ],
+   "steps_more_than_200ms_after_steal": 0,
+   "held_after": [],
+   "moving_after": false
+  },
+  {
+   "case": "tab.new von außen",
+   "downs_at_map": 50,
+   "repeats_at_map": 49,
+   "key_up_at_map": true,
+   "held_cleared": [
+    {
+     "why": "focus-lost",
+     "ms_after_steal": 12
+    }
+   ],
+   "steps_more_than_200ms_after_steal": 0,
+   "held_after": [],
+   "moving_after": false
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "global": {
+    "ctrl-shift-g": { "command": "layout.switch", "args": { "name": "castle" } }
+  },
+  "layout:castle": {
+    "ctrl-shift-space": "castle.focus",
+    "ctrl-shift-w": "castle.close-terminal",
+    "ctrl-shift-x": "castle.close-terminal",
+    "ctrl-shift-g": { "command": "layout.switch", "args": { "name": "main" } }
+  },
+  "mod:castle": {
+    "tab": "castle.tab",
+    "shift-tab": "castle.tab"
+  }
+}
