@@ -1,0 +1,227 @@
+{
+ "format": 1,
+ "id": "testfeld",
+ "name": "Testfeld",
+ "tile": 32,
+ "size": [
+  20,
+  12
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "####################",
+  "#..#..#..#..#......#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#..................#",
+  "#.............##...#",
+  "#.............##...#",
+  "#...............##.#",
+  "#..#..#..#..#...##.#",
+  "#..................#",
+  "####################"
+ ],
+ "spawns": {
+  "default": [
+   10,
+   4,
+   "down"
+  ],
+  "tor": [
+   2,
+   5,
+   "right"
+  ],
+  "haus_aus": [
+   16,
+   10,
+   "down"
+  ]
+ },
+ "places": [
+  {
+   "id": "forge",
+   "kind": "forge",
+   "name": "Schmiede",
+   "sign": [
+    3,
+    3
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "kind": "table",
+   "name": "Tisch",
+   "sign": [
+    6,
+    3
+   ],
+   "spots": [
+    {
+     "at": [
+      6,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "training",
+   "kind": "training",
+   "name": "Übung",
+   "sign": [
+    9,
+    3
+   ],
+   "spots": [
+    {
+     "at": [
+      9,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "lookout",
+   "kind": "lookout",
+   "name": "Ausguck",
+   "sign": [
+    12,
+    3
+   ],
+   "spots": [
+    {
+     "at": [
+      12,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "supply",
+   "kind": "supply",
+   "name": "Vorrat",
+   "sign": [
+    3,
+    7
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      8
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "command",
+   "kind": "command",
+   "name": "Kommando",
+   "sign": [
+    6,
+    7
+   ],
+   "spots": [
+    {
+     "at": [
+      6,
+      8
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "campfire",
+   "kind": "campfire",
+   "name": "Feuer",
+   "sign": [
+    9,
+    7
+   ],
+   "spots": [
+    {
+     "at": [
+      9,
+      8
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "bed",
+   "kind": "bed",
+   "name": "Bett",
+   "sign": [
+    12,
+    7
+   ],
+   "spots": [
+    {
+     "at": [
+      12,
+      8
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    1,
+    5
+   ],
+   "kind": "gate"
+  },
+  {
+   "at": [
+    16,
+    10
+   ],
+   "kind": "door",
+   "to": "testfeld/haus",
+   "spawn": "tuer"
+  }
+ ],
+ "points": {
+  "stroll": [
+   [
+    5,
+    5
+   ],
+   [
+    14,
+    5
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "lights": [],
+ "props": []
+}
