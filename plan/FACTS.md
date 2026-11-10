@@ -14,13 +14,13 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | Figuren-Technik | Weg A: ein Sheet je Figur im Clip-Fenster (`overflow_hidden`, Sheet mit negativem `left/top`). 0 abweichende Pixel | S1 Q1 |
 | N und Skalierung | `dp(n) = n / (zoom × scale)`, `a(n) = dp(n × N)`. Zoom aus `settings().zoom` in jedem Render. Scale über PID → `hyprctl clients -j` → Monitor → `scale`, Ersatz Foto-Breite / `viewport_size().width`, Ersatz `client.json`. Hier N = 2 | S1 Q2, Q3 |
 | Kachelgröße | Karten-Kacheln höchstens 1024 Gerätepixel | S1 Q8 |
-| Animations-Takt | ein Zeitgeber 125 ms (8 Hz), `cx.notify()` nur bei geändertem Bild; etwa 1,25 ms je Frame bei 20 Figuren | S1 Q4 |
+| Animations-Takt | ein Zeitgeber 125 ms (8 Hz), `cx.notify()` nur bei geändertem Bild; bei 60 fps 1,9 % CPU und 1,27 ms je Frame (20 Figuren). Höchstens etwa 50 sichtbare Figuren; Takt bei inaktivem Fenster anhalten | S1 Q4, Q5 |
 | Lauf-Technik | eine lange lineare Transition zur letzten freien Kachel, beim Loslassen auf die nächste Kachelmitte umgelenkt | S1 Q6 |
 | Kamera | Welt-Ebene mit derselben Dauer und Kurve wie der Spieler (linear): kein Zittern | S1 Q6 |
 | Tiefe | nach y sortieren, jedes Element mit fester `.id()` (ohne springen Figuren) | S1 Q7 |
 | Schild-Ebene | eigene Ebene mit gleicher Transition wie die Figur, Versatz konstant | S1 S4 |
 | Schrift | immer Subpixel-Glättung mit Farbsäumen, nicht abschaltbar. MVP: hinnehmen, Größen in Vielfachen der Entwurfsgröße | S1 Q11 |
-| Inaktives Fenster | Transitionen, Zeitgeber, `.loop`, `.frames` laufen weiter, GIFs stehen. Keine GIFs für Figuren | S1 Q9 |
+| Inaktives Fenster | Transitionen, Zeitgeber, `.loop`, `.frames` laufen weiter (nur etwa 28 Bilder/s), GIFs stehen. Keine GIFs für Figuren (20 GIFs = 6,9 % CPU dauerhaft) | S1 Q9 |
 | Unsichtbares Fenster | `render()` läuft nicht (anderer Arbeitsbereich, Sperre, Bildschirm aus). Hinweise und Töne aus dem Logik-Takt | S1, S3 |
 | Installation | kopieren, nie verlinken (verlinkte Mods zeigen keine Bilder und laden nicht neu) | S1 Q14 |
 | Laufzeit-Bilder | nach `data/castle/`, Name mit Inhalts-Hash (gleicher Name lädt nicht neu) | S1 Q10 |
