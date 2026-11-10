@@ -155,7 +155,7 @@ Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Vorgesehen:
 |---|---|
 | `layout:castle` | Notfall „Fokus auf die Karte“ → `castle.focus` |
 | `global` | Terminal über der Karte schließen → `castle.close-terminal`; Wechsel klassische Ansicht ↔ Welt |
-Die konkreten Akkorde wählt S2 nach Prüfung von `research/src/herdr-app/defaults/keys.json` und trägt sie in
+Die konkreten Akkorde wählt S2 nach Prüfung von `research/herdr-app-0.1.14/keys.json` und trägt sie in
 `plan/facts/S2.md` ein. `tools/castle keys install` schreibt sie (Paket C4).
 
 ## §12 Fake-Quelle (`src/host/fake.js`)

@@ -14,8 +14,8 @@ lieferst das erprobte Muster als Code, den Paket A4 übernimmt.
 - `research/tech-rendering.md` Abschnitt 8 (Ton) und Zeile „Overlay on top“ der Schlusstabelle.
 - `plan/specs/02-engine.md` §9, §10, §11 und `plan/specs/03-herdr.md` §8, §10, §11.
 - `plan/facts/S1.md` (Abschnitt „Empfehlung“), `plan/FACTS.md`.
-- Per `grep`: `research/src/herdr-app/defaults/AGENTS.md`, `…/herdr.d.ts`, `…/keys.json`, die mitgelieferten
-  Mods `prompt`, `toast`, `peek`, `confirm` unter `research/src/herdr-app/defaults/mods/`.
+- Per `grep`: `research/herdr-app-0.1.14/AGENTS.md`, `…/herdr.d.ts`, `…/keys.json`, die mitgelieferten
+  Mods `prompt`, `toast`, `peek`, `confirm` unter `research/herdr-app-0.1.14/mods/`.
 
 ## Dir gehören
 `spike/s2/` und `plan/facts/S2.md`.
