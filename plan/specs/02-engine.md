@@ -28,9 +28,11 @@ Niemand außer `host/units.js` rechnet Längen um. Texte stehen nur in `strings.
 - Bilder sind nur scharf bei 1 Bildpixel = 1 Gerätepixel. Deshalb liefert der Build Stufen N (Spec 01 §7).
 - `units.js`: `dp(n)` = n Gerätepixel als Skript-Länge = `n / (zoom × displayScale)`. `a(n)` = n Zeichenpixel =
   `dp(n × N)`. Werte für `.loop()` überspringen den Zoom (siehe Recherche): eigene Funktion `aLoop(n)`.
-- `displayScale` ist für Mods nicht lesbar. Ermittlung nach `plan/FACTS.md` (erwartet: `hyprctl monitors -j`,
-  Ersatz: Verhältnis aus Bildschirmfoto und Fensterbreite, Ersatz: Wert in `client.json`). Neu ermitteln bei
-  Größenänderung des Fensters und Zoom-Änderung.
+- `displayScale` ist für Mods nicht lesbar. Ermittlung (S1): `exec("sh", ["-c", "echo $PPID"])` → `hyprctl clients -j`
+  (Eintrag mit dieser PID) → `monitor` → `hyprctl monitors -j` → `scale`. Ersatz: `herdr-app shot` nach
+  `data/castle/`, PNG-Breite durch `window.viewport_size().width`. Ersatz: Wert in `client.json`. Neu ermitteln
+  bei `on_size_change`. `zoom` aus `settings().zoom` in **jedem** Render lesen: `on_size_change` liefert logische
+  Pixel ohne Zoom und meldet sich bei einer Zoom-Änderung nicht.
 - N automatisch: größte ganze Zahl, bei der noch mindestens 24 Kacheln in die Fensterbreite passen und für die
   der Build Dateien hat. Überschreibbar in `client.json` (`"n": 2`).
 - Jede Größe und Position in der Welt geht durch `a()`. Oberfläche und Schrift ebenfalls: Schriftgröße
@@ -82,6 +84,8 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
   `cx.notify()` nur, wenn sich bei einer sichtbaren Figur das Bild ändert. Er läuft nicht, wenn nichts animiert,
   das Fenster inaktiv ist, der Modus `terminal` ist oder „Animationen aus“ gesetzt ist.
 - **Logik-Takt:** 500 ms. Regie, Systeme (`tick`), Hinweise. Läuft immer, außer der Mod ist versteckt.
+  Hinweise und Töne entstehen nur hier: `render()` läuft nicht, solange das Fenster nicht gezeichnet wird (S3).
+  Bei inaktivem, aber sichtbarem Fenster laufen Transitionen, Zeitgeber, `.loop` und `.frames` weiter (S1).
 - **Einzel-Zeitgeber** (`cx.timer.after`) für das Ende eines Wegstücks und für Übergänge.
 - `render()` muss unter 50 ms bleiben (harte Grenze der App), Ziel unter 4 ms. Keine Berechnung von Wegen im Render.
 - Jeder Aufruf eines Systems ist in `try/catch` gekapselt. Fehler landen in `world.errors` und im Dump, das
@@ -221,7 +225,8 @@ posAt(leg, now)                                  // -> { x, y, done }  (leg.t0 g
 stopAtNextTile(leg, now, tile)                   // -> { to:[px,py], dur }
 tileCenter(tile, [x, y])                         // -> [px, py] des Ankerpunkts
 // model.js
-normalizeAgents({ terminals, spaces, client })   // -> Agent[]  (Spec 03 §2)
+normalizeAgents({ terminals, spaces, client, now, prev })  // -> Agent[] (Spec 03 §2); statusMs: aus prev
+                                                 //    übernommen, solange status gleich bleibt, sonst now
 // assign.js
 assignCharacters(agents, residents, fallback)    // -> { byAgent: {id: charId}, write: [{ address, char }] }
 // director.js

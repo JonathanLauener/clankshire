@@ -176,10 +176,9 @@ Der Projektschlüssel ist in Spec 05 §2 festgelegt (`<realm>:<space-id ohne Rec
 - **Vergrößerung:** jede Bilddatei für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
 - **Figur:** ein kanonisches Sheet: gleichmäßiges Raster, eine Zeile je vorhandener Kombination aus Slot und
-  Richtung (gespiegelte eingeschlossen), Spalten = Frames. Dazu Porträt. Fordert `plan/FACTS.md` den Weg
-  „ein Bild pro Frame“, erzeugt der Build zusätzlich Einzelbilder (`--frames`).
-- **Karte:** `ground`, `front` und die Nachtfassungen in Kacheln von höchstens 1024 Pixeln Kantenlänge (Wert aus
-  `plan/FACTS.md`). Nachtfassung ohne eigene Bilder: Tagbild mit `night_tint` multipliziert, an Lichtquellen
+  Richtung (gespiegelte eingeschlossen), Spalten = Frames. Dazu Porträt. Gezeichnet wird über ein Clip-Fenster
+  (Weg A, S1 bestätigt); Einzelbilder je Frame braucht es nicht.
+- **Karte:** `ground`, `front` und die Nachtfassungen in Kacheln von höchstens 1024 Gerätepixeln Kantenlänge (S1). Nachtfassung ohne eigene Bilder: Tagbild mit `night_tint` multipliziert, an Lichtquellen
   aufgehellt. Dazu Lichtschein-Bilder je Radius, eine Minikarte (ein Bild, Faktor so, dass die längere Seite
   höchstens 480 Zeichenpixel hat), Props vergrößert.
 - **`manifest.json`:**

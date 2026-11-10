@@ -1,39 +1,65 @@
 # Fakten (am laufenden Programm geprüft)
 
-Höchste Quelle laut `CLAUDE.md`. Einzelheiten je Prüfpaket in `plan/facts/<ID>.md`. G1 ergänzt die Zusammenfassung.
+Höchste Quelle laut `CLAUDE.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 Teil 1 (S1, S3), 2026-11-10.
+S2 (Tasten, Fokus, Überlagerungen, Befehle von außen) steht noch aus; G1 Teil 2 ergänzt die offenen Zeilen.
 
-## Kopf (P0, 2026-11-10)
-| Was | Wert |
-|---|---|
-| herdr-app | 0.1.14 (offizieller Installer, `~/.local/bin/herdr-app` → `~/.local/share/herdr-app/`) |
-| herdr-core | `hc 0.1.19` (`~/.local/bin/herdr-core`, `hc` als Link) |
-| Hyprland | 0.56.2, Konfiguration in **Lua** |
-| Monitore | zwei, je 1920x1080, Skalierung 1,25 |
-| Test-Arbeitsbereich | 9 (in `.dev/workspace`) |
-| Bisheriges `herdr` (TUI 0.9.1) | unberührt, `/usr/bin/herdr` |
+## Versionen und Umgebung (P0)
+herdr-app 0.1.14, `hc` 0.1.19, Claude Code 2.1.316, Hyprland 0.56.2 (Lua), zwei Monitore 1920x1080 mit
+Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgelieferte Doku von 0.1.14 in
+`research/herdr-app-0.1.14/` geht vor `research/src/` (neuerer Quellstand, dort z. B. Wurzel-Option `"toast"`).
 
-## P0: was der Rauchtest gezeigt hat
-1. **Mitgelieferte Doku gilt vor der Recherche-Kopie.** `research/src/herdr-app/defaults/` stammt aus einem
-   neueren Quellstand als 0.1.14. Die Fassung, die 0.1.14 in jede Home legt, liegt in `research/herdr-app-0.1.14/`
-   (`AGENTS.md`, `herdr.d.ts`, `gpui-kit.d.ts`) und hat Vorrang. Unterschiede: In 0.1.14 fehlt die Wurzel-Option
-   `"toast": "<mod>"` für einen eigenen Toast-Mod (`notify()` zeichnet immer der Mod `toast`). Betrifft Spec 03 §10
-   und die Toast-Senke in B4: S2 prüft, ob ein eigener Mod namens `toast` in der Home den mitgelieferten ersetzt.
-   Außerdem fehlen die Zuordnung von `parent`-Adressen zu Rechnernamen und die Login-Hinweise für Rechner.
-2. **Hyprland spricht Lua.** `hyprctl dispatch exec "[workspace 9 silent] …"` schlägt fehl. Richtig:
-   `hyprctl dispatch 'hl.dsp.exec_cmd("befehl", { workspace = "9 silent" })'`, Fokus:
-   `hyprctl dispatch 'hl.dsp.focus({ workspace = "9" })'`. Betrifft Ausweichweg R5 (`hyprctl sendshortcut`).
-3. **Shells von Agenten haben weder `HYPRLAND_INSTANCE_SIGNATURE` noch `WAYLAND_DISPLAY`.** `tools/dev.sh` setzt
-   die Signatur selbst und startet die App über Hyprland, damit sie dessen Umgebung erbt. Wer `hyprctl` oder
-   `wtype` direkt aufruft, muss das ebenso tun.
-4. **Zwei Instanzen gleichzeitig gehen.** Jede hat ihren Socket `.dev/<INST>/home/herdr-app.sock`. `do` und
-   `shot` treffen nur die eigene (geprüft: `app.zoom_in` an `p0` änderte nur deren Zoom). App-Pakete dürfen also
-   parallel laufen.
-5. **`shot` liefert Gerätepixel in Fenstergröße.** Allein auf Arbeitsbereich 9: 1895x1023. Laufen zwei Fenster
-   dort, kachelt Hyprland sie und die Größe halbiert sich (940x1023). Pixel-Messungen nur mit einem Fenster auf
-   dem Arbeitsbereich oder mit festen Fenstergrößen.
-6. **Der Core lebt nach dem Fenster weiter.** `tools/dev.sh stop` schließt nur das Fenster, `stop-core` beendet
-   auch den Core der Instanz. Sein Zustand liegt in `~/.local/state/herdr-core/castle-<INST>/` (folgt aus
-   `HC_SESSION`, außerhalb des Projekts, nicht auf der Verbotsliste).
-7. **Erster Start einer frischen Home** zeigt die Überlagerung `frame-welcome`, Layout `main`.
-8. **Nutzungsdaten** sind in den Test-Instanzen aus (`HERDR_TELEMETRY=0` in `tools/dev.sh`).
-9. `~/.config/herdr-app` existiert nicht und wurde nicht angelegt.
+## Festlegungen
+| Thema | Festlegung | Quelle |
+|---|---|---|
+| Figuren-Technik | Weg A: ein Sheet je Figur im Clip-Fenster (`overflow_hidden`, Sheet mit negativem `left/top`). 0 abweichende Pixel | S1 Q1 |
+| N und Skalierung | `dp(n) = n / (zoom × scale)`, `a(n) = dp(n × N)`. Zoom aus `settings().zoom` in jedem Render. Scale über PID → `hyprctl clients -j` → Monitor → `scale`, Ersatz Foto-Breite / `viewport_size().width`, Ersatz `client.json`. Hier N = 2 | S1 Q2, Q3 |
+| Kachelgröße | Karten-Kacheln höchstens 1024 Gerätepixel | S1 Q8 |
+| Animations-Takt | ein Zeitgeber 125 ms (8 Hz), `cx.notify()` nur bei geändertem Bild; etwa 1,25 ms je Frame bei 20 Figuren | S1 Q4 |
+| Lauf-Technik | eine lange lineare Transition zur letzten freien Kachel, beim Loslassen auf die nächste Kachelmitte umgelenkt | S1 Q6 |
+| Kamera | Welt-Ebene mit derselben Dauer und Kurve wie der Spieler (linear): kein Zittern | S1 Q6 |
+| Tiefe | nach y sortieren, jedes Element mit fester `.id()` (ohne springen Figuren) | S1 Q7 |
+| Schild-Ebene | eigene Ebene mit gleicher Transition wie die Figur, Versatz konstant | S1 S4 |
+| Schrift | immer Subpixel-Glättung mit Farbsäumen, nicht abschaltbar. MVP: hinnehmen, Größen in Vielfachen der Entwurfsgröße | S1 Q11 |
+| Inaktives Fenster | Transitionen, Zeitgeber, `.loop`, `.frames` laufen weiter, GIFs stehen. Keine GIFs für Figuren | S1 Q9 |
+| Unsichtbares Fenster | `render()` läuft nicht (anderer Arbeitsbereich, Sperre, Bildschirm aus). Hinweise und Töne aus dem Logik-Takt | S1, S3 |
+| Installation | kopieren, nie verlinken (verlinkte Mods zeigen keine Bilder und laden nicht neu) | S1 Q14 |
+| Laufzeit-Bilder | nach `data/castle/`, Name mit Inhalts-Hash (gleicher Name lädt nicht neu) | S1 Q10 |
+| Mod-Andocken | Ein Mod-Ordner, der vor dem ersten Start in der Home liegt, wird nicht angedockt; `<mod>.<befehl>` erreicht nur Mods im gezeigten Layout | S3 |
+| Label-Grenzen | jedes UTF-8; Mod sieht Änderungen im 500-ms-Takt (Median 330 ms) | S3 2a, 2c |
+| `castle.last` | Klartext, Leerraum zusammengezogen, höchstens 300 Codepunkte, nur bei `Stop`, entfernt bei `SessionEnd` | S3 |
+| Zustand | `blocked`/`error`/`working` roh, sonst `done` wenn `turn > herdr.seen`, sonst `idle`; `status_ms` immer `null` | S3 |
+| Tasten für Ja und Nein | Bash und Dateiänderung: `enter` / `esc` über `hc keys`. Plan-Freigabe, Frage, Vertrauens-Dialog: keine Schnellantwort | S3 4a–4d |
+| Senden | `hc send` verweigert bei `blocked`; `--force` bei `permission` bestätigt den Befehl: nie benutzen | S3 4e |
+| „gesehen“ | `hc label <t> herdr.seen=<turn>` | S3 5 |
+| Beenden | `hc kill <t>` oder `run("terminal.kill", { terminal })` | S3 8 |
+| Starten | aus dem Mod `exec("herdr-app", ["do","tab.new",…])` + `hc label`; sonst `hc run --bg --json … --label herdr.seen=0` + `tab.rename` | S3 6, 7 |
+| Hook | `PreToolUse`, `Stop`, `UserPromptSubmit`, `SessionEnd`; 6–34 ms, keine Ausgabe | S3 3 |
+| Fokus-Muster | **offen (S2)** | |
+| Akkorde | **offen (S2)** | |
+| Befehle von außen | **offen (S2)**; `herdr-app do <mod>.<befehl>` erreicht Mods im gezeigten Layout (S3) | |
+| Terminal über der Karte | **offen (S2)** | |
+| Toast-Senke | **offen (S2)**; 0.1.14 kennt keine Wurzel-Option `"toast"` | P0 |
+| Ton und Musik | **offen (S2)** | |
+
+## Umgebung für Agenten
+- `hyprctl` braucht Lua: `hyprctl dispatch 'hl.dsp.exec_cmd("…", { workspace = "9 silent" })'`. Agenten-Shells haben
+  weder `HYPRLAND_INSTANCE_SIGNATURE` noch `WAYLAND_DISPLAY`; `tools/dev.sh` setzt die Signatur.
+- Jeder `hc`-Aufruf ohne `HC_SESSION` startet den Standard-Core. Immer `tools/dev.sh hc`.
+- Gesperrte Sitzung: gedrosseltes Zeichnen (etwa 26 Bilder/s), Fokus lässt sich nicht setzen. Bildschirm aus: kein
+  Zeichnen. Messungen von Bildrate und Fokus nur bei entsperrter Sitzung.
+- `shot` liefert Gerätepixel in Fenstergröße; zwei Fenster auf einem Arbeitsbereich kacheln sich.
+- Frische Home: `tools/dev.sh start` schreibt `"frame.welcomed":"finished"` nach `shared.json`, sonst bleibt die
+  Begrüßung offen (`overlay.close` schließt sie nicht).
+- Echte Claude-Sitzungen schreiben selbst nach `~/.claude/projects/`, `~/.claude/plans/`, `~/.claude.json`.
+
+## Geänderte Verträge
+| Spec | Änderung | Grund |
+|---|---|---|
+| 01 §7 | keine Einzelbilder je Frame (`--frames` entfällt); Kacheln 1024 Gerätepixel | S1 |
+| 02 §2 | Skalierung über PID und hyprctl; Zoom in jedem Render | S1 |
+| 02 §5 | Hinweise und Töne nur im Logik-Takt | S3 |
+| 02 §14 | `normalizeAgents({ …, now, prev })` für `statusMs` | S3 |
+| 03 §1–§3 | `status_ms` null, Agent-Bedingung, Zustandsregel, `task`, `activity`/`last` nur in passenden Zuständen, `castle.last` Klartext | S3 |
+| 03 §5 | `SessionEnd`, Unter-Agenten, `background_tasks`, Zwischenspeicher je Sitzung, `CASTLE_STATE_DIR` | S3 |
+| 03 §6, §7, §9 | `send --force` nie bei `permission`; Schnellantworten nur Bash/Datei; `hc run` mit `herdr.seen=0` + `tab.rename` | S3 |
+| 04 §3 | Schrift mit Farbsäumen im MVP hingenommen | S1 |

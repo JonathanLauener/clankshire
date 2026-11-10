@@ -44,6 +44,9 @@ hat, nie in Terminals oder Textfeldern.
 - Der eigene Spieler hat kein Schild, Mitspieler haben eines mit ihrem Namen.
 - Blase über dem Schild: `!` (Bestätigung, Anmeldung), `?` (Frage), `✓` (fertig, ungesehen), `×` (Fehler),
   `z` (schläft). Die Blase wippt (`.loop`), die Figur hüpft bei `needs_you` (Wrapper mit `.loop("top")`).
+- Schrift (S1): Die App zeichnet Text immer mit Subpixel-Glättung, senkrechte Kanten bekommen Farbsäume. Im MVP
+  wird das hingenommen; Schriftgrößen nur in ganzen Vielfachen der Entwurfsgröße der Schrift (dann sind die Säume
+  am kleinsten). Pixelgenaue Schilder als gebackene Bilder (`data/castle/`, Name mit Inhalts-Hash) kommen später.
 - Gefilterte Figuren: Deckkraft 0,35, kein Schild.
 - Figuren auf anderen Karten des Projekts (Innenräume) sind hier nicht sichtbar; die Übersichtskarte zeigt sie.
 

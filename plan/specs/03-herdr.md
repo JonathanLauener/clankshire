@@ -6,7 +6,7 @@ und `plan/facts/S2.md`. Bei Widerspruch gelten die geprüften Werte.
 ## §1 Datenquellen
 | Quelle | Wofür |
 |---|---|
-| `terminals()` | einzige Quelle für Agenten: Zustand, Bericht (`report`: `state`, `kind`, `progress`, `title`, `msg`), `labels`, `parent`, `turn`, `status_ms`, `cwd`. Höchstens 500 ms alt |
+| `terminals()` | einzige Quelle für Agenten: roher Zustand `status`, Bericht (`report`: `state`, `kind`, `progress`, `title`, `msg`), `labels`, `parent`, `turn`, `cwd`, `foreground`. Höchstens 500 ms alt. `status_ms` ist immer `null` (S3) |
 | `spaces()` | Projekte, mit `machine` (null = dieser Rechner) und Tabs |
 | `focused()` | Auslöser für das Zurückholen des Fokus |
 | `settings()` | `zoom`, `sounds.enabled` |
@@ -14,6 +14,11 @@ und `plan/facts/S2.md`. Bei Widerspruch gelten die geprüften Werte.
 `agents()` und `panes()` werden nicht benutzt (keine Labels, kein Bericht). Nur `src/host/herdr.js` ruft diese
 Funktionen auf. Es liefert dem Rest einen einzigen Schnappschuss `{ terminals, spaces, focused, settings, window }`
 aus der echten Quelle oder aus der Fake-Quelle (§12).
+
+Geprüft (S3): Der Mod sieht Label-Änderungen nur im 500-ms-Takt, Zwischenwerte gehen verloren (vom `hc label` bis
+`terminals()` Median 330 ms, höchstens 565 ms). `render()` läuft nicht, solange das Fenster nicht gezeichnet wird
+(verdeckt, anderer Arbeitsbereich, Sperre). Hinweise und Töne entstehen deshalb im Logik-Takt (Spec 02 §5), nie
+im Render.
 
 ## §2 Agent-Datensatz (Ergebnis von `pure/model.js`)
 ```
@@ -30,12 +35,25 @@ Agent = {
   status,        // "idle" | "working" | "blocked" | "done" | "error"
   kind,          // "permission" | "question" | "auth" | null (nur bei blocked)
   msg, progress, // aus report
-  last,          // Label castle.last (entschlüsselt) oder null
+  last,          // Label castle.last (Klartext) oder null
+  starting,      // true: castle.char gesetzt, aber noch kein Zustand (Start, Vertrauens-Dialog)
   turn, statusMs, parent, cwd, program
 }
 ```
-Ein Terminal wird zum Agenten, wenn es läuft, einem Space zugeordnet ist (`labels["herdr.space"]`) und entweder
-je einen Zustand gemeldet hat (`reported`) oder das Label `castle.char` trägt. Normale Shells erscheinen nicht.
+Regeln (geprüft in S3):
+- **Agent** ist ein Terminal, das läuft, `labels["herdr.space"]` trägt und entweder `status != null` hat oder das
+  Label `castle.char`. `reported` taugt nicht (bleibt nach Claudes Ende wahr). Normale Shells erscheinen nicht.
+  `castle.char` mit `status == null` und `foreground.name == "claude"` heißt `starting = true`: Die Figur bietet
+  nur „Terminal öffnen“ an.
+- **`status`** aus dem rohen `terminals()[i].status`: `blocked` → `blocked`; `error` → `error`; `working` →
+  `working`; sonst `done`, wenn `turn > Number(labels["herdr.seen"])`, sonst `idle`. Fehlt `herdr.seen`, gilt
+  `done` bei `turn > 0`.
+- **`statusMs`**: Zeitpunkt, zu dem der Mod diesen Zustand zuerst gesehen hat (das Modell bekommt ihn als
+  Argument), Ersatz `spaces()[].tabs[].changed_at`.
+- **`task`**: `castle.task`, sonst der Tabname nur wenn der Tab `named` ist (Tabs aus `hc run` heißen nach ihrer
+  Nummer), sonst `report.title`.
+- **`activity`** nur bei `status = working`, sonst `null` (bei `error` steht noch der alte Wert, weil kein `Stop`
+  kommt). **`last`** nur bei `done` und `idle`, sonst `null` (während des nächsten Zugs ist es veraltet).
 
 ## §3 Labels (Namensraum `castle.`)
 Labels liegen am Terminal, sind für alle verbundenen Clients sichtbar und verschwinden mit dem Terminal.
@@ -46,8 +64,10 @@ Labels liegen am Terminal, sind für alle verbundenen Clients sichtbar und versc
 | `castle.role` | `castle leader` | `orchestrator` |
 | `castle.act` | Hook | Tätigkeit |
 | `castle.tool` | Hook | Name des letzten Werkzeugs |
-| `castle.last` | Hook bei `Stop` | Anfang der letzten Antwort, Kodierung und Höchstlänge laut `plan/facts/S3.md` (erwartet: base64, 300 Zeichen Klartext) |
-Schreiben aus dem Mod: `hc(["label", address, "castle.char=mira"])`.
+| `castle.last` | Hook bei `Stop` | Anfang der letzten Antwort als Klartext UTF-8 (kein base64), Leerraum zu einem Leerzeichen zusammengezogen, höchstens 300 Codepunkte. Bei `SessionEnd` entfernt |
+| `castle.ask` | `PermissionRequest`-Hook (optional, nicht im MVP) | Werkzeug, solange der Hook auf eine Antwort wartet |
+Schreiben aus dem Mod: `hc(["label", address, "castle.char=mira"])`. Label-Werte nehmen jedes UTF-8 an
+(Umlaute, Zeilenumbruch, `=`, Emoji; S3).
 
 ## §4 Zuteilung von Figuren
 1. Trägt der Agent `castle.char` und gibt es die Figur: Sie gilt. Tragen zwei Agenten desselben Projekts dieselbe
@@ -63,7 +83,8 @@ Ein Bewohner ohne Agent bleibt als Figur im Zustand `home` auf der Karte.
 
 ## §5 Tätigkeit: der Hook
 Claude Code meldet Zustände selbst (OSC 7501). Welches Werkzeug gerade läuft, meldet nichts. Das liefert
-`hooks/castle-hook.sh` als Claude-Code-Hook für `PreToolUse`, `Stop` und `UserPromptSubmit`:
+`hooks/castle-hook.sh` als Claude-Code-Hook für `PreToolUse`, `Stop`, `UserPromptSubmit` und `SessionEnd`
+(echte Eingaben: `spike/s3/hook-inputs/`):
 - Sofort beenden, wenn `HC_TERMINAL_ID` fehlt (Sitzung läuft nicht in Herdr).
 - Eingabe ist JSON auf der Standardeingabe (`tool_name`, `tool_input`; bei `Stop` `last_assistant_message`).
 - Klassen:
@@ -76,11 +97,18 @@ Claude Code meldet Zustände selbst (OSC 7501). Welches Werkzeug gerade läuft, 
   | `delegate` | `Agent`, `Task`, `SendMessage`, `Workflow` |
   | `test` | `Bash`, wenn der Befehl auf `\b(pytest|unittest|node --test|npm (run )?test|pnpm test|yarn test|vitest|jest|cargo test|go test|make (test|check)|ctest|phpunit|rspec|tox)\b` passt |
   | `shell` | jedes andere `Bash`, alle `mcp__…`, alles Unbekannte |
-  | `rest` | Ereignis `Stop` |
-- Nur schreiben, wenn sich die Klasse geändert hat: letzte Klasse in `${XDG_RUNTIME_DIR:-/tmp}/castle/<terminal>.act`.
+  | `rest` | Ereignis `Stop` (mit nicht leerem `background_tasks`: `delegate`) |
+
+  `PreToolUse` mit `agent_id` (Werkzeug eines Unter-Agenten) zählt als `delegate`. `ToolSearch` ändert nichts.
+  `SessionEnd` entfernt `castle.act`, `castle.tool` und `castle.last`.
+- Felder mit einem einzigen `jq`-Aufruf lesen, Trennzeichen `\037` (ein Tabulator fasst leere Felder zusammen).
+- Nur schreiben, wenn sich die Klasse geändert hat: letzte Klasse in
+  `${XDG_RUNTIME_DIR:-/tmp}/castle/<HC_SESSION>/<terminal>.<session_id>.act` (Terminal-Kennungen wiederholen sich
+  nach einem Core-Neustart).
 - Schreiben im Hintergrund, damit Claude nicht wartet: `hc label "$HC_TERMINAL_ID" castle.act=… castle.tool=… &`.
 - Bei `Stop` zusätzlich `castle.last`.
-- Jedes Ereignis als Zeile an `~/.local/state/castle/events.jsonl`:
+- Jedes Ereignis als Zeile an `${CASTLE_STATE_DIR:-~/.local/state/castle}/events.jsonl` (Tests lenken
+  `CASTLE_STATE_DIR` und `XDG_RUNTIME_DIR` ins Projekt um):
   `{"ts":<unix ms>,"terminal":"t7","event":"tool"|"stop"|"prompt","act":"code","tool":"Edit"}` (Grundlage der Statistik).
 - Laufzeit des Hooks unter 30 ms, keine Ausgabe, Rückgabe immer 0. Er darf Claude nie stören.
 Einbau: `tools/castle hooks install` trägt den Hook in eine Einstellungsdatei ein (Sicherung, mehrfaches
@@ -92,24 +120,26 @@ mit `--real` nach Freigabe. Der Hook muss auf jedem Rechner eingebaut sein, auf 
 | Aktion | Aufruf | Hinweis |
 |---|---|---|
 | `answerKeys(agent, keys)` | `hc(["keys", address, …keys])` | geht auch bei `blocked` |
-| `send(agent, text)` | `hc(["send", address, text])` | verweigert bei `blocked`; dann `--force` nur auf ausdrückliche Wahl |
+| `send(agent, text)` | `hc(["send", address, text])` | verweigert bei `blocked` (Exit 9). `--force` nie bei `kind = permission`: Das Enter bestätigt dort den Befehl (S3). Bei `question` nur auf ausdrückliche Wahl |
 | `interrupt(agent)` | `hc(["interrupt", address])` | |
 | `openTerminal(agent)` | §8 | |
-| `markSeen(agent)` | laut `plan/facts/S3.md` | „fertig“ als gesehen markieren, ohne das Terminal zu öffnen |
+| `markSeen(agent)` | `hc(["label", address, "herdr.seen=" + turn])` | „fertig“ als gesehen markieren, ohne das Terminal zu öffnen; die App zeigt den Agenten sofort `idle` |
 | `startAgent(opts)` | §9 | |
 | `label(agent, pairs)` | `hc(["label", address, …])` | |
-| `endAgent(agent)` | laut `plan/facts/S3.md` (erwartet `hc kill`) | nur nach Rückfrage |
+| `endAgent(agent)` | `hc(["kill", address])` (gleichwertig `run("terminal.kill", { terminal })`) | nur nach Rückfrage |
 Nach dem eigenen Tippen in einem Terminal wartet `hc` etwa 3 s, bevor es sendet. Die Oberfläche zeigt
 „gesendet …“, bis sich der Zustand ändert. Jede Aktion gibt `{ ok, error }` zurück; Fehler erscheinen als Hinweis.
 
 ## §7 Schnellantworten
-- Angeboten nur bei `status = blocked`, `kind = permission` und `msg` mit bekanntem Anfang (`approve `,
-  `allow network: `). Alles andere bekommt nur „Terminal öffnen“.
+- Bekannte Anfänge von `msg` (S3): `approve Bash: `, `approve Update: `, `approve Write: `, `approve plan`, `answer: `.
+- Angeboten nur bei `status = blocked`, `kind = permission` und `msg` mit `approve Bash: `, `approve Update: ` oder
+  `approve Write: `. `approve plan` (dort schaltet `enter` auf auto mode), Fragen und alles andere bekommen nur
+  „Terminal öffnen“.
 - `pure/notices.js: parsePrompt(report)` liefert `{ kind, title, detail, options }`:
   `approve Bash: rm -rf x` → Titel „Bash ausführen?“, Detail der Befehl. `answer: <Frage> (<A> · <B>)` →
   Frage als Detail, Optionen als Liste zum Lesen.
-- Tasten für „Ja“ und „Nein“ laut `plan/facts/S3.md` (erwartet: `enter` und `esc`). „Ja, immer“ wird nie
-  angeboten. Nichts wird je automatisch bestätigt.
+- Tasten (S3): „Ja“ = `enter`, „Nein“ = `esc`, gesendet mit `hc keys`. Nach `esc` ist der Agent `idle`, nicht
+  `done`. „Ja, immer“ wird nie angeboten. Nichts wird je automatisch bestätigt.
 - Bleibt der Agent 5 s nach dem Senden blockiert: Meldung „Hat nicht geklappt“ mit „Terminal öffnen“.
 - Empfiehlt `plan/facts/S3.md` den Weg über einen `PermissionRequest`-Hook, ersetzt dieser die Tasten; die
   Oberfläche bleibt gleich.
@@ -136,9 +166,13 @@ openOverlay({ kind: "dialog", width: 0.92, height: 0.9, key: "castle-terminal", 
   `argv` = `["claude", "--append-system-prompt-file", <persona>, "-n", <Name>, …optionen]`.
   `tab.new` nimmt der Karte den Fokus: danach neu fokussieren.
 - **Von der Befehlszeile und vom Orchestrator-Agenten:** `tools/castle dispatch` ruft
-  `hc run --bg --keep --json --label herdr.space=<id> --label herdr.tab=<id oder neu> --label castle.char=<id>
-  --label castle.task=<name> --cwd <ordner> [--outlive-parent] -- claude --append-system-prompt-file <persona> -n <Name> "<aufgabe>"`.
-  Kennungen in Labels ohne Rechner-Präfix. Ob `claude` ohne interaktive Shell gefunden wird: `plan/facts/S3.md`.
+  `hc run --bg --json --label herdr.space=<id> --label herdr.tab=<neue kennung> --label herdr.seen=0
+  --label castle.char=<id> --label castle.task=<name> --cwd <ordner> [--outlive-parent] -- claude
+  --append-system-prompt-file <persona> -n <Name> "<aufgabe>"`, danach
+  `herdr-app do tab.rename '{"id":"<neue kennung>","name":"<name>"}'`. Kennungen in Labels ohne Rechner-Präfix.
+- Unterschied (S3): `tab.new` hält die Shell nach Claudes Ende offen (Labels bleiben ohne `SessionEnd`-Hook stehen),
+  `hc run` beendet das Terminal mit Claude. Aus einem Agenten gestartete Kinder tragen `parent` und sterben ohne
+  `--outlive-parent` mit ihm.
 - Persona-Datei: der installierte Pfad `<App-Home>/data/castle/build/characters/<id>/persona.md`.
 - Die App meldet Kinder eines Agenten nicht selbst („braucht dich“ bleibt aus). Der Mod erzeugt seine Hinweise
   immer selbst aus `terminals()`.
