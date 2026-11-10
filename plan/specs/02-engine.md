@@ -55,6 +55,8 @@ world = {
 }
 Figure = { id, charId, agentId|null, mapId, tile, pos:[px,py], leg|null, path:[], dir, anim, frame,
            state, goal, spot|null, bubble|null, dim:false, since }
+// state umfasst auch "rest" (freier Agent am Ruheort, Spec 04 §16). goal ist das letzte Ergebnis von
+// nextGoal (Spec 02 §14) mit den Zusatzfeldern at, map, kind, stay; der Aufrufer legt es unverändert ab (A2).
 leg = { from:[px,py], to:[px,py], t0, dur }     // px = Zeichenpixel des Ankerpunkts
 ```
 Figuren-Zustände (`state`): `home` (kein Agent), `walking`, `working`, `needs_you`, `done`, `error`, `talking`.
