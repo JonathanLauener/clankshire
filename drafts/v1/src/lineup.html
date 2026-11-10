@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* v1 draft: the two figure styles side by side, close up (1920x1080, device scale 1) */
+@font-face { font-family: Jacquard24; src: url(../../../assets/fonts/Jacquard24-Regular.ttf); }
+@font-face { font-family: Pixelify; src: url("../../../assets/fonts/PixelifySans%5Bwght%5D.ttf"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1c2a20; }
+body { font: 500 16px Pixelify, monospace; color: #f2ece8; padding: 18px 28px; }
+h1 { font: 400 40px Jacquard24; color: #eef2f9; line-height: 1; }
+h2 { font: 700 22px Pixelify; color: #e6cc9f; margin: 14px 0 2px; }
+h2 small { font: 500 16px Pixelify; color: #c9c2c6; margin-left: 12px; }
+.row { display: flex; align-items: flex-end; gap: 0; }
+.cell { text-align: center; }
+.cell canvas { display: block; image-rendering: pixelated; margin: 0 auto; }
+.cell b { display: block; font: 600 16px Pixelify; color: #fff; margin-top: 2px; }
+.cell span { display: block; font: 500 13px Pixelify; color: #c9c2c6; }
+.block { background: #2c4434; border: 2px solid #15201a; padding: 8px 14px 10px; }
+.sep { width: 2px; align-self: stretch; background: #15201a; margin: 0 18px; }
+.sub { font: 600 14px Pixelify; color: #e6cc9f; margin-bottom: 4px; text-align: left; }
+table { border-collapse: collapse; margin-top: 18px; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 7px 14px; border: 2px solid #15201a; font: 500 17px Pixelify; }
+th { color: #e6cc9f; background: #223528; font-weight: 700; } td:first-child { color: #e6cc9f; width: 300px; } td { background: #2c4434; }
+</style></head><body>
+<h1>Figuren-Stil im Vergleich</h1>
+<h2>A · Groß und detailliert<small>64 px hoch · aus einer freien Teile-Sammlung zusammengesetzt · hunderte Frisuren, Bärte, Brillen, Kleider · viele fertige Animationen</small></h2>
+<div class="block"><div class="row"><div><div class="sub">Besetzung</div><div class="row" id="a-cast"></div></div><div class="sep"></div><div><div class="sub">Animationen (Beispiel Mira)</div><div class="row" id="a-pose"></div></div></div></div>
+<h2>B · Chibi<small>16×24 px · per Code erzeugt · schlichter, weniger Teile und Animationen · alles wäre Eigenbau</small></h2>
+<div class="block"><div class="row"><div><div class="sub">Besetzung</div><div class="row" id="b-cast"></div></div><div class="sep"></div><div><div class="sub">Animationen (Beispiel Mira)</div><div class="row" id="b-pose"></div></div></div></div>
+<table>
+<tr><th></th><th>A · Groß und detailliert</th><th>B · Chibi</th></tr>
+<tr><td>Ähnlichkeit zu echten Personen</td><td>gut: Frisur, Bart, Brille, Statur und Kleidung einzeln wählbar</td><td>grob: vor allem über Frisur und Farben</td></tr>
+<tr><td>Figur aus Foto per Skill</td><td>der Agent wählt aus hunderten fertigen Teilen</td><td>der Agent wählt aus wenigen Teilen, die ich erst bauen muss</td></tr>
+<tr><td>Animationen</td><td>laufen, rennen, sitzen, springen, arbeiten, jubeln, Gesten: alles fertig vorhanden</td><td>jede Pose einzeln Eigenbau, anfangs nur eine Handvoll</td></tr>
+<tr><td>Herkunft und Auflagen</td><td>freie Sammlung, offene Lizenz mit Namensnennung der Zeichner</td><td>komplett Eigenbau, keine Auflagen</td></tr>
+<tr><td>Wirkung</td><td>klassisches 16-Bit-Rollenspiel mit viel Detail; der düstere Look kommt über Farben, Kleidung und Licht</td><td>Handheld-Look mit großen Pixeln, niedlich, wirkt schnell schlicht</td></tr>
+</table>
+<script src="figures.js"></script>
+<script>
+const CASTL = [['edda', 'Edda', 'Hauptfrau'], ['bruno', 'Bruno', 'Schmied'], ['mira', 'Mira', 'Späherin'], ['anselm', 'Anselm', 'Gelehrter'], ['till', 'Till', 'Bote'], ['du', 'Du', 'Spieler'], ['vater', 'Vater', 'Beispiel aus Foto'], ['bruder', 'Bruder', 'Beispiel aus Foto']];
+const POSES = [['stand', 'down', 'steht'], ['walk', 'right', 'läuft'], ['work', 'left', 'arbeitet'], ['sit', 'down', 'sitzt'], ['jump', 'down', 'springt'], ['cheer', 'down', 'jubelt']];
+function cell(parent, canvas, w, h, name, sub) {
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  const d = document.createElement('div'); d.className = 'cell'; d.style.width = (w + 4) + 'px';
+  d.appendChild(canvas); d.insertAdjacentHTML('beforeend', `<b>${name}</b>` + (sub ? `<span>${sub}</span>` : ''));
+  parent.appendChild(d);
+}
+function lpcCanvas(id, pose, dir) {            // crop the 64x64 frame to 40x56 around the figure
+  const c = document.createElement('canvas'); c.width = 40; c.height = 56;
+  drawLpc(c.getContext('2d'), id, pose, dir, 20, 55);
+  return c;
+}
+function chibiCanvas(id, pose, dir) {
+  const c = document.createElement('canvas'); c.width = 18; c.height = 27;
+  c.getContext('2d').drawImage(chibi(id, pose, dir), 0, 0);
+  return c;
+}
+loadLpc(CASTL.map((c) => c[0])).then(() => {
+  for (const [id, n, s] of CASTL) cell(document.getElementById('a-cast'), lpcCanvas(id, 'stand', 'down'), 120, 168, n, s);
+  for (const [p, d, n] of POSES) cell(document.getElementById('a-pose'), lpcCanvas('mira', p, d), 120, 168, n);
+  for (const [id, n, s] of CASTL) cell(document.getElementById('b-cast'), chibiCanvas(id, 'stand', 'down'), 108, 162, n, s);
+  for (const [p, d, n] of POSES) cell(document.getElementById('b-pose'), chibiCanvas('mira', p, d), 108, 162, n);
+});
+</script>
+</body></html>

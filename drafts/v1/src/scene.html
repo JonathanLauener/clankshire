@@ -1,0 +1,247 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* v1 draft: walkable camp, rendered 1:1 at 1920x1080 (?s=gross | chibi) */
+@font-face { font-family: Jacquard24; src: url(../../../assets/fonts/Jacquard24-Regular.ttf); }
+@font-face { font-family: Pixelify; src: url("../../../assets/fonts/PixelifySans%5Bwght%5D.ttf"); }
+@font-face { font-family: Silkscreen; src: url(../../../assets/fonts/Silkscreen-Regular.ttf); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #07080b; }
+body { position: relative; font: 500 16px Pixelify, monospace; color: #f2ece8; }
+canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.tag { position: absolute; transform: translate(-50%, -100%); background: rgba(8,8,12,.62); padding: 3px 9px 4px; text-align: center; white-space: nowrap; line-height: 1.15; }
+.tag i { display: block; font: 8px Silkscreen; color: #c9c2c6; font-style: normal; letter-spacing: .06em; }
+.tag b { font: 500 16px Pixelify; color: #fff; }
+.tag.blocked { background: rgba(120,8,12,.86); outline: 2px solid #ff5a5a; }
+.tag.idle b { color: #c9c2c6; } .tag.player { background: rgba(230,204,159,.9); } .tag.player i { color: #2a1a10; }
+.sign { position: absolute; transform: translate(-50%, 0); font: 8px Silkscreen; color: #e6cc9f; background: #3a2a1c; padding: 4px 8px; border: 2px solid #1c140e; white-space: nowrap; letter-spacing: .04em; }
+.sign small { color: #c9b08a; font-size: 8px; }
+.plate { position: absolute; left: 20px; top: 16px; background: rgba(12,6,8,.88); border: 3px solid #eee8e6; box-shadow: inset 0 0 0 2px #0a0b0e, inset 0 0 0 4px #8d7f9c; padding: 10px 18px 12px; }
+.plate h1 { font: 34px Jacquard24; color: #eef2f9; line-height: 1; font-weight: 400; }
+.plate p { font: 500 15px Pixelify; color: #e6cc9f; margin-top: 4px; }
+.toast { position: absolute; right: 20px; top: 16px; width: 520px; background: rgba(42,6,16,.95); border: 3px solid #eee8e6; box-shadow: inset 0 0 0 2px #0a0b0e, inset 0 0 0 4px #c8161d;
+  padding: 14px 18px; display: grid; grid-template-columns: 96px 1fr; gap: 14px; }
+.toast canvas { position: static; width: 96px; height: 96px; background: #1a0a10; border: 2px solid #8d7f9c; }
+.toast h2 { font: 700 24px Pixelify; color: #ff6b6b; line-height: 1.1; }
+.toast p { font: 500 16px Pixelify; color: #f2ece8; margin-top: 3px; }
+.toast .btn { display: flex; gap: 8px; margin-top: 9px; font: 600 14px Pixelify; }
+.toast .btn span { padding: 4px 9px; border: 2px solid #8d7f9c; background: #14060a; }
+.toast .btn span.on { border-color: #fff; background: #a10203; }
+.keys { position: absolute; left: 20px; bottom: 16px; display: flex; gap: 8px; font: 600 14px Pixelify; }
+.keys span { background: rgba(12,6,8,.85); border: 2px solid #8d7f9c; padding: 4px 10px; }
+.keys kbd { font: inherit; color: #e6cc9f; }
+.cap { position: absolute; left: 50%; transform: translateX(-50%); bottom: 14px; font: 700 15px 'JetBrainsMono Nerd Font', monospace; color: #fff;
+  background: rgba(0,0,0,.85); padding: 6px 14px; border: 1px dashed rgba(255,255,255,.45); white-space: nowrap; }
+.cap small { font-weight: 400; color: #bbb; margin-left: 10px; }
+</style></head><body>
+<canvas id="screen" width="1920" height="1088"></canvas>
+<div id="ui"></div>
+<div class="plate"><h1>Söldnerlager</h1><p>Projekt: Teichner Sortierbot · Nacht 21:40 · klar</p></div>
+<div class="toast"><canvas id="face" width="96" height="96"></canvas><div>
+  <h2>Mira braucht dich</h2><p>Deploy · darf sie <b>rm -rf ./dist</b> ausführen?</p>
+  <div class="btn"><span class="on">J Erlauben</span><span>N Ablehnen</span><span>T Teleport</span></div></div></div>
+<div class="keys"><span><kbd>M</kbd> Übersichtskarte</span><span><kbd>F</kbd> Filter</span><span><kbd>E</kbd> Ansprechen</span></div>
+<div class="cap" id="cap"></div>
+<script src="figures.js"></script>
+<script>
+const STYLE = new URLSearchParams(location.search).get('s') || 'gross';
+const T = STYLE === 'gross' ? 32 : 16;     // art px per tile
+const Z = STYLE === 'gross' ? 2 : 4;       // screen px per art px
+const COLS = 30, ROWS = 17, W = COLS * T, H = ROWS * T;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const art = document.createElement('canvas'); art.width = W; art.height = H;
+const g = art.getContext('2d');
+const px = (v) => Math.round(v * T);
+const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(px(x), px(y), Math.max(1, px(x + w) - px(x)), Math.max(1, px(y + h) - px(y))); };
+const u = Math.max(1, T / 16 | 0);          // thinnest line in art px
+
+// ---------- ground ----------
+const mask = new Uint8Array(W * H);
+function blob(cx, cy, rx, ry, col, r) {
+  for (let y = px(cy - ry); y < px(cy + ry); y++) {
+    if (y < 0 || y >= H) continue;
+    const t = ((y + 0.5) / T - cy) / ry, hw = rx * Math.sqrt(Math.max(0, 1 - t * t));
+    const x0 = Math.max(0, px(cx - hw) + Math.round((r() - 0.5) * T * 0.14)), x1 = Math.min(W, px(cx + hw) + Math.round((r() - 0.5) * T * 0.14));
+    g.fillStyle = col; g.fillRect(x0, y, x1 - x0, 1);
+    for (let x = x0; x < x1; x++) mask[y * W + x] = 1;
+  }
+}
+function road(x0, y0, x1, y1, w, col, r) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 3); for (let i = 0; i <= n; i++) { const t = i / n; blob(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, w / 2, w / 2 * 0.8, col, r); } }
+function ground() {
+  const r = rng(7);
+  g.fillStyle = '#35553c'; g.fillRect(0, 0, W, H);
+  const dirt = '#7a5e40';
+  road(15, 0.5, 15, 7.6, 1.7, dirt, r);                      // gate -> fire
+  blob(15, 9.3, 3.8, 2.3, dirt, r);                          // fire clearing
+  road(11.6, 9.0, 7.2, 7.6, 1.3, dirt, r); blob(5.4, 7.2, 2.9, 1.7, dirt, r);       // forge
+  road(18.4, 9.0, 20.6, 8.0, 1.3, dirt, r); blob(22, 7.6, 2.6, 1.5, dirt, r);       // map table
+  road(17.2, 10.9, 22.6, 14.2, 1.3, dirt, r); blob(23.5, 14.9, 2.4, 1.2, dirt, r);  // command tent
+  road(12.6, 10.6, 7.6, 13.0, 1.2, dirt, r); blob(5.6, 13.3, 2.8, 1.6, dirt, r);    // training ground
+  road(16.2, 4.4, 24.6, 4.9, 1.1, dirt, r);                  // to the lookout
+  const n = COLS * ROWS * 9 * (T / 16) * (T / 16);
+  for (let i = 0; i < n; i++) {
+    const x = r() * W | 0, y = r() * H | 0, d = mask[y * W + x], k = r();
+    g.fillStyle = d ? (k < 0.5 ? '#6a5036' : '#8c6f4c') : (k < 0.45 ? '#2c4a34' : k < 0.9 ? '#42684a' : '#587a52');
+    g.fillRect(x, y, d ? u : (k > 0.9 ? u : u * 2), u);
+    if (!d && k > 0.97) { g.fillStyle = '#42684a'; g.fillRect(x, y - u * 2, u, u * 2); }   // grass blade
+  }
+}
+
+// ---------- objects ----------
+function palisade() {
+  for (let x = 0; x < COLS; x += 0.5) {
+    if (x >= 13.5 && x < 16.5) continue;
+    R(x, 0.25, 0.5, 1.45, '#6a5236'); R(x, 0.25, 0.12, 1.45, '#836a48'); R(x + 0.38, 0.25, 0.12, 1.45, '#4a3824');
+    R(x + 0.12, 0.1, 0.26, 0.15, '#6a5236'); R(x + 0.19, 0, 0.12, 0.1, '#836a48');
+  }
+  R(0, 1.7, 13.5, 0.14, '#243a2a'); R(16.5, 1.7, 13.5, 0.14, '#243a2a');
+  R(13.1, 0, 0.45, 2.0, '#4a3824'); R(16.45, 0, 0.45, 2.0, '#4a3824'); R(13.1, 0, 3.8, 0.3, '#4a3824'); R(13.1, 0.3, 3.8, 0.08, '#2a1f14');
+  R(13.1, 0, 0.12, 2.0, '#6a5236'); R(16.45, 0, 0.12, 2.0, '#6a5236');
+}
+function tent(x, y, w, h, col, colD, colL) {
+  const y0 = px(y), y1 = px(y + h), cx = px(x + w / 2);
+  for (let yy = y0; yy < y1; yy++) {
+    const hw = Math.round(((yy - y0) / (y1 - y0)) * px(w) / 2);
+    g.fillStyle = col; g.fillRect(cx - hw, yy, hw, 1); g.fillStyle = colD; g.fillRect(cx, yy, hw, 1);
+  }
+  g.fillStyle = colL; g.fillRect(cx - u, y0, u, y1 - y0);
+  const eh = Math.round((y1 - y0) * 0.45);
+  for (let i = 0; i < eh; i++) { const hw = Math.round((i / eh) * px(w) * 0.13); g.fillStyle = '#17131a'; g.fillRect(cx - hw, y1 - eh + i, hw * 2, 1); }
+  g.fillStyle = '#243a2a'; g.fillRect(px(x) - u, y1, px(w) + 2 * u, 2 * u);
+  R(x + w / 2 - 0.04, y - 0.3, 0.08, 0.3, '#3a2a1c');
+}
+function fire(cx, cy) {
+  for (let a = 0; a < 10; a++) { const an = a / 10 * Math.PI * 2; R(cx + Math.cos(an) * 0.56 - 0.1, cy + Math.sin(an) * 0.36 - 0.06, 0.2, 0.17, a % 2 ? '#8a8792' : '#63616c'); }
+  R(cx - 0.36, cy - 0.02, 0.72, 0.12, '#4a2f1a'); R(cx - 0.28, cy - 0.12, 0.56, 0.1, '#5a3a22');
+  R(cx - 0.24, cy - 0.44, 0.48, 0.36, '#e5531a'); R(cx - 0.3, cy - 0.26, 0.1, 0.16, '#e5531a'); R(cx + 0.2, cy - 0.3, 0.1, 0.2, '#e5531a');
+  R(cx - 0.15, cy - 0.62, 0.3, 0.46, '#ff9a2e'); R(cx - 0.07, cy - 0.78, 0.14, 0.44, '#ffe07a'); R(cx + 0.12, cy - 0.7, 0.07, 0.12, '#ff9a2e');
+}
+function forge(x, y) {
+  R(x + 0.6, y - 0.7, 0.55, 0.75, '#55535e'); R(x + 0.6, y - 0.7, 0.55, 0.1, '#73717c');
+  R(x, y, 1.7, 1.5, '#63616c'); R(x, y, 1.7, 0.14, '#8a8792');
+  for (const yy of [0.5, 0.98]) R(x, y + yy, 1.7, 0.05, '#47454f');
+  for (const [xx, yy] of [[0.5, 0.14], [1.1, 0.14], [0.25, 0.55], [0.85, 0.55], [1.4, 0.55]]) R(x + xx, y + yy, 0.05, 0.4, '#47454f');
+  R(x + 0.42, y + 0.72, 0.86, 0.78, '#1c1418'); R(x + 0.52, y + 0.98, 0.66, 0.52, '#ff7a2a'); R(x + 0.68, y + 1.14, 0.34, 0.36, '#ffd27a');
+  const ax = x + 2.2, ay = y + 0.9;                               // anvil
+  R(ax + 0.14, ay + 0.42, 0.52, 0.4, '#5a3a22'); R(ax + 0.14, ay + 0.42, 0.52, 0.08, '#7a5232');
+  R(ax, ay + 0.2, 0.8, 0.26, '#3a3d48'); R(ax + 0.08, ay + 0.1, 0.78, 0.13, '#666b7a'); R(ax - 0.16, ay + 0.2, 0.2, 0.12, '#3a3d48');
+  R(x + 3.3, y + 0.2, 0.5, 0.6, '#5a3a22'); R(x + 3.3, y + 0.2, 0.5, 0.1, '#86603c'); R(x + 3.4, y + 0.05, 0.3, 0.2, '#2a2c34');   // coal crate
+}
+function table(x, y) {
+  R(x, y, 2.2, 1.1, '#6b4a2e'); R(x, y, 2.2, 0.12, '#86603c'); R(x, y + 1.1, 2.2, 0.18, '#4a321e');
+  R(x + 0.1, y + 1.28, 0.16, 0.3, '#3a2616'); R(x + 1.94, y + 1.28, 0.16, 0.3, '#3a2616');
+  R(x + 0.35, y + 0.2, 1.5, 0.7, '#d9c79a'); R(x + 0.35, y + 0.2, 1.5, 0.07, '#efe2bd');
+  R(x + 0.5, y + 0.66, 0.6, 0.05, '#8a7650'); R(x + 1.0, y + 0.42, 0.5, 0.05, '#8a7650');
+  R(x + 0.7, y + 0.42, 0.12, 0.12, '#a10203'); R(x + 1.26, y + 0.62, 0.12, 0.12, '#27356b'); R(x + 1.56, y + 0.36, 0.12, 0.12, '#a10203');
+  R(x - 0.5, y + 0.3, 0.3, 0.5, '#e8dcc0'); R(x - 0.44, y + 0.12, 0.18, 0.2, '#ffd27a');     // candle
+}
+function dummy(x, y) {
+  R(x + 0.44, y + 0.2, 0.12, 1.3, '#5a3a22'); R(x + 0.05, y + 0.5, 0.9, 0.12, '#5a3a22');
+  R(x + 0.28, y + 0.42, 0.44, 0.6, '#c9ad7c'); R(x + 0.28, y + 0.42, 0.44, 0.08, '#e0c896'); R(x + 0.33, y + 0.08, 0.34, 0.34, '#c9ad7c');
+  R(x + 0.4, y + 0.62, 0.2, 0.2, '#a10203'); R(x + 0.3, y + 1.5, 0.4, 0.08, '#243a2a');
+}
+function tower(x, y) {
+  R(x + 0.1, y + 2.0, 0.22, 0.9, '#4a3422'); R(x + 2.08, y + 2.0, 0.22, 0.9, '#4a3422');
+  R(x + 0.95, y + 2.0, 0.08, 1.1, '#6a5236'); R(x + 1.37, y + 2.0, 0.08, 1.1, '#6a5236');
+  for (let i = 0; i < 4; i++) R(x + 0.95, y + 2.15 + i * 0.25, 0.5, 0.07, '#6a5236');
+  R(x, y, 2.4, 2.0, '#7a5a38');
+  for (let i = 1; i < 7; i++) R(x, y + i * 0.29, 2.4, 0.05, '#5a4028');
+  R(x, y, 2.4, 0.16, '#4a3422'); R(x, y, 0.14, 2.0, '#4a3422'); R(x + 2.26, y, 0.14, 2.0, '#4a3422'); R(x, y + 1.84, 0.9, 0.16, '#4a3422'); R(x + 1.5, y + 1.84, 0.9, 0.16, '#4a3422');
+  R(x + 1.5, y + 0.5, 0.5, 0.14, '#9aa0ac'); R(x + 1.9, y + 0.44, 0.16, 0.26, '#c9ad7c');     // spyglass
+}
+function crate(x, y) { R(x, y, 0.7, 0.7, '#7a5a38'); R(x, y, 0.7, 0.1, '#9a7648'); R(x, y, 0.08, 0.7, '#5a4028'); R(x + 0.62, y, 0.08, 0.7, '#5a4028'); R(x, y + 0.62, 0.7, 0.08, '#4a3422'); R(x + 0.3, y + 0.1, 0.08, 0.52, '#5a4028'); }
+function barrel(x, y) { R(x + 0.05, y, 0.5, 0.75, '#6b4a2e'); R(x, y + 0.1, 0.6, 0.55, '#6b4a2e'); R(x, y + 0.16, 0.6, 0.07, '#3a3d48'); R(x, y + 0.52, 0.6, 0.07, '#3a3d48'); R(x + 0.1, y + 0.02, 0.4, 0.08, '#86603c'); }
+function torch(x, y) { R(x, y, 0.1, 0.9, '#3a2a1c'); R(x - 0.06, y - 0.1, 0.22, 0.14, '#5a3a22'); R(x - 0.05, y - 0.34, 0.2, 0.26, '#ff9a2e'); R(x, y - 0.46, 0.1, 0.2, '#ffe07a'); }
+function banner(x, y) {
+  R(x, y, 0.1, 2.3, '#3a2a1c'); R(x - 0.04, y - 0.08, 0.18, 0.1, '#c9ad7c');
+  R(x + 0.1, y + 0.05, 1.1, 0.8, '#a10203'); R(x + 0.1, y + 0.05, 1.1, 0.08, '#c8161d'); R(x + 0.1, y + 0.85, 0.36, 0.14, '#a10203'); R(x + 0.84, y + 0.85, 0.36, 0.14, '#a10203');
+  R(x + 0.58, y + 0.2, 0.14, 0.12, '#eee8e6'); R(x + 0.46, y + 0.32, 0.38, 0.12, '#eee8e6'); R(x + 0.34, y + 0.44, 0.62, 0.12, '#eee8e6'); R(x + 0.58, y + 0.56, 0.14, 0.14, '#eee8e6');   // plain tent mark
+}
+function fence(x, y, n) { for (let i = 0; i < n; i++) { R(x + i, y, 0.1, 0.5, '#5a4028'); } R(x, y + 0.12, n - 0.9, 0.08, '#6a5236'); R(x, y + 0.32, n - 0.9, 0.08, '#6a5236'); }
+
+// ---------- figures ----------
+const CAST = [
+  { id: 'mira',   x: 17.9, y: 4.75, dir: 'down',  pose: 'jump',  st: 'blocked', tag: ['MIRA', 'Deploy: braucht dich!'] },
+  { id: 'du',     x: 14.7, y: 5.6,  dir: 'right', pose: 'walk',  st: 'player',  tag: ['DU', ''] },
+  { id: 'bruno',  x: 6.5,  y: 7.75, dir: 'left',  pose: 'work',  st: 'work',    tag: ['BRUNO', 'Sortier-Regeln: schreibt Code'] },
+  { id: 'anselm', x: 20.2, y: 8.05, dir: 'right', pose: 'stand', st: 'work',    tag: ['ANSELM', 'Teichner Sortierbot: research'] },
+  { id: 'till',   x: 13.1, y: 10.1, dir: 'right', pose: 'sit',   st: 'idle',    tag: ['TILL', 'frei'] },
+  { id: 'edda',   x: 23.5, y: 15.2, dir: 'down',  pose: 'stand', st: 'work',    tag: ['EDDA · HAUPTFRAU', 'Orchestrator: verteilt Aufträge'] },
+];
+function shadow(fx, fy, small) {
+  g.fillStyle = 'rgba(0,0,0,.30)';
+  const w = (small ? 0.3 : 0.42) * T, rows = Math.max(2, T / 8 | 0);
+  for (let i = 0; i < rows; i++) { const k = 1 - Math.abs((i + 0.5) / rows - 0.5) * 1.1; g.fillRect(Math.round(fx - w * k), Math.round(fy - rows / 2 + i), Math.round(2 * w * k), 1); }
+}
+function figures() {
+  for (const c of [...CAST].sort((a, b) => a.y - b.y)) {
+    const fx = c.x * T, fy = c.y * T, lift = c.pose === 'jump' ? 0.34 * T : 0;
+    shadow(fx, fy, lift > 0);
+    if (STYLE === 'gross') drawLpc(g, c.id, c.pose, c.dir, fx, fy - lift + (c.pose === 'jump' ? 0.2 * T : 0));
+    else drawChibi(g, c.id, c.pose, c.dir, fx, fy - lift);
+    const top = fy - lift - (STYLE === 'gross' ? 52 : 26);
+    if (c.st === 'blocked') {                                    // "!" bubble
+      const bx = Math.round(fx + 0.3 * T), by = Math.round(top - 0.5 * T), s = u;
+      g.fillStyle = '#15121a'; g.fillRect(bx - s, by - s, 7 * s + 2 * s, 9 * s + 2 * s);
+      g.fillStyle = '#fff'; g.fillRect(bx, by, 7 * s, 9 * s);
+      g.fillStyle = '#e5383b'; g.fillRect(bx + 3 * s, by + s, s, 5 * s); g.fillRect(bx + 3 * s, by + 7 * s, s, s);
+    }
+    if (c.st === 'player') {                                     // marker
+      const mx = Math.round(fx), my = Math.round(top - 0.28 * T);
+      g.fillStyle = '#ffe07a'; for (let i = 0; i < 3; i++) g.fillRect(mx - (3 - i) * u, my + i * u, (3 - i) * 2 * u, u);
+    }
+  }
+}
+
+// ---------- compose ----------
+function light(c, x, y, r, a, warm) {
+  const X = x * T * Z, Y = y * T * Z, Rr = r * T * Z, gr = c.createRadialGradient(X, Y, 0, X, Y, Rr);
+  gr.addColorStop(0, warm ? `rgba(255,150,60,${a})` : `rgba(0,0,0,${a})`); gr.addColorStop(1, warm ? 'rgba(255,150,60,0)' : 'rgba(0,0,0,0)');
+  c.fillStyle = gr; c.fillRect(X - Rr, Y - Rr, 2 * Rr, 2 * Rr);
+}
+const LIGHTS = [[15, 9.0, 7.5, 0.95], [4.9, 6.9, 4.6, 0.9], [13.3, 2.0, 3.0, 0.85], [16.7, 2.0, 3.0, 0.85], [20.6, 7.2, 3.2, 0.8], [21.3, 13.6, 3.4, 0.85], [25.7, 13.6, 3.0, 0.8], [26.2, 4.4, 2.8, 0.7], [8.6, 12.6, 2.4, 0.6]];
+async function main() {
+  if (STYLE === 'gross') await loadLpc(CAST.map((c) => c.id));
+  ground(); palisade();
+  torch(13.3, 2.1); torch(16.7, 2.1);
+  tower(25, 2.3);
+  forge(3.2, 5.6); barrel(2.3, 7.4); crate(7.9, 5.9);
+  table(21, 6.4);
+  fire(15, 9.3);
+  R(12.5, 10.15, 1.3, 0.3, '#5a3a22'); R(12.5, 10.15, 1.3, 0.08, '#7a5232');        // log bench
+  R(16.3, 10.3, 1.3, 0.3, '#5a3a22'); R(16.3, 10.3, 1.3, 0.08, '#7a5232');
+  dummy(4.4, 12.2); dummy(6.3, 12.5); fence(3.2, 14.6, 5);
+  tent(8.0, 11.3, 2.6, 2.1, '#b9a57e', '#8f7d5c', '#d6c59c'); tent(10.5, 12.3, 2.4, 1.9, '#a8946e', '#80704f', '#c9b88e'); torch(8.6, 13.5);
+  tent(21.2, 10.4, 4.6, 3.6, '#8f2a2e', '#6a1c20', '#c8161d'); torch(21.3, 14.4); torch(25.7, 14.4); banner(26.4, 11.2);
+  crate(26.9, 14.6); barrel(27.7, 14.5); crate(18.6, 12.9);
+  figures();
+  const sc = document.getElementById('screen').getContext('2d');
+  sc.imageSmoothingEnabled = false; sc.drawImage(art, 0, 0, W * Z, H * Z);
+  const dark = document.createElement('canvas'); dark.width = W * Z; dark.height = H * Z;
+  const d = dark.getContext('2d');
+  d.fillStyle = 'rgba(8,10,36,0.60)'; d.fillRect(0, 0, dark.width, dark.height);
+  d.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r, a] of LIGHTS) light(d, x, y, r, a, false);
+  d.globalCompositeOperation = 'source-over';
+  for (const [x, y, r, a] of LIGHTS) light(d, x, y, r * 0.8, a * 0.13, true);
+  sc.drawImage(dark, 0, 0);
+
+  // ---------- ui ----------
+  const ui = document.getElementById('ui');
+  const add = (cls, x, y, html) => { const e = document.createElement('div'); e.className = cls; e.style.left = x + 'px'; e.style.top = y + 'px'; e.innerHTML = html; ui.appendChild(e); };
+  for (const c of CAST) {
+    const headPx = (STYLE === 'gross' ? 52 * Z : 27 * Z) + (c.pose === 'jump' ? 0.34 * T * Z + 38 : 0) + (c.st === 'player' ? 20 : 0) + 10;
+    add('tag ' + c.st, c.x * T * Z, c.y * T * Z - headPx, `<i>${c.tag[0]}</i>` + (c.tag[1] ? `<b>${c.tag[1]}</b>` : ''));
+  }
+  const S = (x, y, a, b) => add('sign', x * 64, y * 64, `${a} <small>· ${b}</small>`);
+  S(4.6, 8.3, 'SCHMIEDE', 'CODE SCHREIBEN'); S(22.1, 8.75, 'KARTENTISCH', 'LESEN & PLANEN'); S(5.6, 15.3, 'ÜBUNGSPLATZ', 'TESTS');
+  S(26.2, 5.45, 'AUSGUCK', 'WEBSUCHE'); S(15, 10.95, 'LAGERFEUER', 'PAUSE'); S(23.5, 16.0, 'ZELT DER HAUPTFRAU', 'AUFTRÄGE'); S(15, 2.15, 'TOR', 'ZUM PROJEKT „WEB“');
+  // toast portrait
+  const f = document.getElementById('face').getContext('2d'); f.imageSmoothingEnabled = false;
+  if (STYLE === 'gross') f.drawImage(LPC.mira.walk, 16, 128 + 6, 32, 32, 0, 0, 96, 96);
+  else f.drawImage(chibi('mira'), 1, 0, 16, 16, 0, 0, 96, 96);
+  document.getElementById('cap').innerHTML = STYLE === 'gross'
+    ? 'A · Große, detaillierte Figuren<small>64 px · aus freier Teile-Sammlung · Umgebung ist Platzhalter</small>'
+    : 'B · Chibi-Figuren<small>16×24 px · per Code erzeugt · Umgebung ist Platzhalter</small>';
+}
+main();
+</script>
+</body></html>

@@ -1,0 +1,63 @@
+# C1 Befehle und Anführerin
+
+**Modell:** Opus · **Braucht:** G3 · **Instanz:** `INST=c1` · **Gleichzeitig erlaubt mit:** C2
+
+## Auftrag
+In Herdr Castle startet der Nutzer neue KI-Agenten aus der Welt heraus. Zwei Wege, beide gewünscht: ein
+Befehlsmenü (Figur, Projekt, Aufgabe wählen und losschicken) und eine Anführerin, die als echter, dauerhaft
+laufender Orchestrator-Agent Arbeit aufteilt und selbst Figuren losschickt. Du baust das Menü, den Befehl
+`tools/castle dispatch`, den beide Wege benutzen, und richtest die Anführerin ein. Jede gestartete Figur trägt
+ihre Persönlichkeit als angehängten System-Prompt.
+
+## Lies zuerst
+- `plan/specs/04-bedienung.md` §10, §5 (Zeilen „Bewohner ohne Agent“ und „Anführerin“).
+- `plan/specs/03-herdr.md` §3, §4, §9. `plan/facts/S3.md` Abschnitt „Festlegungen“ (Starten, Beenden, Pfade).
+- `plan/specs/01-inhalte.md` §2 (`persona.md`), §5 (`leader`), §8.
+- `mod/castle/src/host/actions.js`, `src/ui/dialog.js`, `src/ui/skin.js` (Kopfzeilen).
+
+## Dir gehören
+`tools/castlelib/cmd_dispatch.py`, `cmd_roster.py`, `cmd_leader.py`, `mod/castle/src/ui/dispatch.js`,
+`skills/castle-orchestrator/`, `content/themes/lager/orchestrator.md`, `tests/tools/test_dispatch*.py`,
+`tests/e2e/test_dispatch*.py`. In `host/actions.js` nur `startAgent`, in `registry.js` und `strings.de.js` die Einträge.
+
+## Was zu bauen ist
+1. **`tools/castle dispatch --char <id|next> --task "<text>" [--title "<kurz>"] [--space <id|name>] [--cwd <ordner>]
+   [--mode normal|plan|accept-edits] [--model <name>] [--outlive-parent] [--json] [--dry-run]`:** startet einen
+   Agenten nach Spec 03 §9 mit Persona, Namen und Labels, gibt die Terminal-Adresse aus. `next` wählt den
+   nächsten freien Bewohner nach Spec 03 §4. Ohne `--space`: der Space des aufrufenden Terminals
+   (`HC_TERMINAL_ID`), sonst Fehler mit Hinweis. `--dry-run` zeigt nur den Befehl.
+2. **`tools/castle roster [--space …] [--json]`:** Bewohner des Projekts mit Zustand (frei, arbeitet, wartet,
+   fertig), Aufgabe, Terminal. Grundlage für die Anführerin.
+3. **`tools/castle leader start|status|stop [--space …]`:** startet den Orchestrator-Agenten des Projekts
+   (Label `castle.role=orchestrator`, Figur `theme.leader`, Persona aus dem Thema, dauerhaft:
+   `--keep`), höchstens einer je Projekt.
+4. **Persona der Anführerin** `content/themes/lager/orchestrator.md` und Skill
+   `skills/castle-orchestrator/SKILL.md`: Sie zerlegt Aufträge, prüft mit `castle roster`, wer frei ist, schickt
+   mit `castle dispatch` los, hält Aufgaben klein und unabhängig, gibt jeder Figur einen vollständigen Auftrag
+   (Ziel, Ordner, Abnahme), verfolgt den Stand über `castle roster` und `hc`, fasst für den Nutzer zusammen,
+   schreibt selbst keinen Code. Der Skill erklärt die Befehle mit Beispielen und nennt Grenzen (nie mehr
+   Figuren als Bewohner frei sind, ohne den Nutzer zu fragen).
+5. **Befehlsmenü** als Panel nach Spec 04 §10 mit beiden Reitern. Start über `actions.startAgent` (aus dem Mod:
+   Weg laut Fakten). Danach läuft die Figur erst zur Anführerin, dann an die Arbeit (Ereignis an die Regie über
+   ein kurzes Zwischenziel). Fehler beim Start als Hinweis mit Text.
+6. **Verdrahten:** Dialog „Auftrag geben“ öffnet das Menü mit vorgewählter Figur; Dialog „Befehle“ öffnet das
+   Menü; „Mit ihr sprechen“ öffnet das Terminal der Anführerin und startet sie vorher, falls sie nicht läuft.
+
+## Abnahme
+- `python3 -m unittest discover -s tests/tools -p 'test_dispatch*'` grün (mit Schein-`hc`): erzeugter Befehl für
+  jede Option, `next` nach der Zuteilungsregel, Aufgabe mit Anführungszeichen und Zeilenumbruch bleibt heil,
+  fehlender Space gibt eine klare Meldung, zweite Anführerin wird abgelehnt.
+- `INST=c1 python3 tools/e2e.py dispatch` grün (Fake): Formular ausfüllen und losschicken zeichnet `startAgent`
+  mit Figur, Projekt, Titel, Aufgabe, Modus auf; die Figur geht über die Anführerin zur Arbeit; ein vergebener
+  Bewohner steht nicht in der Auswahl.
+- Live-Test im Bericht (kleinstes Modell): `castle dispatch --char next --task "Lies README.md und fasse in
+  einem Satz zusammen"` in der Instanz: Figur erscheint mit Label `castle.char` und `castle.task`, Persona ist
+  aktiv (die Antwort trägt den Ton der Figur), Titel stimmt. `castle leader start`, dann der Anführerin den
+  Auftrag geben, zwei Figuren mit je einer Ein-Satz-Aufgabe loszuschicken: Beide erscheinen.
+
+## Stolperfallen
+- Aufgaben als Argumentliste übergeben, nie in einen Shell-String kleben.
+- Kennungen in Labels ohne Rechner-Präfix; eine unbekannte Kennung legt einen neuen Space oder Tab an.
+- `tab.new` nimmt der Karte den Fokus: danach neu fokussieren.
+- Kinder eines Agenten enden mit dem Elternteil, außer mit `--outlive-parent`. Für Figuren der Anführerin setzen.
+- Die Persona färbt nur den Ton. Sie darf Gründlichkeit und Arbeitsregeln nie abschwächen.
