@@ -2,7 +2,7 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-10, A3 abgenommen, A4 läuft.
+Letzte Änderung: 2026-11-10, A4 abgenommen, G2 wartet auf den Nutzer.
 Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
 `Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
@@ -15,9 +15,9 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | G1 | #5 | abgenommen | | Teil 1 (S1, S3) 2da5da8; Teil 2 (S2): Fokus-Muster, Akkorde, keine Toast-Senke in 0.1.14 |
 | A1 | #6 | abgenommen | 254a776 | 96 Tool-Tests, Build byte-gleich; 7 Figuren (alle Platzhalter), Karten lager + testfeld mit Innenräumen |
 | A2 | #7 | abgenommen | 9b8ab58 | 14 reine Module, 111 Unit-Tests; QuickJS-Verträglichkeit nur über verbotene Sprachmittel geprüft |
-| A3 | #8 | abgenommen | | e2e 15/15 zweimal, Pixelprobe N=2/N=3/Zoom 1,2 diff 0; 20 Figuren 1,31 ms je Frame; 14 Befunde behoben
-| A4 | #9 | offen | | |
-| G2 | #10 | offen | | |
+| A3 | #8 | abgenommen | f62f648 | e2e 15/15 zweimal, Pixelprobe N=2/N=3/Zoom 1,2 diff 0; 20 Figuren 1,31 ms je Frame; 14 Befunde behoben |
+| A4 | #9 | abgenommen | | walk+focus 26/26 zweimal, Suite 41/41, echte Tasten; 14 Befunde (2 hoch) behoben |
+| G2 | #10 | wartet auf Nutzer | | |
 | B1 | #11 | offen | | |
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |

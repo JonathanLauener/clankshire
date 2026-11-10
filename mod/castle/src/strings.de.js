@@ -34,6 +34,32 @@ const S = {
     `Zeichnungen ${i.renders} · Takt ${i.anim ? "an" : "aus"} · Fehler ${i.errors}`,
   ],
 
+  // Key hints in the HUD (Spec 04 §2): what E would do now (package A4, player.js)
+  hints: { figure: "ansprechen", door: "eintreten", gate: "Projekte", sign: "lesen" },
+
+  // Pause menu and help (Spec 04 §14, package A4)
+  pauseTitle: "Pause",
+  pauseItems: { resume: "Weiter", help: "Hilfe" },
+  helpTitle: "Hilfe",
+  helpKeys: "Tasten",
+  helpNoErrors: "Keine Fehler.",
+  keySelect: "wählen",
+  keyConfirm: "bestätigen",
+  keyBack: "zurück",
+  // Actions of the key map (Spec 04 §1) as the help lists them
+  actions: {
+    walk: "Laufen", run: "Rennen (halten)", interact: "Ansprechen, Tür, Schild, Tor",
+    terminal: "Terminal der nächsten Figur", teleport: "Zum dringendsten Hinweis", answer: "Hinweis beantworten",
+    next_notice: "Hinweise durchgehen", overview: "Übersichtskarte", filter: "Filter", search: "Schnellsuche",
+    commands: "Befehle", projects: "Projekte", chronicle: "Chronik", shell: "Eigenes Terminal", help: "Hilfe",
+    back: "Zurück, Pausenmenü",
+  },
+  // Key names as the user reads them
+  keyNames: {
+    up: "↑", down: "↓", left: "←", right: "→", updown: "↑↓", enter: "Enter", escape: "Esc", shift: "Umschalt",
+    space: "Leertaste", tab: "Tab", f1: "F1",
+  },
+
   // Terminal bar placeholder (role termbar; package B3 builds the real bar)
   termbar: (terminal) => `Terminal ${terminal ?? ""}`,
 };

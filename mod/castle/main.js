@@ -13,8 +13,9 @@
 //   jobs (end of a leg) in one scheduler timer (engine.js)
 // - commands from outside: nextCommand(), handled in order; debug channel and dump in debug.js
 // Hook points for later packages: SYSTEMS/PANELS in registry.js (systems and panels reach the engine through
-// ctx: events, panels, jobs, focus; keys through engine.key), input.js (A4), this.camera() (A4 camera.js),
-// command verbs for the terminal (B3) and notices (B4) below.
+// ctx: events, panels, jobs, focus; keys through engine.key), command verbs for the terminal (B3) and notices (B4)
+// below. A4: input.js (focus, held keys, key map), player.js (walking, E, positions), camera.js (this.camera()),
+// portals.js (doors with the fade plate in the screen layer, gates).
 import { View, div } from "gpui-kit";
 import { props, nextCommand, run, layout, notify as appNotify, window as appWindow } from "herdr";
 import S from "./src/strings.de.js";
@@ -22,22 +23,25 @@ import { SYSTEMS, PANELS } from "./src/registry.js";
 import { makeUnits, chooseN, detectScale, readZoom, deviceSize, MIN_TILES } from "./src/host/units.js";
 import { loadManifest, makeAssets } from "./src/host/assets.js";
 import { makeStore } from "./src/host/store.js";
-import { createWorld, setMap, placePlayer, targetOf } from "./src/state.js";
+import { createWorld, setMap, placePlayer } from "./src/state.js";
 import { Engine } from "./src/engine.js";
 import { walkPath, walkTo, stopWalk } from "./src/walk.js";
 import { createInput } from "./src/input.js";
+import { createPlayer } from "./src/player.js";
+import { createCamera } from "./src/camera.js";
+import { createPortals } from "./src/portals.js";
 import { debugCommand, writeDump, debugOverlay } from "./src/debug.js";
 import { makeSkin } from "./src/ui/skin.js";
 import { worldLayer } from "./src/ui/world.js";
 import { hudElements, clockText } from "./src/ui/hud.js";
-import { figureFrame, propFrame, animates, STAND_MS } from "./src/ui/figure.js";
+import { figureFrame, propFrame, animates } from "./src/ui/figure.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
 const LOGIC_MS = 500;      // logic tick (Spec 02 §5)
-// Verbs of Spec 02 §10 that A3 receives but other packages handle: focus/tab/key (A4, input.js),
-// close-terminal/closed/termbar (B3), notice (B4). "hello" is for the terminal bars only.
-const LATER = new Set(["focus", "tab", "key", "close-terminal", "closed", "termbar", "notice"]);
+// Verbs of Spec 02 §10 that A3 receives but other packages handle: close-terminal/termbar (B3), notice (B4).
+// focus/tab/key/closed are input.js (A4). "hello" is for the terminal bars only.
+const LATER = new Set(["close-terminal", "termbar", "notice"]);
 
 export default class Castle extends View {
   init(p, cx) {
@@ -52,6 +56,9 @@ export default class Castle extends View {
     this.units = makeUnits();
     this.store = makeStore();
     this.input = createInput(this);
+    this.player = createPlayer(this);
+    this.cameraCtl = createCamera(this);
+    this.portals = createPortals(this);
     this.assets = null;
     this.engine = null;
     this.skin = null;
@@ -159,6 +166,7 @@ export default class Castle extends View {
     const ok = Array.isArray(saved) && w.map.grid.free(saved[0], saved[1]);
     const at = ok ? saved : spawn;
     placePlayer(w, [at[0], at[1]], at[2] || "down", mapId);
+    this.player.reset();
   }
 
   // ---- display scale -------------------------------------------------------------------------
@@ -212,6 +220,7 @@ export default class Castle extends View {
     const now = Date.now();
     this.world.now = now;
     this.engine.tick(now);
+    this.player.tick(now);
     if (this.ready && clockText(now, S) !== this.hudMinute) this.world.dirty = true;
     this.settle(cx);
   }
@@ -294,45 +303,32 @@ export default class Castle extends View {
     }
   }
 
-  // ---- camera (package A4 replaces this with camera.js) --------------------------------------
-  /** Follows the player, clamped to the map; a map smaller than the view stands in the middle. */
+  // ---- camera (camera.js, package A4) -------------------------------------------------------
+  /** Follows the player in lockstep, clamped to the map; a map smaller than the view stands in the middle. */
   camera(viewArt) {
-    const w = this.world, m = w.map;
-    const mw = m.size[0] * m.tile, mh = m.size[1] * m.tile;
-    const p = w.player;
-    const t = p.mapId === w.mapId ? targetOf(p) : [mw / 2, mh / 2];
-    const fit = (pv, vv, mv) => Math.round(mv <= vv ? (mv - vv) / 2 : Math.max(0, Math.min(mv - vv, pv - vv / 2)));
-    const x = fit(t[0], viewArt[0], mw), y = fit(t[1], viewArt[1], mh);
-    const dur = p.leg ? p.leg.dur : STAND_MS;
-    const now = Date.now();
-    const prev = this.cam;
-    let from = null, since = now;
-    if (prev && prev.map === w.mapId) {
-      if (prev.x !== x || prev.y !== y) from = { x: prev.x, y: prev.y };
-      else if (prev.from && now - prev.since < prev.dur) { from = prev.from; since = prev.since; }
-    }
-    this.cam = { x, y, dur, from, since, map: w.mapId };
-    return this.cam;
+    return this.cameraCtl.frame(this.world, viewArt, Date.now());
   }
 
   // ---- player --------------------------------------------------------------------------------
-  /** Puts the player on a tile (debug:tp; A4: doors). Another map id switches the map. */
+  /** Puts the player on a tile (debug:tp, doors). Another map id switches the map (player.js). */
   teleport(tile, mapId) {
-    const w = this.world;
-    const target = mapId || w.mapId;
-    const other = target !== w.mapId;
-    if (other && !setMap(w, this.assets, target)) throw new Error(`unknown map ${target}`);
-    this.engine.sched.cancel("leg:player");
-    w.player.legs = [];
-    placePlayer(w, tile, null, target);
-    this.engine.emit("player.moved", { tile: [tile[0], tile[1]], map: target, teleport: true });
-    if (other) this.engine.emit("player.map", { map: target });
+    this.player.teleport(tile, mapId);
+  }
+
+  /** Extra dump fields of package A4 (debug.js calls it with the dump object). */
+  dumpExtra(d) {
+    if (this.input) d.input = this.input.dump();
+    if (this.player && d.player) Object.assign(d.player, this.player.dump());
+    if (this.cameraCtl) d.camera_seg = this.cameraCtl.dump();
+    if (this.portals) d.portal = this.portals.dump();
+    return d;
   }
 
   // ---- commands from outside -----------------------------------------------------------------
   async command(c, cx) {
     const [verb, ...rest] = c.split(":");
     if (verb === "debug" && rest[0] === "dump") {
+      if (this.engine && this.world.map) this.player.sync(Date.now());   // the tiles passed so far (player.moved)
       await writeDump(this, rest.slice(1).join(":") || null);
       return;
     }
@@ -400,6 +396,8 @@ export default class Castle extends View {
     const viewArt = [this.units.devToArt(dev[0]), this.units.devToArt(dev[1])];
     this.viewArt = viewArt;
     const camera = this.camera(viewArt);
+    // The camera plans its wake-up job inside this render (camera.js); settle() armed the job timer before it.
+    this.engine.sched.arm(cx, (cx) => this.due(cx));
     w.camera = { x: camera.x, y: camera.y };
     const animOn = this.animAllowed();
     const r = {
@@ -412,6 +410,7 @@ export default class Castle extends View {
     this.drawn = drawn.figures;
     this.drawnProps = (w.map.props || []).filter((p) => p.frames > 1 && drawn.depth.some((d) => d[0] === `prop-${p.id}`));
     root = root.child(drawn.el);
+    root = root.child(this.portals.fadeElement(r));
     if (!w.hide.hud) root = root.children(hudElements(w, r));
     root = root.children(layers.hud);
     const panel = this.engine.panelRender(r);
@@ -430,6 +429,8 @@ export default class Castle extends View {
 
   async close(cx) {
     if (this.role === "termbar") return;
+    if (this.input) this.input.close();
+    if (this.player) await this.player.close();     // positions.json now: a walk or a fresh stop is not lost
     if (this.animTask) this.animTask.cancel();
     this.animTask = null;
     if (this.logicTask) this.logicTask.cancel();
