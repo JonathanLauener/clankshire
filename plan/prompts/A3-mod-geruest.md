@@ -16,7 +16,7 @@ umbauen müssen und dass Agenten das Ergebnis ohne Bildbetrachtung prüfen könn
   (erprobte Befehle von außen und Dump).
 - `plan/specs/01-inhalte.md` §3, §7 (Slots, Manifest), `plan/specs/04-bedienung.md` §2, §3 (HUD, Schild).
 - `mod/castle/src/pure/` nur die Kopfzeilen der Module.
-- Per `grep`: `research/src/herdr-app/defaults/AGENTS.md`, `…/herdr.d.ts`.
+- Per `grep`: `research/herdr-app-0.1.14/AGENTS.md`, `…/herdr.d.ts`.
 
 ## Dir gehören
 `mod/castle/` außer `src/pure/`, `mod/castle-toast/` (nur leeres Gerüst), `layouts/castle.json`, `tools/e2e.py`,

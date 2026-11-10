@@ -13,8 +13,8 @@ Messwerten und eine klare Empfehlung je Technik. Auf deinen Ergebnissen baut die
   „What the hands-on spike must measure“ sind deine Aufgabenliste.
 - `plan/specs/02-engine.md` §2, §4, §5, §6, §13 (was die Engine vorhat).
 - `plan/FACTS.md` (installierte Version, Arbeitsbereich).
-- Zum Nachschlagen per `grep`: `research/src/herdr-app/defaults/AGENTS.md`, `…/herdr.d.ts`,
-  als Vorbild `research/src/world-of-codecraft/` und `research/src/herdr-app/defaults/mods/win98/`.
+- Zum Nachschlagen per `grep`: `research/herdr-app-0.1.14/AGENTS.md`, `…/herdr.d.ts`,
+  als Vorbild `research/src/world-of-codecraft/` und `research/herdr-app-0.1.14/mods/win98/`.
 
 ## Dir gehören
 `spike/s1/` (Versuchs-Mods, Skripte, Testbilder, Messdateien) und `plan/facts/S1.md`.
