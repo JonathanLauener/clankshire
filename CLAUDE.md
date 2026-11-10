@@ -8,7 +8,8 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 1. `plan/FACTS.md` und `plan/facts/*.md`: am laufenden Programm geprüft.
 2. `plan/specs/*.md`: die Verträge (Formate, Schnittstellen, Verhalten).
 3. `plan/PLAN.md`: Reihenfolge, Zuständigkeiten, Gates.
-4. `research/*.md`: aus Quelltext gelesen, nicht am Programm geprüft.
+4. `research/herdr-app-0.1.14/`: die Doku der installierten App. Geht vor `research/src/` (neuerer Quellstand).
+5. `research/*.md`: aus Quelltext gelesen, nicht am Programm geprüft.
 
 ## Feste Regeln
 - **Stil-neutral.** Die Engine enthält keine Grafik und keine Annahme über Bildgröße, Animationszahl oder Zeichenstil.
@@ -25,11 +26,12 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 - **App nur über `tools/dev.sh` starten**, immer mit eigener Instanz (`INST=<paket-id>`), nie mit dem echten Home.
 - **Tests gehören zum Paket.** Reine Logik: `node --test tests/unit/`. Werkzeuge: `python3 -m unittest discover -s tests/tools`.
   Verhalten in der App: `python3 tools/e2e.py <muster>`. Ein Paket ist erst fertig, wenn seine Abnahme-Befehle grün sind.
-- **Git.** Unteragenten committen nicht. Der Orchestrator committet nach bestandener Abnahme, ein Commit pro Paket.
+- **Git.** Unteragenten committen nicht. Der Orchestrator committet nach bestandener Abnahme, ein Commit pro Paket:
+  Branch `pkg/<id>-<kurz>`, PR gegen `main` mit `Closes #<Issue>`, Squash-Merge. Repo: `JonathanLauener/herdr-castle` (privat).
 
 ## Regeln für Unteragenten
 - Lies zuerst deinen Auftrag in `plan/prompts/<ID>.md` und nur die dort genannten Dateien und Abschnitte.
-  Große Dateien (`research/src/herdr-app/defaults/AGENTS.md`, 63 KB) mit `grep` durchsuchen, nicht ganz lesen.
+  Große Dateien (`research/herdr-app-0.1.14/AGENTS.md`, 63 KB; `gpui-kit.d.ts`, 790 KB) mit `grep` durchsuchen, nicht ganz lesen.
 - Dir gehören nur die im Auftrag genannten Dateien und Ordner. Brauchst du eine Änderung woanders: nicht selbst ändern,
   sondern in der Rückmeldung unter „Braucht Änderung außerhalb“ nennen.
 - Bilder nur ansehen, wenn dein Auftrag es verlangt. Prüfe über Zahlen (Dump, Pixelvergleich), nicht über Bildbetrachtung.
@@ -45,7 +47,7 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 ## Befehle
 | Zweck | Befehl |
 |---|---|
-| App-Instanz starten / stoppen | `INST=<name> tools/dev.sh start` / `stop` |
+| App-Instanz starten / stoppen | `INST=<name> tools/dev.sh start` / `stop` (`stop-core` beendet auch den Core) |
 | Mod, Layout und Build in die Instanz kopieren | `INST=<name> tools/dev.sh install` |
 | Befehl an die App | `INST=<name> tools/dev.sh do <befehl> [json]` |
 | Bildschirmfoto in Gerätepixeln | `INST=<name> tools/dev.sh shot <datei.png>` |
