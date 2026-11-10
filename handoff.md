@@ -175,5 +175,12 @@ PR with `Closes #n`, squash-merge after acceptance. Reference images without a c
 - **User environment:** idle/screensaver set to stay awake for tests (`omarchy toggle idle stay-awake`); switch
   back with `omarchy toggle idle allow-idle` when testing ends. A default herdr-core (pid 441836, started by
   mistake in S3) may still run: `env -u HC_SESSION hc server stop`.
-- **Next:** A3 (#8) → A4 (#9) → G2 user gate (#10), then B1 (#11), B3 (#13), B4 (#14) → G3 user gate (#15, needs
+- **A3 done** (f62f648): mod scaffold, engine (systems/panels/ctx), drawing, `tools/e2e.py`; pixel probe exact at
+  N=2/N=3. The app draws an "Updated to 0.1.14" pill on a fresh home's first launch: `dev.sh start` seeds
+  `update-notes.json`, e2e only runs in its own launch.
+- **A4 done** (48df280): focus pattern, walking, camera, doors, pause/help, `keys/castle.json` merged by install.
+- **G2 (now):** user test in instance `INST=g2` on workspace 9 (lager, 20 test figures). Open questions for the user:
+  walking feel, keyboard ever lost, standing player still frame vs idle animation, gate on enter vs only E, chords.
+  Record wishes under "Wünsche und Mängel aus den Gates" in `plan/STATUS.md`.
+- **Then:** B1 (#11; also the "ended" rule in `pure/model.js`), B3 (#13), B4 (#14) → G3 user gate (#15, needs
   approval for `tools/castle hooks install --real`).
