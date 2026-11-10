@@ -2,7 +2,7 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-10, P0 abgenommen. MVP = Pakete bis G3 (Meilenstein „MVP (bis G3)“ auf GitHub).
+Letzte Änderung: 2026-11-10, G1 fertig (S1–S3 eingearbeitet), A3 läuft. MVP = Pakete bis G3 (Meilenstein „MVP (bis G3)“ auf GitHub).
 Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
 `Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
@@ -10,16 +10,16 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 |---|---|---|---|---|
 | P0 | #1 | abgenommen | 8b417d5 | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
 | S1 | #2 | abgenommen | f1ad060 | Weg A, N=2, 8 Hz; bei 60 fps: 1,9 % CPU (20 Figuren), Laufen gleichmäßig, Kamera ohne Zittern (Rest in #20) |
-| S2 | #3 | abgenommen | | 16 Nummern belegt, 13 Befunde der Nachprüfung behoben; `drive.sh walk 10` 3× grün |
+| S2 | #3 | abgenommen | 47f26d5 | 16 Nummern belegt, 13 Befunde der Nachprüfung behoben; `drive.sh walk 10` 3× grün |
 | S3 | #4 | abgenommen | b15c4a5 | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
-| G1 | #5 | Teil 1 fertig | | Teil 1 (S1, S3) eingearbeitet, A1/A2 freigegeben; Teil 2 nach S2, vor A3 |
-| A1 | #6 | abgenommen | | 96 Tool-Tests, Build byte-gleich; 7 Figuren (alle Platzhalter), Karten lager + testfeld mit Innenräumen |
-| A2 | #7 | abgenommen | | 14 reine Module, 111 Unit-Tests; QuickJS-Verträglichkeit nur über verbotene Sprachmittel geprüft |
+| G1 | #5 | abgenommen | | Teil 1 (S1, S3) 2da5da8; Teil 2 (S2): Fokus-Muster, Akkorde, keine Toast-Senke in 0.1.14 |
+| A1 | #6 | abgenommen | 254a776 | 96 Tool-Tests, Build byte-gleich; 7 Figuren (alle Platzhalter), Karten lager + testfeld mit Innenräumen |
+| A2 | #7 | abgenommen | 9b8ab58 | 14 reine Module, 111 Unit-Tests; QuickJS-Verträglichkeit nur über verbotene Sprachmittel geprüft |
 | A3 | #8 | offen | | |
 | A4 | #9 | offen | | |
 | G2 | #10 | offen | | |
 | B1 | #11 | offen | | |
-| B2 | #12 | abgenommen | | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
+| B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |
 | B4 | #14 | offen | | |
 | G3 | #15 | offen | | |

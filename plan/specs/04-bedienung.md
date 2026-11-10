@@ -23,9 +23,12 @@ aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 | Hilfe | `F1` oder `H` | überall |
 | Zurück, schließen, Pausenmenü | `Esc` | überall |
 | Auswahl | Pfeile oder `W S`, `Enter` | Panels |
-| Terminal schließen, klassische Ansicht | Akkorde aus `plan/facts/S2.md` | überall |
-`Tab` ist von der App belegt und wird nicht benutzt. Einzelne Buchstaben wirken nur, wenn die Karte den Fokus
-hat, nie in Terminals oder Textfeldern.
+| Terminal schließen | `Strg+Umschalt+W` oder `Strg+Umschalt+X` | Welt, Terminal |
+| Klassische Ansicht ↔ Welt | `Strg+Umschalt+G` | überall |
+| Notfall: Tastatur auf die Karte | `Strg+Umschalt+Leertaste` | Welt, Terminal |
+Akkorde laut Spec 03 §11. `Tab` hat keine Aktion: Es ist auf `castle.tab` gebunden, nur damit es der Karte nicht
+die Tastatur nimmt (Spec 02 §10). Einzelne Buchstaben wirken nur, wenn die Karte den Fokus hat, nie in Terminals
+oder Textfeldern.
 
 ## §2 HUD (immer sichtbar, klein)
 - Oben links: Projektname, Kartenname, Uhrzeit, Wetterzeichen.
@@ -66,7 +69,9 @@ hat, nie in Terminals oder Textfeldern.
   `R` setzt den Wegweiser, der Nutzer läuft selbst.
 - Nach einer Antwort: „gesendet …“, der Hinweis verschwindet, sobald der Agent weiterläuft (§7 in Spec 03).
 - „fertig“ verschwindet nach 20 s aus der Ansicht, bleibt aber in der Liste (`N`), bis gesehen.
-- Neuer Hinweis: Ton nach Art, einmal. Ist das Fenster nicht aktiv: zusätzlich eine Systemmeldung (`notify`).
+- Neuer Hinweis: Ton nach Art, einmal. `notify` ist in 0.1.14 keine Systemmeldung, sondern ein App-Toast unten
+  rechts; die App meldet Agenten der obersten Ebene selbst, wenn niemand hinsieht. Darum ruft die Welt `notify` nur
+  bei inaktivem Fenster und nur für Agenten, die die App nicht selbst meldet (Kinder mit `parent`, Spec 03 §9).
   Erinnerungston alle 2 Minuten bei offenen Bestätigungen (abschaltbar).
 - Ein Mitspieler spricht gerade mit der Figur: Zusatz „Lau ist dran“.
 
@@ -167,9 +172,11 @@ ihre Runde. Kommt der Spieler näher als 2 Kacheln, dreht sich die Figur zu ihm.
 ## §17 Töne und Musik
 Ton-Schlüssel des Themas: `notify.permission`, `notify.question`, `notify.done`, `notify.error`, `ui.open`,
 `ui.close`, `ui.move`, `ui.confirm`, `ui.deny`, `door`, `travel`, `levelup`, `dispatch`, `step` (Standard aus).
-Töne unter 3 s. Musik: Wiedergabeliste des Themas für Tag und Nacht in eigenem Prozess, endet beim Schließen
-des Mods und beim Wechsel in die klassische Ansicht, pausiert bei offenem Terminal (einstellbar). Schalter und
-Lautstärke getrennt für Töne und Musik. Die App-Einstellung „Töne aus“ gilt auch hier.
+Töne unter 2 s, als MP3 mono 44,1 kHz (ab 15 s bricht die App einen Ton ab und startet ihn neu; S2). Musik:
+Wiedergabeliste des Themas für Tag und Nacht in eigenem Prozess (Verfahren `plan/facts/S2.md`), endet beim
+Schließen des Mods, beim Wechsel in die klassische Ansicht und beim Hot-Reload (PID-Datei), pausiert bei offenem
+Terminal (einstellbar). Schalter und Lautstärke getrennt für Töne und Musik. Die App-Einstellung „Töne aus“ gilt
+auch hier: `playSound` prüft sie nicht selbst, also vor jedem Aufruf `settings().sounds.enabled` lesen.
 
 ## §18 Texte
 Alle sichtbaren Wörter stehen in `strings.de.js` als flache Tabelle mit Platzhaltern (`"notice.needs": "{name}

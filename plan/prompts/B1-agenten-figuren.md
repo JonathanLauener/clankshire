@@ -17,7 +17,9 @@ Claude-Sitzungen entwickeln und testen.
 
 ## Dir gehören
 `mod/castle/src/host/herdr.js`, `host/fake.js`, `mod/castle/src/systems/agents.js` (neu), `tests/fixtures/*.json`
-(Agenten-Szenarien), `tests/e2e/test_agents*.py`. In `ui/tag.js`, `ui/hud.js`, `debug.js`, `registry.js` nur
+(Agenten-Szenarien), `tests/e2e/test_agents*.py`. Als Nacharbeit an A2: in `mod/castle/src/pure/model.js` und
+`tests/unit/model*.test.mjs` nur die Regel „beendet“ aus Spec 03 §2 (mit Unit-Test aus
+`spike/s3/dumps/exited-to-shell.json`). In `ui/tag.js`, `ui/hud.js`, `debug.js`, `registry.js` nur
 ergänzen, was dieser Auftrag verlangt.
 
 ## Was zu bauen ist

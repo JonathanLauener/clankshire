@@ -21,10 +21,10 @@ bestehenden Werken. Echte Musik legt der Nutzer später selbst in den Themen-Ord
 (Abschnitte `sounds`, `music`) die Einträge.
 
 ## Was zu bauen ist
-1. **`mksfx.py`:** erzeugt die Töne aller Schlüssel aus Spec 04 §17 als kurze WAV-Dateien nur mit der
-   Standardbibliothek (`wave`, `math`): einfache Rechteck-, Dreieck- und Rauschtöne mit Hüllkurve, je unter
-   1,5 s, eigene kleine Tonfolgen. Aufruf erzeugt die Dateien byte-gleich. Format laut Fakten (falls nur MP3
-   sicher geht: Umwandlung mit einem vorhandenen Werkzeug, sonst WAV).
+1. **`mksfx.py`:** erzeugt die Töne aller Schlüssel aus Spec 04 §17 nur mit der Standardbibliothek (`wave`,
+   `math`) als WAV-Zwischenstufe: einfache Rechteck-, Dreieck- und Rauschtöne mit Hüllkurve, je unter 1,5 s,
+   eigene kleine Tonfolgen. Die WAV-Stufe ist byte-gleich bei jedem Aufruf. Ausgabe als MP3 mono 44,1 kHz nach dem
+   Verfahren aus `plan/facts/S2.md` (`mpv x.wav --o=x.mp3 --oac=libmp3lame`).
 2. **`host/audio.js`:** `play(key)` spielt den Ton des Themas über den Weg aus den Fakten, achtet auf den
    Schalter der App (`settings().sounds.enabled`), den eigenen Schalter und die Lautstärke, begrenzt
    Wiederholungen (derselbe Schlüssel höchstens alle 150 ms, höchstens vier Töne gleichzeitig).
@@ -40,13 +40,13 @@ bestehenden Werken. Echte Musik legt der Nutzer später selbst in den Themen-Ord
 5. Debug-Befehl `debug:sfx:<schlüssel>`; Dump: `audio` (letzte Töne, Musikzustand).
 
 ## Abnahme
-- `python3 -m unittest discover -s tests/tools -p 'test_sfx*'` grün: alle Schlüssel erzeugt, gültige
-  WAV-Köpfe, Länge unter 1,5 s, zweiter Lauf byte-gleich.
+- `python3 -m unittest discover -s tests/tools -p 'test_sfx*'` grün: alle Schlüssel als MP3 erzeugt (mono,
+  44,1 kHz, Länge unter 1,5 s), WAV-Zwischenstufe beim zweiten Lauf byte-gleich.
 - `INST=e4 python3 tools/e2e.py audio` grün: jedes Ereignis führt zum richtigen Schlüssel im Dump; Begrenzung
   greift (zehn schnelle Auslöser ergeben höchstens vier Töne); Schalter aus: nichts wird gespielt; Musik mit
   einer Test-Datei (von `mksfx.py` erzeugter 5-Sekunden-Ton): Start, Lautstärke, Pause bei offenem Terminal,
   Stopp bei `close()`: Danach läuft kein Abspieler-Prozess mehr (`pgrep` als Beleg), auch nach hartem Beenden
-  und Neustart der Instanz.
+  und Neustart der Instanz und nach einem Hot-Reload des Mods (der ruft `close()` nicht; S2 Nr. 16).
 - Im Projekt liegt keine Audiodatei, die nicht von `mksfx.py` stammt (`CREDITS.md` und Dateiliste als Beleg).
 
 ## Stolperfallen
