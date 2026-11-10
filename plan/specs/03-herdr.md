@@ -106,11 +106,16 @@ Claude Code meldet Zustände selbst (OSC 7501). Welches Werkzeug gerade läuft, 
 - Nur schreiben, wenn sich die Klasse geändert hat: letzte Klasse in
   `${XDG_RUNTIME_DIR:-/tmp}/castle/<HC_SESSION>/<terminal>.<session_id>.act` (Terminal-Kennungen wiederholen sich
   nach einem Core-Neustart).
+  Inhalt `<act>/<tool>`; nach `SessionEnd` bleibt `end/` stehen, damit ein verspätetes `hc` die Labels wieder
+  entfernt. Der Schreiber im Hintergrund liest den Zwischenspeicher nach jedem `hc` erneut und schreibt nach, falls
+  er sich geändert hat (sonst überschreibt ein spätes `hc` den neueren Stand). Jedes `hc` endet nach
+  `CASTLE_HC_TIMEOUT` Sekunden (Standard 5). `castle.tool` trägt auch bei Unter-Agenten den echten Werkzeugnamen.
 - Schreiben im Hintergrund, damit Claude nicht wartet: `hc label "$HC_TERMINAL_ID" castle.act=… castle.tool=… &`.
 - Bei `Stop` zusätzlich `castle.last`.
 - Jedes Ereignis als Zeile an `${CASTLE_STATE_DIR:-~/.local/state/castle}/events.jsonl` (Tests lenken
   `CASTLE_STATE_DIR` und `XDG_RUNTIME_DIR` ins Projekt um):
-  `{"ts":<unix ms>,"terminal":"t7","event":"tool"|"stop"|"prompt","act":"code","tool":"Edit"}` (Grundlage der Statistik).
+  `{"ts":<unix ms>,"terminal":"t7","event":"tool"|"stop"|"prompt"|"end","act":"code","tool":"Edit"}` (Grundlage der
+  Statistik). `ToolSearch` schreibt weder Label noch Zeile.
 - Laufzeit des Hooks unter 30 ms, keine Ausgabe, Rückgabe immer 0. Er darf Claude nie stören.
 Einbau: `tools/castle hooks install` trägt den Hook in eine Einstellungsdatei ein (Sicherung, mehrfaches
 Ausführen ändert nichts, `uninstall` entfernt genau diese Einträge). Ziel ist standardmäßig eine Datei im

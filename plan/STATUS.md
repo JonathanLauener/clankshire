@@ -19,7 +19,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | A4 | #9 | offen | | |
 | G2 | #10 | offen | | |
 | B1 | #11 | offen | | |
-| B2 | #12 | läuft | | vorgezogen (hängt nur an S3); auf Opus neu gestartet |
+| B2 | #12 | abgenommen | | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |
 | B4 | #14 | offen | | |
 | G3 | #15 | offen | | |
