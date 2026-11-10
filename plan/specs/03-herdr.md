@@ -37,7 +37,8 @@ Agent = {
   msg, progress, // aus report
   last,          // Label castle.last (Klartext) oder null
   starting,      // true: castle.char gesetzt, aber noch kein Zustand (Start, Vertrauens-Dialog)
-  turn, statusMs, parent, cwd, program
+  turn, statusMs, parent, cwd, program,   // program = program.key
+  created        // created_ms des Terminals (Sortierung in §4 Regel 2)
 }
 ```
 Regeln (geprüft in S3):
@@ -141,6 +142,9 @@ Nach dem eigenen Tippen in einem Terminal wartet `hc` etwa 3 s, bevor es sendet.
 - Tasten (S3): „Ja“ = `enter`, „Nein“ = `esc`, gesendet mit `hc keys`. Nach `esc` ist der Agent `idle`, nicht
   `done`. „Ja, immer“ wird nie angeboten. Nichts wird je automatisch bestätigt.
 - Bleibt der Agent 5 s nach dem Senden blockiert: Meldung „Hat nicht geklappt“ mit „Terminal öffnen“.
+- Nach „Nein“ ist der Agent roh `idle`, die Zustandsregel (§2) ergibt aber `done` (`turn` ist gestiegen). Darum
+  ruft die Oberfläche nach einer Schnellantwort „Nein“, sobald der Agent nicht mehr `blocked` ist, `markSeen`
+  auf: Die Figur jubelt nicht, es kommt kein Hinweis „fertig“.
 - Empfiehlt `plan/facts/S3.md` den Weg über einen `PermissionRequest`-Hook, ersetzt dieser die Tasten; die
   Oberfläche bleibt gleich.
 

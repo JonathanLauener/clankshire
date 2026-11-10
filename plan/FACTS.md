@@ -63,3 +63,6 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 03 §5 | `SessionEnd`, Unter-Agenten, `background_tasks`, Zwischenspeicher je Sitzung, `CASTLE_STATE_DIR` | S3 |
 | 03 §6, §7, §9 | `send --force` nie bei `permission`; Schnellantworten nur Bash/Datei; `hc run` mit `herdr.seen=0` + `tab.rename` | S3 |
 | 04 §3 | Schrift mit Farbsäumen im MVP hingenommen | S1 |
+| 02 §3, 03 §2 | Figuren-Zustand `rest`, Ziel-Felder; Agent-Feld `created` | A2 |
+| 03 §7 | nach Schnellantwort „Nein“ `markSeen`, sonst gilt der Agent als `done` | A2, S3 |
+| 04 §8 | „braucht mich“ umfasst `error` | A2 |
