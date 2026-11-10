@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "edda",
+  "name": "Edda",
+  "role": "Hauptfrau",
+  "greeting": "Sprich. Die Zeit läuft.",
+  "tag_color": "#c8161d",
+  "persona": "persona.md"
+}

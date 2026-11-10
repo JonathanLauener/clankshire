@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "id": "platzhalter",
+  "name": "Platzhalter",
+  "role": "Entwicklungsfigur",
+  "greeting": "Hallo.",
+  "tag_color": "#a2b0ce",
+  "sprite": {
+    "sheet": "sheet.png",
+    "cell": [
+      32,
+      48
+    ],
+    "offset": [
+      0,
+      0
+    ],
+    "gap": [
+      0,
+      0
+    ],
+    "anchor": [
+      16,
+      46
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "mirror": {
+      "right": "left"
+    },
+    "anims": {
+      "idle": {
+        "row": 0,
+        "frames": 2,
+        "fps": 2
+      },
+      "walk": {
+        "row": 3,
+        "frames": 4,
+        "fps": 8
+      },
+      "work": {
+        "row": 6,
+        "frames": 4,
+        "fps": 8
+      },
+      "work.forge": {
+        "row": 6,
+        "frames": 4,
+        "fps": 8
+      },
+      "work.table": {
+        "row": 9,
+        "frames": 2,
+        "fps": 3
+      },
+      "sit": {
+        "row": 12,
+        "frames": 1,
+        "fps": 1,
+        "dirs": [
+          "down"
+        ]
+      },
+      "need": {
+        "row": 13,
+        "frames": 4,
+        "fps": 8,
+        "dirs": [
+          "down"
+        ]
+      },
+      "wonder": {
+        "row": 14,
+        "frames": 2,
+        "fps": 3,
+        "dirs": [
+          "down"
+        ]
+      },
+      "cheer": {
+        "row": 15,
+        "frames": 2,
+        "fps": 4,
+        "dirs": [
+          "down"
+        ]
+      }
+    }
+  }
+}

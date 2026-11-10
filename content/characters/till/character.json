@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "till",
+  "name": "Till",
+  "role": "Bote",
+  "greeting": "Ich laufe schon.",
+  "tag_color": "#d9b98a",
+  "persona": "persona.md"
+}

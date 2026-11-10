@@ -1,7 +1,7 @@
 #!/bin/sh
 # Isolated dev instances of herdr-app for Herdr Castle.
 #   INST=<name> tools/dev.sh start|stop|stop-core|status|check <mod>|shot <png>|do <cmd> [json]
-#                            |hc <args...>|ls|install|layout <name>|pid|env
+#                            |hc <args...>|ls|install|install-spike|layout <name>|pid|env
 # Every instance has its own app home, core session and bench file under .dev/<INST>.
 set -eu
 
@@ -87,18 +87,18 @@ case $cmd in
   pid) pid ;;
   env) env | grep -E '^(HERDR_|HC_SESSION)' | sort ;;
   install)
-    if [ -x "$root/tools/castle" ] && "$root/tools/castle" --help 2>/dev/null | grep -q install; then
-      exec "$root/tools/castle" install --home "$HERDR_APP_HOME"
-    fi
-    mkdir -p "$HERDR_APP_HOME/mods" "$HERDR_APP_HOME/layouts" "$HERDR_APP_HOME/data/castle"
-    # Copies, never symlinks (plan/facts/S1.md: linked mods neither show images nor reload).
-    for m in "$root"/mod/*/ "$root"/spike/*/mods/*/; do
+    # Copies mod/, layouts/ and build/ into this instance's home (never links; plan/facts/S1.md).
+    exec "$root/tools/castle" install --home "$HERDR_APP_HOME"
+    ;;
+  install-spike)
+    # Copies the mods and layouts of spike/*/ (test packages) into this instance's home.
+    mkdir -p "$HERDR_APP_HOME/mods" "$HERDR_APP_HOME/layouts"
+    for m in "$root"/spike/*/mods/*/; do
       [ -d "$m" ] || continue
       rm -rf "$HERDR_APP_HOME/mods/$(basename "$m")"; cp -r "$m" "$HERDR_APP_HOME/mods/"
     done
-    for l in "$root"/layouts/*.json "$root"/spike/*/layouts/*.json; do [ -f "$l" ] && cp "$l" "$HERDR_APP_HOME/layouts/"; done
-    if [ -d "$root/build" ]; then rm -rf "$HERDR_APP_HOME/data/castle/build"; cp -r "$root/build" "$HERDR_APP_HOME/data/castle/build"; fi
-    echo "dev.sh: installed into $HERDR_APP_HOME"
+    for l in "$root"/spike/*/layouts/*.json; do [ -f "$l" ] && cp "$l" "$HERDR_APP_HOME/layouts/"; done
+    echo "dev.sh: spike mods installed into $HERDR_APP_HOME"
     ;;
   layout)
     [ $# -eq 1 ] || { echo "usage: tools/dev.sh layout <name>" >&2; exit 2; }
