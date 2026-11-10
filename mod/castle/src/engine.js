@@ -363,7 +363,8 @@ export class Engine {
       this.world.dirty = true;
       return true;
     }
-    if (e && e.key === "escape") return this.closePanel();
+    // The back action (Esc by default, remappable in client.json; input.js sets e.action) closes the panel.
+    if (e && e.action === "back") return this.closePanel();
     return false;
   }
 

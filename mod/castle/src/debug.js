@@ -15,7 +15,8 @@
 //   anything else                 commands of the systems (engine.command), else an error in the dump
 //
 //   writeDump(view, req)  -> the dump object (also written to disk)
-//   buildDump(view, req)  -> the dump object (fields may grow, never disappear)
+//   buildDump(view, req)  -> the dump object (fields may grow, never disappear); view.dumpExtra(d) adds the
+//                            fields of later packages
 //   debugOverlay(view, r) -> small text block for the screen layer (setting debug_overlay)
 import { div } from "gpui-kit";
 import { window as appWindow } from "herdr";
@@ -118,7 +119,7 @@ export function buildDump(view, req) {
   const pl = w.player;
   const eng = view.engine;
   const u = view.units;
-  return {
+  const d = {
     t: now, seq: ++view.seq, req: req ?? null,
     role: view.role, ready: !!view.ready, start_ms: view.readyMs, boot_error: view.bootError || null,
     mode: w.mode, focused: view.input ? view.input.focused() : null,
@@ -145,6 +146,7 @@ export function buildDump(view, req) {
     events: eng ? eng.events.map((e) => ({ t: e.t, type: e.type, data: e.data })) : [],
     errors: w.errors,
   };
+  return view.dumpExtra ? view.dumpExtra(d) : d;    // fields of later packages (A4: input, player, camera, portal)
 }
 
 export async function writeDump(view, req) {

@@ -274,11 +274,13 @@ class E2E:
     def fresh(self, map='testfeld', client=None, positions=None, timeout=5.0):
         """A new world: state files written, layout main -> castle (the mod starts from scratch)."""
         self.ensure_running()
-        self.write_state('positions.json', positions if positions is not None else {'format': 1, 'last': map, 'maps': {}})
-        self.write_state('client.json', client if client is not None else {'format': 1})
+        # Leave the world first: close() of the map writes positions.json, which must not overwrite ours.
         if self.status().get('layout') == 'castle':
             self.do('layout.switch', {'name': 'main'})
             self.wait(lambda: self.status().get('layout') == 'main', 5, what='layout main')
+            time.sleep(0.3)
+        self.write_state('positions.json', positions if positions is not None else {'format': 1, 'last': map, 'maps': {}})
+        self.write_state('client.json', client if client is not None else {'format': 1})
         t0 = time.time()
         self.do('layout.switch', {'name': 'castle'})
         d = self.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(self.try_dump(0.5)),

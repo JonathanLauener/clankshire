@@ -19,10 +19,15 @@
 // Test-only entries (systems/wander.js, systems/faulty.js, ui/testpanel.js) are added by debug.js, not here.
 //
 // Planned entries: systems/agents.js (B1), systems/notices.js (B4), systems/daynight.js and systems/weather.js
-// (E1), …; panels ui/dialog.js (B3), ui/pause.js and ui/help.js (A4), ui/overview.js (C3), …
+// (E1), …; panels ui/dialog.js (B3), ui/overview.js (C3), …
+
+import pause from "./ui/pause.js";
+import help from "./ui/help.js";
 
 export const SYSTEMS = [
 ];
 
 export const PANELS = [
+  pause,                 // A4: Esc in the world (Spec 04 §14)
+  help,                  // A4: F1 / H (Spec 04 §14)
 ];
