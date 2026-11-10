@@ -9,9 +9,9 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | ID | Issue | Zustand | Commit | Anmerkung |
 |---|---|---|---|---|
 | P0 | #1 | abgenommen | 8b417d5 | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
-| S1 | #2 | läuft | | |
+| S1 | #2 | abgenommen (Rest offen) | | Weg A, N=2, 8-Hz-Takt bestätigt; Bildrate, Ruckeln, aktives/verstecktes Fenster nachmessen, sobald die Sitzung entsperrt ist: `INST=s1 python3 spike/s1/run_all.py cost motion freeze bigmap` |
 | S2 | #3 | offen | | |
-| S3 | #4 | abgenommen | | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
+| S3 | #4 | abgenommen | b15c4a5 | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
 | G1 | #5 | offen | | |
 | A1 | #6 | offen | | |
 | A2 | #7 | offen | | |

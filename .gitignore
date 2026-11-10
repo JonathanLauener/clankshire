@@ -24,3 +24,5 @@ assets/px/
 
 # Throwaway folders of spikes
 spike/*/work/
+spike/**/gpui-kit.d.ts
+spike/**/herdr.d.ts

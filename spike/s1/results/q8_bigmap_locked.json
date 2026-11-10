@@ -1,0 +1,207 @@
+{
+ "t": "2026-11-10 11:17:13",
+ "runs": [
+  {
+   "kind": "big",
+   "first_paint_s": 0.188,
+   "shots_until_paint": 2,
+   "mem_before": {
+    "rss": 180.40625,
+    "gpu": 92
+   },
+   "mem_loaded": {
+    "rss": 239.8359375,
+    "gpu": 156
+   },
+   "mem_after_pan": {
+    "rss": 256.93359375,
+    "gpu": 156
+   },
+   "pan_bench": {
+    "label": "pan big",
+    "seconds": 8.03,
+    "cpu_pct": 2.2,
+    "draws_per_s": 25.7,
+    "frame_ms_avg": 0.218,
+    "window_ms_avg": 0.036,
+    "scripts_per_s": 0.3,
+    "script_ms_avg": 0.143,
+    "materialize_per_s": 25.7,
+    "materialize_ms_avg": 0.038,
+    "frame_ms_per_s": 5.6,
+    "rss_mb": 239.8,
+    "gpu_mb": 156,
+    "active": false,
+    "visible": true,
+    "bench_seconds": 6
+   },
+   "pan_shots": 258,
+   "pan_found": 258,
+   "pan_stalls": 191,
+   "pan_diff_max": 0,
+   "pan_positions": [
+    [
+     1794305763.687,
+     483,
+     450,
+     0
+    ],
+    [
+     1794305763.708,
+     511,
+     475,
+     0
+    ],
+    [
+     1794305763.728,
+     511,
+     475,
+     0
+    ],
+    [
+     1794305763.747,
+     532,
+     496,
+     0
+    ],
+    [
+     1794305763.768,
+     532,
+     496,
+     0
+    ],
+    [
+     1794305763.784,
+     553,
+     515,
+     0
+    ],
+    [
+     1794305763.795,
+     553,
+     515,
+     0
+    ],
+    [
+     1794305763.806,
+     553,
+     515,
+     0
+    ],
+    [
+     1794305763.818,
+     553,
+     515,
+     0
+    ],
+    [
+     1794305763.829,
+     577,
+     537,
+     0
+    ]
+   ]
+  },
+  {
+   "kind": "bigchunks",
+   "first_paint_s": 0.196,
+   "shots_until_paint": 2,
+   "mem_before": {
+    "rss": 180.53125,
+    "gpu": 92
+   },
+   "mem_loaded": {
+    "rss": 242.5625,
+    "gpu": 184
+   },
+   "mem_after_pan": {
+    "rss": 257.22265625,
+    "gpu": 184
+   },
+   "pan_bench": {
+    "label": "pan bigchunks",
+    "seconds": 8.03,
+    "cpu_pct": 2.5,
+    "draws_per_s": 25.7,
+    "frame_ms_avg": 0.279,
+    "window_ms_avg": 0.037,
+    "scripts_per_s": 0.3,
+    "script_ms_avg": 0.202,
+    "materialize_per_s": 25.8,
+    "materialize_ms_avg": 0.064,
+    "frame_ms_per_s": 7.16,
+    "rss_mb": 242.5,
+    "gpu_mb": 184,
+    "active": false,
+    "visible": true,
+    "bench_seconds": 6
+   },
+   "pan_shots": 254,
+   "pan_found": 254,
+   "pan_stalls": 187,
+   "pan_diff_max": 0,
+   "pan_positions": [
+    [
+     1794305805.965,
+     496,
+     461,
+     0
+    ],
+    [
+     1794305805.986,
+     518,
+     482,
+     0
+    ],
+    [
+     1794305806.008,
+     518,
+     482,
+     0
+    ],
+    [
+     1794305806.028,
+     541,
+     503,
+     0
+    ],
+    [
+     1794305806.049,
+     541,
+     503,
+     0
+    ],
+    [
+     1794305806.068,
+     563,
+     524,
+     0
+    ],
+    [
+     1794305806.089,
+     563,
+     524,
+     0
+    ],
+    [
+     1794305806.109,
+     585,
+     545,
+     0
+    ],
+    [
+     1794305806.129,
+     585,
+     545,
+     0
+    ],
+    [
+     1794305806.149,
+     607,
+     565,
+     0
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+# screenshot bursts are gigabytes; only the evidence shots are kept (prune_shots.py)
+results/shots/*
+!results/shots/q1_clip_N2_z1.0_r0.png
+!results/shots/q1_clip_N3_z1.2_r2.png
+!results/shots/q2_static_N2.png
+!results/shots/q2_static_N3.png
+!results/shots/q11_Silkscreen_a.png
+!results/shots/q11_JacquardaBastarda9_a.png
+!results/shots/q10_gen2_5.0.png
+!results/shots/renderlab_00.png
+!results/shots/q6_chain_lock_050.png
+!results/shots/s4_layer_050.png
+mods/s1lab/gen/
+__pycache__/

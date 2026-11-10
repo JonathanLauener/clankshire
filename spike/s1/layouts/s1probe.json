@@ -1,0 +1,2 @@
+{ "id": "root", "type": "column", "titlebar": "none", "background": "#000000",
+  "children": [ { "id": "probe", "type": "block", "content": { "mod": "s1probe" } } ] }

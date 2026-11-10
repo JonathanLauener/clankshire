@@ -1,0 +1,201 @@
+{
+ "t": "2026-11-10 10:56:55",
+ "steps": [
+  {
+   "cmd": "gen1",
+   "after_s": 0.3,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "ff0000",
+    "js->mods/s1lab-gen": "ff0000"
+   }
+  },
+  {
+   "cmd": "gen1",
+   "after_s": 1.0,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "ff0000",
+    "js->mods/s1lab-gen": "ff0000"
+   }
+  },
+  {
+   "cmd": "gen1",
+   "after_s": 2.5,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "ff0000",
+    "js->mods/s1lab-gen": "ff0000"
+   }
+  },
+  {
+   "cmd": "gen1",
+   "after_s": 5.0,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "ff0000",
+    "js->mods/s1lab-gen": "ff0000"
+   }
+  },
+  {
+   "cmd": "gen2",
+   "after_s": 0.3,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "00ff00",
+    "js->mods/s1lab-gen": "00ff00"
+   }
+  },
+  {
+   "cmd": "gen2",
+   "after_s": 1.0,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "00ff00",
+    "js->mods/s1lab-gen": "00ff00"
+   }
+  },
+  {
+   "cmd": "gen2",
+   "after_s": 2.5,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "00ff00",
+    "js->mods/s1lab-gen": "00ff00"
+   }
+  },
+  {
+   "cmd": "gen2",
+   "after_s": 5.0,
+   "colours": {
+    "magick->data": "ff0000",
+    "js->data": "ff0000",
+    "magick->mods/s1lab-gen": "00ff00",
+    "js->mods/s1lab-gen": "00ff00"
+   }
+  },
+  {
+   "cmd": "gen3",
+   "after_s": 0.3,
+   "colours": {
+    "magick->data": "0000ff",
+    "js->data": "0000ff",
+    "magick->mods/s1lab-gen": "0000ff",
+    "js->mods/s1lab-gen": "0000ff"
+   }
+  },
+  {
+   "cmd": "gen3",
+   "after_s": 1.0,
+   "colours": {
+    "magick->data": "0000ff",
+    "js->data": "0000ff",
+    "magick->mods/s1lab-gen": "0000ff",
+    "js->mods/s1lab-gen": "0000ff"
+   }
+  },
+  {
+   "cmd": "gen3",
+   "after_s": 2.5,
+   "colours": {
+    "magick->data": "0000ff",
+    "js->data": "0000ff",
+    "magick->mods/s1lab-gen": "0000ff",
+    "js->mods/s1lab-gen": "0000ff"
+   }
+  },
+  {
+   "cmd": "gen3",
+   "after_s": 5.0,
+   "colours": {
+    "magick->data": "0000ff",
+    "js->data": "0000ff",
+    "magick->mods/s1lab-gen": "0000ff",
+    "js->mods/s1lab-gen": "0000ff"
+   }
+  }
+ ],
+ "writes": [
+  {
+   "c": "gen1",
+   "file": "data/s1lab/gen_m.png",
+   "code": 0,
+   "ms": 10
+  },
+  {
+   "c": "gen1",
+   "file": "mods/s1lab-gen/gen_m.png",
+   "code": 0,
+   "ms": 21
+  },
+  {
+   "c": "gen1",
+   "file": "data/s1lab/gen_j.png",
+   "bytes": 100,
+   "ms": 0
+  },
+  {
+   "c": "gen1",
+   "file": "mods/s1lab-gen/gen_j.png",
+   "bytes": 100,
+   "ms": 0
+  },
+  {
+   "c": "gen2",
+   "file": "data/s1lab/gen_m.png",
+   "code": 0,
+   "ms": 10
+  },
+  {
+   "c": "gen2",
+   "file": "mods/s1lab-gen/gen_m.png",
+   "code": 0,
+   "ms": 21
+  },
+  {
+   "c": "gen2",
+   "file": "data/s1lab/gen_j.png",
+   "bytes": 104,
+   "ms": 0
+  },
+  {
+   "c": "gen2",
+   "file": "mods/s1lab-gen/gen_j.png",
+   "bytes": 104,
+   "ms": 0
+  },
+  {
+   "c": "gen3",
+   "file": "data/s1lab/gen_m-3.png",
+   "code": 0,
+   "ms": 11
+  },
+  {
+   "c": "gen3",
+   "file": "mods/s1lab-gen/gen_m-3.png",
+   "code": 0,
+   "ms": 21
+  },
+  {
+   "c": "gen3",
+   "file": "data/s1lab/gen_j-3.png",
+   "bytes": 99,
+   "ms": 0
+  },
+  {
+   "c": "gen3",
+   "file": "mods/s1lab-gen/gen_j-3.png",
+   "bytes": 99,
+   "ms": 0
+  }
+ ],
+ "gen4_reloaded_mod": true,
+ "gen4_status_errors": []
+}

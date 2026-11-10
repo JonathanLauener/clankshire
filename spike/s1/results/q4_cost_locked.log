@@ -1,0 +1,16 @@
+idle 20+20                         cpu=  0.4% draws/s=  0.0 frame=     0ms scripts/s=  0.0 script=0.0ms mat/s=0.0 mat=0.0ms render=0.0ms rss=297.5 gpu=184 active=False visible=True
+timer 8 Hz                         cpu=  1.9% draws/s=  8.0 frame=  1.25ms scripts/s=  8.0 script=0.552ms mat/s=8.0 mat=0.245ms render=0.55ms rss=297.5 gpu=184 active=False visible=True
+timer 10 Hz                        cpu=  2.4% draws/s= 10.0 frame= 1.277ms scripts/s= 10.0 script=0.563ms mat/s=10.0 mat=0.243ms render=0.5ms rss=297.5 gpu=184 active=False visible=True
+timer 15 Hz                        cpu=  3.2% draws/s= 14.8 frame= 1.264ms scripts/s= 14.8 script=0.551ms mat/s=14.8 mat=0.252ms render=0.5ms rss=297.5 gpu=184 active=False visible=True
+timer 30 Hz                        cpu=  5.9% draws/s= 30.0 frame= 1.252ms scripts/s= 30.0 script=0.55ms mat/s=30.0 mat=0.25ms render=0.51ms rss=297.5 gpu=184 active=False visible=True
+route B 10 Hz                      cpu=  2.6% draws/s= 10.0 frame= 1.699ms scripts/s= 10.0 script=0.772ms mat/s=10.0 mat=0.338ms render=0.77ms rss=297.5 gpu=184 active=False visible=True
+20 GIFs                            cpu=  0.2% draws/s=  0.0 frame=     0ms scripts/s=  0.0 script=0.0ms mat/s=0.0 mat=0.0ms render=0.0ms rss=297.5 gpu=184 active=False visible=True
+5 walkers + pan, no timer          cpu=  3.7% draws/s= 25.0 frame= 0.805ms scripts/s=  1.8 script=0.565ms mat/s=25.0 mat=0.299ms render=0.52ms rss=297.5 gpu=184 active=False visible=True
+5 walkers + pan, 8 Hz              cpu=  4.1% draws/s= 25.0 frame=  0.96ms scripts/s=  9.2 script=0.576ms mat/s=25.0 mat=0.285ms render=0.46ms rss=297.5 gpu=184 active=False visible=True
+tags in layer, 5 walkers, 8 Hz     cpu=  4.4% draws/s= 25.0 frame= 1.046ms scripts/s=  8.8 script=0.683ms mat/s=25.2 mat=0.327ms render=0.61ms rss=297.5 gpu=184 active=False visible=True
+100 figs idle                      cpu=  0.2% draws/s=  0.0 frame=     0ms scripts/s=  0.0 script=0.0ms mat/s=0.0 mat=0.0ms render=2.0ms rss=298.0 gpu=184 active=False visible=True
+100 figs 8 Hz                      cpu=  4.6% draws/s=  8.0 frame= 4.335ms scripts/s=  8.0 script=1.929ms mat/s=8.0 mat=0.965ms render=1.92ms rss=298.0 gpu=184 active=False visible=True
+100 figs 5 walkers + pan 8 Hz      cpu=  9.8% draws/s= 23.7 frame= 3.274ms scripts/s=  9.5 script=1.929ms mat/s=23.7 mat=1.086ms render=1.89ms rss=298.0 gpu=184 active=False visible=True
+300 figs 8 Hz                      cpu= 11.3% draws/s=  7.9 frame=12.436ms scripts/s=  7.9 script=5.224ms mat/s=7.9 mat=2.818ms render=5.2ms rss=299.3 gpu=184 active=False visible=True
+300 figs 5 walkers + pan 8 Hz      cpu= 25.3% draws/s= 23.8 frame= 9.031ms scripts/s=  9.3 script=5.243ms mat/s=23.8 mat=3.035ms render=5.18ms rss=299.3 gpu=184 active=False visible=True
+empty scene (map only)             cpu=  0.2% draws/s=  0.0 frame=     0ms scripts/s=  0.0 script=0.0ms mat/s=0.0 mat=0.0ms render=0.0ms rss=299.3 gpu=184 active=False visible=True
