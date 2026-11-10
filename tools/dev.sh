@@ -54,6 +54,8 @@ cmd=${1:-}
 case $cmd in
   start)
     if pid >/dev/null; then echo "dev.sh: $INST already running (pid $(pid))"; exit 0; fi
+    # A fresh home opens the welcome overlay, which overlay.close cannot dismiss (plan/facts/S3.md).
+    [ -f "$HERDR_APP_HOME/shared.json" ] || echo '{"frame.welcomed":"finished"}' > "$HERDR_APP_HOME/shared.json"
     # Hyprland 0.56 takes Lua: exec with a rules table keeps the window on the test workspace.
     envs="HERDR_APP_HOME=$HERDR_APP_HOME HC_SESSION=$HC_SESSION HERDR_APP_BENCH=$HERDR_APP_BENCH HERDR_TELEMETRY=0${HERDR_APP_NO_SOUND:+ HERDR_APP_NO_SOUND=1}"
     hyprctl dispatch "hl.dsp.exec_cmd(\"env $envs herdr-app\", { workspace = \"$(workspace) silent\" })" >/dev/null
