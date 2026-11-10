@@ -159,7 +159,7 @@ Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home s
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
+| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
 | `world.json` | je Projekt: Karte, Thema, Bewohner; Standard-Thema | später über den Dienst (Spec 05) |
 | `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] } }`: letzte Position je Karte, `last` = Karte beim Start | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |

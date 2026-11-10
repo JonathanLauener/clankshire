@@ -4,13 +4,25 @@
 //     tile, so a door is entered), one leg there at 4.5 tiles/s (8 with Shift).
 //   - Let go: the new target is the next tile anchor in the walking direction (never short of the first tile of a
 //     run started from rest: a short tap walks exactly one tile); the duration comes from the remaining way.
-//   - Another direction: the leg is cut at the next tile anchor; at its end the newest held direction starts a new
-//     run (the last pressed key wins). Same direction again: the leg is re-aimed at the end of the run from where
-//     the figure is now (a new transition starts from the drawn position). Shift changed: cut at the next anchor,
-//     the new speed starts there (a running transition keeps its duration while its target stays the same).
-//   - Every tap counts, also one that comes while the figure still walks: pressed again in the walking direction,
-//     the run goes at least one tile beyond the tile it would have stopped on; pressed in another direction and let
-//     go before the leg ends, that direction is kept ("pending") and walks one tile once the leg has ended.
+//   - The newest pressed key wins (Spec 02 §6): every press decides what happens at the next tile anchor and
+//     replaces what an older press decided there. The way back (e.g. d, then a while walking) turns at once, no
+//     wait for a tile anchor: a new leg back to the tile the figure came from, on to the end of the run while the
+//     key is held. A right angle: the leg is cut at the next tile anchor, where the newest held or pending direction
+//     starts a new run. Same direction again: the leg is re-aimed at the end of the run from where the figure is
+//     now (a new transition starts from the drawn position) and a pending right angle is dropped. A press that
+//     lands after the end of a leg by the clock but before its end job is still a press (it beats a pending turn).
+//     Shift changed: cut at the next anchor whatever keys come meanwhile, the new speed starts there (held key,
+//     pending turn, or on to min); a running transition keeps its duration while its target stays the same, so
+//     every re-aim and every turn sets a new target.
+//   - No queue of taps (G2, user test: spamming a key kept the figure walking for seconds). A press while walking
+//     the same way makes the run go at least one tile beyond the next anchor ahead (a press is never lost) and
+//     never further, so after the last release the figure walks at most to the next anchor and one tile on. A
+//     right-angle press let go before the leg ends is kept ("pending", only the newest one, no chain) and walks
+//     one tile at the next anchor, unless a newer press replaced it before.
+//   - Sitting (G2): standing without input for client.json "sit_after_s" (default 10, 0 = never) the figure shows
+//     the slot "sit" (Spec 01 §3; a character without it falls back to idle). Every fresh key or Shift stands it
+//     up (activity(), input.js); a walking key starts its leg in the same turn. Checked in the logic tick (500 ms),
+//     no job or timer of its own.
 //   - Key repeats are ignored (input.js). There is no "transition finished" event: the position always comes from
 //     motion.posAt(leg, now), the end of a leg is one job in the engine's scheduler ("leg:player").
 //   - Slot "walk" while moving, "idle" when standing, facing the walking direction; a blocked first tile only turns
@@ -33,14 +45,17 @@
 //     target(now)            what E would reach now ({ kind: figure|door|gate|sign, … } or null)
 //     teleport(tile, mapId, dir)   debug:tp and portals: stands at once, camera snaps, map switches if needed
 //     sync(now)              player.tile = tile of the current position; player.moved for every tile passed
-//     tick(now)              logic tick: sync, HUD hint
+//     tick(now)              logic tick: sync, HUD hint, sitting
 //     reset()                after startMap: bookkeeping for the placed player
+//     activity(now)          a fresh key (input.js): stands up from sitting, the wait for sitting starts again
 //     savePosition(now, byExec)  positions.json at once -> promise (byExec: sh printf + mv, for close())
 //     close()                the map's close(): save at once -> promise
-//     dump()                 { speed, run, leg, blocked_entered, … }
+//     dump()                 { speed, run, leg, blocked_entered, slot, sit_at, trace (the last legs with the time
+//                            of their first render, camera.js sets leg.drawn), … }
 import { exec, readTextFile } from "herdr";
 import { DIRS } from "./pure/grid.js";
 import { tileCenter, posAt, legDir } from "./pure/motion.js";
+import { resolveAnim } from "./pure/anim.js";
 import { setMap, placePlayer, setAnim, posOf, tileOf } from "./state.js";
 import { DEFAULTS } from "./host/store.js";
 
@@ -49,8 +64,11 @@ export const RUN_TPS = 8;
 export const LEG_KEY = "leg:player";
 export const SAVE_MS = 400;
 export const TALK_RADIUS = 1.5;      // tiles (Spec 04 §5)
+export const SIT_AFTER_S = 10;       // client.json "sit_after_s" default (G2: sit after about 10 s without input)
+const OPPOSITE = { up: "down", down: "up", left: "right", right: "left" };
 const EPS = 1e-6;
 const KEEP_BLOCKED = 20;
+const KEEP_TRACE = 80;
 
 /** JSON values equal regardless of key order. */
 function sameJson(a, b) {
@@ -81,6 +99,9 @@ export function createPlayer(view) {
     runs: 0,
     hintKey: null,
     saveJob: null,
+    why: null,            // reason of the update() that is running (trace)
+    trace: [],            // the last legs { leg, why } and teleports { why: "teleport", t0, at, tile } (dump: when
+                          // each leg was drawn first, camera.js sets leg.drawn; the e2e tests time keys with it)
 
     get world() {
       return view.world;
@@ -155,6 +176,7 @@ export function createPlayer(view) {
     update(why) {
       const w = this.world, p = w.player, eng = this.eng;
       if (!eng || !w.map || p.mapId !== w.mapId) return;
+      this.why = why;
       const now = Date.now();
       const input = view.input;
       const ok = this.allowed() && !!input;
@@ -162,13 +184,22 @@ export function createPlayer(view) {
       const speed = input && input.running() ? RUN_TPS : WALK_TPS;
       if (!ok || why === "clear") this.pending = null;      // a panel, the terminal, a door or a focus loss
       if (!p.leg) {
-        let dir = want, tapOnly = false;
-        if (this.pending) {                    // tapped while the last leg ran and already let go: one tile that way
-          if (dir !== this.pending.dir) {
+        let dir = want, goal = "run";
+        if (this.pending) {
+          // Tapped while the last leg ran and already let go: one tile that way. A press right now is newer and
+          // wins (a key that lands between the end of a leg by the clock and its end job, A4 review).
+          if (!(why === "press" && want) && dir !== this.pending.dir) {
             dir = this.pending.dir;
-            tapOnly = true;
+            goal = "tap";
           }
           this.pending = null;
+        }
+        const m = this.min;
+        if (!dir && ok && m && this.beyond(m.tile, p.tile, m.dir)) {
+          // The leg was cut at this anchor for a new speed (Shift) and no key is held: on to the least end of the
+          // run at the new speed (a tap or a press while walking is never lost by a speed change).
+          dir = m.dir;
+          goal = "min";
         }
         if (!dir) {
           this.rest(now);
@@ -183,53 +214,132 @@ export function createPlayer(view) {
           this.rest(now);
           return;
         }
-        this.min = { tile: stepTile(p.tile, dir), dir };
+        let to;
+        if (goal === "min") {
+          to = this.beyond(m.tile, end.tile, dir) ? end.tile : m.tile;
+        } else {
+          this.min = { tile: stepTile(p.tile, dir), dir };
+          to = goal === "tap" ? this.min.tile : end.tile;
+        }
         this.runs++;
-        this.startLeg(now, tileCenter(this.tile(), p.tile), tapOnly ? this.min.tile : end.tile, speed);
+        this.startLeg(now, tileCenter(this.tile(), p.tile), to, speed);
+        return;
+      }
+      // Walking. A leg that is over by the clock but whose end job has not run yet ends first (a door is entered);
+      // the decision after it keeps the reason (a press stays a press).
+      if (now >= p.leg.t0 + p.leg.dur) {
+        this.legEnd(now, why);
         return;
       }
       const cur = legDir(p.leg);
       const pos = posOf(p, now);
+      const back = OPPOSITE[cur];
       if (why === "press" && want) {           // a fresh press while walking (the newest held key)
+        this.pending = null;                   // the newest press wins: a remembered right angle is dropped
         if (want === cur) {
-          this.pending = null;
-          this.extendMin(pos, cur);            // the same way again: one tile beyond where it would stop
-        } else {
-          this.pending = { dir: want };        // another way: kept until the leg ends, also if let go before
-        }
+          this.pressAhead(pos, cur);           // the same way again: one tile beyond the next anchor, no queue
+        } else if (want !== back) {
+          this.pending = { dir: want };        // a right angle: at the next anchor; only the newest is kept
+        }                                      // the way back: at once (below)
       }
       const dir = this.pending ? this.pending.dir : want;
+      if (dir && dir === back) {               // also when letting go hands back to an older key of that way
+        this.reverse(now, pos, dir, speed);
+        return;
+      }
       let goal;
-      if (dir === cur && speed === p.leg.speed) {
+      if (speed !== p.leg.speed) {
+        // Another speed (Shift): cut at the next tile anchor, whatever comes meanwhile (presses and releases while
+        // spamming re-aimed the leg for ever, A4 review); the leg end walks on at the new speed (held key, pending
+        // turn, or the least end min of the run). GPUI keeps the duration of a running transition while its target
+        // stays the same (gpui-kit motion.rs), so a leg is never re-timed towards the same target.
+        goal = this.nextTile(pos, cur);
+        if (same(tileCenter(this.tile(), goal), pos)) {      // exactly on that anchor (the leg began this moment)
+          this.endHere(now, pos);
+          this.update(why);
+          return;
+        }
+      } else if (dir === cur) {
         goal = this.runEnd(this.baseTile(pos, cur), cur).tile;
       } else {
-        // Let go, a turn, or another speed: cut at the next tile anchor (never short of min). A new speed starts
-        // there with a new run: GPUI keeps the duration of a running transition while its target stays the same
-        // (gpui-kit motion.rs), so a leg is never re-timed towards the same target.
-        goal = this.stopTile(pos, cur);
+        // Let go or a right angle: cut at the next tile anchor (let go: never short of min; a turn drops the extra
+        // tile of a repeated press, the newest key wins).
+        goal = this.stopTile(pos, cur, !!dir);
       }
       const to = tileCenter(this.tile(), goal);
       if (same(to, p.leg.to)) return;
       this.startLeg(now, pos, goal, p.leg.speed);
     },
 
-    /** Where a leg in direction dir stops if nothing is held: the next tile anchor, never short of min. */
-    stopTile(pos, dir) {
+    /** Whether tile a lies beyond tile b in direction dir on the same line. */
+    beyond(a, b, dir) {
+      const d = DIRS[dir];
+      if (!d || !a || !b) return false;
+      const axis = d[0] ? 0 : 1, s = d[0] || d[1];
+      return a[1 - axis] === b[1 - axis] && (a[axis] - b[axis]) * s > 0;
+    },
+
+    /** Ends the running leg where the figure is (an anchor) without deciding anything (the caller does). */
+    endHere(now, at) {
+      const p = this.world.player;
+      this.eng.sched.cancel(LEG_KEY);
+      p.pos = [at[0], at[1]];
+      p.leg = null;
+      this.sync(now);
+      p.tile = this.nearest(at);
+    },
+
+    /** Where a leg in direction dir stops: the next tile anchor, never short of min. turning: the extra tile of a
+     *  repeated press does not count (a turn or a speed change happens at the next anchor). */
+    stopTile(pos, dir, turning) {
       let goal = this.nextTile(pos, dir);
-      if (this.min && this.min.dir === dir) {
+      const m = this.min;
+      if (m && m.dir === dir && !(turning && m.extra)) {
         const axis = DIRS[dir][0] ? 0 : 1, s = DIRS[dir][0] || DIRS[dir][1];
-        if ((this.min.tile[axis] - goal[axis]) * s > 0) goal = [this.min.tile[0], this.min.tile[1]];
+        if ((m.tile[axis] - goal[axis]) * s > 0) goal = [m.tile[0], m.tile[1]];
       }
       return goal;
     },
 
-    /** Another tap in the walking direction: min one tile beyond the current stop, never beyond the run's end. */
-    extendMin(pos, dir) {
+    /** Another press in the walking direction: the run goes at least one tile beyond the next anchor ahead (so a
+     *  press is never lost), but never further: presses do not pile up (G2: no queue of taps). Never beyond the
+     *  end of the run. */
+    pressAhead(pos, dir) {
       const axis = DIRS[dir][0] ? 0 : 1, s = DIRS[dir][0] || DIRS[dir][1];
-      const end = this.runEnd(this.baseTile(pos, dir), dir).tile;
-      let t = stepTile(this.stopTile(pos, dir), dir);
+      const base = this.baseTile(pos, dir);
+      const end = this.runEnd(base, dir).tile;
+      let t = stepTile(base, dir, 2);
       if ((t[axis] - end[axis]) * s > 0) t = end;
-      this.min = { tile: t, dir };
+      this.min = { tile: t, dir, extra: true };
+    },
+
+    /** The way back, at once (no wait for a tile anchor): to the tile the figure came from, on to the end of the run
+     *  while the key is held. Always a new target, so GPUI starts a new transition from where the figure is drawn. */
+    reverse(now, pos, dir, speed) {
+      const base = this.baseTile(pos, dir);    // the anchor ahead in the old direction (or the one it stands on)
+      const end = this.runEnd(base, dir);
+      if (end.n === 0) {                       // exactly on an anchor with a wall behind: stand there, turned
+        this.standAt(now, tileCenter(this.tile(), base), dir);
+        return;
+      }
+      const first = stepTile(base, dir);       // the tile it came from
+      this.min = { tile: first, dir };
+      const held = !!view.input && view.input.wantDir() === dir;
+      this.runs++;
+      this.startLeg(now, pos, held ? end.tile : first, speed);
+    },
+
+    /** Ends the leg where the figure is (an anchor) and stands there. */
+    standAt(now, at, dir) {
+      const w = this.world, p = w.player;
+      this.eng.sched.cancel(LEG_KEY);
+      p.pos = [at[0], at[1]];
+      p.leg = null;
+      this.sync(now);
+      p.tile = this.nearest(at);
+      if (dir) p.dir = dir;
+      w.dirty = true;
+      this.rest(now);
     },
 
     startLeg(now, from, tile, speed) {
@@ -239,6 +349,8 @@ export function createPlayer(view) {
       const dist = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]);
       const dur = (dist / (speed * T)) * 1000;
       p.leg = { id: ++this.seq, from: [from[0], from[1]], to, t0: now, dur, tile: [tile[0], tile[1]], speed };
+      this.trace.push({ leg: p.leg, why: this.why });
+      if (this.trace.length > KEEP_TRACE) this.trace.shift();
       p.speed = speed;
       p.dir = legDir(p.leg) || p.dir;
       setAnim(p, "walk", now);
@@ -248,10 +360,13 @@ export function createPlayer(view) {
       w.dirty = true;
     },
 
-    legEnd(now) {
+    /** End of a leg (its job, or update() when the clock is past it): stand on its tile, a door is entered, then
+     *  the next decision with the reason `why` (a press that came in just then stays a press). */
+    legEnd(now, why = "leg-end") {
       const w = this.world, p = w.player;
       const leg = p.leg;
       if (!leg) return;
+      this.eng.sched.cancel(LEG_KEY);
       p.pos = [leg.to[0], leg.to[1]];
       p.leg = null;
       this.sync(now);
@@ -259,7 +374,7 @@ export function createPlayer(view) {
       const moved = !same(leg.from, leg.to);
       const portal = moved && view.portals ? view.portals.at(w.mapId, p.tile) : null;
       if (portal && view.portals.enter(portal, "step")) return;
-      this.update("leg-end");
+      this.update(why);
       if (!p.leg) this.restedAt = now;
     },
 
@@ -267,12 +382,60 @@ export function createPlayer(view) {
       const w = this.world, p = w.player;
       if (p.leg) return;
       this.min = null;
-      if (p.anim !== "idle") {
+      if (p.anim !== "idle" && p.anim !== "sit") {
         setAnim(p, "idle", now);
         w.dirty = true;
       }
+      this.planSit(now);
       this.hint(now);
       this.scheduleSave();
+    },
+
+    // ---- sitting (G2) ------------------------------------------------------------------------
+    /** client.json "sit_after_s" (default 10, 0 = never) in ms; debug:set:sit_after_s:<s> for tests. */
+    sitAfterMs() {
+      const v = this.world.settings ? this.world.settings.sit_after_s : undefined;
+      const sec = v === undefined || v === null || v === "" ? SIT_AFTER_S : Number(v);
+      return Number.isFinite(sec) && sec > 0 ? sec * 1000 : 0;
+    },
+
+    /** (Re)starts the wait: the standing figure sits sitAfterMs() after this moment (no input since). */
+    planSit(now) {
+      this.quietSince = now;
+    },
+
+    /** When the figure would sit (ms since the epoch), or null (walking, sitting, or never). */
+    sitAt() {
+      const p = this.world.player, ms = this.sitAfterMs();
+      return !ms || p.leg || p.anim === "sit" || this.quietSince == null ? null : this.quietSince + ms;
+    },
+
+    /** Logic tick (500 ms, no timer of its own): slot "sit" once the wait is over (Spec 01 §3; a character without
+     *  it shows idle, pure/anim.js). Not while a walking key is held (pushing against a wall). */
+    sitCheck(now) {
+      const w = this.world, p = w.player;
+      const at = this.sitAt();
+      if (at == null || now < at || p.mapId !== w.mapId) return;
+      if (view.input && view.input.wantDir()) {
+        this.planSit(now);
+        return;
+      }
+      setAnim(p, "sit", now);
+      this.sits = (this.sits || 0) + 1;
+      w.dirty = true;
+    },
+
+    /** Every fresh key or Shift (input.js): a sitting figure stands up and the wait starts again. A walking key
+     *  starts its leg in the same turn (slot walk at once, no time to get up). */
+    activity(now) {
+      const w = this.world, p = w.player;
+      if (!this.eng || !w.map) return;
+      this.lastInput = now;
+      if (p.anim === "sit" && !p.leg) {
+        setAnim(p, "idle", now);
+        w.dirty = true;
+      }
+      if (!p.leg) this.planSit(now);
     },
 
     // ---- tiles and events --------------------------------------------------------------------
@@ -316,12 +479,14 @@ export function createPlayer(view) {
       this.min = null;
       this.savedKey = `${p.mapId}:${p.tile[0]},${p.tile[1]},${p.dir}`;
       this.hint(Date.now());
+      this.planSit(Date.now());
     },
 
     tick(now) {
       if (!this.eng || !this.world.map) return;
       this.sync(now);
       this.hint(now);
+      this.sitCheck(now);
     },
 
     // ---- teleport ----------------------------------------------------------------------------
@@ -336,6 +501,8 @@ export function createPlayer(view) {
       this.min = null;
       this.pending = null;
       placePlayer(w, tile, dir || null, target);
+      this.trace.push({ leg: null, why: "teleport", t0: Date.now(), at: [p.pos[0], p.pos[1]], tile: [tile[0], tile[1]] });
+      if (this.trace.length > KEEP_TRACE) this.trace.shift();
       if (view.cameraCtl) view.cameraCtl.snap();
       this.lastTile = [tile[0], tile[1]];
       this.lastMap = target;
@@ -397,6 +564,7 @@ export function createPlayer(view) {
         if (t.where === "here" || t.kind === "gate") view.portals.enter(portal, "interact");
         else if (!p.leg) {
           this.min = { tile: t.at, dir: p.dir };
+          this.why = "interact";
           this.startLeg(now, tileCenter(this.tile(), p.tile), t.at, WALK_TPS);   // walks in, the door does the rest
         }
       }
@@ -481,6 +649,14 @@ export function createPlayer(view) {
       }
     },
 
+    /** The slot the player's figure shows (after the fallback chain of Spec 01 §3), e.g. "idle" for a "sit" the
+     *  character does not have. */
+    slot() {
+      const w = this.world, p = w.player;
+      const ch = view.assets && p.charId ? view.assets.character(p.charId, w.theme) : null;
+      return ch && ch.sprite ? resolveAnim(ch.sprite, p.anim || "idle", p.dir || "down").slot : null;
+    },
+
     dump() {
       const p = this.world.player;
       const now = Date.now();
@@ -492,6 +668,11 @@ export function createPlayer(view) {
         min: this.min, pending: this.pending ? this.pending.dir : null,
         blocked_entered: this.blocked, target: this.target(now), hints: this.world.hints, saves: this.saves || 0,
         locked: !!(view.portals && view.portals.locked()), rested_at: this.restedAt || null,
+        slot: this.slot(), sit_after_s: this.sitAfterMs() / 1000, sit_at: this.sitAt(), sits: this.sits || 0,
+        last_input: this.lastInput || null,
+        trace: this.trace.map((x) => (x.leg ? { id: x.leg.id, why: x.why, t0: x.leg.t0, drawn: x.leg.drawn ?? null,
+          from: x.leg.from, to: x.leg.to, tile: x.leg.tile, dur: x.leg.dur, speed: x.leg.speed }
+          : { id: null, why: x.why, t0: x.t0, drawn: null, from: x.at, to: x.at, tile: x.tile, dur: 0, speed: null })),
       };
     },
   };

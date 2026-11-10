@@ -90,6 +90,16 @@ def stands(e, timeout=6.0):
                   timeout, interval=0.05, what='player standing')
 
 
+def trace_pos(trace, t):
+    """Position at time t from player.trace (the newest leg or teleport started at or before t)."""
+    cur = None
+    for leg in trace:
+        if leg['t0'] <= t:
+            cur = leg
+    k = 1.0 if cur['dur'] <= 0 else max(0.0, min(1.0, (t - cur['t0']) / cur['dur']))
+    return [cur['from'][i] + (cur['to'][i] - cur['from'][i]) * k for i in range(2)]
+
+
 def moved_events(d, since_t):
     return [ev['data'] for ev in d['events'] if ev['type'] == 'player.moved' and ev['t'] >= since_t]
 
@@ -177,9 +187,11 @@ def test_walk_tap_one_tile(e):
 
 
 def test_walk_taps_while_walking(e):
-    """Every tap counts, also one that comes while the figure still walks the tile of the tap before: two taps go two
-    tiles, three taps three; a tap of another direction during the first tile is kept and walks one tile once the
-    first one is done; a tap into the wall adds nothing."""
+    """A tap while the figure still walks the tile of the tap before is not lost but does not pile up either (G2: no
+    queue of taps): the run goes exactly one tile beyond the anchor ahead of the newest press. Two quick taps go two
+    tiles; three quick taps go one tile beyond the anchor ahead of the third (two or three tiles, from the dump); a
+    tap of another direction during the first tile is kept and walks one tile once the first one is done; a tap
+    into the wall adds nothing."""
     start(e, 'testfeld', (5, 4))
     for pause in (0.05, 0.1, 0.15):
         e.castle('debug:tp:5,4')
@@ -191,11 +203,21 @@ def test_walk_taps_while_walking(e):
         assert d['player']['tile'] == [7, 4] and on_anchor(e, d), (pause, d['player'])
     e.castle('debug:tp:5,4')
     resting(e)
+    t0 = int(time.time() * 1000)
     for _ in range(3):
         tap(e, 'd')
         time.sleep(0.07)
     d = resting(e)
-    assert d['player']['tile'] == [8, 4] and on_anchor(e, d), d['player']
+    downs = [x['t'] for x in d['input']['presses'] if x['kind'] == 'down' and x['key'] == 'd' and x['t'] >= t0]
+    assert len(downs) == 3, d['input']['presses'][-8:]
+    T = tile_size(e, 'testfeld')
+    third = trace_pos(d['player']['trace'], downs[2])
+    i3 = (third[0] - T // 2) / T
+    walking = any(x['t0'] < downs[2] < x['t0'] + x['dur'] for x in d['player']['trace'] if x['dur'] > 0)
+    want = (math.floor(i3 + 1e-6) + 2) if walking else (round(i3) + 1)      # from rest a tap is one tile
+    print('      drei Antipper: dritter bei x %.2f, steht auf %r' % (i3, d['player']['tile']))
+    assert d['player']['tile'] == [want, 4] and on_anchor(e, d), (i3, d['player'])
+    assert 7 <= want <= 8, want
     e.castle('debug:tp:5,4')
     resting(e)
     t0 = int(time.time() * 1000)
@@ -527,11 +549,16 @@ def test_camera_edges(e):
     start(e, 'testfeld', (10, 4))
     d = camera_settled(e)
     mp = e.manifest()['maps']['testfeld']
-    assert d['camera'][0] < 0 and d['camera'][1] < 0, d['camera']
+    # Per axis: the window may share its workspace with another one (tiled to half the width), then testfeld is
+    # only smaller in one axis; camera_settled() already checked the value of Spec 02 §6 for both.
+    small = [i for i in range(2) if mp['size'][i] * mp['tile'] < d['view_art'][i]]
+    assert small, 'testfeld is not smaller than the view %r in any axis' % d['view_art']
+    assert all(d['camera'][i] < 0 for i in small), (d['camera'], small)
     e.castle('debug:tp:2,9')
     resting(e)
-    d = camera_settled(e)
-    no_errors(e, d)
+    d2 = camera_settled(e)
+    assert all(d2['camera'][i] == d['camera'][i] for i in small), 'a centred axis moved: %r -> %r' % (d['camera'], d2['camera'])
+    no_errors(e, d2)
 
 
 def test_camera_lockstep(e):

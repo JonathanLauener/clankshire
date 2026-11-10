@@ -28,8 +28,12 @@ def raw(path):
 
 
 class KeysFile(unittest.TestCase):
-    def test_same_content_as_the_spike_proposal(self):
-        self.assertEqual(load(KEYS), load(SPIKE_KEYS))
+    def test_spike_proposal_layout_still_covered(self):
+        """The user chose other chords at G2; the S2 proposal keeps its sections, and ctrl-shift-w/x stay guarded."""
+        k, spike = load(KEYS), load(SPIKE_KEYS)
+        self.assertEqual(sorted(k), sorted(spike))
+        for chord in ('ctrl-shift-w', 'ctrl-shift-x'):
+            self.assertEqual(k['layout:castle'][chord], 'castle.close-terminal')
 
     def test_only_chords_outside_mod_castle(self):
         """Single letters only in mod:castle, never global (Spec 03 section 11); never ctrl-shift-u (fcitx5)."""
@@ -41,11 +45,13 @@ class KeysFile(unittest.TestCase):
 
     def test_spec_table(self):
         k = load(KEYS)
-        self.assertEqual(k['layout:castle']['ctrl-shift-space'], 'castle.focus')
+        # Chords chosen by the user at G2 (plan/STATUS.md); ctrl-shift-w/x stay so no agent tab closes in the world.
+        self.assertEqual(k['layout:castle']['ctrl-space'], 'castle.focus')
+        self.assertEqual(k['layout:castle']['ctrl-q'], 'castle.close-terminal')
         self.assertEqual(k['layout:castle']['ctrl-shift-w'], 'castle.close-terminal')
         self.assertEqual(k['layout:castle']['ctrl-shift-x'], 'castle.close-terminal')
-        self.assertEqual(k['layout:castle']['ctrl-shift-g'], {'command': 'layout.switch', 'args': {'name': 'main'}})
-        self.assertEqual(k['global']['ctrl-shift-g'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
+        self.assertEqual(k['layout:castle']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertEqual(k['global']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
         self.assertEqual(k['mod:castle'], {'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
 
 
@@ -93,7 +99,7 @@ class InstallKeys(Tmp):
         home = os.path.join(self.tmp, 'home')
         os.makedirs(home)
         own = {
-            'global': {'ctrl-shift-t': 'tab.new', 'ctrl-shift-g': 'app.palette'},
+            'global': {'ctrl-shift-t': 'tab.new', 'ctrl-g': 'app.palette'},
             'terminal': {'f1': 'terminal'},
             'mod:castle': {'ctrl-e': 'castle.chord', 'tab': 'something.else'},
             'mod:other': {'x': 'other.x'},
@@ -103,7 +109,7 @@ class InstallKeys(Tmp):
         self.assertEqual(self.install(home)['keys'], 'written')
         got = load(os.path.join(home, 'keys.json'))
         self.assertEqual(got['global']['ctrl-shift-t'], 'tab.new')
-        self.assertEqual(got['global']['ctrl-shift-g'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
+        self.assertEqual(got['global']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
         self.assertEqual(got['terminal'], {'f1': 'terminal'})
         self.assertEqual(got['mod:other'], {'x': 'other.x'})
         self.assertEqual(got['mod:castle'], {'ctrl-e': 'castle.chord', 'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
@@ -160,7 +166,7 @@ class InstallKeys(Tmp):
                 self.assertEqual(raw(os.path.join(home, 'keys.json')), first)
         got = load(os.path.join(home, 'keys.json'))
         self.assertEqual(got['mod:castle']['tab'], 'castle.tab')
-        self.assertEqual(got['layout:castle']['ctrl-shift-space'], 'castle.focus')
+        self.assertEqual(got['layout:castle']['ctrl-space'], 'castle.focus')
 
 
 if __name__ == '__main__':

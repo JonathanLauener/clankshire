@@ -7,7 +7,7 @@
 //       col = anim.col + frame; the frame is 0 while animations are off and when animates() is false.
 //   animates(fig, anim)    -> whether this figure's slot plays its frames (main.js runs the animation timer
 //       only while a drawn figure animates)
-//   STILL_PLAYER           the standing player shows frame 0 of its slot, see below
+//   STILL_PLAYER           the standing player shows frame 0 of its idle slot (a sitting one plays sit), see below
 //   figureElement(fig, r)  -> element with the fixed id "fig-<id>" (null without sprite)
 //   propFrame(prop, now, animOn) -> frame index of a prop strip
 //   propElement(prop, r)   -> element with the fixed id "prop-<id>"
@@ -19,16 +19,20 @@ import { targetOf } from "../state.js";
 
 export const STAND_MS = 16;      // transition declared while standing (an instant move, e.g. teleport)
 
-// The standing player does not play its slot (frame 0 only). Reason: the player is always on the map, so an idle
-// with several frames would wake the animation timer and redraw the window for ever, against Spec 02 §5 and §13
-// ("nichts animiert: etwa 0 Fenster-Zeichnungen") and the A3 acceptance "Ruhe". This overrides the frames and fps
-// of the content (Spec 01 §2, §3: the placeholder "du" has idle with 2 frames at 2 fps). The conflict is open
+// The standing player does not play its idle slot (frame 0 only). Reason: the player is always on the map, so an
+// idle with several frames would wake the animation timer and redraw the window for ever, against Spec 02 §5 and
+// §13 ("nichts animiert: etwa 0 Fenster-Zeichnungen") and the A3 acceptance "Ruhe". This overrides the frames and
+// fps of the content (Spec 01 §2, §3: the placeholder "du" has idle with 2 frames at 2 fps). The conflict is open
 // (A3 report, question to the user); false lets the standing player play idle like every other figure.
+// Only the slot actually shown counts: a sitting player (G2, player.js; the user asked for an animation when
+// standing still) plays the frames and fps of its "sit" slot from the content like every figure, and the animation
+// timer runs while it sits if that slot has more than one frame. A character without "sit" falls back to idle
+// (Spec 01 §3), which stays still.
 export const STILL_PLAYER = true;
 
 export function animates(fig, anim) {
   if (!anim || !(anim.frames > 1)) return false;
-  return !(STILL_PLAYER && fig.isPlayer && !fig.leg);
+  return !(STILL_PLAYER && fig.isPlayer && !fig.leg && anim.slot === "idle");
 }
 
 export function motionOf(fig) {

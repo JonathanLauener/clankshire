@@ -217,20 +217,22 @@ Sobald eine App-Version die Option kennt: `"toast": "castle-toast"` im Layout, S
 `run("castle.notice:" + encodeURIComponent(JSON.stringify(props())))`).
 
 ## §11 Tasten in `keys.json`
-Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Festgelegt (S2, Vorlage
-`spike/s2/keys.castle.json`, im Repo `keys/castle.json`):
+Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Festgelegt vom Nutzer bei G2 (`keys/castle.json`;
+der Vorschlag aus S2 steht in `spike/s2/keys.castle.json`):
 | Abschnitt | Taste | Aktion | Zweck |
 |---|---|---|---|
-| `layout:castle` | `ctrl-shift-space` | `castle.focus` | Notfall „Fokus auf die Karte“; schließt ein offenes Terminal |
-| `layout:castle` | `ctrl-shift-w`, `ctrl-shift-x` | `castle.close-terminal` | Terminal schließen; ersetzt in der Welt `tab.close`/`pane.close`, damit ohne offenes Terminal kein Agent beendet wird |
-| `layout:castle` | `ctrl-shift-g` | `{"command":"layout.switch","args":{"name":"main"}}` | Welt → klassische Ansicht (`close()` der Karte schließt ein offenes Terminal) |
-| `global` | `ctrl-shift-g` | `{"command":"layout.switch","args":{"name":"castle"}}` | jede andere Ansicht → Welt |
+| `layout:castle` | `ctrl-space` | `castle.focus` | Tastatur auf die Karte (Notfall); schließt ein offenes Terminal |
+| `layout:castle` | `ctrl-q` | `castle.close-terminal` | Terminal schließen |
+| `layout:castle` | `ctrl-shift-w`, `ctrl-shift-x` | `castle.close-terminal` | Schutz: ersetzt in der Welt `tab.close`/`pane.close`, damit kein Agent versehentlich beendet wird |
+| `layout:castle` | `ctrl-g` | `{"command":"layout.switch","args":{"name":"main"}}` | Welt → klassische Ansicht (`close()` der Karte schließt ein offenes Terminal) |
+| `global` | `ctrl-g` | `{"command":"layout.switch","args":{"name":"castle"}}` | jede andere Ansicht → Welt |
 | `mod:castle` | `tab`, `shift-tab` | `castle.tab` | Tab nimmt der Karte nicht die Tastatur (Spec 02 §10) |
-„Terminal schließen“ steht in `layout:castle`, nicht in `global` (dort ersetzte es überall `tab.close`). `F1` wird
-nicht gebunden (eine gebundene Taste erreicht `on_key_down` nicht mehr, F1 ist die Hilfe, Spec 04 §1). Nie
-`ctrl-shift-u` (fcitx5). `tools/castle install --home <h>` trägt `keys/castle.json` in `<h>/keys.json` ein (MVP, A4;
-nicht bei `--real`). `tools/castle keys install|uninstall` mit Sicherung und `--real` baut C4 auf derselben
-Zusammenführung und derselben Datei auf.
+Folgen: `ctrl-g` erreicht in Herdr kein Programm im Terminal mehr (Claude Code öffnet damit sonst den Prompt im
+Editor). `ctrl-space` ist die Standard-Umschalttaste von fcitx5; ob die echte Taste die App erreicht, prüft der
+Nutzer (`wtype` geht an fcitx5 vorbei). „Terminal schließen“ steht in `layout:castle`, nicht in `global`. `F1` wird
+nicht gebunden (Hilfe, Spec 04 §1). Nie `ctrl-shift-u` (fcitx5). Umbelegen im Menü: Paket M1.
+`tools/castle install --home <h>` trägt `keys/castle.json` in `<h>/keys.json` ein (nicht bei `--real`);
+`tools/castle keys install|uninstall` mit Sicherung und `--real` baut C4 auf derselben Zusammenführung auf.
 
 ## §12 Fake-Quelle (`src/host/fake.js`)
 Für Entwicklung und Tests ohne echte Sitzungen. Ein Szenario ist eine Datei `tests/fixtures/<name>.json`:
