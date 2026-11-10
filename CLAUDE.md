@@ -48,7 +48,7 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 | Zweck | Befehl |
 |---|---|
 | App-Instanz starten / stoppen | `INST=<name> tools/dev.sh start` / `stop` (`stop-core` beendet auch den Core) |
-| Mod, Layout und Build in die Instanz kopieren | `INST=<name> tools/dev.sh install` |
+| Mod, Layout und Build in die Instanz kopieren | `INST=<name> tools/dev.sh install` (Prüf-Mods aus `spike/`: `install-spike`) |
 | Befehl an die App | `INST=<name> tools/dev.sh do <befehl> [json]` |
 | Bildschirmfoto in Gerätepixeln | `INST=<name> tools/dev.sh shot <datei.png>` |
 | Mod-Fehler ansehen | `INST=<name> tools/dev.sh status` |

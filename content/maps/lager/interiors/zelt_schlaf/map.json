@@ -1,0 +1,166 @@
+{
+ "format": 1,
+ "id": "zelt_schlaf",
+ "name": "Schlafzelt",
+ "tile": 32,
+ "size": [
+  12,
+  8
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "############",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#.#.......##",
+  "######.#####"
+ ],
+ "spawns": {
+  "default": [
+   6,
+   6,
+   "up"
+  ],
+  "tuer": [
+   6,
+   6,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "schlafecke",
+   "kind": "bed",
+   "name": "Schlafecke",
+   "sign": [
+    6,
+    5
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      3
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      6,
+      3
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      9,
+      3
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    6,
+    7
+   ],
+   "kind": "door",
+   "to": "lager",
+   "spawn": "zelt_schlaf"
+  }
+ ],
+ "points": {
+  "stroll": [
+   [
+    4,
+    5
+   ],
+   [
+    8,
+    5
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "lights": [],
+ "props": [
+  {
+   "id": "bedroll_1",
+   "image": "props/bedroll.png",
+   "at_px": [
+    112,
+    126
+   ],
+   "anchor": [
+    22,
+    17
+   ]
+  },
+  {
+   "id": "bedroll_2",
+   "image": "props/bedroll.png",
+   "at_px": [
+    208,
+    126
+   ],
+   "anchor": [
+    22,
+    17
+   ]
+  },
+  {
+   "id": "bedroll_3",
+   "image": "props/bedroll.png",
+   "at_px": [
+    304,
+    126
+   ],
+   "anchor": [
+    22,
+    17
+   ]
+  },
+  {
+   "id": "chest_closed_1",
+   "image": "props/chest_closed.png",
+   "at_px": [
+    80,
+    222
+   ],
+   "anchor": [
+    13,
+    19
+   ]
+  },
+  {
+   "id": "lantern_post_1",
+   "image": "props/lantern_post.png",
+   "at_px": [
+    336,
+    222
+   ],
+   "anchor": [
+    8,
+    43
+   ],
+   "light": {
+    "radius": 2.5,
+    "color": "#ffc94e",
+    "dx": 11,
+    "dy": -25
+   }
+  }
+ ]
+}

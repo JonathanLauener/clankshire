@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""castle: content tool of Herdr Castle. Sub commands are the modules castlelib/cmd_<name>.py (Spec 01 section 8)."""
+import argparse
+import importlib
+import os
+import pkgutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, 'castlelib'))
+import castlelib  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='castle', description='Inhalte prüfen, bauen und installieren (Herdr Castle).')
+    sub = ap.add_subparsers(dest='command', metavar='<befehl>')
+    pkg = os.path.join(HERE, 'castlelib')
+    for info in sorted(pkgutil.iter_modules([pkg]), key=lambda i: i.name):
+        if info.name.startswith('cmd_'):
+            importlib.import_module(info.name).register(sub)
+    args = ap.parse_args(argv)
+    if not getattr(args, 'func', None):
+        ap.print_help()
+        return 2
+    return args.func(args) or 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

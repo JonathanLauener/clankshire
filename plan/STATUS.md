@@ -13,7 +13,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | S2 | #3 | wartet | | braucht entsperrte Sitzung (Fokus, Tasten) |
 | S3 | #4 | abgenommen | b15c4a5 | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
 | G1 | #5 | Teil 1 fertig | | Teil 1 (S1, S3) eingearbeitet, A1/A2 freigegeben; Teil 2 nach S2, vor A3 |
-| A1 | #6 | läuft | | |
+| A1 | #6 | abgenommen | | 96 Tool-Tests, Build byte-gleich; 7 Figuren (alle Platzhalter), Karten lager + testfeld mit Innenräumen |
 | A2 | #7 | läuft | | |
 | A3 | #8 | offen | | |
 | A4 | #9 | offen | | |
