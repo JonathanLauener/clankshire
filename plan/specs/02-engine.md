@@ -100,17 +100,28 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
 - **Spieler:** Taste gedrückt: Ziel ist die letzte freie Kachel in dieser Richtung, eine lineare `transition`
   dorthin. Loslassen: neues Ziel ist die nächste Kachelgrenze in Laufrichtung, berechnet aus der vergangenen
   Zeit. Richtungswechsel: an der nächsten Kachelgrenze. Zuletzt gedrückte Richtung gewinnt. Auto-Wiederholungen
-  (`is_held`) werden ignoriert. Zeigt `plan/FACTS.md`, dass Kachel-für-Kachel besser läuft, wird nur
+  (`is_held`) werden ignoriert, auch ihre `modifiers` (GPUI kopiert sie unter Wayland vom ersten Druck; Umschalt
+  zählt nur aus frischem Druck, `key_up` und `on_modifiers_changed`). Ein Wechsel der Geschwindigkeit (Umschalt
+  während des Laufens) wirkt an der nächsten Kachelmitte: GPUI behält die Dauer einer laufenden Transition, solange
+  das Ziel gleich bleibt. Erneutes Antippen in Laufrichtung verlängert das Mindestziel um eine Kachel; Antippen in
+  eine andere Richtung wird gemerkt und nach dem Wegstück gegangen. `player.moved` kommt gesammelt (Ende eines
+  Wegstücks, Umlenken, Logik-Takt, vor jedem Dump), nie über einen Zeitgeber je Kachel.
+  `close()` der Karte speichert die Kachel, an der der Spieler beim Loslassen stünde (über `exec`, weil
+  `fs.writeFile` beim Schließen des Fensters nicht mehr fertig wird). Zeigt `plan/FACTS.md`, dass Kachel-für-Kachel besser läuft, wird nur
   `pure/motion.js` anders benutzt, die Schnittstelle bleibt.
 - **Kamera:** folgt dem Spieler mit derselben Dauer und Kurve (linear), auf die Kartengrenzen begrenzt. Ist die
-  Karte kleiner als das Fenster, steht sie mittig.
+  Karte kleiner als das Fenster, steht sie mittig. Gerechnet in Bildschirmzeit (ab dem Render, der die Transition
+  der Figur startet), damit beide gleich lang laufen. Am Rand steht sie, bis die gezeichnete Figur die
+  Begrenzungslinie überquert; geweckt von einem Einzel-Job je Wegstück. Positionen in ganzen Zeichenpixeln, am
+  rechten und unteren Rand `floor(Karte - Sicht)`.
 - **Figuren:** Weg per A*, gerade Stücke zusammengefasst, je Stück eine `transition`. Die Position zu jedem
   Zeitpunkt berechnet `pure/motion.js` aus `leg` und Zeit.
 - Figuren und Spieler versperren einander nie. Zwei Figuren dürfen kurz auf derselben Kachel stehen, enden aber
   nie dort (Ausweichplatz über `nearestFree`).
 - **Portale:** Betritt der Spieler eine `door`-Kachel: Eingabe sperren, 150 ms abblenden (Deckkraft einer
   schwarzen Fläche), Karte wechseln, an den Spawn setzen, aufblenden. Figuren: verschwinden an der Tür und
-  erscheinen am Spawn der Zielkarte. Wege über Karten hinweg: erst zur Tür, dann weiter.
+  erscheinen am Spawn der Zielkarte. Wege über Karten hinweg: erst zur Tür, dann weiter. Eine gehaltene Taste läuft
+  nach dem Aufblenden weiter. `gate`-Kacheln lösen beim Betreten und mit `E` das Ereignis `ui.open` aus.
 
 ## §7 Regie (`pure/director.js`)
 Eingang: Figur, zugehöriger Agent oder keiner, Zeit, Karte, Thema, belegte Plätze. Ausgang: Ziel der Figur.
@@ -178,12 +189,14 @@ die Figur nicht.
 Muster laut `plan/facts/S2.md` „Festlegungen“, erprobte Vorlage `spike/s2/mods/focuslab/` (übernehmen, nicht neu
 erfinden).
 - Der Mod hält den Fokus selbst: `handle = cx.focus_handle()` in `init`, Wurzel mit `.track_focus(handle)` und
-  eigenem `.key_context("CastleMap")`, `handle.focus()` sofort **und** nach 300 ms (beim App-Start und beim
-  Layoutwechsel hält der Aufruf in `init` allein nicht).
+  eigenem `.key_context("CastleMap")`, fokussieren sofort **und** nach 300 ms (beim App-Start und beim
+  Layoutwechsel hält der Aufruf in `init` allein nicht), beide Male erst nach `herdr-app status` und nur ohne
+  offene Überlagerung außer Toasts (sonst nimmt eine neue Kopie der Karte offenen Einstellungen die Tastatur; A4).
 - **Tab:** Das UI-Kit bindet Tab im Kontext `ShellRoot` und nimmt der Karte damit die Tastatur. Die Karte bindet
   in `init` per `cx.bind_keys` `tab` und `shift-tab` auf `castle.tab` unter `CastleMap`; zusätzlich stehen beide
   in `mod:castle` der `keys.json` (nach einem Neuladen der Datei gilt nur noch dieser Eintrag). `castle.tab` tut nichts.
-- **Rückwege:** Befehl `focus` (auch Notfall-Akkord; schließt zuerst ein offenes Terminal), `closed:<overlay-id>`
+- **Rückwege:** Befehl `focus` (auch Notfall-Akkord; schließt zuerst ein offenes Terminal und jede andere
+  Überlagerung außer Toasts: Palette, Einstellungen, Hilfe über ihre Kennungen, sonst `overlay.close`), `closed:<overlay-id>`
   von der Terminal-Leiste (sofort und nach 50 ms fokussieren; nur wenn `<overlay-id>` der offene eigene Dialog ist,
   sonst als veraltete Meldung ignorieren, z. B. nach dem Neuöffnen durch den Weg „terminal“), Klick in die Karte
   (GPUI fokussiert selbst), Änderung von `focused()` (im Render vergleichen, 30 ms später prüfen) und Weg
@@ -201,7 +214,8 @@ erfinden).
   (eine lange Transition, kein Zeitgeber je Kachel). Solange Tasten gehalten werden, läuft ein Prüf-Zeitgeber
   (150 ms) ohne Bewegung und ohne `cx.notify()`: Sieht er `!handle.is_focused()` **oder**
   `window().active === false`, leert er die Menge (bei inaktivem Fenster bleibt `is_focused()` wahr, das `key_up`
-  geht an das andere Fenster). Das Leeren wirkt wie Loslassen: Halt an der nächsten Kachelmitte. Geleert wird
+  geht an das andere Fenster). Das Leeren wirkt wie Loslassen: Halt an der nächsten Kachelmitte. Zusätzlich
+  prüft der Render, der beim (De-)Aktivieren des Fensters ohnehin läuft, `window().active` (schnellerer Halt). Geleert wird
   außerdem, wenn ein Panel oder das Terminal öffnet. Die Prüfung im Zeitgeber gilt nicht für Tasten, die über
   `key:` von außen kamen.
 - Tastenbelegung als Tabelle Aktion → Tasten (Spec 04 §1), aus `client.json` überschreibbar.
@@ -230,6 +244,7 @@ auf `hello`, die Welt ignoriert `hello`.
 | `debug:set:<key>:<wert>` | Einstellung nur für diesen Lauf: `n`, `animations`, `hide` (`hud,tags`), `debug_overlay` |
 | `debug:fig:<id>:<feld>:<json>` | ein Feld einer Figur setzen (`state`, `bubble`, `dim`, `anim`, `dir`, `name`, `agentId`) |
 | `debug:system:faulty`, `debug:clear[:errors]` | absichtlich fehlerhaftes Test-System; Fehlerliste leeren |
+| `debug:overlay:<terminal>\|close` | Test-Dialog mit Terminal ohne Leiste (Fokus-Tests, A4) |
 | weitere | aus `commands` der Systeme |
 Dump (Felder dürfen wachsen, nie wegfallen):
 ```json

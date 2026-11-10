@@ -104,7 +104,9 @@ test("keys: the open panel first, else the systems in order until one uses the k
   seen.length = 0;
   assert.equal(eng.key({ key: "n", action: "notice.next" }), true);
   assert.deepEqual(seen, ["p:n"]);
-  assert.equal(eng.key({ key: "escape" }), true);   // not used by the panel: Esc closes it
+  assert.equal(eng.key({ key: "escape", action: null }), false);  // raw Esc without the back action: stays open
+  assert.notEqual(w.panel, null);
+  assert.equal(eng.key({ key: "escape", action: "back" }), true);  // not used by the panel: the back action closes it
   assert.equal(w.panel, null);
 });
 

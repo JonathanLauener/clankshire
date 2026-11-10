@@ -2,7 +2,12 @@
 
 Without --home the dev instance is meant (HERDR_APP_HOME, else .dev/$INST/home). The real home
 (~/.config/herdr-app) is only touched with --real. Files are copied, never linked (plan/FACTS.md).
+Also enters the chords of keys/castle.json into <home>/keys.json (Spec 03 section 11, package A4): the base is the
+home's keys.json, else the app's default research/herdr-app-0.1.14/keys.json; only the entries of keys/castle.json
+are set, everything else stays; a second install changes nothing (the file is only written when its content
+changes). Not with --real: package C4 builds that with a backup.
 """
+import json
 import os
 import shutil
 import sys
@@ -12,6 +17,51 @@ from castlelib import ROOT
 from manifest import BuildError, build
 
 REAL_HOME = os.path.join(os.path.expanduser('~'), '.config', 'herdr-app')
+KEYS_FILE = os.path.join(ROOT, 'keys', 'castle.json')
+DEFAULT_KEYS = os.path.join(ROOT, 'research', 'herdr-app-0.1.14', 'keys.json')
+
+
+def read_keys(path):
+    """A keys.json as a dict of sections; raises ValueError for anything that is not one."""
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not all(isinstance(v, dict) for v in data.values()):
+        raise ValueError('%s: erwartet ein Objekt aus Abschnitten (Objekte)' % path)
+    return data
+
+
+def merge_keys(base, chords):
+    """base with every entry of chords set (section by section); a new dict, base is not changed."""
+    out = {k: dict(v) for k, v in base.items()}
+    for section, entries in chords.items():
+        sec = out.setdefault(section, {})
+        for key, action in entries.items():
+            sec[key] = action
+    return out
+
+
+def install_keys(home, keys_file=None, default_keys=None):
+    """Enters keys/castle.json into <home>/keys.json. Returns 'written', 'unchanged' or 'error: <text>'.
+    A keys.json that cannot be read stays untouched (never overwritten with the defaults)."""
+    keys_file = keys_file or KEYS_FILE
+    default_keys = default_keys or DEFAULT_KEYS
+    target = os.path.join(home, 'keys.json')
+    try:
+        chords = read_keys(keys_file)
+        base_path = target if os.path.exists(target) else default_keys
+        base = read_keys(base_path)
+    except (OSError, ValueError) as e:
+        return 'error: %s' % e
+    merged = merge_keys(base, chords)
+    if os.path.exists(target) and merged == base:
+        return 'unchanged'
+    os.makedirs(home, exist_ok=True)
+    tmp = target + '.castle-tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(merged, f, indent=2, ensure_ascii=False)
+        f.write('\n')
+    os.replace(tmp, target)
+    return 'written'
 
 
 def same_file(a, b):
@@ -73,8 +123,9 @@ def resolve_home(home, real):
     return h
 
 
-def install(home, build_dir=None, mod_dir=None, layouts_dir=None, log=print):
-    """Copy everything into `home`. Returns {'copied': n, 'deleted': n}."""
+def install(home, build_dir=None, mod_dir=None, layouts_dir=None, log=print, keys=True, keys_file=None):
+    """Copy everything into `home`. Returns {'copied': n, 'deleted': n, 'keys': 'written'|'unchanged'|'off'|'error: …'}.
+    keys=False leaves <home>/keys.json alone (--real)."""
     build_dir = build_dir or cli.build_dir()
     mod_dir = mod_dir or os.path.join(ROOT, 'mod')
     layouts_dir = layouts_dir or os.path.join(ROOT, 'layouts')
@@ -103,7 +154,14 @@ def install(home, build_dir=None, mod_dir=None, layouts_dir=None, log=print):
         sync_tree(fonts, os.path.join(mods, 'castle', 'fonts'), stats=stats)
     elif os.path.isdir(fonts):
         log('Hinweis: mod/castle fehlt, Schriften wurden nicht nach mods/castle/fonts/ kopiert.')
+    stats['keys'] = install_keys(home, keys_file) if keys else 'off'
+    if stats['keys'].startswith('error'):
+        log('Warnung: Tasten nicht eingetragen (%s); keys.json bleibt unverändert.' % stats['keys'][7:])
     return stats
+
+
+KEYS_TEXT = {'written': 'Tasten eingetragen', 'unchanged': 'Tasten unverändert',
+             'off': 'Tasten nicht angefasst (--real: tools/castle keys, Paket C4)'}
 
 
 def run(args):
@@ -115,8 +173,9 @@ def run(args):
             print(i)
         print('Install abgebrochen: Inhalte haben Fehler')
         return 1
-    stats = install(home)
-    print('Installiert in %s (%d Dateien kopiert, %d entfernt)' % (home, stats['copied'], stats['deleted']))
+    stats = install(home, keys=not args.real)
+    print('Installiert in %s (%d Dateien kopiert, %d entfernt; %s)'
+          % (home, stats['copied'], stats['deleted'], KEYS_TEXT.get(stats['keys'], stats['keys'])))
     return 0
 
 
