@@ -29,8 +29,9 @@ nenne jede solche Änderung in der Rückmeldung.
    Versionen (App, Core, Mod, Build), Fehlerliste aus `world.errors`.
 3. **Klassische Ansicht:** Wechsel auf das normale Herdr-Layout und zurück mit demselben Akkord. Beim Verlassen
    Zeitgeber und Musik anhalten, beim Zurückkehren Zustand unverändert.
-4. **`tools/castle keys install|uninstall [--home …] [--real]`:** trägt die Akkorde aus `plan/FACTS.md` in
-   `keys.json` ein (Sicherung, mehrfaches Ausführen ändert nichts, fremde Einträge bleiben).
+4. **`tools/castle keys install|uninstall [--home …] [--real]`:** trägt die Akkorde aus `keys/castle.json` in
+   `keys.json` ein und nutzt dafür die Zusammenführung, die A4 in `cmd_install.py` gebaut hat (nicht neu bauen).
+   Neu sind Sicherung, `uninstall` und `--real`; mehrfaches Ausführen ändert nichts, fremde Einträge bleiben.
 5. **`tools/castle install --real`:** Installation nach `~/.config/herdr-app` mit Sicherung vorhandener
    gleichnamiger Dateien, Verknüpfung `~/.local/bin/castle`, Tasten, Hinweis auf den Hook. Mit `--dry-run`
    zeigt es nur, was es täte. Du führst `--real` nie aus.

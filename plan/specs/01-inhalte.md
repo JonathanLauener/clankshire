@@ -140,7 +140,7 @@ zeichnet die Engine selbst. Sie hängen nie vom Sprite ab.
           "colors": { "panel": "#1a1620", "panel_border": "#d9b98a", "text": "#eee8e6", "dim": "#a2b0ce",
                       "accent": "#c8161d", "ok": "#6fae5a", "warn": "#ff9a2e" },
           "border_px": 2 },
-  "sounds": { "notify.permission": "sounds/horn.wav", "notify.done": "sounds/done.wav" },
+  "sounds": { "notify.permission": "sounds/horn.mp3", "notify.done": "sounds/done.mp3" },
   "music": { "day": [], "night": [], "volume": 0.4 },
   "daynight": { "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
                 "night_tint": "#2a3358", "dusk_tint": "#a2603c" },
@@ -211,12 +211,12 @@ Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools
 |---|---|---|
 | `validate [pfad]` | prüft alle Inhalte (§9), Ausgabe eine Zeile je Fehler, Rückgabe 1 bei Fehlern | A1 |
 | `build [--scales 2,3] [--frames] [--out build]` | backt Inhalte (§7) | A1 |
-| `install [--home <pfad>] [--real]` | kopiert `mod/`, `layouts/`, `build/` ins App-Home. Ohne `--home` das der Dev-Instanz. Das echte Home nur mit `--real` | A1 |
+| `install [--home <pfad>] [--real]` | kopiert `mod/`, `layouts/`, `build/` ins App-Home und trägt `keys/castle.json` in dessen `keys.json` ein (nicht bei `--real`). Ohne `--home` das der Dev-Instanz. Das echte Home nur mit `--real` | A1, A4 |
 | `preview character\|map <id> -o <png> [--night] [--figures]` | Vorschau-PNG für Menschen | A1 |
 | `doctor` | prüft Werkzeuge, App-Version gegen `plan/FACTS.md`, Installation | A1, C4 |
 | `hooks install\|uninstall\|status` | Claude-Code-Hook | B2 |
 | `dispatch`, `roster`, `leader` | Agenten starten, Besetzung auflisten | C1 |
-| `keys install` | Tasten in `keys.json` | C4 |
+| `keys install\|uninstall` | Tasten aus `keys/castle.json` in `keys.json`, mit Sicherung, auch `--real` | C4 |
 | `character new\|import\|inspect\|list\|remove\|assign` | Figuren verwalten | D1 |
 | `map new\|list\|assign\|check` | Karten verwalten | D2 |
 | `stats` | Statistik aus dem Ereignisprotokoll | E3 |

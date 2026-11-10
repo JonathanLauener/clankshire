@@ -163,3 +163,17 @@ PR with `Closes #n`, squash-merge after acceptance. Reference images without a c
   shipped 0.1.14 docs (`research/herdr-app-0.1.14/`) beat `research/src/` (newer source; e.g. no root `"toast"`
   option in 0.1.14), Hyprland 0.56 needs Lua dispatch syntax, agent shells lack Hyprland/Wayland env.
 - Old tools archived under `archive/` (LPC assets local only).
+- **Done so far:** P0, S1, S2, S3, G1 (both parts), A1, A2, B2 — each with issue, branch, squash-PR (hashes in
+  `plan/STATUS.md`). Every agent runs on Opus (user, 2026-11-10); ultracode is on, so each package runs as a
+  workflow with adversarial re-check and a fix round; the orchestrator re-runs the acceptance itself before merging.
+- **S2 key facts** (all in `plan/FACTS.md`, details `plan/facts/S2.md`): focus pattern template
+  `spike/s2/mods/focuslab/` (init + 300 ms focus, "lost" poll every 200 ms only when unfocused and only if
+  `herdr-app status` lists no overlay, "terminal" path reopens the dialog, Tab self-bound via `cx.bind_keys`);
+  chords in `spike/s2/keys.castle.json` (ctrl-shift-space focus, ctrl-shift-w/x close terminal, ctrl-shift-g
+  switch); **no toast sink in 0.1.14**; `tab.new` wraps argv in a shell, so the world must close the terminal
+  itself when an agent ends; hot reload never calls `close()`; dumps via tmp + mv with a token.
+- **User environment:** idle/screensaver set to stay awake for tests (`omarchy toggle idle stay-awake`); switch
+  back with `omarchy toggle idle allow-idle` when testing ends. A default herdr-core (pid 441836, started by
+  mistake in S3) may still run: `env -u HC_SESSION hc server stop`.
+- **Next:** A3 (#8) → A4 (#9) → G2 user gate (#10), then B1 (#11), B3 (#13), B4 (#14) → G3 user gate (#15, needs
+  approval for `tools/castle hooks install --real`).

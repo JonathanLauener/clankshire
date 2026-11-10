@@ -6,19 +6,19 @@
 In Herdr Castle erfährt der Nutzer über Hinweise oben rechts, dass eine Figur ihn braucht („Mira braucht
 dich“), während die Figur selbst hüpft. Einfache Bestätigungen beantwortet er direkt im Hinweis mit einer Taste,
 ohne hinzulaufen. Bei echten Fragen teleportiert er sich zur Figur oder lässt sich den Weg zeigen. Du baust
-diese Hinweise, die Schnellantworten, den Teleport, den Wegweiser und die Toast-Senke. Der Nutzer arbeitet mit
+diese Hinweise, die Schnellantworten, den Teleport und den Wegweiser. Der Nutzer arbeitet mit
 vielen Agenten gleichzeitig: Ein Hinweis darf nie verloren gehen, nie doppelt kommen und nie zum falschen
 Agenten antworten.
 
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §4, §2, §1. `plan/specs/03-herdr.md` §7, §10, §6.
-- `plan/facts/S2.md` (Toast-Senke), `plan/facts/S3.md` (Tasten für Ja und Nein).
+- `plan/facts/S2.md` Nr. 10 und 15 (App-Toasts, Töne), `plan/facts/S3.md` (Tasten für Ja und Nein).
 - `mod/castle/src/pure/notices.js` (Kopfzeile), `src/host/actions.js`, `src/terminal.js`, `src/ui/skin.js`.
 
 ## Dir gehören
 `mod/castle/src/systems/notices.js`, `mod/castle/src/ui/notices.js`, `mod/castle/src/ui/waypoint.js`,
-`mod/castle/src/teleport.js`, `mod/castle-toast/`, `tests/e2e/test_notice*.py`. In `layouts/castle.json`,
-`registry.js`, `ui/hud.js`, `strings.de.js` nur die nötigen Einträge.
+`mod/castle/src/teleport.js`, `tests/e2e/test_notice*.py`. In `registry.js`, `ui/hud.js`, `strings.de.js` nur die
+nötigen Einträge.
 
 ## Was zu bauen ist
 1. **System `notices`:** baut die Liste im Logik-Takt aus `world.agents` (`buildNotices`), sendet `notice.new`
@@ -32,10 +32,12 @@ Agenten antworten.
    hinweg. Ziel in einem anderen Projekt: Ereignis `project.travel` (Reise kommt in C2), bis dahin Meldung.
 5. **Wegweiser** (`R`): Pfeil am Bildrand mit Name und Entfernung, Ring unter der Zielfigur, endet bei Ankunft
    oder `Esc`. Ziel auf anderer Karte: Pfeil zeigt zur Tür.
-6. **Systemmeldung** (`notify`) bei inaktivem Fenster, Töne über `ctx.sfx` (`notify.permission`,
-   `notify.question`, `notify.done`, `notify.error`), Erinnerung alle 2 Minuten (abschaltbar in `client.json`).
-7. **Toast-Senke** `mod/castle-toast/` nach Spec 03 §10 und den Fakten: schließt sich sofort, reicht den Text als
-   Befehl `notice` weiter; die Welt zeigt ihn als Hinweis der Art „Meldung“ (verschwindet nach 8 s).
+6. **App-Toast** (`notify`) bei inaktivem Fenster nur für Agenten, die die App nicht selbst meldet (Kinder mit
+   `parent`; Spec 04 §4: `notify` ist in 0.1.14 ein App-Toast, keine Systemmeldung). Töne über `ctx.sfx`
+   (`notify.permission`, `notify.question`, `notify.done`, `notify.error`), Erinnerung alle 2 Minuten (abschaltbar
+   in `client.json`).
+7. **Befehl `notice:<text>`** (Spec 02 §10): Die Welt zeigt den Text als Hinweis der Art „Meldung“ (verschwindet
+   nach 8 s). Eine Toast-Senke gibt es in 0.1.14 nicht (Spec 03 §10): App-Toasts bleiben unten rechts.
 8. Dump: `notices` mit Agent, Art, Titel, Detail, Optionen, Zustand.
 
 ## Abnahme
@@ -48,7 +50,7 @@ Agenten antworten.
   - Kein Hinweis doppelt, auch wenn ein Agent zwischen blockiert und arbeitend pendelt.
   - `G`: Spieler steht danach auf einer freien Nachbarkachel der Figur, auch wenn sie in einem Innenraum ist.
   - `R`: Wegweiser erscheint, verschwindet bei Ankunft.
-  - Toast-Senke: Ein ausgelöster App-Toast erscheint als Hinweis in der Welt, kein App-Toast bleibt stehen.
+  - `notice:<text>` von außen erscheint als Meldung und ist nach 8 s weg.
   - Bei offenem Terminal zeigt die Leiste die richtige Zahl wartender Hinweise.
 - Live-Test im Bericht: zwei echte Claude-Sitzungen blockieren nacheinander an Bestätigungen; beide per `1`
   aus der Welt beantwortet, ohne hinzulaufen.
