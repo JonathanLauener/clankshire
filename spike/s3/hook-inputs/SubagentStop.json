@@ -1,0 +1,18 @@
+{
+  "session_id": "596aa794-b576-4800-b017-0a3f3752439f",
+  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-a/596aa794-b576-4800-b017-0a3f3752439f.jsonl",
+  "cwd": "/home/deep/herdr-castle/spike/s3/work/a",
+  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-a/596aa794-b576-4800-b017-0a3f3752439f/scratchpad",
+  "prompt_id": "81169bea-2e4d-4a22-9941-c06092f68c69",
+  "permission_mode": "auto",
+  "agent_id": "a1020d4bb85953fa0",
+  "agent_type": "",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "SubagentStop",
+  "stop_hook_active": false,
+  "agent_transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-a/596aa794-b576-4800-b017-0a3f3752439f/subagents/agent-a1020d4bb85953fa0.jsonl",
+  "background_tasks": [],
+  "session_crons": []
+}

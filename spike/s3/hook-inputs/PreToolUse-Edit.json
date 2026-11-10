@@ -1,0 +1,20 @@
+{
+  "session_id": "3499f8fa-91d0-4446-b67c-1f475ca0d3ea",
+  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea.jsonl",
+  "cwd": "/home/deep/herdr-castle/spike/s3/work/b",
+  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea/scratchpad",
+  "prompt_id": "71efe736-1d8f-4041-9c53-41ba22a238b1",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Edit",
+  "tool_input": {
+    "file_path": "/home/deep/herdr-castle/spike/s3/work/b/liste.txt",
+    "old_string": "zwei",
+    "new_string": "drei",
+    "replace_all": false
+  },
+  "tool_use_id": "toolu_014nPny1Hr1LuDeTwX2ijVsU"
+}

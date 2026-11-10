@@ -1,0 +1,9 @@
+{
+  "session_id": "9923832b-4880-484b-aa49-6ac221a042eb",
+  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-e/9923832b-4880-484b-aa49-6ac221a042eb.jsonl",
+  "cwd": "/home/deep/herdr-castle/spike/s3/work/e",
+  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-e/9923832b-4880-484b-aa49-6ac221a042eb/scratchpad",
+  "prompt_id": "d8d55dc7-1289-4031-aa78-7157a3056879",
+  "hook_event_name": "SessionEnd",
+  "reason": "prompt_input_exit"
+}

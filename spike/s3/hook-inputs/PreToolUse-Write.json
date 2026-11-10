@@ -1,0 +1,18 @@
+{
+  "session_id": "3499f8fa-91d0-4446-b67c-1f475ca0d3ea",
+  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea.jsonl",
+  "cwd": "/home/deep/herdr-castle/spike/s3/work/b",
+  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea/scratchpad",
+  "prompt_id": "be4b95d6-b172-493e-af4b-fe4e3ce1a198",
+  "permission_mode": "default",
+  "effort": {
+    "level": "medium"
+  },
+  "hook_event_name": "PreToolUse",
+  "tool_name": "Write",
+  "tool_input": {
+    "file_path": "/home/deep/herdr-castle/spike/s3/work/b/neu.txt",
+    "content": "hallo"
+  },
+  "tool_use_id": "toolu_01UfFGmsQatg7WsP82wf2pbg"
+}
