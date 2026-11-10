@@ -151,3 +151,15 @@ to Opus for execution.
 - Phase 1 verifies the unverified research hands-on (needs the app installed: user approval pending).
 - Nothing was built in this step. `tools/chibi_{a,b,c}`, LPC and old tools get archived in P0 (not deleted).
 - To start execution: open a session in `~/herdr-castle` with Opus and give it `plan/START.md`.
+
+## Umsetzung gestartet (2026-11-10)
+User: "Setz das erste MVP um, pfleg das gut mit Branches in GitHub, neues Repo." Decisions (asked once):
+**official installer** (approved), **MVP = through G3** (packages P0, S1-S3, G1, A1-A4, G2, B1-B4, G3),
+**subagents as in the plan**. Repo: https://github.com/JonathanLauener/herdr-castle (private), milestone
+"MVP (bis G3)", issues #1-#15 = one per package (table in `plan/STATUS.md`). Workflow: branch `pkg/<id>-<slug>`,
+PR with `Closes #n`, squash-merge after acceptance. Reference images without a cleared licence are gitignored.
+- **P0 done:** app 0.1.14, core 0.1.19 in `~/.local/bin`. `tools/dev.sh` (start/stop/stop-core/status/shot/do/hc/
+  install/layout/pid) runs isolated instances on workspace 9; two in parallel work. Facts in `plan/FACTS.md`:
+  shipped 0.1.14 docs (`research/herdr-app-0.1.14/`) beat `research/src/` (newer source; e.g. no root `"toast"`
+  option in 0.1.14), Hyprland 0.56 needs Lua dispatch syntax, agent shells lack Hyprland/Wayland env.
+- Old tools archived under `archive/` (LPC assets local only).

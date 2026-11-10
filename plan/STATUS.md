@@ -2,47 +2,54 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-10, Plan geschrieben, noch nichts ausgeführt.
+Letzte Änderung: 2026-11-10, P0 abgenommen. MVP = Pakete bis G3 (Meilenstein „MVP (bis G3)“ auf GitHub).
+Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
+`Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
-| ID | Zustand | Commit | Anmerkung |
-|---|---|---|---|
-| P0 | offen | | wartet auf Freigabe der Installation |
-| S1 | offen | | |
-| S2 | offen | | |
-| S3 | offen | | |
-| G1 | offen | | |
-| A1 | offen | | |
-| A2 | offen | | |
-| A3 | offen | | |
-| A4 | offen | | |
-| G2 | offen | | |
-| B1 | offen | | |
-| B2 | offen | | |
-| B3 | offen | | |
-| B4 | offen | | |
-| G3 | offen | | |
-| C1 | offen | | |
-| C2 | offen | | |
-| C3 | offen | | |
-| C4 | offen | | |
-| G4 | offen | | |
-| D1 | offen | | |
-| D2 | offen | | |
-| G5 | offen | | |
-| E1 | offen | | |
-| E2 | offen | | |
-| E3 | offen | | |
-| E4 | offen | | |
-| G6 | offen | | |
-| F0 | offen | | |
-| F1 | offen | | |
-| F2 | offen | | |
-| G7 | offen | | |
-| Z1 | offen | | |
+| ID | Issue | Zustand | Commit | Anmerkung |
+|---|---|---|---|---|
+| P0 | #1 | abgenommen | | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
+| S1 | #2 | offen | | |
+| S2 | #3 | offen | | |
+| S3 | #4 | offen | | |
+| G1 | #5 | offen | | |
+| A1 | #6 | offen | | |
+| A2 | #7 | offen | | |
+| A3 | #8 | offen | | |
+| A4 | #9 | offen | | |
+| G2 | #10 | offen | | |
+| B1 | #11 | offen | | |
+| B2 | #12 | offen | | |
+| B3 | #13 | offen | | |
+| B4 | #14 | offen | | |
+| G3 | #15 | offen | | |
+| C1 |  | offen | | |
+| C2 |  | offen | | |
+| C3 |  | offen | | |
+| C4 |  | offen | | |
+| G4 |  | offen | | |
+| D1 |  | offen | | |
+| D2 |  | offen | | |
+| G5 |  | offen | | |
+| E1 |  | offen | | |
+| E2 |  | offen | | |
+| E3 |  | offen | | |
+| E4 |  | offen | | |
+| G6 |  | offen | | |
+| F0 |  | offen | | |
+| F1 |  | offen | | |
+| F2 |  | offen | | |
+| G7 |  | offen | | |
+| Z1 |  | offen | | |
 
 ## Freigaben des Nutzers
 | Was | Datum | Antwort |
 |---|---|---|
+| App mit offiziellem Installer installieren (`~/.local/bin`) | 2026-11-10 | Ja |
+| Test-Arbeitsbereich | 2026-11-10 | 9 (vorgeschlagen, frei) |
+| Privates GitHub-Repo anlegen | 2026-11-10 | Ja („leg dafür ein neues Repo an“) |
+| MVP-Umfang | 2026-11-10 | bis G3 |
+| Vorgehen | 2026-11-10 | wie im Plan, mit Unteragenten |
 
 ## Wünsche und Mängel aus den Gates
 (leer)
