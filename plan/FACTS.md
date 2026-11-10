@@ -66,3 +66,4 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 02 §3, 03 §2 | Figuren-Zustand `rest`, Ziel-Felder; Agent-Feld `created` | A2 |
 | 03 §7 | nach Schnellantwort „Nein“ `markSeen`, sonst gilt der Agent als `done` | A2, S3 |
 | 04 §8 | „braucht mich“ umfasst `error` | A2 |
+| 03 §5 | Zwischenspeicher `<act>/<tool>`, `end/` nach `SessionEnd`, `CASTLE_HC_TIMEOUT`, Ereignis `end` | B2 |

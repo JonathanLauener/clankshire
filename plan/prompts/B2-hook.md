@@ -1,6 +1,6 @@
 # B2 Hook für Tätigkeit
 
-**Modell:** Sonnet · **Braucht:** G2 · **Instanz:** `INST=b2` (nur für den Live-Test) · **Gleichzeitig erlaubt mit:** B1
+**Modell:** Sonnet · **Braucht:** G2 (vorgezogen nach G1 Teil 1, hängt nur an S3) · **Instanz:** `INST=b2` (nur für den Live-Test) · **Gleichzeitig erlaubt mit:** B1
 
 ## Auftrag
 In Herdr Castle gehen Figuren an den Ort, der zur Tätigkeit ihres KI-Agenten passt (Code schreiben = Schmiede
@@ -19,11 +19,12 @@ Ausgabe erzeugt, macht das ganze Werkzeug unbrauchbar.
 
 ## Was zu bauen ist
 1. **`hooks/castle-hook.sh`** (POSIX-Shell) genau nach Spec 03 §5: Abbruch ohne `HC_TERMINAL_ID`, Klassen-Tabelle,
-   Schreiben nur bei Änderung, `hc label` im Hintergrund, `castle.last` bei `Stop` in der Kodierung aus den
-   Fakten, Ereigniszeile nach `~/.local/state/castle/events.jsonl`, nie Ausgabe, Rückgabe immer 0.
+   Schreiben nur bei Änderung, `hc label` im Hintergrund, `castle.last` bei `Stop` als Klartext (Spec 03 §3),
+   `SessionEnd` entfernt die eigenen Labels, Ereigniszeile nach `${CASTLE_STATE_DIR:-~/.local/state/castle}/events.jsonl`,
+   nie Ausgabe, Rückgabe immer 0. Tests lenken `CASTLE_STATE_DIR` und `XDG_RUNTIME_DIR` ins Projekt um.
    JSON-Felder mit `jq` lesen; fehlt `jq`, still beenden.
 2. **`tools/castle hooks install|uninstall|status`** `[--file <einstellungsdatei>] [--real]`:
-   trägt die drei Ereignisse (`PreToolUse`, `Stop`, `UserPromptSubmit`) mit absolutem Pfad zum Hook ein.
+   trägt die vier Ereignisse (`PreToolUse`, `Stop`, `UserPromptSubmit`, `SessionEnd`) mit absolutem Pfad zum Hook ein.
    Ohne `--file` ist das Ziel `hooks/settings.castle.json` im Projekt. `--real` zielt auf
    `~/.claude/settings.json`: vorher Sicherung mit Zeitstempel, vorhandene Einträge bleiben, mehrfaches
    Ausführen ändert nichts, `uninstall` entfernt genau die eigenen Einträge. `status` zeigt, wo der Hook
@@ -36,7 +37,8 @@ Ausgabe erzeugt, macht das ganze Werkzeug unbrauchbar.
   Eingaben aus `spike/s3/hook-inputs/` auf, mit einem Schein-`hc` vorn im `PATH`, das seine Argumente protokolliert:
   - jede Zeile der Klassen-Tabelle, auch jedes Test-Kommando-Muster und ein unbekanntes Werkzeug;
   - gleiche Klasse zweimal: nur ein Schreibvorgang; Wechsel: zwei;
-  - `Stop` schreibt `castle.act=rest` und `castle.last`;
+  - `Stop` schreibt `castle.act=rest` und `castle.last`; `Stop` mit `background_tasks` schreibt `delegate`;
+  - `PreToolUse` mit `agent_id` zählt als `delegate`, `ToolSearch` schreibt nichts, `SessionEnd` entfernt die Labels;
   - ohne `HC_TERMINAL_ID`: kein Aufruf, keine Datei;
   - kaputte Eingabe, fehlendes `hc`, fehlendes `jq`: Rückgabe 0, keine Ausgabe;
   - mittlere Laufzeit über 100 Aufrufe unter 30 ms.
