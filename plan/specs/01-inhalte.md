@@ -155,12 +155,13 @@ zeichnet die Engine selbst. Sie hängen nie vom Sprite ab.
 - Töne: Schlüssel siehe Spec 04 §17. Fehlende Schlüssel bleiben stumm.
 
 ## §6 Zustandsdateien (keine Quellen, vom Mod geschrieben)
-Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home schreiben.
+Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home schreiben. Geschrieben wird über
+`<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur, Vergrößerung, Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core` | nein |
+| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
 | `world.json` | je Projekt: Karte, Thema, Bewohner; Standard-Thema | später über den Dienst (Spec 05) |
-| `positions.json` | letzte Position des Spielers je Karte | nein |
+| `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] } }`: letzte Position je Karte, `last` = Karte beim Start | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |
 
 `world.json`:
