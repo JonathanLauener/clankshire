@@ -46,6 +46,12 @@ Regeln (geprüft in S3):
   Label `castle.char`. `reported` taugt nicht (bleibt nach Claudes Ende wahr). Normale Shells erscheinen nicht.
   `castle.char` mit `status == null` und `foreground.name == "claude"` heißt `starting = true`: Die Figur bietet
   nur „Terminal öffnen“ an.
+- **Beendet** (S2, S3): Ein Terminal aus `tab.new` lebt nach Claudes Ende als Shell weiter, `castle.*` bleibt
+  stehen (`spike/s3/dumps/exited-to-shell.json`: `status: null`, `foreground.name: "bash"`,
+  `program.agent: false`). Darum ist ein Terminal mit `status == null` und `foreground.name != "claude"` **kein
+  Agent**, sobald `turn > 0` oder es älter als 15 s ist (`now - created_ms`; deckt die Zeit, bevor die Hülle
+  `claude` startet). Das ergibt `agent.gone`. Startet der Nutzer in dieser Shell wieder `claude`, ist es mit
+  derselben Figur wieder ein Agent. Umsetzung in `normalizeAgents` (hat `now`), Nacharbeit an `pure/model.js` in B1.
 - **`status`** aus dem rohen `terminals()[i].status`: `blocked` → `blocked`; `error` → `error`; `working` →
   `working`; sonst `done`, wenn `turn > Number(labels["herdr.seen"])`, sonst `idle`. Fehlt `herdr.seen`, gilt
   `done` bei `turn > 0`.
@@ -159,14 +165,29 @@ openOverlay({ kind: "dialog", width: 0.92, height: 0.9, key: "castle-terminal", 
   { type: "block", size: { px: 34 }, content: { mod: "castle", props: { role: "termbar", terminal: address } } },
   { type: "block", content: { terminal: address } } ] } });
 ```
-- Ein `dialog` gibt seinem Terminal die Tastatur von selbst. `Esc` geht an das Programm im Terminal.
-- Schließen: mitgelieferte Tasten `ctrl-shift-w` und `ctrl-shift-x`, eigene Taste laut `plan/facts/S2.md` auf
-  `castle.close-terminal`, Knopf in der Leiste, Klick neben das Fenster.
+- Ein `dialog` gibt seinem Terminal die Tastatur von selbst (das erste Zeichen kommt erst ab etwa 5 ms nach dem
+  Öffnen an). `Esc` geht an das Programm im Terminal.
+- Schließen: `ctrl-shift-w` und `ctrl-shift-x` (in `layout:castle` auf `castle.close-terminal`, §11), Knopf in der
+  Leiste, Klick neben das Fenster, `closeOverlay(id)`. Das Ende des Programms schließt den Dialog nur bei Terminals
+  aus `hc run`: `tab.new`/`space.new` hüllen `argv` in `bash -ic "$@"; exec "$0" -i`, nach Claudes Ende läuft die
+  Shell im selben Terminal weiter. Darum schließt die Welt bei `agent.gone` (Regel „beendet“, §2) den Dialog mit
+  `closeOverlay` und meldet „<Name> ist gegangen“. Die Shell bleibt in ihrem Tab (kein `hc kill`).
 - Rolle `termbar` (34 px hohe Leiste): Porträt, Name, Aufgabe, Zustand, Zahl wartender Hinweise (aus
   `shared("castle.notices")`), Tastenhinweis zum Schließen, Schließen-Knopf. Ihr `close()` ruft
-  `run("castle.focus")`.
-- Solange das Terminal offen ist: `world.mode = "terminal"`, Animations-Takt aus, gedrückte Tasten gelöscht.
-- Ausweichweg (R3): Stapel im Layout `[karte, { "agent": "focused" }]` mit `layout.select` und `agent.focus`.
+  `run("castle.closed:" + props().overlay)`, aber nur, wenn die Karte im gezeigten Layout steht (`layout()`
+  durchsuchen; sonst Fehler-Toast der App). Beim Start und auf den Befehl `hello` meldet sie sich mit
+  `run("castle.termbar:<overlay-id>:<terminal>")`. Die Leiste liest `nextCommand()` nur für `hello` und ignoriert
+  alle anderen Befehle (jede gezeigte Kopie bekommt jeden Befehl; Spec 02 §11).
+- Der Dialog überlebt die Karte nicht: `close()` der Karte schließt ihren Dialog (ein Layoutwechsel ruft `close()`,
+  schließt Dialoge aber nicht selbst). Ein Hot-Reload ruft `close()` nicht: Eine neue Karte schickt 150 ms nach
+  `init` `hello` an die Leisten und schließt jeden Dialog, der nicht ihrer ist.
+- Solange das Terminal offen ist: `world.mode = "terminal"`, Animations-Takt aus (spart etwa 2 Prozentpunkte CPU,
+  solange der Agent schreibt), gedrückte Tasten gelöscht. Verliert das Terminal die Tastatur (Palette, Klick auf
+  die Leiste), holt sie der Weg „terminal“ zurück (Spec 02 §10).
+- `kind: "window"` nicht verwenden: nimmt die Tastatur erst nach einem Klick und ist nicht modal.
+- Ausweichweg (R3): Stapel im Layout `[karte, { "agent": "focused" }]` mit `layout.select` und `agent.focus`, nur mit
+  eigener Buchführung und ohne Weg „verloren“ (eine versteckte Karte bekommt keine Befehle, ihr Weg „verloren“
+  nimmt dem Agent-Terminal die Tastatur).
 
 ## §9 Agenten starten
 - **Aus dem Mod (Befehlsmenü):**
@@ -179,27 +200,37 @@ openOverlay({ kind: "dialog", width: 0.92, height: 0.9, key: "castle-terminal", 
   --label castle.char=<id> --label castle.task=<name> --cwd <ordner> [--outlive-parent] -- claude
   --append-system-prompt-file <persona> -n <Name> "<aufgabe>"`, danach
   `herdr-app do tab.rename '{"id":"<neue kennung>","name":"<name>"}'`. Kennungen in Labels ohne Rechner-Präfix.
-- Unterschied (S3): `tab.new` hält die Shell nach Claudes Ende offen (Labels bleiben ohne `SessionEnd`-Hook stehen),
-  `hc run` beendet das Terminal mit Claude. Aus einem Agenten gestartete Kinder tragen `parent` und sterben ohne
+- Unterschied (S3, S2): `tab.new` hält die Shell nach Claudes Ende offen (Hülle `bash -ic "$@"; exec "$0" -i`;
+  Labels bleiben ohne `SessionEnd`-Hook stehen), `hc run` beendet das Terminal mit Claude. Aus einem Agenten gestartete Kinder tragen `parent` und sterben ohne
   `--outlive-parent` mit ihm.
 - Persona-Datei: der installierte Pfad `<App-Home>/data/castle/build/characters/<id>/persona.md`.
 - Die App meldet Kinder eines Agenten nicht selbst („braucht dich“ bleibt aus). Der Mod erzeugt seine Hinweise
   immer selbst aus `terminals()`.
 
 ## §10 Toasts
-Die App zeigt eigene Toasts unten rechts. Die Welt zeichnet ihre Hinweise selbst oben rechts. Das Layout nennt
-als Toast-Mod `castle-toast`: Er schließt seine Überlagerung sofort und reicht den Text als Befehl
-`castle.notice` an die Welt weiter (genaue Form laut `plan/facts/S2.md`). Meldungen der App wie
-„Layout changed elsewhere“ erscheinen so als normaler Hinweis.
+herdr-app 0.1.14 kennt die Layout-Wurzel-Option `"toast"` nicht; ein eigener Ordner `mods/toast` wirkt nur bis zum
+nächsten Start, dann stellt die App ihren Toast wieder her (S2 Nr. 10). Darum gibt es im MVP **keine Toast-Senke**:
+App-Toasts (Befehlsfehler, „<Name> needs you“) erscheinen unten rechts im mitgelieferten Stil. Die Welt zeichnet ihre
+Hinweise selbst oben rechts und baut sie immer aus `terminals()` (§9), nie aus App-Toasts.
+Sobald eine App-Version die Option kennt: `"toast": "castle-toast"` im Layout, Senke nach
+`spike/s2/mods/s2toast/` (sofort `closeOverlay`, vorher
+`run("castle.notice:" + encodeURIComponent(JSON.stringify(props())))`).
 
 ## §11 Tasten in `keys.json`
-Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Vorgesehen:
-| Abschnitt | Zweck |
-|---|---|
-| `layout:castle` | Notfall „Fokus auf die Karte“ → `castle.focus` |
-| `global` | Terminal über der Karte schließen → `castle.close-terminal`; Wechsel klassische Ansicht ↔ Welt |
-Die konkreten Akkorde wählt S2 nach Prüfung von `research/herdr-app-0.1.14/keys.json` und trägt sie in
-`plan/facts/S2.md` ein. `tools/castle keys install` schreibt sie (Paket C4).
+Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Festgelegt (S2, Vorlage
+`spike/s2/keys.castle.json`, im Repo `keys/castle.json`):
+| Abschnitt | Taste | Aktion | Zweck |
+|---|---|---|---|
+| `layout:castle` | `ctrl-shift-space` | `castle.focus` | Notfall „Fokus auf die Karte“; schließt ein offenes Terminal |
+| `layout:castle` | `ctrl-shift-w`, `ctrl-shift-x` | `castle.close-terminal` | Terminal schließen; ersetzt in der Welt `tab.close`/`pane.close`, damit ohne offenes Terminal kein Agent beendet wird |
+| `layout:castle` | `ctrl-shift-g` | `{"command":"layout.switch","args":{"name":"main"}}` | Welt → klassische Ansicht (`close()` der Karte schließt ein offenes Terminal) |
+| `global` | `ctrl-shift-g` | `{"command":"layout.switch","args":{"name":"castle"}}` | jede andere Ansicht → Welt |
+| `mod:castle` | `tab`, `shift-tab` | `castle.tab` | Tab nimmt der Karte nicht die Tastatur (Spec 02 §10) |
+„Terminal schließen“ steht in `layout:castle`, nicht in `global` (dort ersetzte es überall `tab.close`). `F1` wird
+nicht gebunden (eine gebundene Taste erreicht `on_key_down` nicht mehr, F1 ist die Hilfe, Spec 04 §1). Nie
+`ctrl-shift-u` (fcitx5). `tools/castle install --home <h>` trägt `keys/castle.json` in `<h>/keys.json` ein (MVP, A4;
+nicht bei `--real`). `tools/castle keys install|uninstall` mit Sicherung und `--real` baut C4 auf derselben
+Zusammenführung und derselben Datei auf.
 
 ## §12 Fake-Quelle (`src/host/fake.js`)
 Für Entwicklung und Tests ohne echte Sitzungen. Ein Szenario ist eine Datei `tests/fixtures/<name>.json`:

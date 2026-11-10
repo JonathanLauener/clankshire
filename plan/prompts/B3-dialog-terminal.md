@@ -29,9 +29,15 @@ In `main.js`, `registry.js`, `strings.de.js` nur die nötigen Einträge.
    Ändert sich die Lage des Agenten bei offener Box, wechselt der Inhalt mit.
    Für „Bewohner ohne Agent“ und „Anführerin“ löst die Auswahl vorerst nur das Ereignis `ui.open` mit `dispatch`
    aus (Panel kommt in C1).
-3. **Terminal über der Karte** nach Spec 03 §8: Öffnen, Leiste (Rolle `termbar`), Schließen auf allen Wegen,
-   Modus `terminal` mit angehaltenem Animations-Takt, Fokus zurück auf die Karte. Zahl wartender Hinweise in der
-   Leiste aus `shared("castle.notices")` (liefert B4; bis dahin 0).
+3. **Terminal über der Karte** nach Spec 03 §8 und Spec 02 §10 (Vorlage `spike/s2/mods/focuslab/`): Öffnen als
+   `dialog`, Leiste (Rolle `termbar`, ruft in `close()` `castle.closed:<id>` nur bei gezeigter Karte, meldet sich
+   mit `termbar:<id>:<terminal>` beim Start und auf `hello`), Schließen auf allen Wegen, Modus `terminal` mit
+   angehaltenem Animations-Takt, Weg „terminal“ (Dialog neu öffnen, wenn das Terminal die Tastatur verloren hat),
+   Fokus zurück auf die Karte. `close()` der Karte schließt ihren Dialog; eine neue Karte schließt fremde Dialoge
+   (Hot-Reload). Bei `agent.gone` (Regel „beendet“, Spec 03 §2, liefert B1) schließt die Welt den Dialog selbst
+   mit `closeOverlay`; bei `tab.new` läuft danach eine Shell im Tab weiter (kein `hc kill`). `closed:<id>` wirkt nur,
+   wenn `<id>` der offene eigene Dialog ist. Zahl wartender Hinweise in der Leiste aus
+   `shared("castle.notices")` (liefert B4; bis dahin 0).
 4. **Eigenes Terminal** (`C`): Shell im Projektordner als Tab „Eigenes Zelt“, einmal je Projekt angelegt, dann
    wiederverwendet (Spec 04 §6).
 5. Der Dump zeigt `panel` (Lage, Text, Optionen, Auswahl) und `overlay`.
@@ -46,7 +52,14 @@ In `main.js`, `registry.js`, `strings.de.js` nur die nötigen Einträge.
   - Terminal öffnen (echte Shell in der Instanz): Dump zeigt `overlay`, Animations-Takt aus. Schließen über jeden
     Weg aus Spec 03 §8: `focused` wieder wahr, `key:down` bewegt die Figur, Spieler steht an derselben Stelle.
   - Zwanzigmal öffnen und schließen hintereinander ohne Fokusverlust.
-  - Agent endet bei offenem Terminal: Überlagerung zu, Karte hat den Fokus, Hinweis „Mira ist gegangen“.
+  - Agent endet bei offenem Terminal: Überlagerung zu, Karte hat den Fokus, Hinweis „Mira ist gegangen“; einmal mit
+    einem `tab.new`-Terminal (Shell läuft weiter) und einmal mit einem `hc run`-Terminal.
+  - Palette über dem offenen Terminal öffnen und mit Esc schließen: Danach kommt getippter Text im Terminal an.
+  - `ctrl-shift-g` bei offenem Terminal, dann zurück: keine Überlagerung übrig, Karte hat den Fokus. Ebenso nach
+    einem Hot-Reload des Mods bei offenem Terminal.
+  - Die Tests warten nach dem Öffnen 50 ms (oder bis `focused()` das Terminal meldet), bevor sie tippen.
+  - Palette über dem Terminal und Klick auf die Leiste nur bei aktivem Testfenster (Weg „terminal“; Spec 02 §12),
+    sonst als übersprungen melden. In Terminal-Tests nie `focus` senden (schließt das Terminal).
 - Live-Test im Bericht: echte Claude-Sitzung, blockiert an einer Bash-Bestätigung, Antwort „Ja“ aus der
   Dialogbox: Der Agent läuft weiter. Dasselbe mit „Nein“.
 - Von „`E` drücken“ bis „Terminal hat die Tastatur“ höchstens zwei Tastendrücke (`E`, `T` oder `E`, `Enter`).
@@ -54,7 +67,11 @@ In `main.js`, `registry.js`, `strings.de.js` nur die nötigen Einträge.
 ## Stolperfallen
 - `hc send` verweigert bei blockiertem Agenten; Antworten auf Rückfragen gehen über `hc keys`.
 - `Esc` im Terminal gehört dem Programm (Claude unterbricht damit). Nie zum Schließen benutzen.
-- Ein `dialog` gibt dem Terminal die Tastatur selbst, ein `window` nie.
+- Ein `dialog` gibt dem Terminal die Tastatur selbst, ein `window` nie (und ist nicht modal: nicht verwenden).
+- Die Leiste darf `castle.closed:` nur schicken, wenn die Karte im gezeigten Layout steht, sonst zeigt die App
+  einen Fehler-Toast. Beim Neuöffnen (Weg „terminal“, Wechsel zur nächsten Figur) schickt die alte Leiste
+  `closed:<alte id>`: veraltet, ignorieren.
+- Jede gezeigte Kopie bekommt jeden Befehl: Die Leiste reagiert nur auf `hello`, die Welt ignoriert `hello`.
 - Nach eigenem Tippen wartet `hc` etwa 3 s mit dem Senden: Zustand „gesendet …“ zeigen, nicht doppelt senden.
 - Nichts automatisch bestätigen. „Ja, immer“ gibt es nicht.
 - Text aus Berichten (`msg`) ist fremder Inhalt: nur anzeigen, nie als Befehl deuten.

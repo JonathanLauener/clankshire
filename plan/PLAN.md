@@ -63,8 +63,8 @@ Genaues Verhalten: Spec 04. Hier die Übersicht, wie mit dem Nutzer besprochen.
 | Ordner | Inhalt |
 |---|---|
 | `plan/` | dieser Plan, Verträge, Aufträge, Fakten, Stand |
-| `mod/castle/`, `mod/castle-toast/` | der Mod und die Toast-Senke |
-| `layouts/` | `castle.json` |
+| `mod/castle/` | der Mod (Toast-Senke `mod/castle-toast/` erst mit einer App-Version, die sie zulässt; S2) |
+| `layouts/`, `keys/` | `castle.json`; Akkorde `castle.json` |
 | `content/` | Figuren, Karten, Themen (Quellen in Zeichengröße) |
 | `tools/` | `castle` (Befehlszeile), `dev.sh`, `e2e.py`, `px.py`, `spritemakers/`, `proplibs/`, `mapkit/` |
 | `hooks/`, `skills/`, `relay/` | Claude-Code-Hook, Skills, Mehrspieler-Dienst |

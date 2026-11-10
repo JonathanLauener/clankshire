@@ -1,7 +1,6 @@
 # Fakten (am laufenden Programm geprüft)
 
-Höchste Quelle laut `CLAUDE.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 Teil 1 (S1, S3), 2026-11-10.
-S2 (Tasten, Fokus, Überlagerungen, Befehle von außen) steht noch aus; G1 Teil 2 ergänzt die offenen Zeilen.
+Höchste Quelle laut `CLAUDE.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 (S1, S2, S3), 2026-11-10.
 
 ## Versionen und Umgebung (P0)
 herdr-app 0.1.14, `hc` 0.1.19, Claude Code 2.1.316, Hyprland 0.56.2 (Lua), zwei Monitore 1920x1080 mit
@@ -34,12 +33,12 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | Beenden | `hc kill <t>` oder `run("terminal.kill", { terminal })` | S3 8 |
 | Starten | aus dem Mod `exec("herdr-app", ["do","tab.new",…])` + `hc label`; sonst `hc run --bg --json … --label herdr.seen=0` + `tab.rename` | S3 6, 7 |
 | Hook | `PreToolUse`, `Stop`, `UserPromptSubmit`, `SessionEnd`; 6–34 ms, keine Ausgabe | S3 3 |
-| Fokus-Muster | **offen (S2)** | |
-| Akkorde | **offen (S2)** | |
-| Befehle von außen | **offen (S2)**; `herdr-app do <mod>.<befehl>` erreicht Mods im gezeigten Layout (S3) | |
-| Terminal über der Karte | **offen (S2)** | |
-| Toast-Senke | **offen (S2)**; 0.1.14 kennt keine Wurzel-Option `"toast"` | P0 |
-| Ton und Musik | **offen (S2)** | |
+| Fokus-Muster | Vorlage `spike/s2/mods/focuslab/`: `focus()` in `init` **und** nach 300 ms; Rückwege `focus`, `closed:<id>`, Klick, `focused()`-Änderung, „verloren“ (200 ms, nur ohne Fokus bei aktivem Fenster); beide letzten fragen erst `herdr-app status` und holen nur ohne offene Überlagerung. Weg „terminal“ öffnet den Dialog neu. Tab per `cx.bind_keys` unter eigenem `key_context`. Tastenmenge leeren bei Panel, Terminal, `!is_focused()`, `!window().active` | S2 1c, 2–4, 6 |
+| Akkorde | `layout:castle`: `ctrl-shift-space` → `castle.focus`, `ctrl-shift-w`/`x` → `castle.close-terminal`, `ctrl-shift-g` → `layout.switch main`; `global`: `ctrl-shift-g` → `layout.switch castle`; `mod:castle`: `tab`/`shift-tab` → `castle.tab`. Nie `ctrl-shift-u` (fcitx5). Datei `spike/s2/keys.castle.json` | S2 5 |
+| Befehle von außen | `herdr-app do castle.<befehl>[:<arg>]`: Text nach dem ersten Punkt, JSON verworfen, 5 ms; Mod muss sichtbar im gezeigten Layout sein (sonst Exit 1); jede gezeigte Kopie bekommt jeden Befehl, nur die Rolle `world` bearbeitet sie. Dump über Zwischendatei + `mv`, Token `debug:dump:<t>` → Feld `req`; Leser wartet auf gültiges JSON mit seinem Token (`spike/s2/drive.sh`). Echte Tasten: `wtype` nur ans aktive Fenster, `hl.dsp.send_shortcut` mit `window = "pid:<pid>"` auch ans inaktive | S2 11–13 |
+| Terminal über der Karte | `kind: "dialog"` (Tastatur sofort, Esc ans Programm). Leiste ruft in `close()` `castle.closed:<id>` (nur wenn die Karte gezeigt wird); `close()` der Karte schließt den Dialog, eine neue Karte schließt fremde (`hello`/`termbar`). `exit` schließt nur `hc run`-Terminals; bei `tab.new` erkennt die Welt das Agenten-Ende selbst (Regel „beendet“, Spec 03 §2) und schließt den Dialog. Takt aus (≈ 2 Punkte CPU) | S2 6–8 |
+| Toast-Senke | keine in 0.1.14: Wurzel-Option `"toast"` fehlt, eigener `mods/toast` wird beim Start zurückgesetzt. App-Toasts bleiben unten rechts; Muster für später `spike/s2/mods/s2toast/` | S2 10 |
+| Ton und Musik | Effekte MP3 mono 44,1 kHz, unter 2 s (ab 15 s bricht die App ab); `settings().sounds.enabled` selbst prüfen. Musik: `mpv` unter `setsid`-Wächter, Lautstärke per IPC, TERM in `close()`, PID-Datei `data/castle/music.pid` gegen Hot-Reload | S2 15, 16 |
 
 ## Umgebung für Agenten
 - `hyprctl` braucht Lua: `hyprctl dispatch 'hl.dsp.exec_cmd("…", { workspace = "9 silent" })'`. Agenten-Shells haben
@@ -51,6 +50,11 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 - Frische Home: `tools/dev.sh start` schreibt `"frame.welcomed":"finished"` nach `shared.json`, sonst bleibt die
   Begrüßung offen (`overlay.close` schließt sie nicht).
 - Echte Claude-Sitzungen schreiben selbst nach `~/.claude/projects/`, `~/.claude/plans/`, `~/.claude.json`.
+- Hot-Reload: Jedes Schreiben in eine Mod-Datei (auch `tools/dev.sh install` in eine laufende App) ersetzt die
+  Kopie **ohne** `close()`. Ein Layoutwechsel ruft `close()`, schließt Dialoge aber nicht.
+- Abläufe ohne Mensch: nach Esc auf Palette, Einstellungen, Hilfe warten, bis der Dump `focused: true` zeigt
+  (bis 0,5 s); nach dem Öffnen eines Terminals 50 ms warten, sonst fehlt das erste Zeichen. Halten, Palette und
+  Weg „terminal“ nur bei aktivem Testfenster prüfen (Spec 02 §12).
 
 ## Geänderte Verträge
 | Spec | Änderung | Grund |
@@ -67,3 +71,10 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 03 §7 | nach Schnellantwort „Nein“ `markSeen`, sonst gilt der Agent als `done` | A2, S3 |
 | 04 §8 | „braucht mich“ umfasst `error` | A2 |
 | 03 §5 | Zwischenspeicher `<act>/<tool>`, `end/` nach `SessionEnd`, `CASTLE_HC_TIMEOUT`, Ereignis `end` | B2 |
+| 02 §1 | ohne Toast-Senke und Wurzel-Option `"toast"`; neu `keys/castle.json` | S2 |
+| 02 §9–§12 | Fokus-Muster, Tab-Selbstbindung, Befehle `closed`/`termbar`/`hello`/`tab`; Dump mit Token, `mv`; e2e-Wartezeiten | S2 |
+| 03 §2, §8, §9 | Regel „beendet“ für `tab.new`-Terminals; Leiste ruft `closed:<id>`; Karte schließt ihren und verwaiste Dialoge | S2, S3 |
+| 04 §4 | `notify` ist ein App-Toast: nur für Agenten, die die App nicht selbst meldet (Kinder) | S2 |
+| 01 §5, §8 | Töne als MP3; `install` trägt `keys/castle.json` ein (nicht bei `--real`) | S2 |
+| 03 §10, §11 | keine Toast-Senke in 0.1.14; Akkord-Tabelle, Schließen in `layout:castle` statt `global` | S2 |
+| 04 §1, §17 | Tab → `castle.tab` (ohne Wirkung); Töne unter 2 s, MP3; Musik endet auch beim Hot-Reload | S2 |

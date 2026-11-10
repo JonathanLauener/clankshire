@@ -18,9 +18,10 @@ mod/castle/
     debug.js           Debug-Befehle, Dump
     strings.de.js      alle Texte der Oberfläche
   fonts/               vom Build kopiert
-mod/castle-toast/      Toast-Senke (Spec 03 §10)
-layouts/castle.json    ein Block mit { "mod": "castle" }, "titlebar": "none", "toast": Senke
+layouts/castle.json    ein Block mit { "mod": "castle" }, "titlebar": "none" (ohne "toast": 0.1.14 kennt es nicht)
+keys/castle.json       Akkorde (Spec 03 §11), von tools/castle install in <App-Home>/keys.json eingetragen
 ```
+`mod/castle-toast/` (Toast-Senke, Spec 03 §10) entfällt, bis eine App-Version die Wurzel-Option `"toast"` kennt.
 Regeln: `pure/` importiert nur aus `pure/`. `ui/` und `systems/` greifen auf Herdr nur über `host/` zu.
 Niemand außer `host/units.js` rechnet Längen um. Texte stehen nur in `strings.de.js`.
 
@@ -159,25 +160,57 @@ Es ist höchstens ein Panel offen. `world.mode` ist dann dessen Kennung. Offenes
 nicht, die Welt läuft weiter. `Esc` schließt, wenn das Panel die Taste nicht selbst verbraucht. Das Öffnen eines
 Panels schließt das vorige. `ui/skin.js` liefert die Bausteine aus den Farben des Themas: `panel`, `title`,
 `text`, `button`, `list` (mit Auswahl), `bar`, `portrait`, `keyHint`, `chip`, `input` (Textfeld aus `gpui-base`,
-Muster: mitgelieferter Mod `prompt`).
+Muster: mitgelieferter Mod `prompt`). Textfelder bleiben im Mod (S2 Nr. 9): `input.focus()` beim Öffnen und nach
+50 ms, nach `submit` oder Abbruch `handle.focus()` der Karte; solange ein Textfeld offen ist, bewegen Buchstaben
+die Figur nicht.
 
 ## §10 Eingabe und Fokus
-- Der Mod hält den Fokus selbst: `cx.focus_handle()` in `init`, `.track_focus(handle)` am Wurzelelement,
-  `handle.focus()`. Erneut fokussieren: kurz nach dem Start, beim Befehl `focus`, wenn eine eigene Überlagerung
-  schließt, bei Klick in die Karte, wenn sich `focused()` ändert und keine eigene Überlagerung offen ist.
-  Kein blinder Wächter, der ständig den Fokus zurückholt. Das genaue Muster steht in `plan/facts/S2.md`.
-- Gedrückte Tasten als Menge aus `on_key_down` und `on_key_up`. Die Menge wird geleert, wenn ein Panel oder
-  das Terminal öffnet und wenn der Fokus verloren geht (sonst läuft die Figur weiter).
+Muster laut `plan/facts/S2.md` „Festlegungen“, erprobte Vorlage `spike/s2/mods/focuslab/` (übernehmen, nicht neu
+erfinden).
+- Der Mod hält den Fokus selbst: `handle = cx.focus_handle()` in `init`, Wurzel mit `.track_focus(handle)` und
+  eigenem `.key_context("CastleMap")`, `handle.focus()` sofort **und** nach 300 ms (beim App-Start und beim
+  Layoutwechsel hält der Aufruf in `init` allein nicht).
+- **Tab:** Das UI-Kit bindet Tab im Kontext `ShellRoot` und nimmt der Karte damit die Tastatur. Die Karte bindet
+  in `init` per `cx.bind_keys` `tab` und `shift-tab` auf `castle.tab` unter `CastleMap`; zusätzlich stehen beide
+  in `mod:castle` der `keys.json` (nach einem Neuladen der Datei gilt nur noch dieser Eintrag). `castle.tab` tut nichts.
+- **Rückwege:** Befehl `focus` (auch Notfall-Akkord; schließt zuerst ein offenes Terminal), `closed:<overlay-id>`
+  von der Terminal-Leiste (sofort und nach 50 ms fokussieren; nur wenn `<overlay-id>` der offene eigene Dialog ist,
+  sonst als veraltete Meldung ignorieren, z. B. nach dem Neuöffnen durch den Weg „terminal“), Klick in die Karte
+  (GPUI fokussiert selbst), Änderung von `focused()` (im Render vergleichen, 30 ms später prüfen) und Weg
+  **„verloren“** (alle 200 ms, nur solange das Fokusziel die Tastatur nicht hat und das Fenster aktiv ist).
+  Beide laufen in allen Modi außer `terminal`; Fokusziel ist das Textfeld eines offenen Panels, sonst `handle`
+  (wie `refocus` in focuslab). `focused()`-Weg und „verloren“ fragen zuerst `exec("herdr-app", ["status"])` und
+  holen den Fokus nur, wenn keine Überlagerung außer Toasts offen ist: Palette, Einstellungen, Hilfe und Dialoge
+  behalten die Tastatur. Das ist kein blinder Wächter. Gilt nur in Layouts, in denen außer der Karte nichts die
+  Tastatur halten kann (kein Terminal-Block, kein Stapel mit Agent).
+- **Modus `terminal`:** Nur `closed:<id>` und `focus` holen die Tastatur auf die Karte. Weg **„terminal“** (alle
+  200 ms, nur `kind: "dialog"`, Fenster aktiv, Dialog älter als 400 ms): Meldet `focused()` nicht
+  `{ pane: null, terminal: <Dialog-Terminal> }` und listet `status` außer Toasts nur `layout`, öffnet die Karte den Dialog neu
+  (Palette, Einstellungen, Hilfe oder ein Klick auf die Leiste hatten dem Terminal die Tastatur genommen).
+- **Gedrückte Tasten** als Menge aus `on_key_down` und `on_key_up`; `is_held` ignorieren. Bewegt wird nur nach §6
+  (eine lange Transition, kein Zeitgeber je Kachel). Solange Tasten gehalten werden, läuft ein Prüf-Zeitgeber
+  (150 ms) ohne Bewegung und ohne `cx.notify()`: Sieht er `!handle.is_focused()` **oder**
+  `window().active === false`, leert er die Menge (bei inaktivem Fenster bleibt `is_focused()` wahr, das `key_up`
+  geht an das andere Fenster). Das Leeren wirkt wie Loslassen: Halt an der nächsten Kachelmitte. Geleert wird
+  außerdem, wenn ein Panel oder das Terminal öffnet. Die Prüfung im Zeitgeber gilt nicht für Tasten, die über
+  `key:` von außen kamen.
 - Tastenbelegung als Tabelle Aktion → Tasten (Spec 04 §1), aus `client.json` überschreibbar.
-  `input.js` übersetzt Tasten in Aktionen; Panels und Welt sehen nur Aktionen.
-- Befehle von außen (`nextCommand()`): `focus`, `close-terminal`, `notice`, `key:<down|up>:<taste>`,
-  `debug:<…>`. Eine Taste über `key:` nimmt denselben Weg wie eine echte Taste.
+  `input.js` übersetzt Tasten in Aktionen; Panels und Welt sehen nur Aktionen. Tasten, die in `keys.json`
+  gebunden sind, lösen kein `on_key_down` aus.
+- Befehle von außen (`nextCommand()`): `focus`, `close-terminal`, `closed:<overlay-id>`,
+  `termbar:<overlay-id>:<terminal>`, `hello`, `tab`, `notice:<text>`, `key:<down|up>:<taste>`, `debug:<…>`.
+  Eine Taste über `key:` nimmt denselben Weg wie eine echte Taste.
 
 ## §11 Debug-Kanal und Dump
-Aufruf: `tools/dev.sh do castle.<befehl>` (genaue Form laut `plan/facts/S2.md`).
+Aufruf: `tools/dev.sh do castle.<befehl>[:<arg>…]`. Alles nach dem ersten Punkt kommt unverändert als Text in
+`nextCommand()`; JSON-Argumente werden verworfen, Texte mit Sonderzeichen per `encodeURIComponent`. Die Karte muss
+im gezeigten Layout stehen und sichtbar sein, sonst endet der Aufruf mit Exit 1. Befehle werden der Reihe nach
+abgearbeitet; die Antwort kommt beim Zustellen, nicht nach der Bearbeitung. Jede gezeigte Kopie des Mods bekommt
+jeden Befehl, auch die Terminal-Leiste: Bearbeitet werden sie nur von der Rolle `world`; die Leiste reagiert nur
+auf `hello`, die Welt ignoriert `hello`.
 | Befehl | Wirkung |
 |---|---|
-| `debug:dump` | schreibt `state/dump.json` |
+| `debug:dump[:<token>]` | schreibt `state/dump.json` über `state/dump.json.tmp` und `mv` (nie halb lesbar); das Token steht im Feld `req` |
 | `key:down:<taste>`, `key:up:<taste>` | Taste drücken, loslassen |
 | `debug:tp:<x>,<y>[,<karte>]` | Spieler versetzen |
 | `debug:spawn:<n>` | n Test-Figuren ohne Agent, die umherlaufen |
@@ -187,7 +220,7 @@ Aufruf: `tools/dev.sh do castle.<befehl>` (genaue Form laut `plan/facts/S2.md`).
 | weitere | aus `commands` der Systeme |
 Dump (Felder dürfen wachsen, nie wegfallen):
 ```json
-{ "t": 0, "mode": "walk", "focused": true, "n": 2, "scale": 1.25, "zoom": 1, "view": [960, 540],
+{ "t": 0, "seq": 0, "req": null, "mode": "walk", "focused": true, "window_active": true, "n": 2, "scale": 1.25, "zoom": 1, "view": [960, 540],
   "project": "shared:sp3", "map": "lager", "camera": [320, 96],
   "player": { "map": "lager", "tile": [30, 20], "dir": "down", "moving": false },
   "figures": [ { "id": "mira", "char": "mira", "agent": "t7", "map": "lager", "tile": [12, 8], "state": "working",
@@ -203,6 +236,17 @@ Dump (Felder dürfen wachsen, nie wegfallen):
   `wait(bedingung, timeout)`, `fake(szenario)`. Tests in `tests/e2e/test_*.py`, Aufruf
   `python3 tools/e2e.py [muster]`, Rückgabe 1 bei Fehlschlag. Tests prüfen den Dump, nicht Bilder.
   Einzige Bildprüfung: der Pixelvergleich aus A3.
+- `dump()` schickt `debug:dump:<token>` und wartet, bis gültiges JSON mit diesem `req` auf der Platte liegt
+  (Vorlage `spike/s2/drive.sh`). Ein „neuerer `t`“ reicht nicht: Bei Rückstau kommt sonst ein älterer Dump.
+- **Nur bei aktivem Testfenster** (vorher `hl.dsp.focus` auf die PID und prüfen wie `lab.guard()` in
+  `spike/s2/lab.py`; geht das nicht, Test überspringen und melden): echte Tasten halten oder rennen, alles mit
+  Palette, Einstellungen, Hilfe (Weg „verloren“), der Weg „terminal“, Überlagerungen ohne Leiste. Echte Tasten dann
+  mit `wtype` (`-P`/`-p` für Drücken/Loslassen) oder `hl.dsp.send_key_state`.
+- Bei inaktivem Fenster taugt `hyprctl dispatch 'hl.dsp.send_shortcut({ mods = "", key = "d", window = "pid:<pid>" })'`
+  nur für einzelne Drücke (gehaltene Tasten leert der Prüf-Zeitgeber), vorher Befehl `focus`. In Terminal-Tests nie
+  `focus` senden: Er schließt das Terminal.
+- Wartezeiten: nach Esc auf Palette, Einstellungen, Hilfe bis `focused: true` (bis 0,5 s; gemessen 47–239 ms im
+  Mod, dazu der Weg des Dumps); nach dem Öffnen des Terminals 50 ms, bevor getippt wird.
 - Fixtures: `tests/fixtures/*.json` (Spec 03 §12).
 
 ## §13 Leistungsziele (gemessen mit `HERDR_APP_BENCH`)
