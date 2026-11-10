@@ -103,7 +103,7 @@ Aufgabe, Tätigkeit, Ort. Auswahl mit Pfeilen hebt den Marker hervor.
 `F` Filter · `Esc` schließen.
 
 ## §8 Filter (`F`)
-Felder: Projekte (mehrfach), Zustand (braucht mich, arbeitet, fertig, frei), Tätigkeit, Figur, Text, Schalter
+Felder: Projekte (mehrfach), Zustand (braucht mich = `blocked` oder `error`, arbeitet, fertig, frei), Tätigkeit, Figur, Text, Schalter
 „Blockierte immer zeigen“ (Standard an). Wirkung: Liste der Übersichtskarte, Marker, Hinweise und Zähler zeigen
 nur Treffer; in der Welt werden Nicht-Treffer abgedunkelt (§3). Drei speicherbare Vorlagen (`1`–`3` im Panel),
 `0` löscht den Filter. Aktiver Filter steht im HUD.
