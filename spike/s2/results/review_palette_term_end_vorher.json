@@ -1,0 +1,40 @@
+[
+ {
+  "opener": "app.palette",
+  "terminal": "t1x",
+  "overlays_after_exit": [
+   "frame-palette"
+  ],
+  "focused": true,
+  "refocus": [
+   [
+    "focused",
+    241
+   ]
+  ],
+  "lost_checks": [],
+  "real_key_reached_map": true,
+  "overlays_after_escape": [
+   "frame-palette"
+  ]
+ },
+ {
+  "opener": "app.settings",
+  "terminal": "t1y",
+  "overlays_after_exit": [
+   "frame-settings"
+  ],
+  "focused": true,
+  "refocus": [
+   [
+    "focused",
+    246
+   ]
+  ],
+  "lost_checks": [],
+  "real_key_reached_map": true,
+  "overlays_after_escape": [
+   "frame-settings"
+  ]
+ }
+]

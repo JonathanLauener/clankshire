@@ -1,0 +1,11 @@
+1: Taste w: [10,15] -> [10,14] ok
+2: Taste w: [10,14] -> [10,13] ok
+3: Taste w: [10,13] -> [10,12] ok
+4: Taste w: [10,12] -> [10,11] ok
+5: Taste w: [10,11] -> [10,10] ok
+6: Taste w: [10,10] -> [10,9] ok
+7: Taste w: [10,9] -> [10,8] ok
+8: Taste w: [10,8] -> [10,7] ok
+9: Taste w: [10,7] -> [10,6] ok
+10: Taste w: [10,6] -> [10,5] ok
+drive.sh: 10 von 10 Schritten richtig

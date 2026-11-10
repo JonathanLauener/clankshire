@@ -1,0 +1,44 @@
+[
+ {
+  "window_active": false,
+  "focused": true,
+  "held": [
+   "d"
+  ],
+  "player": {
+   "tile": [
+    30,
+    10
+   ],
+   "dir": "d",
+   "moving": true
+  },
+  "ups": [],
+  "cleared": [],
+  "steps_after_release": 10,
+  "after_return_tap_w_held": [
+   "d"
+  ]
+ },
+ {
+  "window_active": false,
+  "focused": true,
+  "held": [
+   "d"
+  ],
+  "player": {
+   "tile": [
+    31,
+    10
+   ],
+   "dir": "d",
+   "moving": true
+  },
+  "ups": [],
+  "cleared": [],
+  "steps_after_release": 11,
+  "after_return_tap_w_held": [
+   "d"
+  ]
+ }
+]

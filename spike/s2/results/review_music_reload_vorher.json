@@ -1,0 +1,22 @@
+{
+ "before": [],
+ "after_start": [
+  3734406
+ ],
+ "after_hot_reload": [
+  3734406
+ ],
+ "after_stop_new_copy": [
+  3734406
+ ],
+ "after_second_start": [
+  3734406,
+  3734609
+ ],
+ "after_second_stop": [
+  3734406
+ ],
+ "killed_by_test": [
+  3734406
+ ]
+}

@@ -1,0 +1,482 @@
+{
+ "app_start": {
+  "both": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": true,
+     "active": null
+    },
+    {
+     "at": "+0",
+     "ms": 22,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+50",
+     "ms": 72,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+100",
+     "ms": 123,
+     "focused": true,
+     "active": false
+    },
+    {
+     "at": "+300",
+     "ms": 322,
+     "focused": true,
+     "active": false
+    },
+    {
+     "at": "+600",
+     "ms": 622,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1023,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2023,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4023,
+     "focused": true,
+     "active": true
+    }
+   ],
+   "key": "erreicht",
+   "status_layout": "s2f-both"
+  },
+  "init": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": true,
+     "active": null
+    },
+    {
+     "at": "+0",
+     "ms": 20,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+50",
+     "ms": 70,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+100",
+     "ms": 120,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+300",
+     "ms": 320,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+600",
+     "ms": 620,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1020,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2020,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4021,
+     "focused": false,
+     "active": true
+    }
+   ],
+   "key": "nicht erreicht",
+   "status_layout": "s2f-init"
+  },
+  "delay": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": false,
+     "active": null
+    },
+    {
+     "at": "+0",
+     "ms": 18,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+50",
+     "ms": 68,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+100",
+     "ms": 118,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+300",
+     "ms": 318,
+     "focused": true,
+     "active": false
+    },
+    {
+     "at": "+600",
+     "ms": 619,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1019,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2019,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4018,
+     "focused": true,
+     "active": true
+    }
+   ],
+   "key": "erreicht",
+   "status_layout": "s2f-delay"
+  },
+  "none": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": false,
+     "active": null
+    },
+    {
+     "at": "+0",
+     "ms": 20,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+50",
+     "ms": 70,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+100",
+     "ms": 120,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+300",
+     "ms": 320,
+     "focused": false,
+     "active": false
+    },
+    {
+     "at": "+600",
+     "ms": 620,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1020,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2020,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4021,
+     "focused": false,
+     "active": true
+    }
+   ],
+   "key": "nicht erreicht",
+   "status_layout": "s2f-none"
+  }
+ },
+ "layout_switch": {
+  "both": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+0",
+     "ms": 2,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+50",
+     "ms": 52,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+100",
+     "ms": 102,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+300",
+     "ms": 302,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+600",
+     "ms": 602,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1002,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2002,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4002,
+     "focused": true,
+     "active": true
+    }
+   ],
+   "key": "erreicht"
+  },
+  "init": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+0",
+     "ms": 1,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+50",
+     "ms": 51,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+100",
+     "ms": 102,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+300",
+     "ms": 301,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+600",
+     "ms": 601,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1001,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2001,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4002,
+     "focused": false,
+     "active": true
+    }
+   ],
+   "key": "nicht erreicht"
+  },
+  "delay": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+0",
+     "ms": 1,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+50",
+     "ms": 51,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+100",
+     "ms": 101,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+300",
+     "ms": 301,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+600",
+     "ms": 601,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1001,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2001,
+     "focused": true,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4001,
+     "focused": true,
+     "active": true
+    }
+   ],
+   "key": "erreicht"
+  },
+  "none": {
+   "trace": [
+    {
+     "at": "init",
+     "ms": 0,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+0",
+     "ms": 1,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+50",
+     "ms": 52,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+100",
+     "ms": 102,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+300",
+     "ms": 302,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+600",
+     "ms": 601,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+1000",
+     "ms": 1002,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+2000",
+     "ms": 2002,
+     "focused": false,
+     "active": true
+    },
+    {
+     "at": "+4000",
+     "ms": 4002,
+     "focused": false,
+     "active": true
+    }
+   ],
+   "key": "nicht erreicht"
+  }
+ }
+}

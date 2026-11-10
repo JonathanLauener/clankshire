@@ -1,0 +1,50 @@
+[
+ {
+  "opener": "app.palette",
+  "terminal": "t25",
+  "overlays_after_exit": [
+   "frame-palette"
+  ],
+  "focused": false,
+  "refocus": [],
+  "lost_checks": [],
+  "real_key_reached_map": false,
+  "overlays_after_escape": []
+ },
+ {
+  "opener": "app.settings",
+  "terminal": "t26",
+  "overlays_after_exit": [
+   "frame-settings"
+  ],
+  "focused": false,
+  "refocus": [],
+  "lost_checks": [],
+  "real_key_reached_map": false,
+  "overlays_after_escape": []
+ },
+ {
+  "opener": "app.palette",
+  "terminal": "t27",
+  "overlays_after_exit": [
+   "frame-palette"
+  ],
+  "focused": false,
+  "refocus": [],
+  "lost_checks": [],
+  "real_key_reached_map": false,
+  "overlays_after_escape": []
+ },
+ {
+  "opener": "app.settings",
+  "terminal": "t28",
+  "overlays_after_exit": [
+   "frame-settings"
+  ],
+  "focused": false,
+  "refocus": [],
+  "lost_checks": [],
+  "real_key_reached_map": false,
+  "overlays_after_escape": []
+ }
+]

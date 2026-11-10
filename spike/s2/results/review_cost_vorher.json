@@ -1,0 +1,45 @@
+{
+ "terminal": "t24",
+ "rows": [
+  {
+   "label": "Welt läuft, ohne Dialog",
+   "cpu_percent": 3.3,
+   "draws_per_s": 35.4,
+   "scripts_per_s": 6.3,
+   "window_ms_per_s": 1.74,
+   "frame_ms_avg": 15.66,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "Welt läuft + Dialog, Terminal schreibt 30 Zeilen/s",
+   "cpu_percent": 6.3,
+   "draws_per_s": 51.4,
+   "scripts_per_s": 6.2,
+   "window_ms_per_s": 2.88,
+   "frame_ms_avg": 31.44,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "focuslab (steht) + Dialog, Terminal schreibt 30 Zeilen/s",
+   "cpu_percent": 4.2,
+   "draws_per_s": 31.7,
+   "scripts_per_s": 0.0,
+   "window_ms_per_s": 1.75,
+   "frame_ms_avg": 19.91,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "focuslab (steht), ohne Dialog",
+   "cpu_percent": 0.3,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "window_ms_per_s": 0.0,
+   "frame_ms_avg": 0.0,
+   "seconds": 10,
+   "active": true
+  }
+ ]
+}

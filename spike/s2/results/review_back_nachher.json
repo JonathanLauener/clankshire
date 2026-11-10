@@ -1,0 +1,60 @@
+{
+ "rows": [
+  {
+   "case": "palette",
+   "refocus_ms_after_esc": 66,
+   "focused": true
+  },
+  {
+   "case": "settings",
+   "refocus_ms_after_esc": 161,
+   "focused": true
+  },
+  {
+   "case": "help",
+   "refocus_ms_after_esc": 56,
+   "focused": true
+  },
+  {
+   "case": "palette",
+   "refocus_ms_after_esc": 152,
+   "focused": true
+  },
+  {
+   "case": "settings",
+   "refocus_ms_after_esc": 47,
+   "focused": true
+  },
+  {
+   "case": "help",
+   "refocus_ms_after_esc": 144,
+   "focused": true
+  },
+  {
+   "case": "palette",
+   "refocus_ms_after_esc": 239,
+   "focused": true
+  },
+  {
+   "case": "settings",
+   "refocus_ms_after_esc": 133,
+   "focused": true
+  },
+  {
+   "case": "help",
+   "refocus_ms_after_esc": 228,
+   "focused": true
+  }
+ ],
+ "key_100ms_after_esc": [
+  true,
+  true,
+  false,
+  false,
+  true,
+  true,
+  true,
+  false,
+  true
+ ]
+}

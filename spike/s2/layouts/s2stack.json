@@ -1,0 +1,6 @@
+{ "id": "root", "type": "column", "toast": "s2toast",
+  "children": [
+    { "id": "views", "type": "stack", "active": "map", "children": [
+      { "id": "map", "type": "block", "content": { "mod": "focuslab", "props": { "focus": "both" } } },
+      { "id": "agent", "type": "block", "content": { "agent": "focused" } } ] },
+    { "id": "lab", "type": "block", "size": { "px": 22 }, "content": { "mod": "s2lab" } } ] }

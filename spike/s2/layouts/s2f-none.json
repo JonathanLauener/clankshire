@@ -1,0 +1,4 @@
+{ "id": "root", "type": "column", "toast": "s2toast",
+  "children": [
+    { "id": "map", "type": "block", "content": { "mod": "focuslab", "props": { "focus": "none", "paths": "start,command,overlay,click" } } },
+    { "id": "lab", "type": "block", "size": { "px": 22 }, "content": { "mod": "s2lab" } } ] }

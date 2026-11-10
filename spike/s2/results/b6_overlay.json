@@ -1,0 +1,273 @@
+{
+ "dialog": {
+  "type_at_once_ms_from_open": 159,
+  "map_focused_while_open": false,
+  "app_focused_while_open": {
+   "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+   "tab": "tbd56417e93f0b125739cc30249bb71d54",
+   "pane": null,
+   "terminal": "t1z",
+   "shown": null,
+   "agent": null,
+   "cwd": "/home/deep/herdr-castle/spike/s2"
+  },
+  "escape_and_ctrl_shift_y_in_cat_v": [
+   "bash-5.3$ cat -v",
+   "^[",
+   "^["
+  ],
+  "overlay_still_open_after_escape": [
+   "layout"
+  ],
+  "focuslab_got_chord": []
+ },
+ "close": {
+  "ctrl-shift-w (mitgeliefert: tab.close)": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay"
+    ]
+   }
+  },
+  "ctrl-shift-x (mitgeliefert: pane.close)": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay"
+    ]
+   }
+  },
+  "ctrl-shift-w in layout:<karte> auf focuslab.close-terminal": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay",
+     "lost"
+    ]
+   }
+  },
+  "closeOverlay(id) über focuslab.close-terminal von außen": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay",
+     "overlay"
+    ]
+   }
+  },
+  "overlay.close (App-Befehl)": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay"
+    ]
+   }
+  },
+  "Klick neben den Dialog": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay"
+    ]
+   }
+  },
+  "Klick auf ✕ in der Leiste": {
+   "roh": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": true,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true,
+    "refocus": [
+     "overlay"
+    ]
+   }
+  },
+  "Escape (soll nicht schließen)": {
+   "roh": {
+    "overlays_after": [
+     "layout"
+    ],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": false,
+    "refocus": []
+   },
+   "muster": {
+    "overlays_after": [
+     "layout"
+    ],
+    "tabs_before": 9,
+    "tabs_after": 9,
+    "map_focused": false,
+    "key_reaches_map": false,
+    "termbar_close_seen": false,
+    "refocus": []
+   }
+  },
+  "Programm endet (exit)": {
+   "muster": {
+    "overlays_after": [],
+    "map_focused": true,
+    "key_reaches_map": true,
+    "termbar_close_seen": true
+   }
+  }
+ },
+ "window": {
+  "map_keeps_keyboard_on_open": true,
+  "type_after_click_ms": 4,
+  "click_to_text_ms": 140,
+  "open_after_escape": [
+   "layout"
+  ],
+  "open_after_click_beside": [
+   "layout"
+  ],
+  "map_focused_after_click_beside": true,
+  "after_close": {
+   "overlays": [],
+   "map_focused": true,
+   "key_reaches_map": true,
+   "refocus": [
+    "overlay"
+   ]
+  }
+ },
+ "stack": {
+  "agent": "t2q",
+  "agents_seen": [
+   "idle"
+  ],
+  "type_at_once_ms_from_select": 211,
+  "command_to_hidden_map": {
+   "error": "unknown command \"focuslab.debug:dump\": see `herdr-app commands`; a mod's are <mod>.<command> and need the mod loaded"
+  },
+  "status_while_agent_shown": {
+   "agent": "t2q",
+   "focused_pane": "p49ee0f4e38cc746951264dae7fb3841e",
+   "overlays": []
+  },
+  "back_to_map_raw": {
+   "map_focused": false,
+   "key_reaches_map": false,
+   "refocus": [
+    "lost",
+    "start",
+    "command"
+   ]
+  },
+  "back_to_map_after_focus_command": {
+   "map_focused": true,
+   "key_reaches_map": true
+  }
+ },
+ "terminal": "t1z",
+ "stack_hazard": {
+  "early_reached_agent": true,
+  "late_reached_agent": false,
+  "map_refocus_while_hidden": [
+   "lost",
+   "lost",
+   "lost",
+   "lost"
+  ]
+ }
+}

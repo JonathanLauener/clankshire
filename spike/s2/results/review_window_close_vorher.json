@@ -1,0 +1,74 @@
+[
+ {
+  "layout": "s2f-init",
+  "terminal": "t1w",
+  "tabs_before": [
+   [
+    "s2agent",
+    [
+     "t1w"
+    ]
+   ],
+   [
+    "s2wrap",
+    [
+     "t22"
+    ]
+   ]
+  ],
+  "tabs_after": [
+   [
+    "s2agent",
+    [
+     "t1w"
+    ]
+   ]
+  ],
+  "overlays_open": [
+   "layout"
+  ],
+  "overlays_after": [
+   "layout"
+  ],
+  "focused_pane_before": "pfdb4f3e893ac3cc8da72c92065de9798",
+  "focused_pane_after": "pfc6eaf378f409abb0bcf0990d76798ec"
+ },
+ {
+  "layout": "s2f-both",
+  "terminal": "t1w",
+  "tabs_before": [
+   [
+    "s2agent",
+    [
+     "t1w"
+    ]
+   ],
+   [
+    "2",
+    [
+     "t23"
+    ]
+   ]
+  ],
+  "tabs_after": [
+   [
+    "s2agent",
+    [
+     "t1w"
+    ]
+   ],
+   [
+    "2",
+    [
+     "t23"
+    ]
+   ]
+  ],
+  "overlays_open": [
+   "layout"
+  ],
+  "overlays_after": [],
+  "focused_pane_before": "p632cc7e9b69838bce27919c0ca835838",
+  "focused_pane_after": "p632cc7e9b69838bce27919c0ca835838"
+ }
+]

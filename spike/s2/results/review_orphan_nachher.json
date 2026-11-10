@@ -1,0 +1,31 @@
+{
+ "after_first_g": {
+  "layout": "main",
+  "overlays": []
+ },
+ "after_second_g": {
+  "layout": "s2f-both",
+  "overlays": [],
+  "mode": "walk",
+  "overlay": null,
+  "focused": true
+ },
+ "key_d_moved_map": true,
+ "overlays_after_ctrl-shift-w": [],
+ "overlays_after_ctrl-shift-space": [],
+ "overlays_after_escape": [],
+ "hot_reload": {
+  "overlays": [],
+  "mode": "walk",
+  "overlay": null,
+  "focused": true,
+  "orphan_events": [
+   [
+    "orphan-closed",
+    "o11",
+    null
+   ]
+  ]
+ },
+ "final_overlays": []
+}
