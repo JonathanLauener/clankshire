@@ -1,0 +1,1047 @@
+{
+ "terminal": "t1z",
+ "stealers": {
+  "tab.new von außen": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb7e6cda9193519e05893269a0fa2bc975",
+     "terminal": "t2b",
+     "shown": null,
+     "pane": "p90dcc993ab27842bec48e924b84768d5",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb7e6cda9193519e05893269a0fa2bc975",
+    "focused_pane": "p90dcc993ab27842bec48e924b84768d5",
+    "log": [
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "focused",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-1",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-2",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tbcbbec6095a0628cc148e4b7dc2573a22",
+     "terminal": "t2c",
+     "shown": null,
+     "pane": "pd5f2f1e9d87b602ff28ce5ad631a2575",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tbcbbec6095a0628cc148e4b7dc2573a22",
+    "focused_pane": "pd5f2f1e9d87b602ff28ce5ad631a2575",
+    "log": [
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "lost",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-4",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-5",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "tab.new aus dem Mod": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tba9b4fa9bb622c8f35be215df5c9ef08d",
+     "terminal": "t2d",
+     "shown": null,
+     "pane": "p0d4ba8d691236c96e550a77b4f086765",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tba9b4fa9bb622c8f35be215df5c9ef08d",
+    "focused_pane": "p0d4ba8d691236c96e550a77b4f086765",
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:run:tab.new",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "focused",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-6",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-7",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:run:tab.new",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "focused",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-9",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-10",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Befehlspalette (app.palette, Esc)": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-11",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-12",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-13",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-15",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "lost",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-16",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-17",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Befehlspalette (ctrl-shift-p, Esc)": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "overlays_open": [],
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-18",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-19",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-20",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "overlays_open": [],
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-22",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "lost",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-23",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-24",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Einstellungen (app.settings, Esc)": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "overlays_open": [
+     "frame-settings"
+    ],
+    "after_escape": [],
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-25",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-26",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-27",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "overlays_open": [
+     "frame-settings"
+    ],
+    "after_escape": [],
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-29",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "lost",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-30",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-31",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Tastenhilfe (app.help, Esc)": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "overlays_open": [
+     "help"
+    ],
+    "after_escape": [],
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-32",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-33",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-34",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "overlays_open": [
+     "help"
+    ],
+    "after_escape": [],
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-36",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "lost",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-37",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-38",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Terminal-Dialog, geschlossen mit overlay.close": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "open-terminal:t1z",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "termbar:o1:t1z",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-39",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "closed:o1",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "overlay-gone",
+      "why": "termbar-close",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "overlay",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "overlay",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-40",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-41",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "while_open_map_focused": false,
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "open-terminal:t1z",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "termbar:o2:t1z",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-43",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "closed:o2",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "overlay-gone",
+      "why": "termbar-close",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "overlay",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-44",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-45",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Terminal in einem Tab endet (hc kill)": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "killed": "t2g",
+    "log": [
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "focused",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "focus",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "command",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus-skipped",
+      "why": "focused",
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-46",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-47",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "killed": "t2h",
+    "log": [
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "focused",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "focus",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "refocus",
+      "why": "command",
+      "c": null,
+      "before": true,
+      "focused": true
+     },
+     {
+      "type": "focused-changed",
+      "why": null,
+      "c": null,
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "refocus",
+      "why": "focused",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-49",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-50",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  },
+  "Klick auf die Leiste unter der Karte": {
+   "none": {
+    "at": "nach dem Ereignis",
+    "map_focused": false,
+    "key_reaches_map": false,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "log": [
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-51",
+      "before": null,
+      "focused": false
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-52",
+      "before": null,
+      "focused": false
+     }
+    ],
+    "after_ctrl_shift_space": true
+   },
+   "all": {
+    "at": "nach dem Ereignis",
+    "map_focused": true,
+    "key_reaches_map": true,
+    "overlays": [],
+    "app_focused": {
+     "space": "sp7f26ae859ad94ea762e5ead4b6960907",
+     "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+     "terminal": "t2f",
+     "shown": null,
+     "pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+     "agent": null,
+     "cwd": "/home/deep"
+    },
+    "tab": "tb9e4bf168f0fabe4debcb3a694d06544e",
+    "focused_pane": "pd6dae4b5a5eb60b1ebe5a090595ea576",
+    "log": [
+     {
+      "type": "refocus",
+      "why": "lost",
+      "c": null,
+      "before": false,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-54",
+      "before": null,
+      "focused": true
+     },
+     {
+      "type": "command",
+      "why": null,
+      "c": "debug:dump:p3788950-55",
+      "before": null,
+      "focused": true
+     }
+    ]
+   }
+  }
+ },
+ "return_paths": {
+  "command/do": {
+   "before": false,
+   "after": true,
+   "key_after": true
+  },
+  "command/chord": {
+   "before": false,
+   "after": true,
+   "key_after": true
+  },
+  "click/click": {
+   "before": false,
+   "after": true,
+   "key_after": true
+  },
+  "focused/auto": {
+   "before": true,
+   "after": true,
+   "key_after": true
+  },
+  "lost/auto": {
+   "before": true,
+   "after": true,
+   "key_after": true
+  }
+ }
+}

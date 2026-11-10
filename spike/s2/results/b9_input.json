@@ -1,0 +1,56 @@
+{
+ "after_i": {
+  "mode": "input",
+  "map_handle_focused": false
+ },
+ "after_enter": {
+  "mode": "walk",
+  "input": "hallo welt äöü wasd",
+  "map_focused": true,
+  "player_moved": false
+ },
+ "key_after_submit_reaches_map": true,
+ "after_escape": {
+  "mode": "walk",
+  "input": "hallo welt äöü wasd",
+  "map_focused": true
+ },
+ "events": [
+  {
+   "type": "panel-open",
+   "key": null,
+   "text": null,
+   "focused": false
+  },
+  {
+   "type": "input-submit",
+   "key": null,
+   "text": "hallo welt äöü wasd",
+   "focused": false
+  },
+  {
+   "type": "panel-close",
+   "key": null,
+   "text": null,
+   "focused": true
+  },
+  {
+   "type": "step",
+   "key": null,
+   "text": null,
+   "focused": true
+  },
+  {
+   "type": "panel-open",
+   "key": null,
+   "text": null,
+   "focused": false
+  },
+  {
+   "type": "panel-close",
+   "key": null,
+   "text": null,
+   "focused": true
+  }
+ ]
+}

@@ -1,0 +1,882 @@
+{
+ "keys": [
+  {
+   "name": "pfeil hoch",
+   "wtype": [
+    "-k",
+    "Up"
+   ],
+   "events": [
+    {
+     "t": 1794312509552,
+     "type": "down",
+     "key": "up",
+     "keystroke": "up",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312509553,
+     "type": "up",
+     "key": "up",
+     "keystroke": "up",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "pfeil runter",
+   "wtype": [
+    "-k",
+    "Down"
+   ],
+   "events": [
+    {
+     "t": 1794312509851,
+     "type": "down",
+     "key": "down",
+     "keystroke": "down",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312509852,
+     "type": "up",
+     "key": "down",
+     "keystroke": "down",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "pfeil links",
+   "wtype": [
+    "-k",
+    "Left"
+   ],
+   "events": [
+    {
+     "t": 1794312510151,
+     "type": "down",
+     "key": "left",
+     "keystroke": "left",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312510152,
+     "type": "up",
+     "key": "left",
+     "keystroke": "left",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "pfeil rechts",
+   "wtype": [
+    "-k",
+    "Right"
+   ],
+   "events": [
+    {
+     "t": 1794312510450,
+     "type": "down",
+     "key": "right",
+     "keystroke": "right",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312510451,
+     "type": "up",
+     "key": "right",
+     "keystroke": "right",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "w",
+   "wtype": [
+    "-k",
+    "w"
+   ],
+   "events": [
+    {
+     "t": 1794312510750,
+     "type": "down",
+     "key": "w",
+     "keystroke": "w",
+     "char": "w",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312510751,
+     "type": "up",
+     "key": "w",
+     "keystroke": "w",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "a",
+   "wtype": [
+    "-k",
+    "a"
+   ],
+   "events": [
+    {
+     "t": 1794312511050,
+     "type": "down",
+     "key": "a",
+     "keystroke": "a",
+     "char": "a",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312511051,
+     "type": "up",
+     "key": "a",
+     "keystroke": "a",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "s",
+   "wtype": [
+    "-k",
+    "s"
+   ],
+   "events": [
+    {
+     "t": 1794312511350,
+     "type": "down",
+     "key": "s",
+     "keystroke": "s",
+     "char": "s",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312511350,
+     "type": "up",
+     "key": "s",
+     "keystroke": "s",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "d",
+   "wtype": [
+    "-k",
+    "d"
+   ],
+   "events": [
+    {
+     "t": 1794312511649,
+     "type": "down",
+     "key": "d",
+     "keystroke": "d",
+     "char": "d",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312511650,
+     "type": "up",
+     "key": "d",
+     "keystroke": "d",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "0",
+   "wtype": [
+    "-k",
+    "0"
+   ],
+   "events": [
+    {
+     "t": 1794312511950,
+     "type": "down",
+     "key": "0",
+     "keystroke": "0",
+     "char": "0",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312511950,
+     "type": "up",
+     "key": "0",
+     "keystroke": "0",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "1",
+   "wtype": [
+    "-k",
+    "1"
+   ],
+   "events": [
+    {
+     "t": 1794312512271,
+     "type": "down",
+     "key": "1",
+     "keystroke": "1",
+     "char": "1",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312512272,
+     "type": "up",
+     "key": "1",
+     "keystroke": "1",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "2",
+   "wtype": [
+    "-k",
+    "2"
+   ],
+   "events": [
+    {
+     "t": 1794312512592,
+     "type": "down",
+     "key": "2",
+     "keystroke": "2",
+     "char": "2",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312512593,
+     "type": "up",
+     "key": "2",
+     "keystroke": "2",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "3",
+   "wtype": [
+    "-k",
+    "3"
+   ],
+   "events": [
+    {
+     "t": 1794312512912,
+     "type": "down",
+     "key": "3",
+     "keystroke": "3",
+     "char": "3",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312512913,
+     "type": "up",
+     "key": "3",
+     "keystroke": "3",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "4",
+   "wtype": [
+    "-k",
+    "4"
+   ],
+   "events": [
+    {
+     "t": 1794312513234,
+     "type": "down",
+     "key": "4",
+     "keystroke": "4",
+     "char": "4",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312513234,
+     "type": "up",
+     "key": "4",
+     "keystroke": "4",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "5",
+   "wtype": [
+    "-k",
+    "5"
+   ],
+   "events": [
+    {
+     "t": 1794312513534,
+     "type": "down",
+     "key": "5",
+     "keystroke": "5",
+     "char": "5",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312513535,
+     "type": "up",
+     "key": "5",
+     "keystroke": "5",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "6",
+   "wtype": [
+    "-k",
+    "6"
+   ],
+   "events": [
+    {
+     "t": 1794312513844,
+     "type": "down",
+     "key": "6",
+     "keystroke": "6",
+     "char": "6",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312513845,
+     "type": "up",
+     "key": "6",
+     "keystroke": "6",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "7",
+   "wtype": [
+    "-k",
+    "7"
+   ],
+   "events": [
+    {
+     "t": 1794312514165,
+     "type": "down",
+     "key": "7",
+     "keystroke": "7",
+     "char": "7",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312514166,
+     "type": "up",
+     "key": "7",
+     "keystroke": "7",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "8",
+   "wtype": [
+    "-k",
+    "8"
+   ],
+   "events": [
+    {
+     "t": 1794312514487,
+     "type": "down",
+     "key": "8",
+     "keystroke": "8",
+     "char": "8",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312514488,
+     "type": "up",
+     "key": "8",
+     "keystroke": "8",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "9",
+   "wtype": [
+    "-k",
+    "9"
+   ],
+   "events": [
+    {
+     "t": 1794312514808,
+     "type": "down",
+     "key": "9",
+     "keystroke": "9",
+     "char": "9",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312514809,
+     "type": "up",
+     "key": "9",
+     "keystroke": "9",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "leertaste",
+   "wtype": [
+    "-k",
+    "space"
+   ],
+   "events": [
+    {
+     "t": 1794312515128,
+     "type": "down",
+     "key": "space",
+     "keystroke": "space",
+     "char": " ",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312515128,
+     "type": "up",
+     "key": "space",
+     "keystroke": "space",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "escape",
+   "wtype": [
+    "-k",
+    "Escape"
+   ],
+   "events": [
+    {
+     "t": 1794312515448,
+     "type": "down",
+     "key": "escape",
+     "keystroke": "escape",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312515449,
+     "type": "up",
+     "key": "escape",
+     "keystroke": "escape",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "slash",
+   "wtype": [
+    "-k",
+    "slash"
+   ],
+   "events": [
+    {
+     "t": 1794312515759,
+     "type": "down",
+     "key": "/",
+     "keystroke": "/",
+     "char": "/",
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312515761,
+     "type": "up",
+     "key": "/",
+     "keystroke": "/",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "umschalt+a",
+   "wtype": [
+    "-M",
+    "shift",
+    "-k",
+    "a",
+    "-m",
+    "shift"
+   ],
+   "events": [
+    {
+     "t": 1794312516070,
+     "type": "down",
+     "key": "a",
+     "keystroke": "shift-a",
+     "char": "a",
+     "held": false,
+     "mods": "shift",
+     "focused": true
+    },
+    {
+     "t": 1794312516071,
+     "type": "up",
+     "key": "a",
+     "keystroke": "shift-a",
+     "char": null,
+     "held": null,
+     "mods": "shift",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "umschalt+w",
+   "wtype": [
+    "-M",
+    "shift",
+    "-k",
+    "w",
+    "-m",
+    "shift"
+   ],
+   "events": [
+    {
+     "t": 1794312516390,
+     "type": "down",
+     "key": "w",
+     "keystroke": "shift-w",
+     "char": "w",
+     "held": false,
+     "mods": "shift",
+     "focused": true
+    },
+    {
+     "t": 1794312516391,
+     "type": "up",
+     "key": "w",
+     "keystroke": "shift-w",
+     "char": null,
+     "held": null,
+     "mods": "shift",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "f1",
+   "wtype": [
+    "-k",
+    "F1"
+   ],
+   "events": [
+    {
+     "t": 1794312516712,
+     "type": "down",
+     "key": "f1",
+     "keystroke": "f1",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312516713,
+     "type": "up",
+     "key": "f1",
+     "keystroke": "f1",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "enter",
+   "wtype": [
+    "-k",
+    "Return"
+   ],
+   "events": [
+    {
+     "t": 1794312517033,
+     "type": "down",
+     "key": "enter",
+     "keystroke": "enter",
+     "char": null,
+     "held": false,
+     "mods": "",
+     "focused": true
+    },
+    {
+     "t": 1794312517034,
+     "type": "up",
+     "key": "enter",
+     "keystroke": "enter",
+     "char": null,
+     "held": null,
+     "mods": "",
+     "focused": true
+    }
+   ],
+   "focused_after": true,
+   "mode_after": "walk"
+  },
+  {
+   "name": "tab",
+   "wtype": [
+    "-k",
+    "Tab"
+   ],
+   "events": [],
+   "focused_after": false,
+   "mode_after": "walk"
+  }
+ ],
+ "hold": {
+  "one": {
+   "downs": 51,
+   "repeats": 50,
+   "ups": 1,
+   "first_repeat_ms": 250,
+   "repeat_gap_median_ms": 25,
+   "repeat_gap_min_max": [
+    24,
+    26
+   ],
+   "hold_to_up_ms": 1500,
+   "steps": 10,
+   "player_after": {
+    "tile": [
+     4,
+     0
+    ],
+    "dir": "w",
+    "moving": false
+   }
+  },
+  "two": {
+   "sequence": [
+    [
+     "down:w",
+     1
+    ],
+    [
+     "down:w*",
+     14
+    ],
+    [
+     "down:d",
+     1
+    ],
+    [
+     "down:d*",
+     15
+    ],
+    [
+     "up:d",
+     1
+    ],
+    [
+     "up:w",
+     1
+    ]
+   ],
+   "steps": [
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     0
+    ],
+    "..."
+   ],
+   "step_dirs": [
+    [
+     "steht",
+     3
+    ],
+    [
+     "rechts",
+     5
+    ],
+    [
+     "steht",
+     4
+    ]
+   ],
+   "held_after": []
+  }
+ },
+ "repeat_setting": [
+  "40",
+  "250"
+ ]
+}

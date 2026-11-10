@@ -1,0 +1,129 @@
+{
+ "ping": {
+  "n": 30,
+  "delay_ms_median": 5.0,
+  "delay_ms_max": 6,
+  "cli_wall_ms_median": 5.5,
+  "cli_wall_ms_max": 6.3,
+  "cli_reply": "{\n  \"ok\": true\n}"
+ },
+ "spelling": {
+  "replies": [
+   {
+    "call": [
+     "focuslab.key:down:w"
+    ],
+    "exit": 0,
+    "reply": "{\n  \"ok\": true\n}"
+   },
+   {
+    "call": [
+     "focuslab.key:up:w"
+    ],
+    "exit": 0,
+    "reply": "{\n  \"ok\": true\n}"
+   },
+   {
+    "call": [
+     "focuslab.notice:hallo welt.äö:x=1"
+    ],
+    "exit": 0,
+    "reply": "{\n  \"ok\": true\n}"
+   },
+   {
+    "call": [
+     "focuslab.notice:mit-json",
+     "{\"text\":\"wird das mitgeschickt?\"}"
+    ],
+    "exit": 0,
+    "reply": "{\n  \"ok\": true\n}"
+   },
+   {
+    "call": [
+     "focuslab.notice:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    ],
+    "exit": 0,
+    "reply": "{\n  \"ok\": true\n}"
+   }
+  ],
+  "arrived": [
+   "key:down:w",
+   "key:up:w",
+   "notice:hallo welt.äö:x=1",
+   "notice:mit-json",
+   "notice:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  ]
+ },
+ "not_shown": {
+  "exit": 1,
+  "reply": "{\n  \"error\": \"unknown command \\\"focuslab.ping:1\\\": see `herdr-app commands`; a mod's are <mod>.<command> and need the mod loaded\"\n}"
+ },
+ "round_trip": {
+  "runs": [
+   {
+    "ms": 41.2,
+    "moved": true
+   },
+   {
+    "ms": 41.4,
+    "moved": true
+   },
+   {
+    "ms": 40.5,
+    "moved": true
+   },
+   {
+    "ms": 40.7,
+    "moved": true
+   },
+   {
+    "ms": 41.4,
+    "moved": true
+   },
+   {
+    "ms": 41.1,
+    "moved": true
+   },
+   {
+    "ms": 40.9,
+    "moved": true
+   },
+   {
+    "ms": 40.9,
+    "moved": true
+   },
+   {
+    "ms": 40.9,
+    "moved": true
+   },
+   {
+    "ms": 41.5,
+    "moved": true
+   }
+  ],
+  "median_ms": 41.0
+ },
+ "dump_write_ms": [
+  11,
+  11,
+  11,
+  11,
+  10,
+  11,
+  10,
+  11,
+  10,
+  10
+ ],
+ "dump_bytes": 9533,
+ "write_bench": {
+  "t": 1794319457179,
+  "type": "write-bench",
+  "bytes": 4704,
+  "n": 20,
+  "fs_writeFile_ms": 0.15,
+  "read_writeTextFile_ms": 0.2,
+  "writeTextFile_known_ms": 0.25,
+  "exec_sh_ms": 10.3
+ }
+}

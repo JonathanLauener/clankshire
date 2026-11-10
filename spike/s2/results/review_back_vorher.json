@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "case": "palette",
+   "back_ms": 185
+  },
+  {
+   "case": "settings",
+   "back_ms": 123
+  },
+  {
+   "case": "help",
+   "back_ms": 89
+  },
+  {
+   "case": "palette",
+   "back_ms": 124
+  },
+  {
+   "case": "settings",
+   "back_ms": 88
+  },
+  {
+   "case": "help",
+   "back_ms": 124
+  }
+ ],
+ "key_100ms_after_esc": [
+  true,
+  false,
+  false,
+  true,
+  false,
+  false
+ ]
+}

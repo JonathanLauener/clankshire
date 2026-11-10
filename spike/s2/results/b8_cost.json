@@ -1,0 +1,55 @@
+{
+ "terminal": "t1",
+ "rows": [
+  {
+   "label": "Welt allein (renderlab, 8 Hz)",
+   "cpu_percent": 3.4,
+   "draws_per_s": 35.1,
+   "scripts_per_s": 6.1,
+   "window_ms_per_s": 1.71,
+   "frame_ms_avg": 14.67,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "Welt + Terminal-Dialog (Shell ruhig)",
+   "cpu_percent": 4.6,
+   "draws_per_s": 41.6,
+   "scripts_per_s": 6.4,
+   "window_ms_per_s": 2.91,
+   "frame_ms_avg": 21.07,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "Welt + Terminal-Fenster (kind window)",
+   "cpu_percent": 4.0,
+   "draws_per_s": 35.3,
+   "scripts_per_s": 6.1,
+   "window_ms_per_s": 2.59,
+   "frame_ms_avg": 19.34,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "Karte focuslab ohne Takt (Vergleich)",
+   "cpu_percent": 0.3,
+   "draws_per_s": 0.1,
+   "scripts_per_s": 0.0,
+   "window_ms_per_s": 0.0,
+   "frame_ms_avg": 0.02,
+   "seconds": 10,
+   "active": true
+  },
+  {
+   "label": "focuslab + Terminal-Dialog",
+   "cpu_percent": 0.1,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "window_ms_per_s": 0.0,
+   "frame_ms_avg": 0.0,
+   "seconds": 10,
+   "active": true
+  }
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "home_toast_is_shipped_at_start": true,
+ "root_option": {
+  "overlays": [
+   "toast"
+  ],
+  "notice_reached_map": false
+ },
+ "sink_while_running": [
+  {
+   "level": "info",
+   "overlays_after_400ms": [],
+   "props": {
+    "title": "Stufe info",
+    "body": "Inhalt des Hinweises",
+    "level": "info",
+    "timeout": 8000,
+    "action": {
+     "name": "agent.focus",
+     "args": {
+      "terminal": "t1"
+     }
+    },
+    "overlay": "o61",
+    "sink_t": 1794313651506
+   },
+   "notify_to_sink_ms": 9,
+   "notify_to_map_ms": 9
+  },
+  {
+   "level": "success",
+   "overlays_after_400ms": [],
+   "props": {
+    "title": "Stufe success",
+    "body": "Inhalt des Hinweises",
+    "level": "success",
+    "timeout": 8000,
+    "action": {
+     "name": "agent.focus",
+     "args": {
+      "terminal": "t1"
+     }
+    },
+    "overlay": "o62",
+    "sink_t": 1794313651923
+   },
+   "notify_to_sink_ms": 6,
+   "notify_to_map_ms": 6
+  },
+  {
+   "level": "warning",
+   "overlays_after_400ms": [],
+   "props": {
+    "title": "Stufe warning",
+    "body": "Inhalt des Hinweises",
+    "level": "warning",
+    "timeout": 8000,
+    "action": {
+     "name": "agent.focus",
+     "args": {
+      "terminal": "t1"
+     }
+    },
+    "overlay": "o63",
+    "sink_t": 1794313652348
+   },
+   "notify_to_sink_ms": 9,
+   "notify_to_map_ms": 35
+  },
+  {
+   "level": "error",
+   "overlays_after_400ms": [],
+   "props": {
+    "title": "Stufe error",
+    "body": "Inhalt des Hinweises",
+    "level": "error",
+    "timeout": 8000,
+    "action": {
+     "name": "agent.focus",
+     "args": {
+      "terminal": "t1"
+     }
+    },
+    "overlay": "o64",
+    "sink_t": 1794313652775
+   },
+   "notify_to_sink_ms": 6,
+   "notify_to_map_ms": 6
+  }
+ ],
+ "command_error_toast": [
+  {
+   "t": 1794313653203,
+   "text": "space.select failed — no such space",
+   "props": {
+    "title": "space.select failed",
+    "body": "no such space",
+    "level": "error",
+    "overlay": "o65",
+    "sink_t": 1794313653203
+   }
+  }
+ ],
+ "agent_blocked_toast": [
+  {
+   "t": 1794313655808,
+   "text": "s2fake needs you — ~ / s2agent",
+   "props": {
+    "title": "s2fake needs you",
+    "body": "~ / s2agent",
+    "level": "error",
+    "action": {
+     "name": "agent.focus",
+     "args": {
+      "terminal": "t1n"
+     }
+    },
+    "overlay": "o66",
+    "sink_t": 1794313655807
+   }
+  }
+ ],
+ "after_restart": {
+  "home_toast_is_shipped": true,
+  "home_toast_is_sink": false,
+  "edited_folders": [
+   "toast",
+   "toast-edited"
+  ],
+  "overlays": [
+   "toast",
+   "toast"
+  ],
+  "notice_reached_map": false
+ }
+}
