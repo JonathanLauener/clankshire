@@ -1,0 +1,195 @@
+{
+ "t": "2026-11-10 10:52:51",
+ "runs": [
+  {
+   "label": "start",
+   "zoom": 1,
+   "hypr": {
+    "name": "DP-1",
+    "scale": 1.25,
+    "width": 1920,
+    "height": 1080
+   },
+   "client": {
+    "monitor": 1,
+    "size": [
+     1516,
+     818
+    ],
+    "at": [
+     10,
+     36
+    ],
+    "workspace": 9
+   },
+   "viewport": {
+    "width": 1516,
+    "height": 818
+   },
+   "shot": {
+    "width": 1895,
+    "height": 1023
+   },
+   "shotRatio": 1.25,
+   "shotMs": 20,
+   "size": {
+    "width": 1516,
+    "height": 817.5999755859375
+   },
+   "size_events": 0,
+   "errors": {}
+  },
+  {
+   "label": "app.zoom_in",
+   "zoom": 1.100000023841858,
+   "hypr": {
+    "name": "DP-1",
+    "scale": 1.25,
+    "width": 1920,
+    "height": 1080
+   },
+   "client": {
+    "monitor": 1,
+    "size": [
+     1516,
+     818
+    ],
+    "at": [
+     10,
+     36
+    ],
+    "workspace": 9
+   },
+   "viewport": {
+    "width": 1516,
+    "height": 818
+   },
+   "shot": {
+    "width": 1895,
+    "height": 1023
+   },
+   "shotRatio": 1.25,
+   "shotMs": 32,
+   "size": {
+    "width": 1516,
+    "height": 817.5999755859375
+   },
+   "size_events": 0,
+   "errors": {}
+  },
+  {
+   "label": "app.zoom_in",
+   "zoom": 1.2000000476837158,
+   "hypr": {
+    "name": "DP-1",
+    "scale": 1.25,
+    "width": 1920,
+    "height": 1080
+   },
+   "client": {
+    "monitor": 1,
+    "size": [
+     1516,
+     818
+    ],
+    "at": [
+     10,
+     36
+    ],
+    "workspace": 9
+   },
+   "viewport": {
+    "width": 1516,
+    "height": 818
+   },
+   "shot": {
+    "width": 1895,
+    "height": 1023
+   },
+   "shotRatio": 1.25,
+   "shotMs": 20,
+   "size": {
+    "width": 1516,
+    "height": 817.5999755859375
+   },
+   "size_events": 0,
+   "errors": {}
+  },
+  {
+   "label": "app.zoom_out",
+   "zoom": 1.100000023841858,
+   "hypr": {
+    "name": "DP-1",
+    "scale": 1.25,
+    "width": 1920,
+    "height": 1080
+   },
+   "client": {
+    "monitor": 1,
+    "size": [
+     1516,
+     818
+    ],
+    "at": [
+     10,
+     36
+    ],
+    "workspace": 9
+   },
+   "viewport": {
+    "width": 1516,
+    "height": 818
+   },
+   "shot": {
+    "width": 1895,
+    "height": 1023
+   },
+   "shotRatio": 1.25,
+   "shotMs": 20,
+   "size": {
+    "width": 1516,
+    "height": 817.5999755859375
+   },
+   "size_events": 0,
+   "errors": {}
+  },
+  {
+   "label": "app.zoom_reset",
+   "zoom": 1,
+   "hypr": {
+    "name": "DP-1",
+    "scale": 1.25,
+    "width": 1920,
+    "height": 1080
+   },
+   "client": {
+    "monitor": 1,
+    "size": [
+     1516,
+     818
+    ],
+    "at": [
+     10,
+     36
+    ],
+    "workspace": 9
+   },
+   "viewport": {
+    "width": 1516,
+    "height": 818
+   },
+   "shot": {
+    "width": 1895,
+    "height": 1023
+   },
+   "shotRatio": 1.25,
+   "shotMs": 21,
+   "size": {
+    "width": 1516,
+    "height": 817.5999755859375
+   },
+   "size_events": 0,
+   "errors": {}
+  }
+ ]
+}

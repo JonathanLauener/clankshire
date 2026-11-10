@@ -1,0 +1,2381 @@
+{
+ "t": "2026-11-10 10:55:49",
+ "rows": [
+  {
+   "family": "Silkscreen",
+   "size": 8,
+   "mode": "plate",
+   "colours": 51,
+   "box": [
+    20,
+    20,
+    82,
+    13
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 8,
+   "mode": "center",
+   "colours": 51,
+   "box": [
+    900,
+    20,
+    701,
+    16
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 9,
+   "mode": "plate",
+   "colours": 115,
+   "box": [
+    20,
+    44,
+    92,
+    15
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 9,
+   "mode": "center",
+   "colours": 122,
+   "box": [
+    900,
+    44,
+    701,
+    18
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 10,
+   "mode": "plate",
+   "colours": 123,
+   "box": [
+    20,
+    70,
+    102,
+    16
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 10,
+   "mode": "center",
+   "colours": 123,
+   "box": [
+    900,
+    70,
+    701,
+    20
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 11,
+   "mode": "plate",
+   "colours": 143,
+   "box": [
+    20,
+    98,
+    113,
+    18
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 11,
+   "mode": "center",
+   "colours": 143,
+   "box": [
+    900,
+    98,
+    701,
+    21
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 12,
+   "mode": "plate",
+   "colours": 57,
+   "box": [
+    20,
+    127,
+    123,
+    19
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 12,
+   "mode": "center",
+   "colours": 57,
+   "box": [
+    900,
+    127,
+    701,
+    23
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 13,
+   "mode": "plate",
+   "colours": 96,
+   "box": [
+    20,
+    158,
+    133,
+    21
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 13,
+   "mode": "center",
+   "colours": 96,
+   "box": [
+    900,
+    158,
+    701,
+    24
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 14,
+   "mode": "plate",
+   "colours": 100,
+   "box": [
+    20,
+    190,
+    143,
+    23
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 14,
+   "mode": "center",
+   "colours": 100,
+   "box": [
+    900,
+    190,
+    701,
+    26
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 15,
+   "mode": "plate",
+   "colours": 94,
+   "box": [
+    20,
+    224,
+    153,
+    24
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 15,
+   "mode": "center",
+   "colours": 94,
+   "box": [
+    900,
+    224,
+    701,
+    28
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 16,
+   "mode": "plate",
+   "colours": 31,
+   "box": [
+    20,
+    260,
+    163,
+    26
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 16,
+   "mode": "center",
+   "colours": 31,
+   "box": [
+    900,
+    260,
+    701,
+    29
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 17,
+   "mode": "plate",
+   "colours": 88,
+   "box": [
+    20,
+    297,
+    173,
+    28
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 17,
+   "mode": "center",
+   "colours": 88,
+   "box": [
+    900,
+    297,
+    701,
+    31
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 18,
+   "mode": "plate",
+   "colours": 88,
+   "box": [
+    20,
+    336,
+    183,
+    29
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 18,
+   "mode": "center",
+   "colours": 88,
+   "box": [
+    900,
+    336,
+    701,
+    32
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 19,
+   "mode": "plate",
+   "colours": 101,
+   "box": [
+    20,
+    376,
+    193,
+    31
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 19,
+   "mode": "center",
+   "colours": 100,
+   "box": [
+    900,
+    376,
+    701,
+    34
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 20,
+   "mode": "plate",
+   "colours": 58,
+   "box": [
+    20,
+    418,
+    203,
+    32
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 20,
+   "mode": "center",
+   "colours": 58,
+   "box": [
+    900,
+    418,
+    701,
+    36
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 21,
+   "mode": "plate",
+   "colours": 98,
+   "box": [
+    20,
+    462,
+    214,
+    34
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 21,
+   "mode": "center",
+   "colours": 98,
+   "box": [
+    900,
+    462,
+    701,
+    37
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 22,
+   "mode": "plate",
+   "colours": 103,
+   "box": [
+    20,
+    507,
+    224,
+    36
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 22,
+   "mode": "center",
+   "colours": 103,
+   "box": [
+    900,
+    507,
+    701,
+    39
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 23,
+   "mode": "plate",
+   "colours": 93,
+   "box": [
+    20,
+    20,
+    234,
+    37
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 23,
+   "mode": "center",
+   "colours": 93,
+   "box": [
+    900,
+    20,
+    701,
+    40
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 24,
+   "mode": "plate",
+   "colours": 27,
+   "box": [
+    20,
+    68,
+    244,
+    39
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 24,
+   "mode": "center",
+   "colours": 27,
+   "box": [
+    900,
+    68,
+    701,
+    42
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 25,
+   "mode": "plate",
+   "colours": 83,
+   "box": [
+    20,
+    118,
+    254,
+    40
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 25,
+   "mode": "center",
+   "colours": 83,
+   "box": [
+    900,
+    118,
+    701,
+    44
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 26,
+   "mode": "plate",
+   "colours": 85,
+   "box": [
+    20,
+    170,
+    264,
+    42
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 26,
+   "mode": "center",
+   "colours": 85,
+   "box": [
+    900,
+    170,
+    701,
+    45
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 27,
+   "mode": "plate",
+   "colours": 98,
+   "box": [
+    20,
+    223,
+    274,
+    44
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 27,
+   "mode": "center",
+   "colours": 95,
+   "box": [
+    900,
+    223,
+    701,
+    47
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 28,
+   "mode": "plate",
+   "colours": 50,
+   "box": [
+    20,
+    278,
+    284,
+    45
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 28,
+   "mode": "center",
+   "colours": 50,
+   "box": [
+    900,
+    278,
+    701,
+    48
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 29,
+   "mode": "plate",
+   "colours": 92,
+   "box": [
+    20,
+    334,
+    294,
+    47
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 29,
+   "mode": "center",
+   "colours": 92,
+   "box": [
+    900,
+    334,
+    701,
+    50
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 30,
+   "mode": "plate",
+   "colours": 98,
+   "box": [
+    20,
+    392,
+    304,
+    49
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 30,
+   "mode": "center",
+   "colours": 98,
+   "box": [
+    900,
+    392,
+    701,
+    52
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 31,
+   "mode": "plate",
+   "colours": 84,
+   "box": [
+    20,
+    452,
+    315,
+    50
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 31,
+   "mode": "center",
+   "colours": 84,
+   "box": [
+    900,
+    452,
+    701,
+    53
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 32,
+   "mode": "plate",
+   "colours": 27,
+   "box": [
+    20,
+    513,
+    325,
+    52
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 32,
+   "mode": "center",
+   "colours": 27,
+   "box": [
+    900,
+    513,
+    701,
+    55
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 33,
+   "mode": "plate",
+   "colours": 84,
+   "box": [
+    20,
+    576,
+    335,
+    53
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 33,
+   "mode": "center",
+   "colours": 94,
+   "box": [
+    900,
+    576,
+    701,
+    56
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 34,
+   "mode": "plate",
+   "colours": 86,
+   "box": [
+    20,
+    640,
+    345,
+    55
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 34,
+   "mode": "center",
+   "colours": 86,
+   "box": [
+    900,
+    640,
+    701,
+    58
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 35,
+   "mode": "plate",
+   "colours": 98,
+   "box": [
+    20,
+    20,
+    355,
+    57
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 35,
+   "mode": "center",
+   "colours": 98,
+   "box": [
+    900,
+    20,
+    701,
+    60
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 36,
+   "mode": "plate",
+   "colours": 50,
+   "box": [
+    20,
+    88,
+    365,
+    58
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 36,
+   "mode": "center",
+   "colours": 50,
+   "box": [
+    900,
+    88,
+    701,
+    61
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 37,
+   "mode": "plate",
+   "colours": 94,
+   "box": [
+    20,
+    157,
+    375,
+    60
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 37,
+   "mode": "center",
+   "colours": 94,
+   "box": [
+    900,
+    157,
+    701,
+    63
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 38,
+   "mode": "plate",
+   "colours": 94,
+   "box": [
+    20,
+    228,
+    385,
+    61
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 38,
+   "mode": "center",
+   "colours": 94,
+   "box": [
+    900,
+    228,
+    701,
+    64
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 39,
+   "mode": "plate",
+   "colours": 50,
+   "box": [
+    20,
+    300,
+    395,
+    63
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 39,
+   "mode": "center",
+   "colours": 50,
+   "box": [
+    900,
+    300,
+    701,
+    66
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 40,
+   "mode": "plate",
+   "colours": 33,
+   "box": [
+    20,
+    374,
+    405,
+    65
+   ]
+  },
+  {
+   "family": "Silkscreen",
+   "size": 40,
+   "mode": "center",
+   "colours": 33,
+   "box": [
+    900,
+    374,
+    701,
+    68
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 8,
+   "mode": "plate",
+   "colours": 184,
+   "box": [
+    20,
+    20,
+    57,
+    13
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 8,
+   "mode": "center",
+   "colours": 184,
+   "box": [
+    900,
+    20,
+    701,
+    16
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 9,
+   "mode": "plate",
+   "colours": 173,
+   "box": [
+    20,
+    44,
+    64,
+    15
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 9,
+   "mode": "center",
+   "colours": 173,
+   "box": [
+    900,
+    44,
+    701,
+    18
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 10,
+   "mode": "plate",
+   "colours": 191,
+   "box": [
+    19,
+    70,
+    71,
+    16
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 10,
+   "mode": "center",
+   "colours": 190,
+   "box": [
+    900,
+    70,
+    701,
+    20
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 11,
+   "mode": "plate",
+   "colours": 174,
+   "box": [
+    20,
+    98,
+    78,
+    18
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 11,
+   "mode": "center",
+   "colours": 174,
+   "box": [
+    900,
+    98,
+    701,
+    21
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 12,
+   "mode": "plate",
+   "colours": 215,
+   "box": [
+    20,
+    127,
+    85,
+    19
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 12,
+   "mode": "center",
+   "colours": 215,
+   "box": [
+    900,
+    127,
+    701,
+    23
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 13,
+   "mode": "plate",
+   "colours": 237,
+   "box": [
+    20,
+    158,
+    92,
+    21
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 13,
+   "mode": "center",
+   "colours": 237,
+   "box": [
+    900,
+    158,
+    701,
+    24
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 14,
+   "mode": "plate",
+   "colours": 218,
+   "box": [
+    20,
+    190,
+    99,
+    23
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 14,
+   "mode": "center",
+   "colours": 218,
+   "box": [
+    900,
+    190,
+    701,
+    26
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 15,
+   "mode": "plate",
+   "colours": 237,
+   "box": [
+    20,
+    224,
+    105,
+    24
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 15,
+   "mode": "center",
+   "colours": 237,
+   "box": [
+    900,
+    224,
+    701,
+    28
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 16,
+   "mode": "plate",
+   "colours": 243,
+   "box": [
+    20,
+    260,
+    113,
+    26
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 16,
+   "mode": "center",
+   "colours": 243,
+   "box": [
+    900,
+    260,
+    701,
+    29
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 17,
+   "mode": "plate",
+   "colours": 254,
+   "box": [
+    20,
+    297,
+    120,
+    28
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 17,
+   "mode": "center",
+   "colours": 254,
+   "box": [
+    900,
+    297,
+    701,
+    31
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 18,
+   "mode": "plate",
+   "colours": 244,
+   "box": [
+    20,
+    336,
+    127,
+    29
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 18,
+   "mode": "center",
+   "colours": 244,
+   "box": [
+    900,
+    336,
+    701,
+    32
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 19,
+   "mode": "plate",
+   "colours": 238,
+   "box": [
+    20,
+    376,
+    134,
+    31
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 19,
+   "mode": "center",
+   "colours": 238,
+   "box": [
+    900,
+    376,
+    701,
+    34
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 20,
+   "mode": "plate",
+   "colours": 221,
+   "box": [
+    20,
+    418,
+    140,
+    32
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 20,
+   "mode": "center",
+   "colours": 221,
+   "box": [
+    900,
+    418,
+    701,
+    36
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 21,
+   "mode": "plate",
+   "colours": 270,
+   "box": [
+    20,
+    462,
+    148,
+    34
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 21,
+   "mode": "center",
+   "colours": 270,
+   "box": [
+    900,
+    462,
+    701,
+    37
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 22,
+   "mode": "plate",
+   "colours": 207,
+   "box": [
+    20,
+    507,
+    154,
+    36
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 22,
+   "mode": "center",
+   "colours": 207,
+   "box": [
+    900,
+    507,
+    701,
+    39
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 23,
+   "mode": "plate",
+   "colours": 302,
+   "box": [
+    20,
+    20,
+    162,
+    37
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 23,
+   "mode": "center",
+   "colours": 302,
+   "box": [
+    900,
+    20,
+    701,
+    40
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 24,
+   "mode": "plate",
+   "colours": 266,
+   "box": [
+    20,
+    68,
+    169,
+    39
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 24,
+   "mode": "center",
+   "colours": 266,
+   "box": [
+    900,
+    68,
+    701,
+    42
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 25,
+   "mode": "plate",
+   "colours": 259,
+   "box": [
+    20,
+    118,
+    175,
+    40
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 25,
+   "mode": "center",
+   "colours": 245,
+   "box": [
+    900,
+    118,
+    701,
+    44
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 26,
+   "mode": "plate",
+   "colours": 313,
+   "box": [
+    20,
+    170,
+    183,
+    42
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 26,
+   "mode": "center",
+   "colours": 313,
+   "box": [
+    900,
+    170,
+    701,
+    45
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 27,
+   "mode": "plate",
+   "colours": 240,
+   "box": [
+    20,
+    223,
+    189,
+    44
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 27,
+   "mode": "center",
+   "colours": 240,
+   "box": [
+    900,
+    223,
+    701,
+    47
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 28,
+   "mode": "plate",
+   "colours": 285,
+   "box": [
+    20,
+    278,
+    197,
+    45
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 28,
+   "mode": "center",
+   "colours": 285,
+   "box": [
+    900,
+    278,
+    701,
+    48
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 29,
+   "mode": "plate",
+   "colours": 271,
+   "box": [
+    20,
+    334,
+    204,
+    47
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 29,
+   "mode": "center",
+   "colours": 271,
+   "box": [
+    900,
+    334,
+    701,
+    50
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 30,
+   "mode": "plate",
+   "colours": 296,
+   "box": [
+    20,
+    392,
+    210,
+    49
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 30,
+   "mode": "center",
+   "colours": 296,
+   "box": [
+    900,
+    392,
+    701,
+    52
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 31,
+   "mode": "plate",
+   "colours": 280,
+   "box": [
+    20,
+    452,
+    218,
+    50
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 31,
+   "mode": "center",
+   "colours": 280,
+   "box": [
+    900,
+    452,
+    701,
+    53
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 32,
+   "mode": "plate",
+   "colours": 299,
+   "box": [
+    20,
+    513,
+    224,
+    52
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 32,
+   "mode": "center",
+   "colours": 299,
+   "box": [
+    900,
+    513,
+    701,
+    55
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 33,
+   "mode": "plate",
+   "colours": 204,
+   "box": [
+    20,
+    576,
+    232,
+    53
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 33,
+   "mode": "center",
+   "colours": 204,
+   "box": [
+    900,
+    576,
+    701,
+    56
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 34,
+   "mode": "plate",
+   "colours": 260,
+   "box": [
+    20,
+    640,
+    239,
+    55
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 34,
+   "mode": "center",
+   "colours": 260,
+   "box": [
+    900,
+    640,
+    701,
+    58
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 35,
+   "mode": "plate",
+   "colours": 278,
+   "box": [
+    20,
+    20,
+    245,
+    57
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 35,
+   "mode": "center",
+   "colours": 278,
+   "box": [
+    900,
+    20,
+    701,
+    60
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 36,
+   "mode": "plate",
+   "colours": 269,
+   "box": [
+    20,
+    88,
+    253,
+    58
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 36,
+   "mode": "center",
+   "colours": 269,
+   "box": [
+    900,
+    88,
+    701,
+    61
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 37,
+   "mode": "plate",
+   "colours": 293,
+   "box": [
+    20,
+    157,
+    259,
+    60
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 37,
+   "mode": "center",
+   "colours": 293,
+   "box": [
+    900,
+    157,
+    701,
+    63
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 38,
+   "mode": "plate",
+   "colours": 293,
+   "box": [
+    20,
+    228,
+    267,
+    61
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 38,
+   "mode": "center",
+   "colours": 293,
+   "box": [
+    900,
+    228,
+    701,
+    64
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 39,
+   "mode": "plate",
+   "colours": 241,
+   "box": [
+    20,
+    300,
+    273,
+    63
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 39,
+   "mode": "center",
+   "colours": 241,
+   "box": [
+    900,
+    300,
+    701,
+    66
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 40,
+   "mode": "plate",
+   "colours": 209,
+   "box": [
+    20,
+    374,
+    280,
+    65
+   ]
+  },
+  {
+   "family": "Pixelify Sans",
+   "size": 40,
+   "mode": "center",
+   "colours": 209,
+   "box": [
+    900,
+    374,
+    701,
+    68
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 8,
+   "mode": "plate",
+   "colours": 162,
+   "box": [
+    20,
+    20,
+    58,
+    13
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 8,
+   "mode": "center",
+   "colours": 162,
+   "box": [
+    900,
+    20,
+    701,
+    16
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 9,
+   "mode": "plate",
+   "colours": 183,
+   "box": [
+    20,
+    44,
+    65,
+    15
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 9,
+   "mode": "center",
+   "colours": 183,
+   "box": [
+    900,
+    44,
+    701,
+    18
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 10,
+   "mode": "plate",
+   "colours": 196,
+   "box": [
+    20,
+    70,
+    73,
+    16
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 10,
+   "mode": "center",
+   "colours": 196,
+   "box": [
+    900,
+    70,
+    701,
+    20
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 11,
+   "mode": "plate",
+   "colours": 181,
+   "box": [
+    19,
+    98,
+    80,
+    18
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 11,
+   "mode": "center",
+   "colours": 180,
+   "box": [
+    900,
+    98,
+    701,
+    21
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 12,
+   "mode": "plate",
+   "colours": 156,
+   "box": [
+    20,
+    127,
+    87,
+    19
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 12,
+   "mode": "center",
+   "colours": 156,
+   "box": [
+    900,
+    127,
+    701,
+    23
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 13,
+   "mode": "plate",
+   "colours": 11,
+   "box": [
+    20,
+    158,
+    94,
+    21
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 13,
+   "mode": "center",
+   "colours": 11,
+   "box": [
+    900,
+    158,
+    701,
+    24
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 14,
+   "mode": "plate",
+   "colours": 240,
+   "box": [
+    20,
+    190,
+    102,
+    23
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 14,
+   "mode": "center",
+   "colours": 240,
+   "box": [
+    900,
+    190,
+    701,
+    26
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 15,
+   "mode": "plate",
+   "colours": 254,
+   "box": [
+    19,
+    224,
+    109,
+    24
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 15,
+   "mode": "center",
+   "colours": 253,
+   "box": [
+    900,
+    224,
+    701,
+    28
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 16,
+   "mode": "plate",
+   "colours": 315,
+   "box": [
+    20,
+    260,
+    115,
+    26
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 16,
+   "mode": "center",
+   "colours": 315,
+   "box": [
+    900,
+    260,
+    701,
+    29
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 17,
+   "mode": "plate",
+   "colours": 323,
+   "box": [
+    20,
+    297,
+    123,
+    28
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 17,
+   "mode": "center",
+   "colours": 323,
+   "box": [
+    900,
+    297,
+    701,
+    31
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 18,
+   "mode": "plate",
+   "colours": 320,
+   "box": [
+    20,
+    336,
+    130,
+    29
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 18,
+   "mode": "center",
+   "colours": 320,
+   "box": [
+    900,
+    336,
+    701,
+    32
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 19,
+   "mode": "plate",
+   "colours": 197,
+   "box": [
+    20,
+    376,
+    137,
+    31
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 19,
+   "mode": "center",
+   "colours": 197,
+   "box": [
+    900,
+    376,
+    701,
+    34
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 20,
+   "mode": "plate",
+   "colours": 205,
+   "box": [
+    19,
+    418,
+    145,
+    32
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 20,
+   "mode": "center",
+   "colours": 204,
+   "box": [
+    900,
+    418,
+    701,
+    36
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 21,
+   "mode": "plate",
+   "colours": 233,
+   "box": [
+    20,
+    462,
+    152,
+    34
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 21,
+   "mode": "center",
+   "colours": 233,
+   "box": [
+    900,
+    462,
+    701,
+    37
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 22,
+   "mode": "plate",
+   "colours": 238,
+   "box": [
+    20,
+    507,
+    158,
+    36
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 22,
+   "mode": "center",
+   "colours": 238,
+   "box": [
+    900,
+    507,
+    701,
+    39
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 23,
+   "mode": "plate",
+   "colours": 229,
+   "box": [
+    20,
+    20,
+    165,
+    37
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 23,
+   "mode": "center",
+   "colours": 229,
+   "box": [
+    900,
+    20,
+    701,
+    40
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 24,
+   "mode": "plate",
+   "colours": 217,
+   "box": [
+    20,
+    68,
+    173,
+    39
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 24,
+   "mode": "center",
+   "colours": 217,
+   "box": [
+    900,
+    68,
+    701,
+    42
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 25,
+   "mode": "plate",
+   "colours": 96,
+   "box": [
+    20,
+    118,
+    180,
+    40
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 25,
+   "mode": "center",
+   "colours": 96,
+   "box": [
+    900,
+    118,
+    701,
+    44
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 26,
+   "mode": "plate",
+   "colours": 12,
+   "box": [
+    20,
+    170,
+    187,
+    42
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 26,
+   "mode": "center",
+   "colours": 12,
+   "box": [
+    900,
+    170,
+    701,
+    45
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 27,
+   "mode": "plate",
+   "colours": 226,
+   "box": [
+    20,
+    223,
+    194,
+    44
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 27,
+   "mode": "center",
+   "colours": 226,
+   "box": [
+    900,
+    223,
+    701,
+    47
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 28,
+   "mode": "plate",
+   "colours": 271,
+   "box": [
+    20,
+    278,
+    202,
+    45
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 28,
+   "mode": "center",
+   "colours": 271,
+   "box": [
+    900,
+    278,
+    701,
+    48
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 29,
+   "mode": "plate",
+   "colours": 238,
+   "box": [
+    20,
+    334,
+    208,
+    47
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 29,
+   "mode": "center",
+   "colours": 238,
+   "box": [
+    900,
+    334,
+    701,
+    50
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 30,
+   "mode": "plate",
+   "colours": 258,
+   "box": [
+    20,
+    392,
+    215,
+    49
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 30,
+   "mode": "center",
+   "colours": 258,
+   "box": [
+    900,
+    392,
+    701,
+    52
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 31,
+   "mode": "plate",
+   "colours": 224,
+   "box": [
+    20,
+    452,
+    223,
+    50
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 31,
+   "mode": "center",
+   "colours": 224,
+   "box": [
+    900,
+    452,
+    701,
+    53
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 32,
+   "mode": "plate",
+   "colours": 195,
+   "box": [
+    20,
+    513,
+    230,
+    52
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 32,
+   "mode": "center",
+   "colours": 195,
+   "box": [
+    900,
+    513,
+    701,
+    55
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 33,
+   "mode": "plate",
+   "colours": 195,
+   "box": [
+    19,
+    576,
+    238,
+    53
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 33,
+   "mode": "center",
+   "colours": 194,
+   "box": [
+    900,
+    576,
+    701,
+    56
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 34,
+   "mode": "plate",
+   "colours": 237,
+   "box": [
+    20,
+    640,
+    244,
+    55
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 34,
+   "mode": "center",
+   "colours": 237,
+   "box": [
+    900,
+    640,
+    701,
+    58
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 35,
+   "mode": "plate",
+   "colours": 240,
+   "box": [
+    20,
+    20,
+    252,
+    57
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 35,
+   "mode": "center",
+   "colours": 240,
+   "box": [
+    900,
+    20,
+    701,
+    60
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 36,
+   "mode": "plate",
+   "colours": 232,
+   "box": [
+    20,
+    88,
+    259,
+    58
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 36,
+   "mode": "center",
+   "colours": 232,
+   "box": [
+    900,
+    88,
+    701,
+    61
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 37,
+   "mode": "plate",
+   "colours": 226,
+   "box": [
+    20,
+    157,
+    265,
+    60
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 37,
+   "mode": "center",
+   "colours": 226,
+   "box": [
+    900,
+    157,
+    701,
+    63
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 38,
+   "mode": "plate",
+   "colours": 184,
+   "box": [
+    20,
+    228,
+    273,
+    61
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 38,
+   "mode": "center",
+   "colours": 184,
+   "box": [
+    900,
+    228,
+    701,
+    64
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 39,
+   "mode": "plate",
+   "colours": 11,
+   "box": [
+    20,
+    300,
+    280,
+    63
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 39,
+   "mode": "center",
+   "colours": 11,
+   "box": [
+    900,
+    300,
+    701,
+    66
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 40,
+   "mode": "plate",
+   "colours": 223,
+   "box": [
+    20,
+    374,
+    287,
+    65
+   ]
+  },
+  {
+   "family": "Jacquarda Bastarda 9",
+   "size": 40,
+   "mode": "center",
+   "colours": 223,
+   "box": [
+    900,
+    374,
+    701,
+    68
+   ]
+  }
+ ]
+}

@@ -17,9 +17,14 @@ export HERDR_TELEMETRY=0
 [ "${SOUND:-0}" = 1 ] || export HERDR_APP_NO_SOUND=1
 
 # hyprctl needs the instance signature; shells started outside Hyprland lack it.
-if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -d "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr" ]; then
-  HYPRLAND_INSTANCE_SIGNATURE=$(ls -t "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr" | head -n 1)
-  export HYPRLAND_INSTANCE_SIGNATURE
+# Take the newest instance whose socket answers (stale folders are skipped).
+hypr_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr"
+if [ -z "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && [ -d "$hypr_dir" ]; then
+  for sig in $(ls -t "$hypr_dir"); do
+    if HYPRLAND_INSTANCE_SIGNATURE=$sig hyprctl version >/dev/null 2>&1; then
+      HYPRLAND_INSTANCE_SIGNATURE=$sig; export HYPRLAND_INSTANCE_SIGNATURE; break
+    fi
+  done
 fi
 
 # WS=<n> overrides the test workspace for one instance (parallel packages that measure pixels).
@@ -84,8 +89,12 @@ case $cmd in
       exec "$root/tools/castle" install --home "$HERDR_APP_HOME"
     fi
     mkdir -p "$HERDR_APP_HOME/mods" "$HERDR_APP_HOME/layouts" "$HERDR_APP_HOME/data/castle"
-    for m in "$root"/mod/*/; do [ -d "$m" ] && cp -r "$m" "$HERDR_APP_HOME/mods/"; done
-    for l in "$root"/layouts/*.json; do [ -f "$l" ] && cp "$l" "$HERDR_APP_HOME/layouts/"; done
+    # Copies, never symlinks (plan/facts/S1.md: linked mods neither show images nor reload).
+    for m in "$root"/mod/*/ "$root"/spike/*/mods/*/; do
+      [ -d "$m" ] || continue
+      rm -rf "$HERDR_APP_HOME/mods/$(basename "$m")"; cp -r "$m" "$HERDR_APP_HOME/mods/"
+    done
+    for l in "$root"/layouts/*.json "$root"/spike/*/layouts/*.json; do [ -f "$l" ] && cp "$l" "$HERDR_APP_HOME/layouts/"; done
     if [ -d "$root/build" ]; then rm -rf "$HERDR_APP_HOME/data/castle/build"; cp -r "$root/build" "$HERDR_APP_HOME/data/castle/build"; fi
     echo "dev.sh: installed into $HERDR_APP_HOME"
     ;;

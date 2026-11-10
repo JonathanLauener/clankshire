@@ -1,0 +1,41 @@
+{
+ "t": "2026-11-10 11:06:39",
+ "copy_start": {
+  "version": 0,
+  "rss": 239.7109375,
+  "errors": []
+ },
+ "copy_after_50_slow": {
+  "expected": 50,
+  "version": 50,
+  "rss": 239.7109375,
+  "errors": []
+ },
+ "copy_after_50_fast": {
+  "expected": 150,
+  "version": 150,
+  "rss": 239.7109375,
+  "errors": []
+ },
+ "copy_after_200_more": {
+  "expected": 400,
+  "version": 400,
+  "rss": 239.7109375,
+  "errors": []
+ },
+ "link_is_symlink": true,
+ "link_start": {
+  "version": 0,
+  "pic": "203020",
+  "errors": []
+ },
+ "link_after_source_save": {
+  "expected": 1001,
+  "version": 0,
+  "errors": []
+ },
+ "link_after_pic_change": {
+  "expected": "00a0ff",
+  "pic": "203020"
+ }
+}

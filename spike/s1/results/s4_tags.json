@@ -1,0 +1,33 @@
+{
+ "t": "2026-11-10 11:02:02",
+ "expected_offset": [
+  -20,
+  -40
+ ],
+ "runs": [
+  {
+   "mode": "layer",
+   "shots": 363,
+   "pairs": 363,
+   "offsets": [
+    [
+     -20,
+     -40
+    ]
+   ],
+   "distinct_positions": 94
+  },
+  {
+   "mode": "child",
+   "shots": 363,
+   "pairs": 363,
+   "offsets": [
+    [
+     -20,
+     -40
+    ]
+   ],
+   "distinct_positions": 93
+  }
+ ]
+}
