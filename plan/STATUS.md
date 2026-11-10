@@ -8,10 +8,10 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 
 | ID | Issue | Zustand | Commit | Anmerkung |
 |---|---|---|---|---|
-| P0 | #1 | abgenommen | | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
-| S1 | #2 | offen | | |
+| P0 | #1 | abgenommen | 8b417d5 | App 0.1.14 / Core 0.1.19, `tools/dev.sh`, zwei Instanzen parallel möglich |
+| S1 | #2 | läuft | | |
 | S2 | #3 | offen | | |
-| S3 | #4 | offen | | |
+| S3 | #4 | abgenommen | | 10 Punkte belegt, 16 Dumps; Korrekturen an Spec 03 folgen in G1 |
 | G1 | #5 | offen | | |
 | A1 | #6 | offen | | |
 | A2 | #7 | offen | | |

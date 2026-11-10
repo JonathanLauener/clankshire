@@ -21,3 +21,6 @@ drafts/v1/*.webp
 assets/castle-hd.png
 assets/eclipse-hd.png
 assets/px/
+
+# Throwaway folders of spikes
+spike/*/work/
