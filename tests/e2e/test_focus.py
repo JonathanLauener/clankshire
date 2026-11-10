@@ -181,14 +181,14 @@ def test_focus_test_overlay(e):
                    what='focused after the overlay')
         key_moves(e)
         key_moves(e, 'real')
-        # The emergency chord (keys.json layout:castle ctrl-shift-space -> castle.focus) takes the keyboard back
+        # The emergency chord (keys.json layout:castle ctrl-space -> castle.focus) takes the keyboard back
         # while the overlay's terminal has it (the window root is on every focus path, S2 Nr. 5).
         e.castle('debug:overlay:' + term)
         focused_false(e)
         e.guard()
-        subprocess.run(['wtype', '-M', 'ctrl', '-M', 'shift', '-k', 'space', '-m', 'shift', '-m', 'ctrl'], env=e.env, check=True)
+        subprocess.run(['wtype', '-M', 'ctrl', '-k', 'space', '-m', 'ctrl'], env=e.env, check=True)
         d = e.wait(lambda: (lambda x: x if x and x['focused'] is True else None)(e.try_dump(0.5)), 1.0, interval=0.02,
-                   what='focused after ctrl-shift-space')
+                   what='focused after ctrl-space')
         assert any(x['type'] == 'refocus' and x['why'] == 'command' for x in d['input']['log']), d['input']['log'][-4:]
     finally:
         close_overlays(e)
@@ -313,7 +313,7 @@ def test_focus_settings_survive_a_new_copy(e):
 
 
 def test_focus_chord_over_overlays(e):
-    """The emergency chord (keys.json ctrl-shift-space -> castle.focus) over the settings, the palette or the app's
+    """The emergency chord (keys.json ctrl-space -> castle.focus) over the settings, the palette or the app's
     help closes that overlay and puts the keyboard on the map: no visible overlay is left without the keyboard."""
     world(e)
     active_window(e)
@@ -323,7 +323,7 @@ def test_focus_chord_over_overlays(e):
             focused_false(e)
             assert name in overlays(e), (cmd, overlays(e))
             e.guard()
-            subprocess.run(['wtype', '-M', 'ctrl', '-M', 'shift', '-k', 'space', '-m', 'shift', '-m', 'ctrl'],
+            subprocess.run(['wtype', '-M', 'ctrl', '-k', 'space', '-m', 'ctrl'],
                            env=e.env, check=True)
             e.wait(lambda: (lambda x: x if x and x['focused'] is True and name not in overlays(e) else None)(
                 e.try_dump(0.5)), 1.5, interval=0.02, what='%s closed and the map focused after the chord' % cmd)

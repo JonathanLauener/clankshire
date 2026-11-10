@@ -22,6 +22,8 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |
 | B4 | #14 | offen | | |
+| M1 | #30 | offen | | Einstellungsmenü mit Tastenbelegung (Wunsch aus G2) |
+| M2 | #31 | offen | | Startmenü (Wunsch aus G2) |
 | G3 | #15 | offen | | |
 | C1 |  | offen | | |
 | C2 |  | offen | | |
@@ -51,6 +53,13 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | MVP-Umfang | 2026-11-10 | bis G3 |
 | Vorgehen | 2026-11-10 | wie im Plan, mit Unteragenten |
 | Modell | 2026-11-10 | jede Aufgabe mit Opus 5.5 |
+| Akkorde, Menüs (G2) | 2026-11-10 | `ctrl-space`/`ctrl-q`/`ctrl-g`; Tastenmenü und Startmenü (mit Beitreten) nach B4, vor G3 |
 
 ## Wünsche und Mängel aus den Gates
-(leer)
+| Gate | Wunsch oder Mangel (Nutzer, 2026-11-10) | Umgang |
+|---|---|---|
+| G2 | Schnelles Tippen der Bewegungstasten reagiert nicht sofort, „a lot of input delay“ | Mangel, wird sofort behoben (Nacharbeit A4) |
+| G2 | Nach etwa 10 s Stillstand soll die eigene Figur sich hinsetzen | Wunsch, wird mit der Nacharbeit A4 gebaut |
+| G2 | Tore sollen beim Betreten auslösen | so gebaut, bestätigt |
+| G2 | Andere Akkorde; Tasten in einem Menü umbelegen | Akkorde neu: `ctrl-space` Karte, `ctrl-q` Terminal schließen, `ctrl-g` Welt ↔ Herdr (sofort, mit Nacharbeit A4); Menü als Paket M1 nach B4, vor G3 |
+| G2 | Startmenü beim Start: Karte wählen, in eine bestehende Sitzung einsteigen | Paket M2 nach B4, vor G3: Fortsetzen · Projekt/Karte wählen · Sitzung beitreten · Einstellungen; Beitreten über das Netz braucht F0–F2 |

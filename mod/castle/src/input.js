@@ -6,7 +6,7 @@
 //     handle.focus() at once and again after 300 ms (the app's own restore_focus can run after init). Deviation
 //     from the letter of Spec 02 §10 / plan/facts/S2.md "Festlegungen" 1 (reported): both calls only when no
 //     overlay but toasts is open (they ask `herdr-app status` like the paths below, so "at once" is about 10 ms
-//     after init). A new copy of the map (layout switch with ctrl-shift-g, hot reload) started while the settings
+//     after init). A new copy of the map (layout switch with ctrl-g, hot reload) started while the settings
 //     are open took their keyboard with a plain focus() in init: the settings stayed visible, Esc no longer closed
 //     them (A4 review, 3 of 3).
 //  2. The keyboard comes back on: command "focus" (also the emergency chord; it closes our terminal dialog first
@@ -28,7 +28,8 @@
 //     (de)activation does the same check at once); it never moves anything and never notifies. Keys that came from
 //     outside (key:down) are exempt from that check. The list is emptied when a panel or the terminal opens.
 //     Letting go = player.update(): the figure stops at the next tile anchor (player.js, one long transition per
-//     run, Spec 02 §6).
+//     run, Spec 02 §6). Every fresh key and a Shift press count as input for sitting (player.activity, G2): a
+//     sitting figure stands up in the same turn, a walking key starts its leg at once.
 //  4. Keys -> actions through a table (Spec 04 §1, overridable in client.json "keys": { <action>: [<key>, …] }).
 //     A key goes to the open panel first, without a panel to the systems (engine.key); what nobody uses is the
 //     world's: walking, E (player.interact), Esc (pause menu), F1/H (help). Over a panel the action "back" closes
@@ -48,7 +49,8 @@
 //     running()               a key of the action "run" held (default Shift: real or key:down:shift)
 //     keyLabel(action)        first key of an action as the HUD writes it ("E")
 //     close()                 timers off (the map's close())
-//     dump()                  { held, shift, keys, tab, focus_log, … }
+//     dump()                  { held, shift, keys, tab, log, presses (every key event and every change of real
+//                             Shift, via "modifiers", with its time), … }
 //   trackInput(state)         a text field (gpui-base InputState) as a focus target with is_focused() (from its
 //                             focus/blur events): a panel's focusTarget may return it so that "lost" can see
 //                             whether the field still has the keyboard. A target without is_focused() is never
@@ -67,6 +69,7 @@ const TOAST_OVERLAYS = ["toast"];     // toasts never hold the keyboard
 // fixed ids (research/src/herdr-app/src/window.rs "app.settings", "app.palette", "app.help").
 const APP_OVERLAY_IDS = { "frame-settings": "settings", "frame-palette": "palette", help: "help" };
 const KEEP_LOG = 40;
+const KEEP_PRESSES = 120;
 
 // Spec 04 §1: action -> keys (GPUI key names; Shift is a modifier). Panels and systems see e.action.
 export const DEFAULT_KEYS = {
@@ -145,6 +148,8 @@ export function createInput(view) {
     overlays: 0,
     testOverlay: null,
     log: [],
+    presses: [],            // [{ t, key, kind: "down" | "up", via, held }]: every key event and real Shift change
+                            // (key "shift", via "modifiers"), for timing (dump)
     t0: Date.now(),
 
     get world() {
@@ -199,6 +204,12 @@ export function createInput(view) {
 
     error(where, e) {
       if (view.error) view.error(`input.${where}`, e);
+    },
+
+    /** Every key event (real and key:down|up) with its time: the e2e tests measure the delay to the walk with it. */
+    logPress(kind, key, via, held) {
+      this.presses.push({ t: Date.now(), key, kind, via, held: !!held });
+      if (this.presses.length > KEEP_PRESSES) this.presses.splice(0, this.presses.length - KEEP_PRESSES);
     },
 
     settle(cx) {
@@ -376,11 +387,19 @@ export function createInput(view) {
       this.settle(cx);
     },
 
+    /** Real Shift from on_modifiers_changed or the modifiers of a fresh key event; a change goes to presses. */
+    setShiftKey(shift) {
+      if (shift === this.shiftKey) return false;
+      this.shiftKey = shift;
+      this.logPress(shift ? "down" : "up", "shift", "modifiers", false);
+      return true;
+    },
+
     modifiers(e, cx) {
       const shift = !!(e && e.modifiers && e.modifiers.shift);
-      if (shift === this.shiftKey) return;
-      this.shiftKey = shift;
+      if (!this.setShiftKey(shift)) return;
       this.note("shift", { shift });
+      if (shift && view.player) view.player.activity(Date.now());
       if (shift) this.ensureHold(cx);
       if (view.player) view.player.update("shift");
       this.settle(cx);
@@ -391,7 +410,9 @@ export function createInput(view) {
       const eng = view.engine;
       const key = String(e.key || "").toLowerCase();
       if (via === "key") this.note("down", { key, held: !!e.is_held });
+      if (!e.is_held) this.logPress("down", key, via, false);
       if (!eng || !w.map) return;
+      if (!e.is_held && view.player) view.player.activity(Date.now());   // a sitting figure stands up (G2)
       if (key === "shift") {                          // a modifier as a key (key:down:shift, some platforms)
         if (via === "command") this.shiftCmd = true;
         else this.shiftKey = true;
@@ -399,7 +420,7 @@ export function createInput(view) {
         return;
       }
       // A repeat carries the modifiers of the first press (GPUI on Wayland): only fresh presses tell about Shift.
-      if (via === "key" && e.modifiers && !e.is_held) this.shiftKey = !!e.modifiers.shift;
+      if (via === "key" && e.modifiers && !e.is_held) this.setShiftKey(!!e.modifiers.shift);
       if (hasChordMods(e.modifiers)) return;          // chords belong to keys.json and the app
       if (this.terminalMode()) return;                // package B3: the dialog's terminal has the keyboard
       const action = this.actionOf(key);
@@ -442,13 +463,14 @@ export function createInput(view) {
     up(e, via) {
       const key = String(e.key || "").toLowerCase();
       if (via === "key") this.note("up", { key });
+      this.logPress("up", key, via, false);
       if (key === "shift") {
         if (via === "command") this.shiftCmd = false;
         else this.shiftKey = false;
         if (view.player) view.player.update("shift");
         return;
       }
-      if (via === "key" && e.modifiers) this.shiftKey = !!e.modifiers.shift;     // a key-up has the current ones
+      if (via === "key" && e.modifiers) this.setShiftKey(!!e.modifiers.shift);   // a key-up has the current ones
       const runs = this.runHeld.length;
       this.runHeld = this.runHeld.filter((h) => h.key !== key);
       if (this.runHeld.length !== runs && view.player) view.player.update("shift");
@@ -631,6 +653,7 @@ export function createInput(view) {
         keys: this.map().keys,
         app_focused: appFocused() ?? null,
         log: this.log.slice(-KEEP_LOG),
+        presses: this.presses.slice(),
       };
     },
   };
