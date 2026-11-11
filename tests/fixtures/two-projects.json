@@ -1,0 +1,229 @@
+{
+ "about": "B1 two-projects: Teichner (t1 working, t2 blocked, t3 done) and Werkstatt (t4, t5 working, t6 error). The world shows the figures of one project; the counters count both (3 working, 2 waiting, 1 done).",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": [
+    {
+     "id": "tb3",
+     "index": 3,
+     "name": "Archiv",
+     "named": true
+    }
+   ]
+  },
+  {
+   "id": "sp2",
+   "name": "Werkstatt",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1/sortierbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Sortierbot",
+    "castle.act": "code",
+    "castle.tool": "Edit"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Editing sort.py"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/sortierbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t2",
+   "created_ms": -59000,
+   "cwd": "/home/user/sp1/wetterdienst",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb2",
+    "herdr.seen": "0",
+    "castle.task": "Wetterdienst",
+    "castle.act": "test",
+    "castle.tool": "Bash"
+   },
+   "status": "blocked",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "blocked",
+    "kind": "permission",
+    "msg": "approve Bash: npm test"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/wetterdienst"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t3",
+   "created_ms": -58000,
+   "cwd": "/home/user/sp1/t3",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb3",
+    "herdr.seen": "0",
+    "castle.act": "rest"
+   },
+   "status": "done",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "done"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/t3"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t4",
+   "created_ms": -57000,
+   "cwd": "/home/user/sp2/hobel",
+   "labels": {
+    "herdr.space": "sp2",
+    "herdr.tab": "tb4",
+    "herdr.seen": "0",
+    "castle.task": "Hobel",
+    "castle.act": "read",
+    "castle.tool": "Read"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Reading the plan"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp2/hobel"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t5",
+   "created_ms": -56000,
+   "cwd": "/home/user/sp2/säge",
+   "labels": {
+    "herdr.space": "sp2",
+    "herdr.tab": "tb5",
+    "herdr.seen": "0",
+    "castle.task": "Säge",
+    "castle.act": "test",
+    "castle.tool": "Bash"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Running the tests"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp2/säge"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t6",
+   "created_ms": -55000,
+   "cwd": "/home/user/sp2/leim",
+   "labels": {
+    "herdr.space": "sp2",
+    "herdr.tab": "tb6",
+    "herdr.seen": "0",
+    "castle.task": "Leim",
+    "castle.act": "plan",
+    "castle.tool": "TodoWrite"
+   },
+   "status": "error",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "error",
+    "msg": "API Error: overloaded"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp2/leim"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  }
+ ],
+ "timeline": []
+}

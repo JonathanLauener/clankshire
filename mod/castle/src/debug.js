@@ -17,6 +17,8 @@
 //                                 world.projectKey); not written to client.json
 //   debug:fig:<id>:<field>:<json> sets one field of a figure (state, bubble, dim, anim, dir, name, agentId)
 //   debug:system:faulty           adds the deliberately broken test system (systems/faulty.js)
+//   debug:fake:<scenario>[:paused], debug:fake:off|pause|play, debug:step:<ms>, debug:act:<verb>:<terminal>[:<arg>…]
+//                                 fake agent source (systems/agents.js, B1)
 //   debug:clear[:errors]          empties world.errors (and the error counters of the systems)
 //   anything else                 commands of the systems (engine.command), else an error in the dump
 //
@@ -33,6 +35,7 @@ import testpanel from "./ui/testpanel.js";
 import { posOf, tileOf } from "./state.js";
 import { tagLines } from "./ui/tag.js";
 import { getLang } from "./strings.js";
+import { resolveAnim } from "./pure/anim.js";
 
 const FIG_FIELDS = ["state", "bubble", "dim", "anim", "dir", "name", "agentId"];
 
@@ -123,7 +126,17 @@ function figureDump(view, f, now) {
     goal: f.goal ? f.goal.place || f.goal.kind || null : null,
     tag: view.assets ? tagLines(f, w, view.strings, view.assets) : null,
     bubble: f.bubble, dim: f.dim, steps: f.steps, fallback: ch ? ch.fallback : null, test: f.test,
+    // B1: the slot actually drawn (fallback chain of pure/anim.js), the spot and the target of the director's goal
+    slot: ch && ch.sprite ? resolveAnim(ch.sprite, f.anim || "idle", f.dir || "down").slot : null,
+    spot: f.spot ?? null, target: targetDump(f), stay: f.goal ? !!f.goal.stay : null, hop: f.hop ? f.hop.to : null,
   };
+}
+
+function targetDump(f) {
+  const t = f.goal && f.goal.target;
+  if (!t || !Array.isArray(t.at)) return null;
+  return { at: t.at, map: t.map ?? f.mapId, place: t.place ?? null, spot: t.spot ?? null, kind: t.kind ?? null,
+    intent: t.intent ?? null };
 }
 
 export function buildDump(view, req) {
@@ -151,6 +164,7 @@ export function buildDump(view, req) {
     figures: [...w.figures.values()].map((f) => figureDump(view, f, now)),
     depth: view.lastDepth || [],
     agents: w.agents, notices: w.notices,
+    fake_log: w.fakeLog || null,                    // B1: actions recorded by the fake source (Spec 03 §12)
     panel: eng ? eng.panelDump() : null, overlay: w.overlay,
     timers: { anim: !!view.animTask, logic: !!view.logicOn, jobs: eng ? eng.sched.jobs.size : 0, shown: view.shownHow || null },
     renders: view.renders,

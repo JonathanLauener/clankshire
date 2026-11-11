@@ -1,0 +1,105 @@
+{
+ "about": "B1 done: t1 finishes at 20 s (cheer, bubble ✓, then the rest place), is seen at 40 s (herdr.seen = turn: idle, no bubble); t2 keeps reading.",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1/sortierbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Sortierbot",
+    "castle.act": "code",
+    "castle.tool": "Edit"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Editing sort.py"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/sortierbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t2",
+   "created_ms": -59000,
+   "cwd": "/home/user/sp1/wetterdienst",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb2",
+    "herdr.seen": "0",
+    "castle.task": "Wetterdienst",
+    "castle.act": "read",
+    "castle.tool": "Read"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Reading the notes"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/wetterdienst"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  }
+ ],
+ "timeline": [
+  {
+   "at": 20000,
+   "terminal": "t1",
+   "set": {
+    "status": "done",
+    "turn": 1,
+    "labels.castle.act": "rest",
+    "labels.castle.tool": null,
+    "labels.castle.last": "Fertig: 12 Dateien sortiert.",
+    "report": {
+     "app": "claude-code",
+     "state": "done"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t1",
+   "set": {
+    "labels.herdr.seen": "1"
+   }
+  }
+ ]
+}

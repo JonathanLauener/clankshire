@@ -18,13 +18,15 @@
 //   player.map, settings.changed.
 // Test-only entries (systems/wander.js, systems/faulty.js, ui/testpanel.js) are added by debug.js, not here.
 //
-// Planned entries: systems/agents.js (B1), systems/notices.js (B4), systems/daynight.js and systems/weather.js
+// Planned entries: systems/notices.js (B4), systems/daynight.js and systems/weather.js
 // (E1), …; panels ui/dialog.js (B3), ui/overview.js (C3), …
 
 import pause from "./ui/pause.js";
 import help from "./ui/help.js";
+import agents from "./systems/agents.js";
 
 export const SYSTEMS = [
+  agents,                // B1: agents as figures, fake source (debug:fake, debug:step)
 ];
 
 export const PANELS = [
