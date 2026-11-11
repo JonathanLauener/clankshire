@@ -18,7 +18,7 @@
 // portals.js (doors with the fade plate in the screen layer, gates).
 import { View, div } from "gpui-kit";
 import { props, nextCommand, run, layout, notify as appNotify, window as appWindow } from "herdr";
-import S from "./src/strings.de.js";
+import S, { setLang } from "./src/strings.js";
 import { SYSTEMS, PANELS } from "./src/registry.js";
 import { makeUnits, chooseN, detectScale, readZoom, deviceSize, MIN_TILES } from "./src/host/units.js";
 import { loadManifest, makeAssets } from "./src/host/assets.js";
@@ -127,6 +127,7 @@ export default class Castle extends View {
       await this.storeReady;
       for (const e of this.store.errors) w.errors.push({ t: Date.now(), where: "store", msg: e });
       w.settings = Object.assign({}, this.store.data["client.json"]);
+      this.syncLang();
       w.worldFile = this.store.data["world.json"];
       const manifest = await loadManifest();
       this.assets = makeAssets(manifest);
@@ -195,6 +196,7 @@ export default class Castle extends View {
   /** Delivers events, arms the job timer, starts or stops the animation timer, redraws when needed. */
   settle(cx) {
     const w = this.world;
+    this.syncLang();
     if (this.engine) {
       this.engine.flush();
       this.engine.sched.arm(cx, (cx) => this.due(cx));
@@ -205,6 +207,15 @@ export default class Castle extends View {
     } else if (this.ready && !this.animTask && this.animAllowed() && this.animKey(Date.now()).any) {
       cx.notify();     // e.g. the window became active again: the render restarts the animation timer
     }
+  }
+
+  /** Texts in the language of client.json "lang" (strings.js, default English). A change takes effect at once:
+   *  the HUD hint is looked up again and the world redrawn (debug:set:lang, later the settings menu M1). */
+  syncLang() {
+    const w = this.world;
+    if (!w.settings || !setLang(w.settings.lang)) return;
+    w.dirty = true;
+    if (this.engine && w.map) this.player.hint(Date.now());
   }
 
   due(cx) {

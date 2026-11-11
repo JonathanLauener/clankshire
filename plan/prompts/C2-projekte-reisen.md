@@ -16,7 +16,7 @@ Projekte an. Du baust die Zuordnung Projekt zu Karte, die Projektliste, das Reis
 ## Dir gehören
 `mod/castle/src/systems/projects.js`, `mod/castle/src/ui/projects.js`, `mod/castle/src/travel.js`,
 `tests/e2e/test_project*.py`, `tests/fixtures/two-projects*.json`. In `host/store.js` der Teil für `world.json`,
-in `registry.js` und `strings.de.js` die Einträge.
+in `registry.js` und `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge.
 
 ## Was zu bauen ist
 1. **System `projects`:** hält `world.json` aktuell: Jeder Space bekommt einen Eintrag (Schlüssel nach

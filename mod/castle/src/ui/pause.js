@@ -32,6 +32,25 @@ function currentRest(world) {
   return seconds(world, "free_drift_after_s", DRIFT_AFTER_S) > 0 ? "tile" : "free";
 }
 
+/** The texts the menu shows now (strings.js, read at every render): the list lines and the line below them. */
+function texts(world, S) {
+  const sel = world.panel.sel || 0;
+  const mode = currentMode(world);
+  const rest = currentRest(world);
+  const label = (id) => (id === "movement" ? S.pauseItems.movement(S.movementNames[mode] || mode)
+    : id === "rest" ? S.pauseItems.rest(S.restNames[rest]) : S.pauseItems[id]);
+  let hint;
+  if (ITEMS[sel] === "rest") {
+    hint = rest === "tile"
+      ? S.restHints.tile(seconds(world, "free_drift_after_s", DRIFT_AFTER_S), seconds(world, "free_drift_s", DRIFT_S))
+      : S.restHints.free;
+    if (mode !== "free") hint = `${hint} ${S.restHints.onlyFree}`;
+  } else {
+    hint = S.movementHints[mode] || "";
+  }
+  return { labels: ITEMS.map(label), hint };
+}
+
 export default {
   id: "pause",
   init(ctx) {
@@ -92,22 +111,10 @@ export default {
   render(world, r) {
     const s = r.skin, S = r.strings;
     const sel = world.panel.sel || 0;
-    const mode = currentMode(world);
-    const rest = currentRest(world);
-    const label = (id) => (id === "movement" ? S.pauseItems.movement(S.movementNames[mode] || mode)
-      : id === "rest" ? S.pauseItems.rest(S.restNames[rest]) : S.pauseItems[id]);
-    let hint;
-    if (ITEMS[sel] === "rest") {
-      hint = rest === "tile"
-        ? S.restHints.tile(seconds(world, "free_drift_after_s", DRIFT_AFTER_S), seconds(world, "free_drift_s", DRIFT_S))
-        : S.restHints.free;
-      if (mode !== "free") hint = `${hint} ${S.restHints.onlyFree}`;
-    } else {
-      hint = S.movementHints[mode] || "";
-    }
+    const t = texts(world, S);
     const box = s.panel([
-      s.list(ITEMS.map(label), sel, { id: "pause-list" }),
-      s.text(hint, { dim: true }),
+      s.list(t.labels, sel, { id: "pause-list" }),
+      s.text(t.hint, { dim: true }),
       h_flex().gap(r.u.a(s.fontPx)).children([
         s.keyHint(S.keyNames.updown, S.keySelect),
         s.keyHint(S.keyNames.enter, CHANGE.includes(ITEMS[sel]) ? S.keyChange : S.keyConfirm),
@@ -117,7 +124,9 @@ export default {
     return div().id("panel-pause-box").absolute().left(0).top(0).size_full().flex().items_center().justify_center().child(box);
   },
   dump(world) {
+    const S = this.ctx.strings, t = texts(world, S);
     return { sel: world.panel.sel, item: ITEMS[world.panel.sel], items: ITEMS.slice(), chosen: world.panel.chosen,
+      title: S.pauseTitle, labels: t.labels, hint: t.hint,
       movement: currentMode(world), rest: currentRest(world),
       drift_after_s: seconds(world, "free_drift_after_s", DRIFT_AFTER_S),
       saved: world.panel.saved ?? null, saved_key: world.panel.savedKey || null, changes: world.panel.changes || 0 };

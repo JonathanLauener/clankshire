@@ -41,7 +41,10 @@ castle-Einträge schreiben), Einträge in `ui/pause.js`, `input.js` (nur Belegun
    lassen, über Zwischendatei und `mv` (die App lädt `keys.json` live). Prüfe am laufenden Programm, ob der Mod
    dorthin schreiben darf (`fs` oder `exec`); die Zusammenführung muss dieselbe sein wie in `cmd_install.py`
    (zweimal schreiben ändert nichts).
-3. Nach dem Neuladen von `keys.json` fehlt die Tab-Bindung des UI-Kits (Spec 02 §10): Die Selbstbindung der Karte
+3. Pausenmenü und Einstellungen bekommen eine Höchstbreite und brechen lange Hinweiszeilen um (I1 fand: im halb
+   breiten Fenster läuft das Pausenmenü über den Rand, wenn „Ruheplatz“ gewählt ist und die Bewegung nicht „Frei“;
+   beide Sprachen). Dafür gehört dir auch `ui/skin.js` (nur Breite und Umbruch).
+4. Nach dem Neuladen von `keys.json` fehlt die Tab-Bindung des UI-Kits (Spec 02 §10): Die Selbstbindung der Karte
    muss danach weiter greifen (Test).
 
 ## Abnahme

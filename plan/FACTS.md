@@ -65,16 +65,16 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 02 §5 | Hinweise und Töne nur im Logik-Takt | S3 |
 | 02 §14 | `normalizeAgents({ …, now, prev })` für `statusMs` | S3 |
 | 03 §1–§3 | `status_ms` null, Agent-Bedingung, Zustandsregel, `task`, `activity`/`last` nur in passenden Zuständen, `castle.last` Klartext | S3 |
-| 03 §5 | `SessionEnd`, Unter-Agenten, `background_tasks`, Zwischenspeicher je Sitzung, `CASTLE_STATE_DIR` | S3 |
+| 03 §5 | `SessionEnd`, Unter-Agenten, `background_tasks`, Zwischenspeicher je Sitzung, `CASTLE_STATE_DIR`; Zwischenspeicher `<act>/<tool>`, `end/` nach `SessionEnd`, `CASTLE_HC_TIMEOUT`, Ereignis `end` | S3, B2 |
 | 03 §6, §7, §9 | `send --force` nie bei `permission`; Schnellantworten nur Bash/Datei; `hc run` mit `herdr.seen=0` + `tab.rename` | S3 |
 | 04 §3 | Schrift mit Farbsäumen im MVP hingenommen | S1 |
 | 02 §3, 03 §2, 04 §8 | Figuren-Zustand `rest`, Ziel-Felder; Agent-Feld `created`; „braucht mich“ umfasst `error` | A2 |
 | 03 §7 | nach Schnellantwort „Nein“ `markSeen`, sonst gilt der Agent als `done` | A2, S3 |
-| 03 §5 | Zwischenspeicher `<act>/<tool>`, `end/` nach `SessionEnd`, `CASTLE_HC_TIMEOUT`, Ereignis `end` | B2 |
 | 02 §1, §9–§12 | ohne Toast-Senke, neu `keys/castle.json`; Fokus-Muster, Tab-Selbstbindung, Befehle `closed`/`termbar`/`hello`/`tab`; Dump mit Token, `mv`; e2e-Wartezeiten | S2 |
 | 03 §2, §8, §9 | Regel „beendet“ für `tab.new`-Terminals; Leiste ruft `closed:<id>`; Karte schließt ihren und verwaiste Dialoge | S2, S3 |
 | 04 §4 | `notify` ist ein App-Toast: nur für Agenten, die die App nicht selbst meldet (Kinder) | S2 |
 | 01 §5, §8 | Töne als MP3; `install` trägt `keys/castle.json` ein (nicht bei `--real`) | S2 |
 | 01 §6, 02 §6, §8–§11 | A3: `positions.json`/`client.json`-Felder; `ctx` erweitert, `key()` für Systeme, Panel-`init`/`focusTarget`; Debug-Befehle; A4: Umschalt an der Kachelmitte, Kamera in Bildschirmzeit, Position in `close()`; `focus()` nur ohne Überlagerung, Notfall schließt alle Überlagerungen außer Toasts | A3, A4 |
 | 02 §6, 03 §11, 04 §1, §14, 01 §6 | sofortige Umkehr, kein Rückstau; Bewegungsarten `free` (Standard)/`corner`/`snap`/`grid`, Umschalt sofort; Sitzen nach `sit_after_s`; Akkorde `ctrl-space`/`ctrl-q`/`ctrl-g`; erstes Bild nach Sprung mit Dauer 0 (GPUI behält Übergänge über Kartenwechsel) | G2 |
+| 02 §1, 04 §18, 03 §4 | Texte in `strings/en.js`/`de.js` (Standard en, beim Zeichnen geholt, Funktionen oder `{name}` mit `fmt`); Ersatzname aus Theme `extra_name` | I1 |
 | 03 §10, §11, 04 §1, §17 | keine Toast-Senke in 0.1.14; Akkord-Tabelle (Schließen in `layout:castle`), Tab → `castle.tab` ohne Wirkung; Töne unter 2 s, MP3; Musik endet auch beim Hot-Reload | S2 |

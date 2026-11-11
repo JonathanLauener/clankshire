@@ -8,7 +8,7 @@
 //       "approve plan"            -> kind "plan",   title "Plan freigeben?",  detail null
 //       "answer: <q> (<A> · <B>)" -> kind "answer", title "Frage", detail <q>, options [<A>, <B>]
 //       anything else             -> kind null, title null, detail = raw text (null without text)
-//       `text` replaces the titles (keys bash, update, write, plan, answer), e.g. from strings.de.js.
+//       `text` replaces the titles (keys bash, update, write, plan, answer), e.g. strings.js noticeTitles.
 //   quickAnswer(agent) -> true only for blocked + kind "permission" + a bash/update/write prompt (Spec 03 §7).
 //   noticeKind(agent)  -> "permission" | "question" | "auth" | "error" | "done" | null
 //       (blocked without a known kind counts as "permission", but never gets quick answers).

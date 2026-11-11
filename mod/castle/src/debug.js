@@ -11,7 +11,8 @@
 //   debug:set:<key>:<value>       client setting for this run only (value as JSON if it parses, else text):
 //                                 n (2, 3, "auto"), animations (true/false), hide ("hud,tags": layers not drawn,
 //                                 for the pixel probe), debug_overlay (true/false), movement (free, corner, snap,
-//                                 grid: player.js), sit_after_s, free_drift_after_s, free_drift_s; not written to
+//                                 grid: player.js), sit_after_s, free_drift_after_s, free_drift_s, lang (en, de:
+//                                 the texts switch at once, strings.js; the dump shows "lang"); not written to
 //                                 client.json
 //   debug:fig:<id>:<field>:<json> sets one field of a figure (state, bubble, dim, anim, dir, name, agentId)
 //   debug:system:faulty           adds the deliberately broken test system (systems/faulty.js)
@@ -30,6 +31,7 @@ import faulty from "./systems/faulty.js";
 import testpanel from "./ui/testpanel.js";
 import { posOf, tileOf } from "./state.js";
 import { tagLines } from "./ui/tag.js";
+import { getLang } from "./strings.js";
 
 const FIG_FIELDS = ["state", "bubble", "dim", "anim", "dir", "name", "agentId"];
 
@@ -138,7 +140,7 @@ export function buildDump(view, req) {
     view: view.size ? [view.size.width, view.size.height] : null,
     view_dev: view.size && view.scale ? deviceSize(view.size, view.scale) : null,
     view_art: view.viewArt || null,
-    project: w.projectKey, theme: w.themeId, map: w.mapId,
+    project: w.projectKey, theme: w.themeId, map: w.mapId, lang: getLang(),
     map_size: w.map ? [w.map.size[0], w.map.size[1], w.map.tile] : null,
     camera: [w.camera.x, w.camera.y],
     player: {

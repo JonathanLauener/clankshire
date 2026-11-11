@@ -3,18 +3,13 @@
 // F1 or H opens it (everywhere but over a text field), Esc closes it.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
+import { keyName } from "../strings.js";
 
-// Order of the list; actions without a text in strings.de.js "actions" are left out.
+// Order of the list; actions without a text in the strings table "actions" (strings.js) are left out.
 const ORDER = ["walk", "run", "interact", "terminal", "teleport", "answer", "next_notice", "overview", "filter",
   "search", "commands", "projects", "chronicle", "shell", "help", "back"];
 const GROUPS = { walk: ["up", "left", "down", "right"], answer: ["answer1", "answer2", "answer3"] };
 const SHOW_ERRORS = 3;
-
-export function keyName(k, S) {
-  const n = S.keyNames && S.keyNames[k];
-  if (n) return n;
-  return k.length === 1 ? k.toUpperCase() : k;
-}
 
 /** [[label, "W A S D / ↑ ← ↓ →"], …] from world.keys. */
 export function keyRows(world, S) {
@@ -71,6 +66,7 @@ export default {
     return div().id("panel-help-box").absolute().left(0).top(0).size_full().flex().items_center().justify_center().child(box);
   },
   dump(world) {
-    return { rows: keyRows(world, this.ctx.strings).length };
+    const S = this.ctx.strings, rows = keyRows(world, S);
+    return { rows: rows.length, title: S.helpTitle, labels: rows.map(([l]) => l) };
   },
 };

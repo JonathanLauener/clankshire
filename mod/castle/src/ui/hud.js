@@ -7,6 +7,7 @@
 //   clockText(now, strings) -> "HH:MM" (the logic tick redraws when it changes)
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
+import { keyName } from "../strings.js";
 
 const EDGE = 4;     // distance from the window edge, drawing pixels
 
@@ -50,7 +51,7 @@ export function hudElements(world, r) {
 
   if (world.hints && world.hints.length) {
     out.push(h_flex().id("hud-bl").absolute().left(a(EDGE)).bottom(a(EDGE)).gap(a(skin.fontPx))
-      .children(world.hints.map((h) => skin.plate(skin.keyHint(h.key, h.label)))));
+      .children(world.hints.map((h) => skin.plate(skin.keyHint(keyName(h.key, S), (S.hints && S.hints[h.kind]) || h.label)))));
   }
   return out;
 }
