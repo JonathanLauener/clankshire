@@ -1,33 +1,41 @@
 # Eigene Inhalte einsetzen
 
-Alles, was in Herdr Castle zu sehen ist, liegt als Dateien in `content/`. Wer andere Figuren, Karten oder
-Farben will, tauscht Dateien aus. Am Programm ändert sich dabei nichts. Bilder liegen in Zeichengröße vor
-(1 Bildpunkt = 1 Pixel der Datei); die Vergrößerung macht der Build.
+Alles, was in Herdr Castle zu sehen ist, liegt als Dateien in `content/themes/<theme>/`: Ein **Theme** bündelt
+Karten, Figuren, Dialog-Bilder, Texte, Farben, Schriften und Töne. Wie Themes zusammenhängen (Basis-Theme
+`platzhalter`, `extends`, Auswahl) und wie man ein neues baut, steht in **`docs/themes.md`**. Diese Seite ist die
+Ergänzung für Sprites, Animationen und Karten im Einzelnen. Am Programm ändert sich nie etwas. Bilder liegen in
+Zeichengröße vor (1 Bildpunkt = 1 Pixel der Datei); die Vergrößerung macht der Build.
 
 ```
-content/characters/<id>/   character.json, persona.md, sheet.png oder frames/, portrait.png (optional)
-content/maps/<id>/         map.json, ground.png, front.png (optional), props/*.png, interiors/<id>/
-content/themes/<id>/       theme.json, fonts/, sounds/, music/
+content/defaults.json                 Standard-Theme der Inhalte ({ "format": 1, "theme": "lager" })
+content/themes/<theme>/theme.json     Name, extends, Besetzung, Farben … (docs/themes.md)
+content/themes/<theme>/characters/<id>/   character.json, persona.md, sheet.png oder frames/, closeup, portrait.png
+content/themes/<theme>/maps/<id>/     map.json, ground.png, front.png (optional), props/*.png, interiors/<id>/
+content/themes/<theme>/dialog/ fonts/ sounds/ music/ ui/   und CREDITS.md
 ```
 
 Kennungen (`id`) bestehen aus `a-z`, `0-9`, `_` und `-` (bis 32 Zeichen) und müssen dem Ordnernamen gleichen.
 
 ## Prüfen, bauen, installieren
 ```
-tools/castle validate                 # prüft alles, eine Zeile je Fehler, Warnungen ohne Abbruch
+tools/castle validate                 # prüft alle Themes; je Meldung Datei, Feld, Fehler und Abhilfe (nach "→")
+tools/castle validate content/themes/lager   # nur Meldungen zu diesem Theme (Fehler anderswo: gezählt, Rückgabe 1)
 tools/castle build                    # backt nach build/ (Standard stufen 2 und 3, nur Geändertes wird neu gebacken)
 tools/castle install                  # kopiert in die Dev-Instanz (oder: INST=<name> tools/dev.sh install)
-tools/castle preview character mira -o /tmp/mira.png && imv /tmp/mira.png
-tools/castle preview map lager -o /tmp/lager.png --figures --collision && imv /tmp/lager.png
+tools/castle preview character mira -o /tmp/mira.png && imv -u nearest_neighbour /tmp/mira.png
+tools/castle preview map lager -o /tmp/lager.png --figures --collision --areas && imv /tmp/lager.png
 tools/castle doctor                   # Werkzeuge, App-Version, Installation
 ```
-Schalter der Kartenvorschau: `--night` (Nachtfassung), `--figures` (Platzhalter-Figur an jedem Arbeitsplatz),
-`--collision` (gesperrte Kacheln halb durchsichtig rot), `--scale 2`. Das echte App-Home fasst nur
-`tools/castle install --real` an, und das nur mit Freigabe.
+Vorschau: `--theme <id>` wählt das Theme (sonst das Standard-Theme, sonst das erste mit dieser Kennung); die
+Figurenvorschau zeigt unter den Slots die Nahansicht. Schalter der Kartenvorschau: `--night` (Nachtfassung),
+`--figures` (Platzhalter-Figur an jedem Arbeitsplatz), `--collision` (gesperrte Kacheln halb durchsichtig rot),
+`--areas` (Bereiche der Dialogansicht), `--scale 2`. Das echte App-Home fasst nur `tools/castle install --real` an,
+und das nur mit Freigabe.
 
 ## Eine eigene Figur einsetzen
-Neuer Ordner `content/characters/<id>/` mit `character.json`. Pflicht sind nur `id` und `name`. Ohne `sprite`
-zeigt die Figur die Platzhalter-Figur. Pflicht für ein Sprite ist nur die Animation `idle`; ein einziges Bild genügt.
+Neuer Ordner `content/themes/<theme>/characters/<id>/` mit `character.json`. Pflicht sind nur `id` und `name`
+(Text oder `{ "en": "…", "de": "…" }`). Ohne `sprite` zeigt die Figur die Platzhalter-Figur des Themes. Pflicht für
+ein Sprite ist nur die Animation `idle`; ein einziges Bild genügt.
 
 **Weg 1: Raster mit Zuordnung.** Ein Sheet aus gleich großen Zellen. Die Zellgröße ist frei (bis 256 je Seite).
 ```json
@@ -54,12 +62,13 @@ ohne Lücke. Zeiten bei Bedarf unter `anims` (`"walk": { "fps": 8 }`).
 und 4 Zeilen (down, left, right, up). `idle` ist die mittlere Spalte, `walk` Spalte 0, 1, 2, 1. Weitere Animationen
 lassen sich unter `anims` ergänzen. Die Zellgröße folgt aus der Bildgröße.
 
-**Sprite teilen:** `"sprite": { "use": "<andere id>" }`. Das Sheet wird nur einmal gebacken.
-Wer ein Sprite per Skript erzeugen will: `tools/spritemakers/retro/make.py --look look.json --out <ordner>`
+**Sprite teilen:** `"sprite": { "use": "<andere id>" }` (auch eine geerbte Figur). Das Sheet wird nur einmal
+gebacken. Wer ein Sprite per Skript erzeugen will: `tools/spritemakers/retro/make.py --look look.json --out <ordner>`
 (Felder in `tools/spritemakers/retro/LOOK.md`).
 
-Weitere Felder: `role`, `greeting`, `tag_color` (`#rrggbb`), `persona` (Textdatei, wird an den System-Prompt des
-Agenten angehängt), `portrait` (sonst nimmt der Build das erste `idle`-Bild nach unten).
+Weitere Felder: `role` (je Sprache), `tag_color` (`#rrggbb`), `persona` (Textdatei, wird an den System-Prompt des
+Agenten angehängt), `lines` (Begrüßung und Bestätigungs-Sätze je Sprache), `closeup` (Nahansicht der Dialogansicht),
+`portrait` (sonst nimmt der Build das erste `idle`-Bild nach unten). Einzelheiten: `docs/themes.md`.
 
 ## Was die Ersatzketten tun
 Die Engine fragt nur nach diesen Namen. Was eine Figur nicht hat, ersetzt sie selbst:
@@ -67,6 +76,7 @@ Die Engine fragt nur nach diesen Namen. Was eine Figur nicht hat, ersetzt sie se
 | Slot | Ersatz |
 |---|---|
 | `walk`, `sit`, `need`, `cheer`, `talk` | `idle` |
+| `dialog.talk`, `dialog.think` (nur Nahansicht) | `dialog.idle`, dann das Sprite vergrößert |
 | `work.<ortsart>` (zum Beispiel `work.forge`) | `work`, dann `idle` |
 | `sleep` | `sit`, dann `idle` |
 | `wonder` | `need`, dann `idle` |
@@ -75,25 +85,31 @@ Fehlt die Richtung, nimmt sie `down`, sonst die erste vorhandene. Hüpfen, Ausru
 die Engine selbst. `validate` meldet fehlende Slots nur als Warnung.
 
 ## Eine eigene Karte einsetzen
-Ordner `content/maps/<id>/` mit `map.json`, `ground.png` (genau `size` mal `tile` Pixel) und optional `front.png`
-(über den Figuren: Dächer, Baumkronen; durchsichtig sonst). Wie die Bilder entstehen, ist gleich: von Hand, per Skript
-oder aus einem Editor. Beispiel für ein Skript: `content/maps/lager/make.py` (Requisiten aus `tools/proplibs/camp`).
+Ordner `content/themes/<theme>/maps/<id>/` mit `map.json`, `ground.png` (genau `size` mal `tile` Pixel) und optional
+`front.png` (über den Figuren: Dächer, Baumkronen; durchsichtig sonst). Wie die Bilder entstehen, ist gleich: von Hand,
+per Skript oder aus einem Editor. Beispiel für ein Skript: `content/themes/lager/maps/lager/make.py` (Requisiten aus
+`tools/proplibs/camp`).
 - `collision`: eine Zeile je Kachelzeile, `.` ist begehbar, alles andere gesperrt. Oder der Name eines PNG mit
   1 Pixel je Kachel (Deckkraft ab 128 = gesperrt).
 - `spawns` (Pflicht: `default`), `places` mit `kind` und `spots` (Arbeitsplatz und Blickrichtung), `portals`
   (`door` zu `<karte>` oder `<karte>/<innenraum>` mit `spawn`; `gate` öffnet die Projektliste), `props`
-  (`image`, `at_px`, `anchor`, `frames`, `fps`, `light`), `lights`, `points.stroll`, `residents`, `homes`.
+  (`image`, `at_px`, `anchor`, `frames`, `fps`, `light` mit `radius`, `color`, `dx`, `dy`), `lights`,
+  `points.stroll`, `residents`, `homes`; `name` und `places[].name` je Sprache.
+- Dialogansicht: `dialog_bg` (Hintergrund der Karte) und `areas` (Rechtecke in Kacheln mit eigenem Hintergrund),
+  siehe `docs/themes.md`.
 - Ortsarten der Engine: `forge`, `table`, `training`, `lookout`, `supply`, `command`, `campfire`, `bed`.
 - Innenräume liegen in `interiors/<id>/map.json` und brauchen ein Portal zurück.
 - Nacht: ohne eigene `night_ground`/`night_front` multipliziert der Build die Tagbilder mit `night_tint` des Themas
-  und hellt sie an Lichtquellen auf.
+  und hellt sie an Lichtquellen auf (Farbe aus dem Theme, aus dem die Karte stammt).
 `validate` prüft Bildgrößen, Kollision, dass Spawns, Arbeitsplätze, Stammplätze und Spazierpunkte begehbar sind,
 dass jeder Arbeitsplatz vom Standard-Spawn erreichbar ist, und die Portale.
 
-## Thema
-`content/themes/<id>/theme.json`: Besetzung (`cast`), Anführerin (`leader`), `fallback_character`,
-`player_character`, `map_template`, `activity_places` (jede der acht Tätigkeiten braucht eine Ortsart), Farben,
-Schriften (aus `fonts/`), Töne, Tag und Nacht. Fehlende Töne bleiben stumm.
+## Theme
+`content/themes/<id>/theme.json`: `extends`, Besetzung (`cast`), Anführerin (`leader`), `fallback_character`,
+`player_character`, `map_template`, `activity_places` (jede der acht Tätigkeiten braucht eine Ortsart),
+`activity_words`, `extra_name`, `lines`, Farben, Schriften (aus `fonts/`), Dialog-Teile, Titelbild, Töne, Tag und
+Nacht. Was fehlt, erbt das Theme. Alle Felder: `docs/themes.md`.
 
 ## Quellenangabe
-Nur selbst Erzeugtes oder frei Lizenziertes gehört in `content/`. Die Quelle steht in `content/**/CREDITS.md`.
+Nur selbst Erzeugtes oder frei Lizenziertes gehört in `content/`. Die Quelle steht in
+`content/themes/<theme>/CREDITS.md` (Pflicht; `validate` meldet Dateien, die dort fehlen).

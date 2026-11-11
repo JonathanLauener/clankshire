@@ -12,13 +12,13 @@ von Hand gemalten Bildern.
 
 ## Lies zuerst
 - `plan/specs/01-inhalte.md` §4, §5, §7, §9, §11. `docs/inhalte.md`.
-- `content/maps/lager/make.py` (so entstand die erste Karte) und `tools/proplibs/camp/` (Schnittstelle:
+- `content/themes/lager/maps/lager/make.py` (so entstand die erste Karte) und `tools/proplibs/camp/` (Schnittstelle:
   Bodenmaler, benannte Requisiten mit Ankerpunkt, Grundfläche, Frames, Licht).
 - `drafts/v2/BRIEF.md` Abschnitt „Prop contract“.
 
 ## Dir gehören
-`tools/mapkit/`, `tools/castlelib/cmd_map.py`, `skills/castle-map/`, `tests/tools/test_map*.py`, `docs/karten.md`,
-`content/maps/burghof/` (Beweis-Karte).
+`tools/mapkit/`, `tools/castlelib/cmd_map.py`, `.claude/skills/castle-map/`, `tests/tools/test_map*.py`, `docs/karten.md`,
+`content/themes/lager/maps/burghof/` (Beweis-Karte).
 
 ## Was zu bauen ist
 1. **`tools/mapkit/`**: eine Klasse `MapBuilder(id, name, size, proplib)` mit
@@ -27,20 +27,20 @@ von Hand gemalten Bildern.
    Angaben der Bibliothek), `block(rect)` / `free(rect)`, `spot(kind, name, at, face)`, `sign(…)`,
    `door(at, interior, spawn)`, `gate(at)`, `spawn(name, at, dir)`, `stroll(at)`, `light(at, radius, color)`,
    `resident(id, home=None)`, `interior(iid, …)` (liefert einen weiteren Builder mit Rücktür), `save()`.
-   `save()` schreibt `map.json`, `ground.png`, `front.png`, `props/` nach `content/maps/<id>/` und ruft die Prüfung.
+   `save()` schreibt `map.json`, `ground.png`, `front.png`, `props/` nach `content/themes/<theme>/maps/<id>/` und ruft die Prüfung.
    Zusätzlich `MapBuilder.from_images(ground, front=None)` für gemalte Karten: Dann kommen nur Kollision, Orte,
    Türen, Spawns aus dem Skript.
    Hilfen: `fill_missing_kinds()` meldet fehlende Ortsarten, `ascii()` gibt die Kollision mit Orten als Text aus
    (zum Prüfen ohne Bild), `reachability()` listet unerreichbare Plätze.
 2. **`tools/castle map new <id> --script <make.py>`** (führt das Skript aus und baut), **`list`**,
    **`assign <id> --project <schlüssel>`**, **`check <id>`** (Prüfung plus Erreichbarkeit plus `ascii`).
-   `content/maps/lager/make.py` auf den Baukasten umstellen, Ergebnis muss gleich bleiben (gleiche `map.json`
+   `content/themes/lager/maps/lager/make.py` auf den Baukasten umstellen, Ergebnis muss gleich bleiben (gleiche `map.json`
    bis auf Reihenfolge, gleiche Bilder).
-3. **Skill `skills/castle-map/SKILL.md`** (Auslöser: „neue Karte“, „bau eine Karte für Projekt X“). Ablauf:
+3. **Skill `.claude/skills/castle-map/SKILL.md`** (Auslöser: „neue Karte“, „bau eine Karte für Projekt X“). Ablauf:
    1. Wunsch klären: Thema, Größe (Standard 60 × 34), was wo stehen soll, welche Innenräume. Fehlt Wesentliches:
       einmal nachfragen.
    2. Requisiten der aktiven Bibliothek auflisten (`python3 -m tools.mapkit props`) und nur vorhandene benutzen.
-   3. `content/maps/<id>/make.py` schreiben: erst Boden und Wege, dann große Bauten, dann Orte für alle acht
+   3. `content/themes/<theme>/maps/<id>/make.py` schreiben: erst Boden und Wege, dann große Bauten, dann Orte für alle acht
       Ortsarten, Türen und Innenräume, Tor, Spawns, Spazierpunkte, Lichter, Bewohner.
    4. `tools/castle map check <id>`: Kollision als Text lesen, Fehler beheben, bis alles erreichbar ist.
    5. Vorschau erzeugen (`tools/castle preview map <id> -o … --figures`) und dem Nutzer als einzeiligen

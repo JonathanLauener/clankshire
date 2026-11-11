@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "du",
+  "name": {
+    "en": "You",
+    "de": "Du"
+  },
+  "role": {
+    "en": "Patron",
+    "de": "Auftraggeber"
+  },
+  "tag_color": "#5a9bd8",
+  "persona": "persona.md"
+}

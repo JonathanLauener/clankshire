@@ -1,4 +1,4 @@
-"""Shared fixtures for the tool tests: builds small content trees in a temp folder."""
+"""Shared fixtures for the tool tests: builds small content trees (theme packages) in a temp folder."""
 import json
 import os
 import shutil
@@ -45,16 +45,27 @@ def cell_colour(c, r):
     return (c * 30 + 10, r * 30 + 10, 99, 255)
 
 
+BASE_COLORS = {'panel': '#101010', 'panel_border': '#c0c0c0', 'text': '#f0f0f0', 'dim': '#a0a0a0',
+               'accent': '#4080c0', 'ok': '#60a060', 'warn': '#d09030'}
+CREDITS = '# Quellen\nAlles selbst erzeugt: `characters/` `maps/` `dialog/` `fonts/` `sounds/` `music/` `ui/`\n'
+
+
 class Tmp(unittest.TestCase):
+    """Content trees in the theme layout: content/themes/<tid>/{theme.json, CREDITS.md, characters/, maps/, …}.
+    The theme "t" is the base theme (no extends) unless a test says otherwise."""
+
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix='castle-test-')
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.content = os.path.join(self.tmp, 'content')
         self.out = os.path.join(self.tmp, 'build')
 
+    def tdir(self, tid='t', *parts):
+        return os.path.join(self.content, 'themes', tid, *parts)
+
     # ----- writers
-    def char(self, cid, sprite=None, sheet=None, files=None, **extra):
-        d = os.path.join(self.content, 'characters', cid)
+    def char(self, cid, sprite=None, sheet=None, files=None, theme='t', **extra):
+        d = self.tdir(theme, 'characters', cid)
         os.makedirs(d, exist_ok=True)
         data = {'format': 1, 'id': cid, 'name': cid.title()}
         data.update(extra)
@@ -68,21 +79,33 @@ class Tmp(unittest.TestCase):
             im.save(os.path.join(d, name))
         return d
 
-    def theme(self, tid='t', **over):
-        d = {'format': 1, 'id': tid, 'name': 'T', 'cast': ['a'], 'leader': 'a', 'fallback_character': 'pf',
-             'player_character': 'a', 'map_template': 'm',
-             'activity_places': {k: 'table' for k in check.ACTIVITIES},
-             'daynight': {'night_tint': '#8090ff'}}
+    def theme(self, tid='t', extends=None, credits=True, **over):
+        """A base theme with every part (extends None) or a theme that only names its parent."""
+        folder = self.tdir(tid)
+        os.makedirs(folder, exist_ok=True)
+        d = {'format': 1, 'id': tid, 'name': 'T'}
+        if extends is None:
+            d.update({'cast': ['a'], 'leader': 'a', 'fallback_character': 'pf', 'player_character': 'a', 'map_template': 'm',
+                      'activity_places': {k: 'table' for k in check.ACTIVITIES},
+                      'daynight': {'night_tint': '#8090ff'}, 'ui': {'colors': dict(BASE_COLORS)},
+                      'dialog': {'bg': 'dialog/bg.png'}})
+            os.makedirs(os.path.join(folder, 'dialog'), exist_ok=True)
+            Img(16, 9, '#334455').save(os.path.join(folder, 'dialog', 'bg.png'))
+        else:
+            d['extends'] = extends
         d.update(over)
-        wj(os.path.join(self.content, 'themes', tid, 'theme.json'), d)
+        wj(os.path.join(folder, 'theme.json'), d)
+        if credits:
+            write(os.path.join(folder, 'CREDITS.md'), CREDITS)
+        return folder
 
-    def map(self, mid='m', tile=8, size=(8, 6), collision=None, front=False, parent=None, **over):
+    def map(self, mid='m', tile=8, size=(8, 6), collision=None, front=False, parent=None, theme='t', **over):
         d = {'format': 1, 'id': mid, 'name': 'M', 'tile': tile, 'size': list(size),
              'layers': {'ground': 'ground.png', 'front': 'front.png' if front else None},
              'collision': collision or ['.' * size[0]] * size[1],
              'spawns': {'default': [1, 1, 'down']}, 'places': [], 'portals': [], 'props': []}
         d.update(over)
-        folder = os.path.join(self.content, 'maps', mid) if parent is None else os.path.join(self.content, 'maps', parent, 'interiors', mid)
+        folder = self.tdir(theme, 'maps', mid) if parent is None else self.tdir(theme, 'maps', parent, 'interiors', mid)
         os.makedirs(folder, exist_ok=True)
         wj(os.path.join(folder, 'map.json'), d)
         Img(size[0] * tile, size[1] * tile, '#557744').save(os.path.join(folder, 'ground.png'))
@@ -91,7 +114,7 @@ class Tmp(unittest.TestCase):
         return folder
 
     def base(self):
-        """Smallest valid project: figure pf (one picture) and a (no sprite), theme t, map m."""
+        """Smallest valid project: base theme t with figure pf (one picture) and a (no sprite), map m."""
         self.char('pf', {'sheet': 'sheet.png', 'cell': [8, 8], 'anchor': [4, 7], 'anims': {'idle': {'row': 0, 'frames': 1, 'dirs': ['down']}}},
                   grid_sheet(1, 1, 8, 8))
         self.char('a')
@@ -103,9 +126,12 @@ class Tmp(unittest.TestCase):
         _, iss = check.validate(self.content)
         return [str(i) for i in iss if i.level == level]
 
-    def assertIssue(self, text):
-        msgs = self.issues()
+    def assertIssue(self, text, level='error'):
+        msgs = self.issues(level)
         self.assertTrue(any(text in m for m in msgs), 'erwartet "%s" in %s' % (text, msgs))
 
-    def sprite(self, cid):
-        return formats.Content(self.content).sprite(cid)
+    def view(self, tid='t'):
+        return formats.Content(self.content).view(tid)
+
+    def sprite(self, cid, tid='t'):
+        return self.view(tid).sprite(cid)

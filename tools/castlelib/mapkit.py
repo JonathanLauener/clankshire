@@ -1,4 +1,4 @@
-"""mapkit: helper for map scripts (content/maps/*/make.py). Places props from a prop library, derives collision from
+"""mapkit: helper for map scripts (content/themes/*/maps/*/make.py). Places props from a prop library, derives collision from
 their footprints and writes map.json, ground.png, front.png and props/*.png (Spec 01 section 4).
 
     kit = MapKit(60, 34, PROPS)

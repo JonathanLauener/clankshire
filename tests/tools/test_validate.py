@@ -27,30 +27,30 @@ class Valid(Tmp):
 class Common(Tmp):
     def test_json_unreadable(self):
         self.base()
-        with open(os.path.join(self.content, 'characters', 'a', 'character.json'), 'w') as f:
+        with open(os.path.join(self.content, 'themes', 't', 'characters', 'a', 'character.json'), 'w') as f:
             f.write('{kaputt')
         self.assertIssue('JSON nicht lesbar')
 
     def test_format(self):
         self.base()
-        rewrite(os.path.join(self.content, 'characters', 'a', 'character.json'), lambda d: d.update(format=2))
+        rewrite(os.path.join(self.content, 'themes', 't', 'characters', 'a', 'character.json'), lambda d: d.update(format=2))
         self.assertIssue('character.json: format')
 
     def test_id_equals_folder(self):
         self.base()
-        rewrite(os.path.join(self.content, 'characters', 'a', 'character.json'), lambda d: d.update(id='b'))
+        rewrite(os.path.join(self.content, 'themes', 't', 'characters', 'a', 'character.json'), lambda d: d.update(id='b'))
         self.assertIssue('weicht vom Ordnernamen')
 
     def test_id_pattern(self):
         self.base()
-        rewrite(os.path.join(self.content, 'characters', 'a', 'character.json'), lambda d: d.update(id='a'))
-        os.rename(os.path.join(self.content, 'characters', 'a'), os.path.join(self.content, 'characters', 'Böse Id'))
-        rewrite(os.path.join(self.content, 'characters', 'Böse Id', 'character.json'), lambda d: d.update(id='Böse Id'))
+        rewrite(os.path.join(self.content, 'themes', 't', 'characters', 'a', 'character.json'), lambda d: d.update(id='a'))
+        os.rename(os.path.join(self.content, 'themes', 't', 'characters', 'a'), os.path.join(self.content, 'themes', 't', 'characters', 'Böse Id'))
+        rewrite(os.path.join(self.content, 'themes', 't', 'characters', 'Böse Id', 'character.json'), lambda d: d.update(id='Böse Id'))
         self.assertIssue('ungültig')
 
     def test_required_fields(self):
         self.base()
-        rewrite(os.path.join(self.content, 'characters', 'a', 'character.json'), lambda d: d.pop('name'))
+        rewrite(os.path.join(self.content, 'themes', 't', 'characters', 'a', 'character.json'), lambda d: d.pop('name'))
         self.assertIssue('name: Pflichtfeld fehlt')
 
 
@@ -92,7 +92,7 @@ class Characters(Tmp):
     def test_portrait_missing(self):
         self.base()
         self.char('x', portrait='portrait.png')
-        self.assertIssue('portrait: Datei')
+        self.assertIssue('portrait: Bild "portrait.png" fehlt')
 
     def test_bad_tag_color(self):
         self.base()
@@ -124,22 +124,22 @@ class Characters(Tmp):
 class Maps(Tmp):
     def tweak(self, fn, mid='m'):
         self.base()
-        rewrite(os.path.join(self.content, 'maps', mid, 'map.json'), fn)
+        rewrite(os.path.join(self.content, 'themes', 't', 'maps', mid, 'map.json'), fn)
 
     def test_ground_size(self):
         self.base()
-        Img(10, 10).save(os.path.join(self.content, 'maps', 'm', 'ground.png'))
+        Img(10, 10).save(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'ground.png'))
         self.assertIssue('Bild ist 10x10, erwartet 64x48')
 
     def test_front_size(self):
         self.base()
         self.map(front=True, places=[])
-        Img(10, 10).save(os.path.join(self.content, 'maps', 'm', 'front.png'))
+        Img(10, 10).save(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'front.png'))
         self.assertIssue('layers.front')
 
     def test_ground_file_missing(self):
         self.base()
-        os.remove(os.path.join(self.content, 'maps', 'm', 'ground.png'))
+        os.remove(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'ground.png'))
         self.assertIssue('Bild "ground.png" fehlt')
 
     def test_collision_row_count(self):
@@ -154,10 +154,10 @@ class Maps(Tmp):
         self.base()
         im = Img(8, 6)
         im.set(5, 5, (0, 0, 0, 255))
-        im.save(os.path.join(self.content, 'maps', 'm', 'coll.png'))
-        rewrite(os.path.join(self.content, 'maps', 'm', 'map.json'), lambda d: d.update(collision='coll.png'))
+        im.save(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'coll.png'))
+        rewrite(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'map.json'), lambda d: d.update(collision='coll.png'))
         self.assertEqual(self.issues(), [])
-        rewrite(os.path.join(self.content, 'maps', 'm', 'map.json'), lambda d: d['spawns'].update(default=[5, 5, 'down']))
+        rewrite(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'map.json'), lambda d: d['spawns'].update(default=[5, 5, 'down']))
         self.assertIssue('nicht begehbar')
 
     def test_spawn_blocked(self):
@@ -211,7 +211,7 @@ class Maps(Tmp):
     def test_portal_spawn_missing(self):
         self.base()
         self.map('i', parent='m', portals=[{'at': [1, 1], 'kind': 'door', 'to': 'm', 'spawn': 'default'}])
-        rewrite(os.path.join(self.content, 'maps', 'm', 'map.json'),
+        rewrite(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'map.json'),
                 lambda d: d['portals'].append({'at': [2, 2], 'kind': 'door', 'to': 'm/i', 'spawn': 'tuer'}))
         self.assertIssue('hat keinen Spawn "tuer"')
 
@@ -237,10 +237,10 @@ class Maps(Tmp):
     def test_prop_image_missing_and_frames(self):
         self.tweak(lambda d: d['props'].append({'id': 'q', 'image': 'props/q.png', 'at_px': [8, 8]}))
         self.assertIssue('Bild "props/q.png" fehlt')
-        folder = os.path.join(self.content, 'maps', 'm', 'props')
+        folder = os.path.join(self.content, 'themes', 't', 'maps', 'm', 'props')
         os.makedirs(folder, exist_ok=True)
         Img(10, 8, '#fff').save(os.path.join(folder, 'q.png'))
-        rewrite(os.path.join(self.content, 'maps', 'm', 'map.json'), lambda d: d['props'][0].update(frames=4))
+        rewrite(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'map.json'), lambda d: d['props'][0].update(frames=4))
         self.assertIssue('gleich breite Frames')
 
     def test_required_map_fields(self):

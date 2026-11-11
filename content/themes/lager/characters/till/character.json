@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "till",
+  "name": "Till",
+  "role": {
+    "en": "Messenger",
+    "de": "Bote"
+  },
+  "tag_color": "#d9b98a",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "I'm already running.",
+      "ack": [
+        "On it, running!",
+        "I'll take care of it.",
+        "Already on my way."
+      ]
+    },
+    "de": {
+      "greeting": "Ich laufe schon.",
+      "ack": [
+        "Bin dran, ich laufe!",
+        "Ich erledige das.",
+        "Schon unterwegs."
+      ]
+    }
+  }
+}

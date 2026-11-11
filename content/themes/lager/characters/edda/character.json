@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "edda",
+  "name": "Edda",
+  "role": {
+    "en": "Captain",
+    "de": "Hauptfrau"
+  },
+  "tag_color": "#c8161d",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "Speak. Time is running.",
+      "ack": [
+        "Understood. I'll see to it.",
+        "Consider it handled.",
+        "Right. Leave it with me."
+      ]
+    },
+    "de": {
+      "greeting": "Sprich. Die Zeit läuft.",
+      "ack": [
+        "Verstanden. Ich kümmere mich darum.",
+        "Wird erledigt.",
+        "Gut. Überlass das mir."
+      ]
+    }
+  },
+  "closeup": "closeup.png"
+}
