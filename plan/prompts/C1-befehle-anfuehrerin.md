@@ -18,7 +18,7 @@ ihre Persönlichkeit als angehängten System-Prompt.
 ## Dir gehören
 `tools/castlelib/cmd_dispatch.py`, `cmd_roster.py`, `cmd_leader.py`, `mod/castle/src/ui/dispatch.js`,
 `skills/castle-orchestrator/`, `content/themes/lager/orchestrator.md`, `tests/tools/test_dispatch*.py`,
-`tests/e2e/test_dispatch*.py`. In `host/actions.js` nur `startAgent`, in `registry.js` und `strings.de.js` die Einträge.
+`tests/e2e/test_dispatch*.py`. In `host/actions.js` nur `startAgent`, in `registry.js` und `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge.
 
 ## Was zu bauen ist
 1. **`tools/castle dispatch --char <id|next> --task "<text>" [--title "<kurz>"] [--space <id|name>] [--cwd <ordner>]

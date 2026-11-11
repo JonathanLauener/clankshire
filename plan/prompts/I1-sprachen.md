@@ -33,7 +33,8 @@ Menü zum Umschalten baut M1; du lieferst die Einstellung und einen Debug-Befehl
   Nutzers belegen), darunter ein neuer Test: Start auf Englisch (Pausenmenü, Hilfe, HUD-Hinweis im Dump englisch),
   `debug:set:lang:de` schaltet sofort auf Deutsch, zurück auf Englisch.
 - `grep -rn` nach typisch deutschen Wörtern und Umlauten in `mod/castle/src` außerhalb von `strings/` findet nur
-  Kommentare oder nichts.
+  Kommentare oder nichts. Ausnahmen (Orchestrator, nach I1): `pure/filters.js` (Umlaut-Faltung ist Logik),
+  `pure/notices.js` `TEXT_DE` (entfernt B4), `pure/assign.js` Ersatzname „Söldner“ (ersetzt T1 durch `extra_name`).
 
 ## Stolperfallen
 - Ein Text darf nicht beim Laden eines Moduls festgehalten werden, sonst wirkt das Umschalten erst nach einem

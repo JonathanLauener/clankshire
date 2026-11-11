@@ -17,8 +17,15 @@ Agenten antworten.
 
 ## Dir gehören
 `mod/castle/src/systems/notices.js`, `mod/castle/src/ui/notices.js`, `mod/castle/src/ui/waypoint.js`,
-`mod/castle/src/teleport.js`, `tests/e2e/test_notice*.py`. In `registry.js`, `ui/hud.js`, `strings.de.js` nur die
+`mod/castle/src/teleport.js`, `tests/e2e/test_notice*.py`. In `registry.js`, `ui/hud.js`, `strings/en.js` und `strings/de.js` (gleiche Schlüssel) nur die
 nötigen Einträge.
+
+## Nacharbeit aus I1 (zuerst)
+- `pure/notices.js` hat noch deutsche Standardtitel (`TEXT_DE`). Entfernen: `parsePrompt` liefert ohne Titeltabelle
+  `title: null`; die Anzeige holt den Titel **beim Zeichnen** aus `S.noticeTitles[n.prompt]` (gibt es schon in
+  `strings/en.js` und `de.js`), nicht aus dem gespeicherten Hinweis, damit ein Sprachwechsel sofort wirkt und
+  `rev`/`updated` sich dabei nicht ändern. `tests/unit/notices.test.mjs` übergibt eine eigene Titeltabelle. Dafür
+  gehören dir zusätzlich `mod/castle/src/pure/notices.js` und `tests/unit/notices.test.mjs`.
 
 ## Was zu bauen ist
 1. **System `notices`:** baut die Liste im Logik-Takt aus `world.agents` (`buildNotices`), sendet `notice.new`

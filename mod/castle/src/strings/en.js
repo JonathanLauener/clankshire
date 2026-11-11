@@ -1,0 +1,95 @@
+// strings/en.js - every text of the user interface in English, the default language (Spec 02 §1, Spec 04 §18).
+// strings.js picks the language (client.json "lang") and falls back to this table key by key. Add new texts here
+// and in de.js with the same keys and the same placeholders (function parameters), never inline;
+// tests/unit/strings.test.mjs checks both tables.
+const S = {
+  title: "Herdr Castle",
+  loading: "Loading the world…",
+  noProject: "no project",
+  noMap: "no map",
+  manifestMissing: "Content missing: run tools/castle build and tools/castle install.",
+  errorsSign: "Errors",
+  errorsCount: (n) => `${n} ${n === 1 ? "error" : "errors"}`,
+
+  // HUD counters over all projects (Spec 04 §2): "3 working · 1 waiting · 2 done"
+  counter: (working, waiting, done) => `${working} working · ${waiting} waiting · ${done} done`,
+  clock: (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`,
+
+  // Name tags (Spec 04 §3)
+  tagWaiting: "waiting for you",
+  tagDone: "done",
+  tagError: "error",
+  tagTaskMax: 28,
+  bubbles: { permission: "!", auth: "!", question: "?", done: "✓", error: "×", sleep: "z" },
+
+  // Test figures from debug:spawn
+  testFigure: (n) => `Test ${n}`,
+
+  // Test panel (debug:open:test)
+  testPanelTitle: "Test panel",
+  testPanelText: "The panel frame works. Esc or debug:close closes it.",
+  keyClose: "Close",
+
+  // Debug overlay (debug:set:debug_overlay:true)
+  debugLines: (i) => [
+    `N ${i.N} · scale ${i.scale} (${i.how}) · zoom ${i.zoom}`,
+    `Map ${i.map} · camera ${i.camera.x},${i.camera.y} · figures ${i.figures}`,
+    `Renders ${i.renders} · timer ${i.anim ? "on" : "off"} · errors ${i.errors}`,
+  ],
+
+  // Key hints in the HUD (Spec 04 §2): what E would do now (package A4, player.js). Like every key hint label
+  // (keyClose, keyChange, keySelect, keyConfirm, keyBack) capitalised, and never the name of a key (keyNames).
+  hints: { figure: "Talk", door: "Open", gate: "Projects", sign: "Read" },
+
+  // Pause menu and help (Spec 04 §14, package A4)
+  pauseTitle: "Pause",
+  pauseItems: { resume: "Resume", help: "Help", movement: (name) => `Movement: ${name}`, rest: (name) => `Rest spot: ${name}` },
+  // Movement modes of the player (G2, player.js MODES): name in the pause menu and one line about each
+  movementNames: { free: "Free", corner: "Glide", snap: "Snap", grid: "Grid" },
+  movementHints: {
+    free: "Walk freely, diagonals too. Let go and your character stops right there.",
+    corner: "Grid. Turns at once: your character glides diagonally onto the new row.",
+    snap: "Grid. Turns at once: your character snaps to the middle of the tile.",
+    grid: "Grid. Turns only at the middle of the next tile.",
+  },
+  // Rest spot in the movement mode free (third G2 user test, player.js drift): stay free, or drift slowly
+  // onto the nearest tile after a while and sit there
+  restNames: { free: "anywhere", tile: "nearest tile" },
+  restHints: {
+    free: "Your character stays right where it stopped and sits down there.",
+    tile: (after, dur) => `After ${after} s idle, your character drifts to the nearest tile over ${dur} s and sits down.`,
+    onlyFree: "Only with Movement: Free.",
+  },
+  keyChange: "Change",
+  helpTitle: "Help",
+  helpKeys: "Keys",
+  helpNoErrors: "No errors.",
+  keySelect: "Select",
+  keyConfirm: "Confirm",
+  keyBack: "Back",
+  // Actions of the key map (Spec 04 §1) as the help lists them
+  actions: {
+    walk: "Walk", run: "Run (hold)", interact: "Talk, use doors, signs, gates",
+    terminal: "Nearest character's terminal", teleport: "Jump to the most urgent notice", answer: "Answer a notice",
+    next_notice: "Cycle through notices", overview: "Overview map", filter: "Filter", search: "Quick search",
+    commands: "Commands", projects: "Projects", chronicle: "Chronicle", shell: "Open a shell", help: "Help",
+    back: "Back / pause menu",
+  },
+  // Key names as the user reads them
+  keyNames: {
+    up: "↑", down: "↓", left: "←", right: "→", updown: "↑↓", enter: "Enter", escape: "Esc", shift: "Shift",
+    space: "Space", tab: "Tab", f1: "F1",
+  },
+
+  // Titles of the "needs you" notices (Spec 03 §7, Spec 04 §4), by the notice's `prompt` (pure/notices.js
+  // parsePrompt kind). The notice UI looks them up when it draws (S.noticeTitles[notice.prompt]), not the `title`
+  // stored in the notice, so a language switch shows at once.
+  noticeTitles: {
+    bash: "Run Bash?", update: "Edit file?", write: "Write file?", plan: "Approve plan?", answer: "Question",
+  },
+
+  // Terminal bar placeholder (role termbar; package B3 builds the real bar)
+  termbar: (terminal) => `Terminal ${terminal ?? ""}`,
+};
+
+export default S;

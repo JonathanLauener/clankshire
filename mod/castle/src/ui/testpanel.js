@@ -37,7 +37,7 @@ export default {
     const p = s.panel([
       s.text(r.strings.testPanelText),
       world.panel.args ? s.chip(String(world.panel.args)) : null,
-      s.keyHint("Esc", r.strings.keyClose),
+      s.keyHint(r.strings.keyNames.escape, r.strings.keyClose),
     ], { id: "panel-test", title: r.strings.testPanelTitle });
     return div().id("panel-test-box").absolute().left(0).top(0).size_full().flex().items_center().justify_center().child(p);
   },

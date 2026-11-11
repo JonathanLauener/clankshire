@@ -18,8 +18,8 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | A3 | #8 | abgenommen | f62f648 | e2e 15/15 zweimal, Pixelprobe N=2/N=3/Zoom 1,2 diff 0; 20 Figuren 1,31 ms je Frame; 14 Befunde behoben |
 | A4 | #9 | abgenommen | | walk+focus 26/26 zweimal, Suite 41/41, echte Tasten; 14 Befunde (2 hoch) behoben |
 | G2 | #10 | wartet auf Nutzer | | Nacharbeit 3: Frei ohne Einrasten (nur Kollision auf Kacheln), Hingleiten nach 5 s über 10 s, dann Sitzen |
-| I1 | #33 | offen | | Sprachen Englisch/Deutsch, Standard Englisch (Wunsch aus G2) |
-| T1 | #34 | offen | | Theme-Pakete, Anleitung, Projekt-Skill (Wunsch aus G2) |
+| I1 | #33 | abgenommen | | Englisch Standard, Deutsch umschaltbar; Suite 68/68; TEXT_DE (B4) und Söldner (T1) offen |
+| T1 | #34 | läuft | | Theme-Pakete, Anleitung, Projekt-Skill (Wunsch aus G2) |
 | B1 | #11 | offen | | |
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |

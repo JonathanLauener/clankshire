@@ -193,5 +193,7 @@ Terminal (einstellbar). Schalter und Lautstärke getrennt für Töne und Musik. 
 auch hier: `playSound` prüft sie nicht selbst, also vor jedem Aufruf `settings().sounds.enabled` lesen.
 
 ## §18 Texte
-Alle sichtbaren Wörter stehen in `strings/en.js` und `strings/de.js` als flache Tabellen mit Platzhaltern
-(`"notice.needs": "{name} needs you"`); Sprache in `client.json lang`, Standard Englisch. Tätigkeitswörter und Ortsnamen kommen aus Thema und Karte.
+Alle sichtbaren Wörter stehen in `strings/en.js` und `strings/de.js` mit genau denselben Schlüsseln (I1):
+verschachtelte Tabellen; Texte mit Werten sind Funktionen (`needs: (name) => \`${name} needs you\``) oder Texte mit
+`{name}`, die `fmt()` aus `strings.js` füllt. Die Oberfläche holt jeden Text beim Zeichnen (kein Festhalten im
+Zustand), damit ein Sprachwechsel sofort wirkt. Sprache in `client.json lang`, Standard Englisch. Tätigkeitswörter und Ortsnamen kommen aus Thema und Karte.

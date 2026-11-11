@@ -9,7 +9,8 @@
 //     store.loadAll()        client.json, world.json, positions.json
 // Defaults (fields of the files, Spec 01 §6; positions.json as A3 defines it):
 //   client.json     { format, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
-//                   scale?: number, char?: string, sit_after_s?: number, … } (movement and the drift: player.js)
+//                   lang: "en", scale?: number, char?: string, sit_after_s?: number, … } (movement and the drift:
+//                   player.js; lang: "en" or "de", the texts of the interface, strings.js)
 //   world.json      { format, default_theme: null, projects: {} }
 //   positions.json  { format, last: <map id> | null, maps: { <map id>: [x, y, dir] | [x, y, dir, px, py] } }
 //                   (px, py: the free position in drawing pixels, written in the movement mode free; player.js)
@@ -20,7 +21,8 @@ import * as fs from "fs/promises";
 
 export const DEFAULTS = {
   // movement: player.js MODES; free_drift_*: player.js DRIFT_AFTER_S, DRIFT_S (the drift onto a tile in mode free)
-  "client.json": { format: 1, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10 },
+  "client.json": { format: 1, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
+    lang: "en" },
   "world.json": { format: 1, default_theme: null, projects: {} },
   "positions.json": { format: 1, last: null, maps: {} },
 };
