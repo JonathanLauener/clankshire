@@ -8,7 +8,8 @@
 //   debug:close                   closes the open panel
 //   debug:set:<key>:<value>       client setting for this run only (value as JSON if it parses, else text):
 //                                 n (2, 3, "auto"), animations (true/false), hide ("hud,tags": layers not drawn,
-//                                 for the pixel probe), debug_overlay (true/false); not written to client.json
+//                                 for the pixel probe), debug_overlay (true/false), movement (free, corner, snap,
+//                                 grid: player.js); not written to client.json
 //   debug:fig:<id>:<field>:<json> sets one field of a figure (state, bubble, dim, anim, dir, name, agentId)
 //   debug:system:faulty           adds the deliberately broken test system (systems/faulty.js)
 //   debug:clear[:errors]          empties world.errors (and the error counters of the systems)
@@ -73,6 +74,7 @@ export async function debugCommand(view, what, arg, cx) {
     } else {
       w.settings[key] = value;
     }
+    if (view.player && view.player.settingsChanged) view.player.settingsChanged(key);   // movement: at once
     eng.emit("settings.changed", { key, value, debug: true });
     w.dirty = true;
   } else if (what === "fig") {

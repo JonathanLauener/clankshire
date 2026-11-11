@@ -4,6 +4,9 @@
 // real keys; this file pins the exact decisions (which tile, which direction, which speed) for timings that real
 // keys hit only by chance. Run: node --test tests/e2e/walk_logic.test.mjs (also run by test_walk_logic.py inside
 // `python3 tools/e2e.py walk`).
+// The A4/G2 tests run in the movement mode grid (makeSim's default here); the tests at the end cover the modes of
+// the second G2 user test (free, corner, snap): mashing all four keys (every press acts at once, no queue, never a
+// blocked tile, continuous but for snap's jumps), diagonals, sliding, corner correction, settling, a mode change.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
@@ -37,7 +40,8 @@ const { makeGrid } = await import(SRC + "pure/grid.js");
 const { createInput } = await import(SRC + "input.js");
 const { createPlayer, WALK_TPS, RUN_TPS } = await import(SRC + "player.js");
 const { legDir, tileCenter } = await import(SRC + "pure/motion.js");
-const { figureFrame, animates } = await import(SRC + "ui/figure.js");
+const { figureFrame, animates, trackMotion, nudgeEnd } = await import(SRC + "ui/figure.js");
+const { createCamera } = await import(SRC + "camera.js");
 
 const TILE = 16;
 const AXIS = { right: [0, 1], left: [0, -1], down: [1, 1], up: [1, -1] };   // [axis, sign]
@@ -46,12 +50,13 @@ const KEYDIR = { d: "right", a: "left", s: "down", w: "up" };
 const EPS = 1e-6;
 
 /** A world of size [w, h] with a wall round the edge, the player on `start`; keys at planned times. */
-function makeSim({ size = [40, 20], start = [10, 10], settings = {} } = {}) {
+function makeSim({ size = [40, 20], start = [10, 10], settings = {}, rows: given = null } = {}) {
   let NOW = 1_000_000;
   const realNow = Date.now;
   Date.now = () => NOW;
+  if (given) size = [given[0].length, given.length];
   const [W, H] = size;
-  const rows = Array.from({ length: H }, (_, y) =>
+  const rows = given || Array.from({ length: H }, (_, y) =>
     Array.from({ length: W }, (_, x) => (x === 0 || y === 0 || x === W - 1 || y === H - 1 ? "#" : ".")).join(""));
   const world = createWorld();
   const map = { id: "m", tile: TILE, size, collision: rows, places: [] };
@@ -59,7 +64,7 @@ function makeSim({ size = [40, 20], start = [10, 10], settings = {} } = {}) {
   world.maps.m = map;
   world.mapId = "m";
   world.map = map;
-  world.settings = Object.assign({}, settings);
+  world.settings = Object.assign({ movement: "grid" }, settings);    // the grid rules unless a test says otherwise
   const jobs = new Map();
   let seq = 0;
   const engine = {
@@ -133,9 +138,20 @@ function makeSim({ size = [40, 20], start = [10, 10], settings = {} } = {}) {
     legs() {
       return view.player.trace.filter((x) => x.leg).map((x) => ({
         id: x.leg.id, why: x.why, t0: x.leg.t0 - T0, dur: x.leg.dur, from: x.leg.from, to: x.leg.to,
-        tile: x.leg.tile, speed: x.leg.speed, dir: legDir(x.leg),
+        tile: x.leg.tile, speed: x.leg.speed, dir: legDir(x.leg), glide: x.leg.glide || null,
+        kind: x.leg.free ? x.leg.free.kind : x.leg.glide ? "glide" : "walk", cut: x.leg.cut == null ? null : x.leg.cut - T0,
+        via: x.leg.via || null,
       }));
     },
+    /** Jumps (snap) and teleports, times relative to the start. */
+    jumps() {
+      return view.player.trace.filter((x) => x.jump).map((x) => ({ t0: x.jump.t0 - T0, at: x.jump.at, from: x.jump.from, why: x.why }));
+    },
+    /** What every press did (player.presses), times relative to the start. */
+    pressLog() {
+      return view.player.presses.map((x) => Object.assign({}, x, { t: x.t - T0 }));
+    },
+    grid: map.grid,
     restore() { Date.now = realNow; },
   };
 }
@@ -161,6 +177,7 @@ function sim(opts, fn) {
 const idx = (p, axis) => (p[axis] - (axis === 0 ? Math.floor(TILE / 2) : TILE - 1)) / TILE;
 
 function posIn(leg, t) {
+  if (leg.cut != null) t = Math.min(t, leg.cut);           // the leg ended early there (the figure stood)
   const k = leg.dur <= 0 ? 1 : Math.max(0, Math.min(1, (t - leg.t0) / leg.dur));
   return [leg.from[0] + (leg.to[0] - leg.from[0]) * k, leg.from[1] + (leg.to[1] - leg.from[1]) * k];
 }
@@ -554,6 +571,76 @@ test("the sitting player plays its sit frames from the content; the standing pla
   assert.equal(animates(player, figureFrame(player, one, 0, true).anim), false);
 });
 
+// ---- G2 review: rest positions are whole drawing pixels after a reversal ------------------------------------
+test("a reversing target moved by trackMotion gives way to the whole value at rest once its transition is over", () => {
+  const m = { ch: [null, null], frame: null };
+  trackMotion(m, [0, 0], 16, 0, 1, false);
+  trackMotion(m, [100, 0], 1000, 10, 2, true);                       // a leg: 0 -> 100
+  const rev = trackMotion(m, [0, 0], 500, 500, 3, true);             // back onto its own start while it runs
+  assert.ok(Math.abs(rev[0] - 0.002) < 1e-9, String(rev));
+  assert.deepEqual(trackMotion(m, [0, 0], 500, 600, 4, true), rev);   // the same leg again: unchanged
+  const early = trackMotion(m, [0, 0], 16, 700, 5, false);           // at rest, the moved transition still runs
+  assert.deepEqual(early, rev);
+  assert.equal(nudgeEnd(m), 1000);
+  assert.deepEqual(trackMotion(m, [0, 0], 16, 1001, 6, false), [0, 0]);
+  assert.equal(nudgeEnd(m), null);
+});
+
+test("the camera at rest wakes once when a moved target is reached and then stands on whole pixels", () => {
+  const jobs = new Map();
+  const world = { mapId: "m", map: { tile: 16, size: [100, 100] }, settings: {},
+    player: { mapId: "m", pos: [800, 800], leg: null, jump: null } };
+  const view = { engine: { sched: { at(k, t, fn) { jobs.set(k, { t, fn }); }, cancel(k) { jobs.delete(k); } } } };
+  const cam = createCamera(view);
+  const art = [320, 240];
+  const p = world.player;
+  assert.equal(cam.frame(world, art, 0).x, 640);
+  p.leg = { id: 1, from: [800, 800], to: [900, 800], t0: 5, dur: 1000 };           // 100 px/s to the right
+  assert.equal(cam.frame(world, art, 10).x, 740);
+  p.leg = { id: 2, from: [849, 800], to: [800, 800], t0: 495, dur: 490 };          // back to the start
+  const back = cam.frame(world, art, 505);
+  assert.ok(Math.abs(back.x - 640.002) < 1e-9, `reversing target not moved: ${back.x}`);
+  p.pos = [800, 800];                                                               // the leg's end job (by the clock)
+  p.leg = null;
+  const rest = cam.frame(world, art, 986);                                          // the camera still goes on
+  assert.ok(Math.abs(rest.x - 640.002) < 1e-9, String(rest.x));
+  assert.equal(rest.wake, 996);
+  assert.equal(jobs.get("camera").t, 996);
+  const whole = cam.frame(world, art, 996);
+  assert.equal(whole.x, 640);
+  assert.equal(whole.y, 680);
+  assert.equal(whole.wake, null);
+  assert.ok(!jobs.has("camera"));
+  assert.equal(cam.frame(world, art, 1200).x, 640);
+});
+
+test("positions.json: saves run one after another, in order (a door saves twice within 150 ms)", async () => {
+  const s = makeSim();
+  try {
+    const calls = [], done = [];
+    s.view.store = { data: {}, dir: () => "/nonexistent",
+      save(name, obj) { calls.push({ name, obj }); return new Promise((res) => done.push(res)); } };
+    const p = s.world.player, pl = s.view.player;
+    p.tile = [10, 11];                                    // the door's tile: saved at the fade's start
+    const a = pl.savePosition(Date.now());
+    p.tile = [11, 10];                                    // the new map's spawn, 150 ms later: another save
+    const b = pl.savePosition(Date.now());
+    assert.equal(calls.length, 1, "the second save started while the first was in flight");
+    done[0]();
+    await a;
+    await new Promise((r) => setImmediate(r));
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls[1].obj.maps.m.slice(0, 2), [11, 10]);
+    done[1]();
+    await b;
+    await new Promise((r) => setImmediate(r));
+    assert.equal(pl.saving, null);
+    assert.deepEqual(s.errors, []);
+  } finally {
+    s.restore();
+  }
+});
+
 test("sitting after sit_after_s without input; a walking key walks at once", () => {
   sim({ settings: { sit_after_s: 2 } }, (s) => {
     s.settle(1900);
@@ -567,5 +654,349 @@ test("sitting after sit_after_s without input; a walking key walks at once", () 
     s.settle(1000);
     assert.equal(s.world.player.anim, "idle");
     assert.deepEqual(s.tile(), [11, 10]);
+  });
+});
+
+// ---- movement modes free, corner, snap (G2, second user test) -------------------------------------------------
+const { footBox, boxAt, boxFree } = await import(SRC + "pure/freemove.js");
+const MODES = ["free", "corner", "snap", "grid"];
+
+/** Random overlapping presses of all four keys: one press every `period` ms (jittered), each held 60-260 ms. */
+function mash(r, n, period) {
+  const keys = ["d", "a", "s", "w"];
+  const ev = [];
+  const until = { d: -1, a: -1, s: -1, w: -1 };
+  let t = 0;
+  for (let i = 0; i < n; i++) {
+    let k = keys[Math.floor(r() * 4)];
+    for (let j = 0; j < 4 && until[k] > t; j++) k = keys[(keys.indexOf(k) + 1) % 4];   // a held key is not pressed again
+    if (until[k] > t) { t += period; continue; }
+    const hold = 60 + r() * 200;
+    ev.push([Math.round(t), "P", k], [Math.round(t + hold), "p", k]);
+    until[k] = t + hold + 1;
+    t += period * (0.6 + r() * 0.8);
+  }
+  return ev;
+}
+
+/** Every leg starts where the figure was (a snap jump of at most half a tile and teleports aside). */
+function assertSmooth(s, label) {
+  const L = s.legs(), J = s.jumps();
+  for (let i = 1; i < L.length; i++) {
+    const p = posIn(L[i - 1], L[i].t0);
+    if (Math.abs(p[0] - L[i].from[0]) < 1e-6 && Math.abs(p[1] - L[i].from[1]) < 1e-6) continue;
+    const j = J.find((x) => Math.abs(x.t0 - L[i].t0) < EPS && x.at[0] === L[i].from[0] && x.at[1] === L[i].from[1]);
+    assert.ok(j, `${label}: jump between leg ${L[i - 1].id} and ${L[i].id}: ${p} -> ${L[i].from}`);
+    assert.ok(Math.abs(j.from[0] - j.at[0]) + Math.abs(j.from[1] - j.at[1]) <= TILE / 2 + EPS, `${label}: jump longer than half a tile`);
+  }
+}
+
+/** The foot box (free) or the point (grid modes) never meets a blocked tile on any leg (sampled every pixel). */
+function assertNeverBlocked(s, mode, label) {
+  const fb = footBox(TILE);
+  for (const l of s.legs()) {
+    const len = Math.hypot(l.to[0] - l.from[0], l.to[1] - l.from[1]);
+    const n = Math.max(1, Math.ceil(len));
+    for (let i = 0; i <= n; i++) {
+      const p = [l.from[0] + ((l.to[0] - l.from[0]) * i) / n, l.from[1] + ((l.to[1] - l.from[1]) * i) / n];
+      if (mode === "free") assert.ok(boxFree(s.grid, TILE, boxAt(p, fb)), `${label}: box on a blocked tile at ${p} (leg ${l.id})`);
+      const t = [Math.round(idx(p, 0)), Math.round(idx(p, 1))];
+      assert.ok(s.grid.free(t[0], t[1]), `${label}: nearest tile ${t} blocked (leg ${l.id})`);
+    }
+  }
+}
+
+test("mashing all four keys (15/s, overlapping, 30 seeds) in every mode: every press acts at once, no queue", () => {
+  for (const mode of MODES) {
+    const counts = {};
+    for (let seed = 1; seed <= 30; seed++) {
+      sim({ size: [60, 40], start: [30, 20], settings: { movement: mode } }, (s) => {
+        const ev = mash(rng(seed * 104729), 30, 1000 / 15);
+        s.play(ev);
+        const lastUp = Math.max(...ev.filter((e) => e[1] === "p").map((e) => e[0]));
+        const at = s.pos(lastUp);
+        s.settle();
+        const L = s.legs(), P = s.pressLog();
+        assert.equal(P.length, ev.filter((e) => e[1] === "P").length, `${mode} seed ${seed}: presses logged`);
+        for (const p of P) {
+          counts[p.result] = (counts[p.result] || 0) + 1;
+          if (p.result === "leg") {
+            const l = L.find((x) => x.id === p.leg);
+            assert.ok(l && Math.abs(l.t0 - p.t) < EPS, `${mode} seed ${seed}: leg of the press at ${p.t}`);
+          } else if (p.result === "jump") {
+            assert.equal(mode, "snap");
+          } else if (p.result === "pending") {
+            assert.equal(mode, "grid", `${mode} seed ${seed}: a pending turn at ${p.t} in the open`);
+          } else if (p.result === "same") {
+            // Only the glide's own direction again (corner) or the walking direction (grid modes) does nothing new.
+            assert.notEqual(mode, "free", `${mode} seed ${seed}: press at ${p.t} without effect`);
+          } else {
+            assert.fail(`${mode} seed ${seed}: press at ${p.t} ${p.dir}: ${p.result}`);
+          }
+        }
+        const pl = s.world.player;
+        assert.ok(!pl.leg, `${mode} seed ${seed}: still walking`);
+        assert.deepEqual(pl.pos, tileCenter(TILE, pl.tile), `${mode} seed ${seed}: not on an anchor`);
+        const gone = Math.hypot(idx(pl.pos, 0) - idx(at, 0), idx(pl.pos, 1) - idx(at, 1));
+        assert.ok(gone <= 2.25 + EPS, `${mode} seed ${seed}: ${gone.toFixed(2)} tiles after the last release (a queue)`);
+        assertSmooth(s, `${mode} seed ${seed}`);
+        assertNeverBlocked(s, mode, `${mode} seed ${seed}`);
+        assert.deepEqual(s.errors, []);
+      });
+    }
+    assert.ok(counts.leg > 0, `${mode}: ${JSON.stringify(counts)}`);
+  }
+});
+
+test("free: two keys walk diagonally at the normal speed; letting go settles on the nearest free anchor", () => {
+  sim({ settings: { movement: "free" } }, (s) => {
+    s.play([[0, "P", "d"], [0, "P", "s"], [300, "p", "s"], [300, "p", "d"]]);
+    const L = s.legs();
+    const diag = L.find((l) => l.from[0] !== l.to[0] && l.from[1] !== l.to[1]);
+    assert.ok(diag, "no diagonal leg");
+    const v = Math.hypot(diag.to[0] - diag.from[0], diag.to[1] - diag.from[1]) / diag.dur * 1000;
+    assert.ok(Math.abs(v - WALK_TPS * TILE) < 1e-6, `speed ${v}`);
+    const at = s.pos(300);
+    s.settle();
+    const p = s.world.player;
+    assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+    const want = [Math.round(idx(at, 0)), Math.round(idx(at, 1))];
+    assert.deepEqual(p.tile, want, `released at ${idx(at, 0).toFixed(2)},${idx(at, 1).toFixed(2)}`);
+    const last = s.legs().at(-1);
+    assert.equal(last.kind, "settle");
+    assert.ok(last.dur <= 1000 / WALK_TPS * 0.75, `settle ${last.dur} ms`);
+  });
+  // Shift: 8 tiles/s; Shift pressed while walking re-times the way at once (a waypoint, the target changes).
+  sim({ settings: { movement: "free" } }, (s) => {
+    s.play([[0, "P", "d"], [100, "P", "shift"], [400, "p", "d"], [400, "p", "shift"]]);
+    const L = s.legs();
+    const fast = L.find((l) => l.t0 >= 100 - EPS && l.speed === RUN_TPS);
+    assert.ok(fast && Math.abs(fast.t0 - 100) < EPS, L.map((l) => `${l.t0}:${l.speed}:${l.kind}`).join(" "));
+    s.settle();
+    assert.deepEqual(s.world.player.pos, tileCenter(TILE, s.world.player.tile));
+  });
+  // A short tap: a few pixels and back onto the same anchor.
+  sim({ settings: { movement: "free" } }, (s) => {
+    s.play([[0, "P", "d"], [50, "p", "d"]]);
+    s.settle();
+    assert.deepEqual(s.tile(), [10, 10]);
+  });
+});
+
+test("free: sliding along a wall, through a gap, corner correction; the box never meets a blocked tile", () => {
+  const rows = [
+    "####################",
+    "#..................#",
+    "#..................#",
+    "#######.############",   // a gap at x 7
+    "#..................#",
+    "#..................#",
+    "####################",
+  ];
+  // Up-right under the wall: slides right along it until the gap, then goes up through it.
+  sim({ rows, start: [2, 4], settings: { movement: "free" } }, (s) => {
+    s.play([[0, "P", "w"], [0, "P", "d"], [2500, "p", "w"], [2500, "p", "d"]]);
+    s.settle();
+    const L = s.legs();
+    assert.ok(L.some((l) => l.kind === "slide"), L.map((l) => l.kind).join(","));
+    assert.ok(s.tile()[1] <= 2, `did not get through the gap: ${s.tile()}`);
+    assertNeverBlocked(s, "free", "slide");
+    assertSmooth(s, "slide");
+  });
+  // Straight up a little off the gap's line: corner correction slides onto it and walks through.
+  sim({ rows, start: [7, 5], settings: { movement: "free" } }, (s) => {
+    // About 5.8 px to the right of the gap's line (more than the box's slack of tile/4), w before the settle.
+    s.play([[0, "P", "d"], [80, "p", "d"]]);
+    s.play([[81, "P", "w"], [900, "p", "w"]]);
+    s.settle();
+    const L = s.legs();
+    assert.ok(L.some((l) => l.kind === "nudge"), L.map((l) => l.kind).join(","));
+    assert.ok(s.tile()[1] <= 2 && s.tile()[0] === 7, `did not get through the gap: ${s.tile()}`);
+    assertNeverBlocked(s, "free", "nudge");
+  });
+  // Random play with walls (seeded): never a blocked tile, rests on an anchor.
+  for (let seed = 1; seed <= 25; seed++) {
+    sim({ rows, start: [9, 4], settings: { movement: "free" } }, (s) => {
+      const r = rng(seed * 31337);
+      s.play(mash(r, 40, 120));
+      s.settle();
+      assertNeverBlocked(s, "free", `walls seed ${seed}`);
+      assertSmooth(s, `walls seed ${seed}`);
+      const p = s.world.player;
+      assert.deepEqual(p.pos, tileCenter(TILE, p.tile), `seed ${seed}`);
+      assert.deepEqual(s.errors, []);
+    });
+  }
+});
+
+test("free: a figure less than MIN_MOVE off a wall slides along it with a diagonal held (G2 review: 0.01 px slides)", () => {
+  const rows = ["##########", "#........#", "#........#", "#........#", "#........#", "#........#", "##########"];
+  const fb = footBox(TILE);
+  // The state set directly: the box 0.003 px right of the left wall, w + a held for a second.
+  for (const gap of [0.0005, 0.002, 0.003]) {
+    sim({ rows, start: [3, 3], settings: { movement: "free" } }, (s) => {
+      const p = s.world.player;
+      p.pos = [TILE + fb.hw + gap, tileCenter(TILE, [3, 3])[1]];
+      p.tile = s.view.player.nearest(p.pos);
+      s.play([[0, "P", "w"], [0, "P", "a"]]);
+      s.settle(1000);
+      const at = s.pos(1000);
+      assert.ok(Math.abs(at[1] - (TILE + fb.bh - 1)) < 1e-6, `gap ${gap}: stands at ${at} with w + a held`);
+      const tiny = s.legs().filter((l) => Math.hypot(l.to[0] - l.from[0], l.to[1] - l.from[1]) < 0.5);
+      assert.ok(tiny.length <= 1, `gap ${gap}: ${tiny.length} tiny legs`);
+      s.play([[1000, "p", "w"], [1000, "p", "a"]]);
+      s.settle();
+      assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+    });
+  }
+  // Keys only, whole milliseconds: d + w from an anchor, w let go, s pressed in the last whole ms before the right
+  // wall; with d + s held the figure always goes on down along the wall.
+  let zone = 0;
+  for (let hold = 20; hold <= 300; hold++) {
+    sim({ rows, start: [2, 3], settings: { movement: "free" } }, (s) => {
+      const p = s.world.player;
+      s.play([[0, "P", "d"], [0, "P", "w"], [hold, "p", "w"]]);
+      const leg = p.leg;
+      if (!leg || !leg.free || leg.free.dir[1] !== 0) return;
+      const press = Math.floor(leg.t0 + leg.dur - s.T0);
+      if (press <= hold) return;
+      const gap = 9 * TILE - fb.hw - s.pos(press)[0];
+      if (gap > 1e-6 && gap < 0.005) zone++;
+      const y0 = s.pos(press)[1];
+      s.play([[press, "P", "s"]]);
+      s.settle(600);
+      assert.ok(s.pos(press + 600)[1] - y0 > 5 || s.pos(press + 600)[1] >= 5 * TILE + TILE - 1 - 1e-6,
+        `hold ${hold}: stands at ${s.pos(press + 600)} with d + s held (gap ${gap})`);
+    });
+  }
+  assert.ok(zone >= 5, `only ${zone} presses landed less than MIN_MOVE before the wall`);   // the scan reaches the case
+});
+
+test("corner: a right angle glides diagonally onto the next line and walks on; a tap is never undone", () => {
+  sim({ settings: { movement: "corner" } }, (s) => {
+    // d held to x about 10.9, s tapped: glide to [11, 11] (the nearest column), then on to the right (d held).
+    s.play([[0, "P", "d"], [200, "P", "s"], [240, "p", "s"], [900, "p", "d"]]);
+    s.settle();
+    const L = s.legs();
+    const g = L.find((l) => l.kind === "glide");
+    assert.ok(g && Math.abs(g.t0 - 200) < EPS, L.map((l) => `${l.t0}:${l.kind}`).join(" "));
+    assert.deepEqual(g.tile, [11, 11]);
+    assert.ok(g.from[0] !== g.to[0] && g.from[1] !== g.to[1], "not diagonal");
+    const after = L.filter((l) => l.t0 > g.t0);
+    assert.ok(after.length && after[0].dir === "right", "does not walk on to the right");
+    assert.equal(s.tile()[1], 11);
+    assertContinuous(L);
+  });
+  // A press of the way back during a glide turns back at once onto the old line.
+  sim({ settings: { movement: "corner" } }, (s) => {
+    s.play([[0, "P", "d"], [150, "P", "s"], [190, "p", "s"], [200, "P", "w"], [240, "p", "w"], [260, "p", "d"]]);
+    s.settle();
+    const L = s.legs();
+    const back = L.find((l) => Math.abs(l.t0 - 200) < EPS);
+    assert.ok(back && back.kind === "glide" && back.glide === "up", L.map((l) => `${l.t0}:${l.kind}:${l.glide}`).join(" "));
+    assert.equal(s.tile()[1], 10);
+    assertContinuous(L);
+  });
+});
+
+test("snap: a right angle jumps onto the nearest anchor (at most half a tile) and walks the new way", () => {
+  sim({ settings: { movement: "snap" } }, (s) => {
+    s.play([[0, "P", "d"], [290, "P", "s"], [330, "p", "s"], [340, "p", "d"]]);   // at x about 11.3
+    const J = s.jumps().filter((j) => j.why === "jump");
+    assert.equal(J.length, 1);
+    assert.deepEqual(J[0].at, tileCenter(TILE, [11, 10]));
+    assert.ok(Math.abs(J[0].t0 - 290) < EPS);
+    s.settle();
+    assert.deepEqual(s.tile(), [11, 11]);
+    assertSmooth(s, "snap");
+  });
+});
+
+test("corner and snap: Shift changes the speed at once (half way to the same target, or a new target)", () => {
+  /** Every Shift change while walking starts a leg at the new speed in that moment (unless the target is within
+   *  2 px); the way stays continuous and ends on an anchor. */
+  const check = (s, label) => {
+    const L = s.legs();
+    const changes = s.shifts;
+    for (const c of changes) {
+      const want = c.down ? RUN_TPS : WALK_TPS;
+      const run = runningAt(L, c.t);
+      if (!run) continue;                                   // standing: the next leg has it
+      const now = L.filter((l) => Math.abs(l.t0 - c.t) < EPS);
+      // The leg's own target (a leg cut half way for an earlier change goes on to it) less than a frame away: the
+      // next leg has the new speed.
+      const aim = run.via ? run.via.to : run.to, at = posIn(run, c.t);
+      if (run.speed === want || (Math.hypot(aim[0] - at[0], aim[1] - at[1]) / (run.speed * TILE)) * 1000 < 16) continue;
+      assert.ok(now.length && now.at(-1).speed === want, `${label}: Shift ${c.down ? "down" : "up"} at ${c.t}: ` +
+        L.map((l) => `${l.t0.toFixed(1)}:${l.kind}:${l.speed}`).join(" "));
+    }
+    assertSmooth(s, label);
+    assertNeverBlocked(s, s.view.player.mode(), label);
+    const p = s.world.player;
+    assert.ok(!p.leg, `${label}: still walking`);
+    assert.deepEqual(p.pos, tileCenter(TILE, p.tile), `${label}: not on an anchor`);
+    assert.deepEqual(s.errors, []);
+  };
+  for (const mode of ["corner", "snap"]) {
+    // d held, Shift four times for 280 ms (the reviewer's run), a tap of s in between (corner: a glide).
+    sim({ size: [60, 30], start: [5, 10], settings: { movement: mode } }, (s) => {
+      s.shifts = [];
+      const ev = [[0, "P", "d"]];
+      for (let i = 0, t = 250; i < 4; i++, t += 560) {
+        ev.push([t, "P", "shift"], [t + 280, "p", "shift"]);
+        s.shifts.push({ t, down: true }, { t: t + 280, down: false });
+      }
+      ev.push([1100, "P", "s"], [1130, "p", "s"], [1140, "P", "shift"], [1300, "p", "shift"], [2600, "p", "d"]);
+      s.shifts.push({ t: 1140, down: true }, { t: 1300, down: false });
+      s.play(ev);
+      s.settle();
+      check(s, `${mode} shift`);
+      const L = s.legs();
+      assert.ok(L.some((l) => l.kind === "walk" && l.speed === RUN_TPS), `${mode}: never ran`);
+      if (mode === "corner") {
+        const g = L.find((l) => l.kind === "glide" && Math.abs(l.t0 - 1100) < EPS);
+        assert.ok(g, `corner: no glide at 1100: ${L.map((l) => `${l.t0}:${l.kind}`).join(" ")}`);
+        const fast = L.find((l) => Math.abs(l.t0 - 1140) < EPS);
+        assert.ok(fast && fast.glide && fast.speed === RUN_TPS, "corner: Shift during the glide");
+      }
+    });
+    // Random mashing with Shift (20 seeds): every Shift change acts at once.
+    for (let seed = 1; seed <= 20; seed++) {
+      sim({ size: [60, 40], start: [30, 20], settings: { movement: mode } }, (s) => {
+        const r = rng(seed * 7919);
+        const ev = mash(r, 24, 1000 / 12);
+        s.shifts = [];
+        let t = 30 + r() * 100, down = false;
+        const lastUp = Math.max(...ev.filter((e) => e[1] === "p").map((e) => e[0]));
+        while (t < lastUp - 20) {
+          down = !down;
+          ev.push([Math.round(t), down ? "P" : "p", "shift"]);
+          s.shifts.push({ t: Math.round(t), down });
+          t += 90 + r() * 250;
+        }
+        if (down) ev.push([lastUp + 1, "p", "shift"]);
+        s.play(ev);
+        s.settle();
+        check(s, `${mode} seed ${seed}`);
+      });
+    }
+  }
+});
+
+test("switching the mode while walking settles on the grid first", () => {
+  sim({ settings: { movement: "free" } }, (s) => {
+    s.play([[0, "P", "d"], [0, "P", "s"]]);
+    s.play([[130, "P", "a"]]);
+    s.world.settings.movement = "grid";
+    s.view.player.settingsChanged("movement");
+    s.play([[140, "p", "d"], [140, "p", "s"], [140, "p", "a"]]);
+    s.settle();
+    const p = s.world.player;
+    assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+    assert.equal(s.view.player.mode(), "grid");
+    s.play([[s.now + 10, "P", "d"], [s.now + 50, "p", "d"]]);
+    s.settle();
+    assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+    assertSmooth(s, "switch");
   });
 });

@@ -16,14 +16,16 @@ mod/castle/
     input.js           Fokus, gedrückte Tasten, Modi, Tastenbelegung
     registry.js        Liste der Systeme und Panels (eine Zeile je Eintrag)
     debug.js           Debug-Befehle, Dump
-    strings.de.js      alle Texte der Oberfläche
+    strings/           en.js, de.js: alle Texte der Oberfläche; strings.js wählt nach client.json lang (Standard en)
   fonts/               vom Build kopiert
 layouts/castle.json    ein Block mit { "mod": "castle" }, "titlebar": "none" (ohne "toast": 0.1.14 kennt es nicht)
 keys/castle.json       Akkorde (Spec 03 §11), von tools/castle install in <App-Home>/keys.json eingetragen
 ```
 `mod/castle-toast/` (Toast-Senke, Spec 03 §10) entfällt, bis eine App-Version die Wurzel-Option `"toast"` kennt.
 Regeln: `pure/` importiert nur aus `pure/`. `ui/` und `systems/` greifen auf Herdr nur über `host/` zu.
-Niemand außer `host/units.js` rechnet Längen um. Texte stehen nur in `strings.de.js`.
+Niemand außer `host/units.js` rechnet Längen um. Texte stehen nur in `src/strings/<sprache>.js` (Englisch und
+Deutsch, Standard Englisch, Nutzer bei G2); fehlt ein Schlüssel in einer Sprache, gilt Englisch. Texte der Besetzung
+(Namen, Begrüßungen, `lines.ack`) kommen je Sprache aus dem Theme (Spec 01 §0).
 
 ## §2 Einheiten und Schärfe
 - Bilder sind nur scharf bei 1 Bildpixel = 1 Gerätepixel. Deshalb liefert der Build Stufen N (Spec 01 §7).
@@ -95,8 +97,19 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
   System wird nach drei Fehlern abgeschaltet. Die Welt bleibt bedienbar.
 
 ## §6 Bewegung
-- Gitter aus `collision`. Vier Richtungen, keine Diagonalen. Geschwindigkeit in Kacheln pro Sekunde:
-  Spieler 4,5 (mit Umschalt 8), Figuren 3 (auf dem Weg zum Nutzer oder zum Auftrag 4,5).
+- Gitter aus `collision`. Geschwindigkeit in Kacheln pro Sekunde: Spieler 4,5 (mit Umschalt 8), Figuren 3 (auf dem
+  Weg zum Nutzer oder zum Auftrag 4,5). Figuren laufen immer auf dem Gitter, vier Richtungen.
+- **Bewegungsarten des Spielers** (G2, zum Ausprobieren; `client.json movement`, Pausenmenü „Bewegung“,
+  `debug:set:movement:<art>`): `free` (Standard: kein Gitter beim Laufen, Diagonale aus zwei Tasten mit normierter
+  Geschwindigkeit, Kollision mit einem kleinen Fußkasten, Gleiten an Wänden, beim Loslassen Einrasten auf die nächste
+  freie Kachelmitte; Logik in `pure/freemove.js`), `corner` (Abbiegen sofort, diagonal auf die neue Zeile/Spalte
+  gleiten), `snap` (Abbiegen sofort, Sprung auf die nächste Kachelmitte), `grid` (die Regeln unten: rechtwinklig an der
+  nächsten Kachelmitte). In `free`, `corner`, `snap` wirkt Umschalt sofort, in `grid` an der nächsten Kachelmitte.
+  Jeder Druck wirkt im nächsten Render (gemessen beim Durcheinanderdrücken aller vier Tasten, 15/s: Median 8 ms,
+  höchstens 17 ms). Türen und Tore lösen aus, wenn die Kachel unter dem Fußpunkt ein Portal ist.
+- **Sprünge ohne Hereinfliegen:** GPUI behält den Übergangszustand eines Elements über einen Kartenwechsel; ein neues
+  Ziel wird vom zuletzt gezeichneten Wert aus animiert. Nach Teleport, Kartenwechsel und Sprung zeichnet der erste
+  Render Figur und Kamera mit Dauer 0 an der Zielstelle, erst der nächste startet das Wegstück.
 - **Spieler:** Taste gedrückt: Ziel ist die letzte freie Kachel in dieser Richtung, eine lineare `transition`
   dorthin. Loslassen: neues Ziel ist die nächste Kachelgrenze in Laufrichtung, berechnet aus der vergangenen
   Zeit. Richtungswechsel: an der nächsten Kachelgrenze. Zuletzt gedrückte Richtung gewinnt. Auto-Wiederholungen

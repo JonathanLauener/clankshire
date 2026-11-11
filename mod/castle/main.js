@@ -305,8 +305,8 @@ export default class Castle extends View {
 
   // ---- camera (camera.js, package A4) -------------------------------------------------------
   /** Follows the player in lockstep, clamped to the map; a map smaller than the view stands in the middle. */
-  camera(viewArt) {
-    return this.cameraCtl.frame(this.world, viewArt, Date.now());
+  camera(viewArt, now) {
+    return this.cameraCtl.frame(this.world, viewArt, now ?? Date.now());
   }
 
   // ---- player --------------------------------------------------------------------------------
@@ -395,7 +395,7 @@ export default class Castle extends View {
     this.units.set(readZoom(), this.scale, N);
     const viewArt = [this.units.devToArt(dev[0]), this.units.devToArt(dev[1])];
     this.viewArt = viewArt;
-    const camera = this.camera(viewArt);
+    const camera = this.camera(viewArt, now);      // the render's clock: figure and camera share it
     // The camera plans its wake-up job inside this render (camera.js); settle() armed the job timer before it.
     this.engine.sched.arm(cx, (cx) => this.due(cx));
     w.camera = { x: camera.x, y: camera.y };
