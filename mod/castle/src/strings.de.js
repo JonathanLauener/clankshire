@@ -39,7 +39,16 @@ const S = {
 
   // Pause menu and help (Spec 04 §14, package A4)
   pauseTitle: "Pause",
-  pauseItems: { resume: "Weiter", help: "Hilfe" },
+  pauseItems: { resume: "Weiter", help: "Hilfe", movement: (name) => `Bewegung: ${name}` },
+  // Movement modes of the player (G2, player.js MODES): name in the pause menu and one line about each
+  movementNames: { free: "Frei", corner: "Gleiten", snap: "Springen", grid: "Raster" },
+  movementHints: {
+    free: "Frei laufen, auch schräg. Beim Loslassen rastet die Figur auf der nächsten Kachel ein.",
+    corner: "Raster. Abbiegen sofort: die Figur gleitet schräg auf die neue Reihe.",
+    snap: "Raster. Abbiegen sofort: die Figur springt auf die Kachelmitte.",
+    grid: "Raster. Abbiegen erst an der nächsten Kachelmitte.",
+  },
+  keyChange: "ändern",
   helpTitle: "Hilfe",
   helpKeys: "Tasten",
   helpNoErrors: "Keine Fehler.",

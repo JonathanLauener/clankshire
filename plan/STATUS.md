@@ -17,7 +17,9 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | A2 | #7 | abgenommen | 9b8ab58 | 14 reine Module, 111 Unit-Tests; QuickJS-Verträglichkeit nur über verbotene Sprachmittel geprüft |
 | A3 | #8 | abgenommen | f62f648 | e2e 15/15 zweimal, Pixelprobe N=2/N=3/Zoom 1,2 diff 0; 20 Figuren 1,31 ms je Frame; 14 Befunde behoben |
 | A4 | #9 | abgenommen | | walk+focus 26/26 zweimal, Suite 41/41, echte Tasten; 14 Befunde (2 hoch) behoben |
-| G2 | #10 | wartet auf Nutzer | | |
+| G2 | #10 | wartet auf Nutzer | | Nacharbeit 2: Bewegungsarten free/corner/snap/grid, Zelt-Hereinfliegen behoben |
+| I1 | #33 | offen | | Sprachen Englisch/Deutsch, Standard Englisch (Wunsch aus G2) |
+| T1 | #34 | offen | | Theme-Pakete, Anleitung, Projekt-Skill (Wunsch aus G2) |
 | B1 | #11 | offen | | |
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |
@@ -63,3 +65,9 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | G2 | Tore sollen beim Betreten auslösen | so gebaut, bestätigt |
 | G2 | Andere Akkorde; Tasten in einem Menü umbelegen | Akkorde neu: `ctrl-space` Karte, `ctrl-q` Terminal schließen, `ctrl-g` Welt ↔ Herdr (sofort, mit Nacharbeit A4); Menü als Paket M1 nach B4, vor G3 |
 | G2 | Startmenü beim Start: Karte wählen, in eine bestehende Sitzung einsteigen | Paket M2 nach B4, vor G3: Fortsetzen · Projekt/Karte wählen · Sitzung beitreten · Einstellungen; Beitreten über das Netz braucht F0–F2 |
+| G2 | Schräges Durcheinanderdrücken (links+oben …) noch verzögert; jede Taste soll sofort wirken | Mangel: drei Bewegungsarten zum Ausprobieren (frei als Standard, Ecke schneiden, Einrasten), im Pausenmenü umschaltbar |
+| G2 | Beim Betreten eines Zelts fliegt die Figur manchmal von der Seite herein | Mangel, wird mit den Bewegungsarten behoben |
+| G2 | Strg+Leertaste ohne sichtbare Wirkung | wirkt wie gedacht (nur bei verlorener Tastatur oder offener Überlagerung), keine Rückmeldung gewünscht |
+| G2 | Ansprechen: Nahansicht des Agenten mit Hintergrund je Bereich, große Eingabebox unten, Antworten in der Sprechblase (ganz, seitenweise, Verlauf), Optionen in der Box, Bestätigungs-Satz nach dem Senden, Strg+Q verlässt, kein Esc | Neufassung Spec 04 §5, Paket B3 |
+| G2 | Oberfläche Englisch und Deutsch, Standard Englisch | Paket I1 |
+| G2 | Karten, Dialog-Hintergründe, Figuren, Dialog-Animationen leicht austauschbar; Anleitung und Skill für den Agenten | Paket T1 (Spec 01 §0) |

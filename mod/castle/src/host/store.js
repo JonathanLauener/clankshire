@@ -17,7 +17,7 @@ import { exec, appHome, readTextFile } from "herdr";
 import * as fs from "fs/promises";
 
 export const DEFAULTS = {
-  "client.json": { format: 1, n: "auto", animations: true },
+  "client.json": { format: 1, n: "auto", animations: true, movement: "free" },   // movement: player.js MODES
   "world.json": { format: 1, default_theme: null, projects: {} },
   "positions.json": { format: 1, last: null, maps: {} },
 };

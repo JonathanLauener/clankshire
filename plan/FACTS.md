@@ -76,5 +76,5 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 04 §4 | `notify` ist ein App-Toast: nur für Agenten, die die App nicht selbst meldet (Kinder) | S2 |
 | 01 §5, §8 | Töne als MP3; `install` trägt `keys/castle.json` ein (nicht bei `--real`) | S2 |
 | 01 §6, 02 §6, §8–§11 | A3: `positions.json`/`client.json`-Felder; `ctx` erweitert, `key()` für Systeme, Panel-`init`/`focusTarget`; Debug-Befehle; A4: Umschalt an der Kachelmitte, Kamera in Bildschirmzeit, Position in `close()`; `focus()` nur ohne Überlagerung, Notfall schließt alle Überlagerungen außer Toasts | A3, A4 |
-| 02 §6, 03 §11, 04 §1, 01 §6 | sofortige Umkehr, kein Rückstau beim Tippen, neueste Richtung gewinnt; Sitzen nach `sit_after_s`; Akkorde `ctrl-space`/`ctrl-q`/`ctrl-g` | G2 |
+| 02 §6, 03 §11, 04 §1, §14, 01 §6 | sofortige Umkehr, kein Rückstau; Bewegungsarten `free` (Standard)/`corner`/`snap`/`grid`, Umschalt sofort; Sitzen nach `sit_after_s`; Akkorde `ctrl-space`/`ctrl-q`/`ctrl-g`; erstes Bild nach Sprung mit Dauer 0 (GPUI behält Übergänge über Kartenwechsel) | G2 |
 | 03 §10, §11, 04 §1, §17 | keine Toast-Senke in 0.1.14; Akkord-Tabelle (Schließen in `layout:castle`), Tab → `castle.tab` ohne Wirkung; Töne unter 2 s, MP3; Musik endet auch beim Hot-Reload | S2 |

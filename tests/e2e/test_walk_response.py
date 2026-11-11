@@ -17,6 +17,7 @@ Goals (Spec 02 §6/§10, player.js):
 Every leg is continuous with the one before (no jump) and the figure always ends on a tile anchor. The exact
 decisions for timings real keys hit only by chance are pinned in walk_logic.test.mjs (test_walk_logic.py).
 
+Every test runs in the movement mode grid (client.json "movement"; test_walk_modes.py covers the other modes).
 Real keys (wtype) only while the test window is active (Spec 02 §12): checked before every press, otherwise the test
 is skipped. Times come from the mod itself: input.presses (every key event with its time) and player.trace (the
 legs with the time of the render that drew them first, leg.drawn from camera.js).
@@ -362,7 +363,8 @@ def sit_frames(e, d):
 
 
 def start(e, map_id, tile, client=None):
-    e.fresh(map_id, client=client)
+    # The movement mode grid unless the client says otherwise (G2 made free the default; these tests pin grid).
+    e.fresh(map_id, client=dict({'format': 1, 'movement': 'grid'}, **(client or {})))
     e.castle('debug:tp:%d,%d' % tuple(tile))
     d = resting(e)
     assert d['player']['tile'] == list(tile), d['player']
