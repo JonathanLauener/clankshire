@@ -1,6 +1,7 @@
 // world.js - the drawing order of the world (Spec 02 §4). There is no z-index: later children lie on top.
-//   1. viewport (the root in main.js: relative, size_full, overflow_hidden) with the world layer
-//      div().id("world").absolute(), left/top = a(-camera), transition declared in every render
+//   1. viewport (the root in main.js: relative, size_full, overflow_hidden) with the world layer in two nested
+//      layers (camera.js): div().id("world").absolute() at a(-camera layer) and inside it div().id("world-wait")
+//      at a(-wait layer); the camera is their sum. Each declares its own transition per axis in every render.
 //   2. ground chunks, at night night_ground on top with opacity world.night
 //   3. depth layer: props, figures, player, sorted by the y of the anchor point (pure/sort.js), fixed ids
 //   4. front chunks, at night night_front
@@ -8,9 +9,10 @@
 //   6. tag layer: name tags and bubbles in world coordinates
 //   7. screen layer outside the world (built by main.js): HUD, hud layers of the systems, panel, debug
 // Only chunks and figures that meet the visible rectangle (plus one tile) are drawn. During a camera move the
-// rectangle is the union of the start and the target view, so nothing pops in at the edge.
+// rectangle is the union of every view of the segment (camera span: start, standing place, target), so nothing pops
+// in at the edge.
 //
-//   viewRect(world, r)              -> { x0, y0, x1, y1 } in drawing pixels (camera from/to, plus one tile)
+//   viewRect(world, r)              -> { x0, y0, x1, y1 } in drawing pixels (camera span, plus one tile)
 //   drawnFigures(world, rect, now)  -> figures of the current map that meet the rectangle (player excluded)
 //   worldLayer(world, r, overWorld) -> { el, depth: [[id, y], ...] } (depth = drawn order, for the dump)
 import { div, image } from "gpui-kit";
@@ -23,11 +25,13 @@ export function viewRect(world, r) {
   const tile = (world.map && world.map.tile) || 1;
   const cam = r.camera;
   const from = cam.from || cam;
+  const sp = cam.span || { x0: Math.min(cam.x, from.x), y0: Math.min(cam.y, from.y),
+    x1: Math.max(cam.x, from.x), y1: Math.max(cam.y, from.y) };
   return {
-    x0: Math.min(cam.x, from.x) - tile,
-    y0: Math.min(cam.y, from.y) - tile,
-    x1: Math.max(cam.x, from.x) + r.viewArt[0] + tile,
-    y1: Math.max(cam.y, from.y) + r.viewArt[1] + tile,
+    x0: sp.x0 - tile,
+    y0: sp.y0 - tile,
+    x1: sp.x1 + r.viewArt[0] + tile,
+    y1: sp.y1 + r.viewArt[1] + tile,
   };
 }
 
@@ -73,7 +77,9 @@ export function worldLayer(world, r, overWorld) {
   const now = r.now;
   const night = Math.max(0, Math.min(1, Number(world.night) || 0));
   const cam = r.camera;
-  const lin = { duration: cam.dur || 0, easing: "linear" };
+  const lin = (d) => ({ duration: Math.max(0, d || 0), easing: "linear" });
+  const camV = cam.cam || [cam.x, cam.y], camD = cam.camDur || [cam.dur, cam.dur];
+  const waitV = cam.wait || [0, 0], waitD = cam.waitDur || camD;
 
   // 3. depth layer
   const items = [];
@@ -108,8 +114,8 @@ export function worldLayer(world, r, overWorld) {
   }
 
   const w = map.size[0] * map.tile, h = map.size[1] * map.tile;
-  const el = div().id("world").absolute().left(a(-cam.x)).top(a(-cam.y)).w(a(w)).h(a(h))
-    .transition("left", lin).transition("top", lin)
+  const inner = div().id("world-wait").absolute().left(a(-waitV[0])).top(a(-waitV[1])).w(a(w)).h(a(h))
+    .transition("left", lin(waitD[0])).transition("top", lin(waitD[1]))
     .children(chunkElements(world, r, "ground", rect, 1))
     .children(night > 0 ? chunkElements(world, r, "night_ground", rect, night) : [])
     .children(depthEls)
@@ -117,5 +123,8 @@ export function worldLayer(world, r, overWorld) {
     .children(night > 0 ? chunkElements(world, r, "night_front", rect, night) : [])
     .children(overWorld || [])
     .children(tags);
+  const el = div().id("world").absolute().left(a(-camV[0])).top(a(-camV[1])).w(a(w)).h(a(h))
+    .transition("left", lin(camD[0])).transition("top", lin(camD[1]))
+    .child(inner);
   return { el, depth, figures: figs };
 }

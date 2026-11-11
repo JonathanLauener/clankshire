@@ -83,7 +83,8 @@ Bewohner ohne Agent und die Anführerin gleich.
 - **Wechsel:** Abblenden über Schwarz (wie bei Türen), dann die Dialogansicht; zurück genauso. Die Welt läuft im
   Logik-Takt weiter, der Spieler steht, die Figur dreht sich zu ihm.
 - **Bild:** Hintergrund des Bereichs, in dem der Spieler steht (Zeltinneres, draußen, am Feuer …; Spec 01 §0).
-  Davor groß **nur der Agent** (Nahansicht der Figur aus dem Theme, sonst ihr Sprite ganzzahlig vergrößert), mit
+  Davor groß **nur der Agent** (Nahansicht der Figur aus dem Theme, sonst ihr Sprite ganzzahlig vergrößert;
+  Hintergrund und Nahansicht im **selben ganzzahligen Faktor**, den der Hintergrund bestimmt, Spec 01 §7, #39), mit
   Name, Rolle, Zustand und Aufgabe. Animationen der Nahansicht (`dialog.idle`, `dialog.talk`, `dialog.think`) aus
   dem Theme; ohne sie das Standbild.
 - **Sprechblase** am Agenten: seine **ganze letzte Antwort** (Verlauf aus dem Hook, Spec 03 §5), Markdown als

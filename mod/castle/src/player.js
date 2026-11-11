@@ -20,7 +20,11 @@
 //           one pixel more if the camera at rest would otherwise go back (at most 2 px), a "rest" leg of a few ms
 //           at the leg's speed that keeps the slot; never into a door. One job (STOP_WAIT_MS) decides from the
 //           logical position if no render comes; with nothing drawn yet (logic tests) the stop is decided at once.
-//           Also against a wall with keys held.
+//           Also against a wall with keys held. "Forward" is the way the figure is drawn moving in the last render
+//           (drawnWay(): after a turn it catches up across the new way), also when the job decides or a leg ends at
+//           a wall with the key held (review of G2 rework 4: the leg's own way put the figure up to 0.34 px back
+//           across). When the figure stands, one more render comes once it is drawn there (frame(), a job), so the
+//           last render shows it at rest.
 //           A door or gate triggers when the foot point enters its tile. Facing: the newest held key while the way
 //           goes that way, else the way. The player's tile (dump player.tile, player.moved, E, positions.json) is
 //           the tile under the foot point (tileOfPos; the grid modes keep the tile of the nearest anchor, equal on
@@ -130,7 +134,7 @@ import { DIRS } from "./pure/grid.js";
 import { tileCenter, tileAt, posAt, legDir } from "./pure/motion.js";
 import { footBox, boxAt, boxFree, plan as freePlan, settleTarget, restPoint, driftTarget, footCross, footTile, unit,
   PORTAL_EPS } from "./pure/freemove.js";
-import { sampleMotion, motionEnd } from "./ui/figure.js";
+import { sampleMotion, motionEnd, STAND_MS } from "./ui/figure.js";
 import { resolveAnim } from "./pure/anim.js";
 import { setMap, mapOf, placePlayer, setAnim, posOf, tileOf } from "./state.js";
 import { DEFAULTS } from "./host/store.js";
@@ -154,6 +158,7 @@ const KEEP_PRESSES = 120;
 const STUCK_LEGS = 8;                // free: this many legs in a row without real progress -> stand (never loop)
 const VIA_MIN_MS = 16;               // corner, snap: a speed change this close to a leg's end waits for the next leg
 const STOP_WAIT_MS = 100;            // free: a stop waits this long at most for the render that decides it (stopEnd)
+const SETTLE_KEY = "settle:player";   // one render when the standing figure is drawn there (frame())
 
 /** JSON values equal regardless of key order. */
 function sameJson(a, b) {
@@ -640,7 +645,7 @@ export function createPlayer(view) {
         // of a drift stands and sits (driftEnd), it decides nothing.
         const T = this.tile();
         const k = leg.free.kind;
-        if (k !== "rest") this.lastDir = legVec(leg);
+        if (k !== "rest") this.lastDir = this.drawnWay(leg) || legVec(leg);   // how it is drawn moving (a wall)
         if (k === "drift") {
           this.driftEnd(now, why);
           return;
@@ -887,24 +892,58 @@ export function createPlayer(view) {
 
     /** main.js, in every render before the camera plans its segment: a stop waiting for this render is decided from
      *  where GPUI draws the figure now and the way it is drawn moving (the mirror of ui/figure.js sampled at now:
-     *  the transitions declared in the last render; a leg started after that render is not drawn yet). */
+     *  the transitions declared in the last render; a leg started after that render is not drawn yet). The way is
+     *  the last render's target against where that render drew the figure, in drawing pixels rounded to 0.01 as the
+     *  dump shows them (player.drawn): an axis moves when that way is at least 0.01 px. A catch-up across the way of
+     *  a few thousandths (a new leg from a logical place the drawn figure nearly matched) counts as standing, so
+     *  that axis rests on the nearest pixel, not up to 0.99 px "forward" (G2 rework 4: drawn at 830.86 and moving
+     *  0.005 px up over 2.6 s, it rested at 830). */
     frame(now, viewArt) {
       const w = this.world, p = w.player, leg = p.leg;
+      if (this.eng && w.map && !leg && p.mapId === w.mapId) this.settle(now);
       if (!this.eng || !w.map || !leg || leg.stop == null || p.mapId !== w.mapId) return;
       const dirty = w.dirty;
       const cam = view.cameraCtl;
       const drawn = cam && p.mirror && p.mirror.frame === cam.frames ? sampleMotion(p.mirror, now) : null;
       if (drawn) {
-        const way = p.mirror.ch.map((st, c) => (now < st.start + st.dur && Math.abs(st.target - drawn[c]) > 1e-6 ? st.target - drawn[c] : 0));
-        this.resolveStop(now, drawn, viewArt, way);
+        this.resolveStop(now, drawn, viewArt, this.mirrorWay(drawn));
       } else {
         this.resolveStop(now, posOf(p, now), viewArt, null);
       }
       w.dirty = dirty;                                   // this render draws it
     },
 
+    /** The way the figure is drawn moving: the last render's target against where it drew the figure, per axis in
+     *  drawing pixels rounded to 0.01 as the dump shows them (an axis below 0.01 stands). */
+    mirrorWay(fallback) {
+      const m = this.world.player.mirror;
+      const prev = m.value || fallback;
+      return m.ch.map((st, c) => {
+        const v = round2(st.target) - round2(prev[c]);
+        return Math.abs(v) > 1e-3 ? v : 0;
+      });
+    },
+
+    /** mirrorWay() for `leg` if the last render drew it (ui/figure.js mirror of that render), else null. */
+    drawnWay(leg) {
+      const p = this.world.player, m = p.mirror, cam = view.cameraCtl;
+      if (!leg || leg.drawn == null || !cam || !m || !m.value || !m.ch || !m.ch[0] || !m.ch[1] || m.frame !== cam.frames) return null;
+      return this.mirrorWay(m.value);
+    },
+
+    /** Standing (frame(), every render): while the figure is still drawn on its way to where it stands, one job
+     *  for a render once it is there (the last render then draws it at rest: dump player.drawn). */
+    settle(now) {
+      const p = this.world.player, cam = view.cameraCtl, m = p.mirror;
+      if ((p.jump && p.jump.frame == null) || !cam || !m || m.frame !== cam.frames) return;
+      const d = sampleMotion(m, now);
+      if (!d || (Math.abs(d[0] - p.pos[0]) <= 0.005 && Math.abs(d[1] - p.pos[1]) <= 0.005)) return;
+      const end = Math.max(now + STAND_MS, motionEnd(m) || 0);
+      this.eng.sched.at(SETTLE_KEY, end + 1, () => { this.world.dirty = true; });
+    },
+
     /** The stop's job (no render came within STOP_WAIT_MS, or a portal ahead): decided from the logical position,
-     *  never past the leg's end (a portal leg: 1 ms before it). */
+     *  never past the leg's end (a portal leg: 1 ms before it), forward along the way the last render drew. */
     stopEnd(now) {
       const p = this.world.player, leg = p.leg;
       if (!leg) return;
@@ -916,7 +955,9 @@ export function createPlayer(view) {
       const portal = !!(leg.free && leg.free.end === "portal");
       const t = Math.max(leg.t0, Math.min(now, portal ? end - 1 : end));
       const k = leg.dur > 0 ? (t - leg.t0) / leg.dur : 1;
-      this.resolveStop(now, [leg.from[0] + (leg.to[0] - leg.from[0]) * k, leg.from[1] + (leg.to[1] - leg.from[1]) * k], null, null);
+      // Forward along the way it is drawn moving (after a turn it catches up across the leg's own way).
+      this.resolveStop(now, [leg.from[0] + (leg.to[0] - leg.from[0]) * k, leg.from[1] + (leg.to[1] - leg.from[1]) * k], null,
+        this.drawnWay(leg));
     },
 
     /** Stands at pos (where the figure is drawn, or the logical position): on the first whole pixel forward along
