@@ -15,7 +15,7 @@ Auswertung des Ereignisprotokolls, das der Hook schreibt, den Stufenaufstieg in 
 ## Dir gehören
 `tools/castlelib/cmd_stats.py`, `tools/castlelib/statslib.py`, `mod/castle/src/systems/stats.js`,
 `mod/castle/src/ui/chronicle.js`, `tests/tools/test_stats*.py`, `tests/unit/stats.test.mjs`,
-`tests/e2e/test_stats*.py`. In `registry.js`, `ui/tag.js` (Stufe), `strings.de.js` die Einträge. Braucht der
+`tests/e2e/test_stats*.py`. In `registry.js`, `ui/tag.js` (Stufe), `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge. Braucht der
 Hook ein zusätzliches Feld im Protokoll (Figur, Projekt): als kleinste Änderung in `hooks/castle-hook.sh`
 ergänzen, Tests dort anpassen und melden.
 

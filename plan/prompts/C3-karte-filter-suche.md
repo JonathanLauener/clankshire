@@ -17,7 +17,7 @@ Von überall führt ein Tastendruck zum Teleport, zum Wegweiser oder direkt ins 
 ## Dir gehören
 `mod/castle/src/ui/overview.js`, `ui/filterpanel.js`, `ui/finder.js`, `mod/castle/src/systems/filter.js`,
 `tests/e2e/test_overview*.py`, `test_filter*.py`, `test_finder*.py`. In `registry.js`, `ui/hud.js`,
-`strings.de.js` die Einträge.
+`strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge.
 
 ## Was zu bauen ist
 1. **Übersichtskarte** nach Spec 04 §7: Minikarte in ganzzahliger Vergrößerung, Marker für Spieler, Figuren

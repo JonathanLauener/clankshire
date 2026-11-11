@@ -24,7 +24,7 @@ Karten-Fixtures). Kein `mod/castle-toast/`: 0.1.14 lässt keine Toast-Senke zu (
 
 ## Was zu bauen ist
 1. Aufbau nach Spec 02 §1 mit `main.js`, Rollen-Weiche, `registry.js` (anfangs leer, mit Kommentar, wo Einträge
-   hinkommen), `strings.de.js`.
+   hinkommen), `strings/en.js` und `strings/de.js` (gleiche Schlüssel).
 2. `host/units.js` (Spec 02 §2) mit Ermittlung der Skalierung laut `plan/FACTS.md` und automatischem N.
    `host/assets.js`: Manifest laden, Pfade je N, Ersatz für fehlende Figur (Platzhalter des Themas).
    `host/store.js`: Zustandsdateien lesen und schreiben (Spec 01 §6), mit Standardwerten bei fehlender Datei.

@@ -1,4 +1,6 @@
-// strings.de.js - every text of the user interface (Spec 02 §1). German. Add new texts here, never inline.
+// strings/de.js - every text of the user interface in German (Spec 02 §1, Spec 04 §18). strings.js picks the
+// language (client.json "lang", default English). Add new texts here and in en.js with the same keys and the same
+// placeholders (function parameters), never inline; tests/unit/strings.test.mjs checks both tables.
 const S = {
   title: "Herdr Castle",
   loading: "Lade die Welt …",
@@ -75,6 +77,13 @@ const S = {
   keyNames: {
     up: "↑", down: "↓", left: "←", right: "→", updown: "↑↓", enter: "Enter", escape: "Esc", shift: "Umschalt",
     space: "Leertaste", tab: "Tab", f1: "F1",
+  },
+
+  // Titles of the "braucht dich" notices (Spec 03 §7, Spec 04 §4), by the notice's `prompt` (pure/notices.js
+  // parsePrompt kind). The notice UI looks them up when it draws (S.noticeTitles[notice.prompt]), not the `title`
+  // stored in the notice, so a language switch shows at once.
+  noticeTitles: {
+    bash: "Bash ausführen?", update: "Datei ändern?", write: "Datei schreiben?", plan: "Plan freigeben?", answer: "Frage",
   },
 
   // Terminal bar placeholder (role termbar; package B3 builds the real bar)

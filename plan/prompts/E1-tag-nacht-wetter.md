@@ -16,7 +16,7 @@ Ganze ist Stimmung und darf den Arbeitsalltag nie bremsen: keine Dauerlast, alle
 ## Dir gehören
 `mod/castle/src/systems/daynight.js`, `systems/weather.js`, `tools/castlelib/weatherart.py` (erzeugt
 Wetter-Bilder), `content/themes/lager/weather/`, `tests/e2e/test_daynight*.py`, `test_weather*.py`,
-`tests/unit/weather.test.mjs`. In `registry.js`, `ui/hud.js` (Zeichen), `strings.de.js` die Einträge; in
+`tests/unit/weather.test.mjs`. In `registry.js`, `ui/hud.js` (Zeichen), `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge; in
 `tools/castlelib/bake.py` nur, falls Wetter-Bilder ins Manifest müssen.
 
 ## Was zu bauen ist

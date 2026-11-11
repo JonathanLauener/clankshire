@@ -82,7 +82,7 @@ Schreiben aus dem Mod: `hc(["label", address, "castle.char=mira"])`. Label-Werte
 2. Unbeschriftete Agenten eines Projekts, nach Erstellzeit sortiert, bekommen der Reihe nach den nächsten freien
    Bewohner der Projektkarte (`residents` aus `world.json`, sonst aus der Karte). Die Anführerin (`theme.leader`)
    wird nur an Agenten mit `castle.role=orchestrator` vergeben.
-3. Sind alle Bewohner vergeben: Figur `theme.fallback_character` mit Namen „Söldner 1“, „Söldner 2“ und so weiter
+3. Sind alle Bewohner vergeben: Figur `theme.fallback_character` mit Namen aus `extra_name` des Themes je Sprache (T1; im Theme `lager` „Mercenary 1“/„Söldner 1“ …, Standard „Agent 1“) und so weiter
    (Kennung `extra-<terminal-id>`), kein Label.
 4. Der Mod schreibt die Zuteilung aus 2 als Label. Weil alle Clients dieselbe Regel anwenden, kommen sie zum
    selben Ergebnis; nach dem Schreiben gilt 1.

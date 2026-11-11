@@ -18,7 +18,7 @@ die Anzeige der Mitspieler und die gemeinsame Ablage von Projektzuordnung und St
 `relay/`, `mod/castle/src/host/net.js`, `mod/castle/src/systems/presence.js`, `tests/tools/test_relay*.py`,
 `tests/e2e/test_presence*.py`. In `host/store.js` die Umschaltung der Quelle für `world.json` und Statistik,
 in `registry.js`, `ui/tag.js`, `ui/overview.js`, `ui/notices.js`, `ui/termbar.js`, `ui/projects.js`,
-`strings.de.js` nur die Anzeige-Ergänzungen aus Spec 05 §5.
+`strings/en.js` und `strings/de.js` (gleiche Schlüssel) nur die Anzeige-Ergänzungen aus Spec 05 §5.
 
 ## Was zu bauen ist
 1. **Dienst `relay/castle_relay.py`** nach Spec 05 §3 und §4: `asyncio`, JSON-Zeilen, alle Nachrichten der
