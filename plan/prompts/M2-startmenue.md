@@ -48,3 +48,5 @@ Du baust es.
 ## Stolperfallen
 - Kein Zeitgeber, solange das Startmenü offen ist (außer Animationen des Hintergrunds aus dem Theme).
 - Fremde Dateien im Arbeitsbaum (Bildgenerator-Werkzeuge einer anderen Sitzung) nicht anfassen.
+- Beim Wählen eines Projekts `world.projectKey` setzen (heute nur über `debug:set:project`, T1): erst dann wirkt
+  `world.json projects.<key>.theme`. `w.worldFile` aktuell halten, `src/themes.js` liest das Theme daraus.

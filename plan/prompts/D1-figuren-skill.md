@@ -13,10 +13,10 @@ Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
 ## Lies zuerst
 - `plan/specs/01-inhalte.md` §2, §3, §8, §9, §10 (Persona-Vorlage), §11 (Spritemaker, `look.json`).
 - `docs/inhalte.md` (Anleitung aus A1), `tools/spritemakers/retro/LOOK.md`.
-- `tools/castlelib/formats.py` (Kopfzeilen), eine vorhandene Figur unter `content/characters/`.
+- `tools/castlelib/formats.py` (Kopfzeilen), eine vorhandene Figur unter `content/themes/*/characters/`, `docs/themes.md`, Skill `.claude/skills/castle-theme/`.
 
 ## Dir gehören
-`tools/castlelib/cmd_character.py`, `skills/castle-character/`, `tests/tools/test_character*.py`,
+`tools/castlelib/cmd_character.py`, `.claude/skills/castle-character/`, `tests/tools/test_character*.py`,
 `docs/figuren.md`.
 
 ## Was zu bauen ist
@@ -32,7 +32,7 @@ Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
    - `list`, `remove <id>` (verweigert, solange die Figur Bewohner oder einem laufenden Agenten zugeteilt ist).
    - Jeder ändernde Befehl endet mit `validate`; mit `--build` zusätzlich `build`, `install` und einer Vorschau
      nach `build/preview/<id>.png`.
-2. **Skill `skills/castle-character/SKILL.md`** (Auslöser: „Figur anlegen“, „mach meinen Vater als Figur“,
+2. **Skill `.claude/skills/castle-character/SKILL.md`** (Auslöser: „Figur anlegen“, „mach meinen Vater als Figur“,
    „neue Figur aus Foto“). Ablauf, den der Skill dem Agenten vorgibt:
    1. Klären, was vorliegt: Foto, Beschreibung oder Sprite-Datei; Name; Persönlichkeit in zwei, drei Sätzen.
       Fehlt etwas davon: einmal nachfragen.

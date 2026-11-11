@@ -15,7 +15,8 @@
 // Hook points for later packages: SYSTEMS/PANELS in registry.js (systems and panels reach the engine through
 // ctx: events, panels, jobs, focus; keys through engine.key), command verbs for the terminal (B3) and notices (B4)
 // below. A4: input.js (focus, held keys, key map), player.js (walking, E, positions), camera.js (this.camera()),
-// portals.js (doors with the fade plate in the screen layer, gates).
+// portals.js (doors with the fade plate in the screen layer, gates). T1: themes.js picks the theme (per project,
+// client.json "theme", the content's default) in boot() and switches in settle() (debug:set:theme:<id>).
 import { View, div } from "gpui-kit";
 import { props, nextCommand, run, layout, notify as appNotify, window as appWindow } from "herdr";
 import S, { setLang } from "./src/strings.js";
@@ -30,8 +31,8 @@ import { createInput } from "./src/input.js";
 import { createPlayer } from "./src/player.js";
 import { createCamera } from "./src/camera.js";
 import { createPortals } from "./src/portals.js";
+import { createThemes } from "./src/themes.js";
 import { debugCommand, writeDump, debugOverlay } from "./src/debug.js";
-import { makeSkin } from "./src/ui/skin.js";
 import { worldLayer } from "./src/ui/world.js";
 import { hudElements, clockText } from "./src/ui/hud.js";
 import { figureFrame, propFrame, animates } from "./src/ui/figure.js";
@@ -59,6 +60,7 @@ export default class Castle extends View {
     this.player = createPlayer(this);
     this.cameraCtl = createCamera(this);
     this.portals = createPortals(this);
+    this.themes = createThemes(this);
     this.assets = null;
     this.engine = null;
     this.skin = null;
@@ -131,10 +133,7 @@ export default class Castle extends View {
       w.worldFile = this.store.data["world.json"];
       const manifest = await loadManifest();
       this.assets = makeAssets(manifest);
-      w.manifest = manifest;
-      w.theme = this.assets.theme(w.worldFile.default_theme);
-      w.themeId = w.theme.id;
-      this.skin = makeSkin(w.theme, this.units, this.assets);
+      this.themes.boot();                    // theme (themes.js): w.theme, w.themeId, w.manifest, this.skin
       this.engine = new Engine(w, {
         assets: this.assets, store: this.store, strings: S, units: this.units,
         sfx: () => {},                                    // sounds: package E4
@@ -197,6 +196,7 @@ export default class Castle extends View {
   settle(cx) {
     const w = this.world;
     this.syncLang();
+    this.themes.sync();                      // debug:set:theme, a project with its own theme (themes.js)
     if (this.engine) {
       this.engine.flush();
       this.engine.sched.arm(cx, (cx) => this.due(cx));
@@ -331,6 +331,7 @@ export default class Castle extends View {
     if (this.player && d.player) Object.assign(d.player, this.player.dump());
     if (this.cameraCtl) d.camera_seg = this.cameraCtl.dump();
     if (this.portals) d.portal = this.portals.dump();
+    if (this.themes) d.theme_info = this.themes.dump();
     return d;
   }
 

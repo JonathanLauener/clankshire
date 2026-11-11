@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "id": "mira",
+  "name": "Mira",
+  "role": {
+    "en": "Scout",
+    "de": "Späherin"
+  },
+  "tag_color": "#6fae5a",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "What is it?",
+      "ack": [
+        "Alright, I'll look into that.",
+        "I'll scout it out.",
+        "On my way."
+      ]
+    },
+    "de": {
+      "greeting": "Was gibt es?",
+      "ack": [
+        "Gut, ich sehe mir das an.",
+        "Ich kundschafte das aus.",
+        "Bin unterwegs."
+      ]
+    }
+  },
+  "closeup": {
+    "images": {
+      "dialog.idle": "closeup/neutral.png",
+      "dialog.think": "closeup/thinking.png"
+    }
+  }
+}

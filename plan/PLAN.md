@@ -65,9 +65,9 @@ Genaues Verhalten: Spec 04. Hier die Übersicht, wie mit dem Nutzer besprochen.
 | `plan/` | dieser Plan, Verträge, Aufträge, Fakten, Stand |
 | `mod/castle/` | der Mod (Toast-Senke `mod/castle-toast/` erst mit einer App-Version, die sie zulässt; S2) |
 | `layouts/`, `keys/` | `castle.json`; Akkorde `castle.json` |
-| `content/` | Figuren, Karten, Themen (Quellen in Zeichengröße) |
+| `content/` | Theme-Pakete `themes/<id>/` mit Karten, Figuren, Dialog-Bildern (Quellen in Zeichengröße), `defaults.json` |
 | `tools/` | `castle` (Befehlszeile), `dev.sh`, `e2e.py`, `px.py`, `spritemakers/`, `proplibs/`, `mapkit/` |
-| `hooks/`, `skills/`, `relay/` | Claude-Code-Hook, Skills, Mehrspieler-Dienst |
+| `hooks/`, `.claude/skills/`, `relay/` | Claude-Code-Hook, Projekt-Skills, Mehrspieler-Dienst |
 | `tests/` | `unit/` (Node), `tools/` (Python), `e2e/` |
 | `spike/` | Versuche aus Phase 1 |
 | `docs/` | Anleitungen für den Nutzer |
@@ -162,10 +162,10 @@ Der Orchestrator fragt jeweils einmal, kurz, mit dem genauen Befehl.
 | R10 | Unteragent kommt nach zwei Korrekturrunden nicht ans Ziel | Frischen Agenten mit Fehlerbericht starten, Paket notfalls teilen |
 
 ## 10. Eigene Sprites und Karten später einsetzen
-Das ist der Kern von Leitentscheidung 3 und wird in A1 als Anleitung `docs/inhalte.md` geliefert:
-- **Figur:** Ordner `content/characters/<id>/` mit `character.json` und einem Sheet in beliebiger Anordnung
+Das ist der Kern von Leitentscheidung 3 und wird in A1 als Anleitung `docs/inhalte.md` geliefert (seit T1: `docs/themes.md` und Skill `castle-theme`):
+- **Figur:** Ordner `content/themes/<theme>/characters/<id>/` mit `character.json` und einem Sheet in beliebiger Anordnung
   (Raster mit Zuordnung, einzelne Frame-Dateien oder eine Voreinstellung). `tools/castle build && tools/castle install`.
-- **Karte:** Ordner `content/maps/<id>/` mit gemaltem Boden-Bild, optionalem Vordergrund-Bild und `map.json`
+- **Karte:** Ordner `content/themes/<theme>/maps/<id>/` mit gemaltem Boden-Bild, optionalem Vordergrund-Bild und `map.json`
   (begehbare Fläche, Orte, Türen).
 - **Ganzer Stil auf einmal:** ein neuer „Spritemaker“ (`tools/spritemakers/<name>/`) und eine neue
   Requisiten-Bibliothek (`tools/proplibs/<name>/`). Die Skills benutzen dann diese statt der Platzhalter.

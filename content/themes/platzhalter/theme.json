@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "platzhalter",
+  "name": { "en": "Placeholder", "de": "Platzhalter" },
+  "cast": ["platzhalter"],
+  "leader": "platzhalter",
+  "fallback_character": "platzhalter",
+  "player_character": "platzhalter",
+  "map_template": "testfeld",
+  "activity_places": {
+    "code": "forge", "read": "table", "plan": "table", "test": "training",
+    "research": "lookout", "shell": "supply", "delegate": "command", "rest": "campfire"
+  },
+  "activity_words": {
+    "en": { "code": "coding", "read": "reading", "plan": "planning", "test": "testing",
+            "research": "researching", "shell": "commands", "delegate": "delegating", "rest": "resting" },
+    "de": { "code": "Code", "read": "liest", "plan": "plant", "test": "Tests",
+            "research": "Recherche", "shell": "Befehle", "delegate": "verteilt", "rest": "Pause" }
+  },
+  "extra_name": { "en": "Agent {n}", "de": "Agent {n}" },
+  "lines": {
+    "en": { "greeting": "Hello.", "ack": ["Alright, I'll look into that.", "On it.", "Understood, starting now."] },
+    "de": { "greeting": "Hallo.", "ack": ["Gut, ich sehe mir das an.", "Bin dran.", "Verstanden, ich fange an."] }
+  },
+  "ui": {
+    "font": null,
+    "font_px": 8,
+    "title_font": null,
+    "border_px": 1,
+    "colors": {
+      "panel": "#202020", "panel_border": "#c0c0c0", "text": "#f0f0f0", "dim": "#a0a0a0",
+      "accent": "#4080c0", "ok": "#60a060", "warn": "#d09030", "backdrop": "#000000"
+    }
+  },
+  "dialog": { "bg": "dialog/bg.png" },
+  "sounds": {},
+  "music": { "day": [], "night": [], "volume": 0.4 },
+  "daynight": {
+    "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
+    "night_tint": "#2a3358",
+    "dusk_tint": "#a2603c"
+  },
+  "weather": { "kinds": ["clear"] }
+}

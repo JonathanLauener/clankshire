@@ -62,6 +62,7 @@ class ForeignGrid(Tmp):
         self.assertTrue(all(c == cell_colour(1, 0) for c in s.frame('walk', 'down', 1).p))
 
     def test_cell_48_by_64(self):
+        self.base()
         sheet = grid_sheet(2, 2, 48, 64)
         self.char('x', {'sheet': 'sheet.png', 'cell': [48, 64], 'anchor': [24, 62],
                         'anims': {'idle': {'cells': {'down': [[1, 1]]}}}}, sheet)
@@ -96,6 +97,7 @@ class Mirror(Tmp):
 
 class Preset(Tmp):
     def test_rpgmaker(self):
+        self.base()
         sheet = grid_sheet(3, 4, 16, 24)
         self.char('x', {'sheet': 'sheet.png', 'preset': 'rpgmaker'}, sheet)
         s = self.sprite('x')
@@ -120,6 +122,7 @@ class Preset(Tmp):
 
 class FramesDir(Tmp):
     def test_frames_dir(self):
+        self.base()
         files = {}
         for name, colour in (('idle.down.0', '#112233'), ('walk.down.0', '#aa0000'), ('walk.down.1', '#00aa00'), ('work.forge.down.0', '#0000aa')):
             im = helpers.Img(12, 20, colour)
@@ -147,16 +150,16 @@ class Use(Tmp):
     def test_use_shares_the_sprite(self):
         self.char('x', {'sheet': 'sheet.png', 'cell': [8, 8], 'anims': {'idle': {'row': 0}}}, grid_sheet(1, 4, 8, 8))
         self.char('y', {'use': 'x'})
-        c = formats.Content(self.content)
-        self.assertEqual(c.sprite_owner('y'), 'x')
-        self.assertEqual(c.sprite('y').owner, 'x')
-        self.assertEqual(c.sprite_owner('y'), c.sprite_owner('x'))
+        v = self.view()
+        self.assertEqual(v.sprite_owner('y')['key'], 'x')
+        self.assertEqual(v.sprite('y').owner, ('t', 'x'))
+        self.assertIs(v.sprite_owner('y'), v.sprite_owner('x'))
 
     def test_use_chain_and_cycle(self):
         self.char('x', {'sheet': 'sheet.png', 'cell': [8, 8], 'anims': {'idle': {'row': 0}}}, grid_sheet(1, 4, 8, 8))
         self.char('y', {'use': 'x'})
         self.char('z', {'use': 'y'})
-        self.assertEqual(formats.Content(self.content).sprite_owner('z'), 'x')
+        self.assertEqual(self.view().sprite_owner('z')['key'], 'x')
         self.char('p', {'use': 'q'})
         self.char('q', {'use': 'p'})
         self.assertIssue('Kreis')
@@ -170,6 +173,7 @@ class Chain(Tmp):
     """A figure with exactly one picture: every slot resolves through the substitute chain."""
 
     def test_single_picture_resolves_every_slot(self):
+        self.base()
         self.char('x', {'sheet': 'sheet.png', 'cell': [8, 8], 'anims': {'idle': {'cells': {'down': [[0, 0]]}}}}, grid_sheet(1, 1, 8, 8))
         s = self.sprite('x')
         for slot in ('idle', 'walk', 'work', 'work.forge', 'work.irgendwas', 'sit', 'sleep', 'need', 'wonder', 'cheer', 'talk'):
@@ -196,11 +200,14 @@ class Chain(Tmp):
     def test_single_picture_builds(self):
         self.base()
         r = manifest.build(self.content, self.out)
-        sp = r['manifest']['characters']['pf']['sprite']
+        chars = r['manifest']['themes']['t']['characters']
+        sp = chars['pf']['sprite']
         self.assertEqual((sp['cols'], sp['rows']), (1, 1))
         self.assertEqual(list(sp['anims']), ['idle'])
         # a figure without sprite uses the fallback figure's sprite
-        self.assertEqual(r['manifest']['characters']['a']['sprite'], sp)
+        self.assertEqual(chars['a']['sprite'], sp)
+        self.assertEqual((chars['a']['fallback'], chars['a']['sprite_from']), (True, 't/pf'))
+        self.assertEqual(chars['pf']['fallback'], False)
 
 
 manifest = helpers.manifest

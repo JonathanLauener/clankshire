@@ -13,19 +13,22 @@
 //              leader: theme.leader: string, { <projectKey>: string } or (projectKey) => string
 //              known:  characters that exist (Set, array, object with ids as keys or (id) => bool);
 //                      missing = every id counts as existing
-//              extraName: name stem of the extra figures (default "Söldner")
+//              extraName: name of the extra figures in the user's language, from the theme's extra_name
+//                      (assets.extraName, Spec 01 §5): a template with {n} ("Mercenary {n}"), a stem without {n}
+//                      (" n" is appended) or (n) => string; default "Agent {n}" (theme.js fillN)
 // Rules per project (all clients get the same result; input order does not matter):
 //   1. castle.char of an existing character holds. Same character on two agents of one project: the lower
 //      terminal number keeps it, the other one is treated as unlabelled.
 //   2. Unlabelled agents, by creation time (then terminal number), get the next free resident. The leader only
 //      goes to agents with role "orchestrator" (who get the leader first if she is free).
 //   3. No resident left: an extra figure "extra-<terminal id>" with the fallback character, named
-//      "<extraName> <n>" (n counts per project in creation order), no label.
+//      extraName with n filled in (n counts per project in creation order), no label.
 //   `write` lists the labels to write for rule 2 (only where the label differs).
 // byAgent is keyed by agent id (unique within a machine); byAddress is unique everywhere.
 // Pure: no side effects.
 
 import { compareAddress, terminalNumber } from "./ids.js";
+import { fillN } from "./theme.js";
 
 function listFor(src, project) {
   let v = src;
@@ -66,7 +69,7 @@ function byCreated(a, b) {
 export function assignCharacters(agents, residents, fallback) {
   const opts = fallback && typeof fallback === "object" ? fallback : { char: fallback };
   const fbChar = typeof opts.char === "string" && opts.char ? opts.char : null;
-  const stem = typeof opts.extraName === "string" ? opts.extraName : "Söldner";
+  const nameOf = typeof opts.extraName === "function" ? (n) => String(opts.extraName(n)) : (n) => fillN(opts.extraName, n);
   const exists = existsFn(opts.known);
 
   const groups = {};
@@ -113,7 +116,7 @@ export function assignCharacters(agents, residents, fallback) {
         n++;
         const id = "extra-" + a.id;
         chosen[a.address] = id;
-        extras[a.address] = { id, char: fbChar, name: stem + " " + n, n, agent: a.id };
+        extras[a.address] = { id, char: fbChar, name: nameOf(n), n, agent: a.id };
       }
     }
   }

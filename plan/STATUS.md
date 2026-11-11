@@ -2,7 +2,7 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-10, A4 abgenommen, G2 wartet auf den Nutzer.
+Letzte Änderung: 2026-11-11, T1 abgenommen, G2 wartet auf den Nutzer.
 Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
 `Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
@@ -19,7 +19,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | A4 | #9 | abgenommen | | walk+focus 26/26 zweimal, Suite 41/41, echte Tasten; 14 Befunde (2 hoch) behoben |
 | G2 | #10 | wartet auf Nutzer | | Nacharbeit 3: Frei ohne Einrasten (nur Kollision auf Kacheln), Hingleiten nach 5 s über 10 s, dann Sitzen |
 | I1 | #33 | abgenommen | | Englisch Standard, Deutsch umschaltbar; Suite 68/68; TEXT_DE (B4) und Söldner (T1) offen |
-| T1 | #34 | läuft | | Theme-Pakete, Anleitung, Projekt-Skill (Wunsch aus G2) |
+| T1 | #34 | abgenommen | | Themes `platzhalter` + `lager` selbsttragend, `docs/themes.md`; Build byte-gleich, Suite 74/74 zweimal (Nachbesserung), beim Orchestrator 73/74 zweimal: `test_walk_mash_reaction` (Kamera beim Halt, schon vor T1 gesehen, allein 6/6 grün, Nacharbeit G2-4); 24 Befunde, 21 behoben; Skill wartet auf Durchsicht des Nutzers (nicht im Repo) |
 | B1 | #11 | offen | | |
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | offen | | |

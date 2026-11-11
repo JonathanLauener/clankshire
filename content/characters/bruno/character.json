@@ -1,9 +1,0 @@
-{
-  "format": 1,
-  "id": "bruno",
-  "name": "Bruno",
-  "role": "Schmied",
-  "greeting": "Hammer oder Zange?",
-  "tag_color": "#ff9a2e",
-  "persona": "persona.md"
-}

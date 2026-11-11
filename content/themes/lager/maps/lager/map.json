@@ -1,0 +1,2855 @@
+{
+ "format": 1,
+ "id": "lager",
+ "name": {
+  "en": "Mercenary camp",
+  "de": "Söldnerlager"
+ },
+ "tile": 32,
+ "size": [
+  60,
+  34
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": "front.png",
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "############################################################",
+  "############################################################",
+  "#############################..#############################",
+  "#.........................................................##",
+  "#...........................#...#.........................##",
+  "#................................................#......#.##",
+  "##........................................................##",
+  "#.......####..............................................##",
+  "#.#.....####.......#................................##..#.##",
+  "#.....#.####..#.#....#.##...#.......#..#..#..#.##.........##",
+  "#.........................................................##",
+  "##..........................................#.............##",
+  "#.....................#...#...............................##",
+  "#...........................#..#..#.......................##",
+  "#.#.................................#...................#.##",
+  "#.........................................................##",
+  "##.................##.........##..............#...........##",
+  "#......................................................#..##",
+  "#............................#####.................##.....##",
+  "#........................#...#####........................##",
+  "#..........................#.#####..#..................#..##",
+  "#............................#####......................#.##",
+  "##...##.#.#.#.##..#.......................................##",
+  "#......................................................#..##",
+  "#.#.......................................................##",
+  "#.........................................................##",
+  "#....................##................##.................##",
+  "#....................##................##.................##",
+  "#.........................................................##",
+  "#.........................................................##",
+  "#.......#........#..#........#...........#....#..#.#..#...##",
+  "#.........................................................##",
+  "############################################################",
+  "############################################################"
+ ],
+ "spawns": {
+  "default": [
+   33,
+   15,
+   "down"
+  ],
+  "tor": [
+   30,
+   4,
+   "down"
+  ],
+  "zelt_kommando": [
+   22,
+   29,
+   "down"
+  ],
+  "zelt_schlaf": [
+   40,
+   29,
+   "down"
+  ]
+ },
+ "places": [
+  {
+   "id": "schmiede",
+   "kind": "forge",
+   "name": {
+    "en": "Forge",
+    "de": "Schmiede"
+   },
+   "sign": [
+    10,
+    11
+   ],
+   "spots": [
+    {
+     "at": [
+      9,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      11,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      14,
+      10
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "lesetisch",
+   "kind": "table",
+   "name": {
+    "en": "Reading table",
+    "de": "Lesetisch"
+   },
+   "sign": [
+    24,
+    11
+   ],
+   "spots": [
+    {
+     "at": [
+      23,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      24,
+      10
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "uebungsplatz",
+   "kind": "training",
+   "name": {
+    "en": "Training ground",
+    "de": "Übungsplatz"
+   },
+   "sign": [
+    40,
+    12
+   ],
+   "spots": [
+    {
+     "at": [
+      36,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      39,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      42,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      45,
+      10
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "ausguck",
+   "kind": "lookout",
+   "name": {
+    "en": "Lookout",
+    "de": "Ausguck"
+   },
+   "sign": [
+    52,
+    10
+   ],
+   "spots": [
+    {
+     "at": [
+      52,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      53,
+      9
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "vorratslager",
+   "kind": "supply",
+   "name": {
+    "en": "Supplies",
+    "de": "Vorratslager"
+   },
+   "sign": [
+    9,
+    24
+   ],
+   "spots": [
+    {
+     "at": [
+      6,
+      23
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      9,
+      23
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      12,
+      23
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "kommandozelt",
+   "kind": "command",
+   "name": {
+    "en": "Command pavilion",
+    "de": "Kommandozelt"
+   },
+   "sign": [
+    31,
+    23
+   ],
+   "spots": [
+    {
+     "at": [
+      30,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      32,
+      22
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "lagerfeuer",
+   "kind": "campfire",
+   "name": {
+    "en": "Campfire",
+    "de": "Lagerfeuer"
+   },
+   "sign": [
+    31,
+    11
+   ],
+   "spots": [
+    {
+     "at": [
+      30,
+      13
+     ],
+     "face": "right"
+    },
+    {
+     "at": [
+      32,
+      13
+     ],
+     "face": "left"
+    },
+    {
+     "at": [
+      31,
+      12
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      31,
+      14
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "schlafplatz",
+   "kind": "bed",
+   "name": {
+    "en": "Sleeping place",
+    "de": "Schlafplatz"
+   },
+   "sign": [
+    47,
+    26
+   ],
+   "spots": [
+    {
+     "at": [
+      44,
+      24
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      47,
+      24
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      50,
+      24
+     ],
+     "face": "down"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    29,
+    2
+   ],
+   "kind": "gate"
+  },
+  {
+   "at": [
+    30,
+    2
+   ],
+   "kind": "gate"
+  },
+  {
+   "at": [
+    22,
+    28
+   ],
+   "kind": "door",
+   "to": "lager/zelt_kommando",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    40,
+    28
+   ],
+   "kind": "door",
+   "to": "lager/zelt_schlaf",
+   "spawn": "tuer"
+  }
+ ],
+ "points": {
+  "stroll": [
+   [
+    25,
+    15
+   ],
+   [
+    38,
+    16
+   ],
+   [
+    20,
+    19
+   ],
+   [
+    45,
+    19
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    31,
+    26
+   ],
+   [
+    30,
+    8
+   ],
+   [
+    44,
+    13
+   ]
+  ]
+ },
+ "residents": [
+  "edda",
+  "bruno",
+  "mira",
+  "anselm",
+  "till"
+ ],
+ "homes": {
+  "edda": [
+   33,
+   23
+  ],
+  "bruno": [
+   12,
+   11
+  ],
+  "mira": [
+   51,
+   10
+  ],
+  "anselm": [
+   26,
+   11
+  ],
+  "till": [
+   34,
+   16
+  ]
+ },
+ "lights": [],
+ "dialog_bg": "dialog_bg.png",
+ "areas": [
+  {
+   "id": "feuer",
+   "name": {
+    "en": "At the fire",
+    "de": "Am Feuer"
+   },
+   "rect": [
+    28,
+    11,
+    7,
+    5
+   ],
+   "dialog_bg": "dialog_feuer.png"
+  }
+ ],
+ "props": [
+  {
+   "id": "palisade_corner_nw_1",
+   "image": "props/palisade_corner_nw.png",
+   "at_px": [
+    16,
+    94
+   ],
+   "anchor": [
+    9,
+    66
+   ]
+  },
+  {
+   "id": "palisade_corner_ne_1",
+   "image": "props/palisade_corner_ne.png",
+   "at_px": [
+    1872,
+    94
+   ],
+   "anchor": [
+    17,
+    66
+   ]
+  },
+  {
+   "id": "palisade_h_1",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    64,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_1",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    128,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_2",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    192,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_2",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    256,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_3",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    320,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_3",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    384,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_4",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    448,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_4",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    512,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_5",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    576,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_5",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    640,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_6",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    704,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_6",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    768,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_7",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    832,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_7",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1088,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_8",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1152,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_8",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1216,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_9",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1280,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_9",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1344,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_10",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1408,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_10",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1472,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_11",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1536,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_11",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1600,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_12",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1664,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_12",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1728,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_13",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1792,
+    94
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_short_1",
+   "image": "props/palisade_h_short.png",
+   "at_px": [
+    880,
+    94
+   ],
+   "anchor": [
+    17,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_short_2",
+   "image": "props/palisade_h_short.png",
+   "at_px": [
+    1040,
+    94
+   ],
+   "anchor": [
+    17,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_short_3",
+   "image": "props/palisade_h_short.png",
+   "at_px": [
+    1840,
+    94
+   ],
+   "anchor": [
+    17,
+    61
+   ]
+  },
+  {
+   "id": "palisade_corner_sw_1",
+   "image": "props/palisade_corner_sw.png",
+   "at_px": [
+    16,
+    1054
+   ],
+   "anchor": [
+    9,
+    66
+   ]
+  },
+  {
+   "id": "palisade_corner_se_1",
+   "image": "props/palisade_corner_se.png",
+   "at_px": [
+    1872,
+    1054
+   ],
+   "anchor": [
+    17,
+    66
+   ]
+  },
+  {
+   "id": "palisade_h_14",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    64,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_13",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    128,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_15",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    192,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_14",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    256,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_16",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    320,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_15",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    384,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_17",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    448,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_16",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    512,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_18",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    576,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_17",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    640,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_19",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    704,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_18",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    768,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_20",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    832,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_19",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1088,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_21",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1152,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_20",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1216,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_22",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1280,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_21",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1344,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_23",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1408,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_22",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1472,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_24",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1536,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_23",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1600,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_25",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1664,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_24",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    1728,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_26",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1792,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_short_4",
+   "image": "props/palisade_h_short.png",
+   "at_px": [
+    1840,
+    1054
+   ],
+   "anchor": [
+    17,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_27",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    896,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_b_25",
+   "image": "props/palisade_h_b.png",
+   "at_px": [
+    960,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_h_28",
+   "image": "props/palisade_h.png",
+   "at_px": [
+    1024,
+    1054
+   ],
+   "anchor": [
+    33,
+    61
+   ]
+  },
+  {
+   "id": "palisade_v_1",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    126
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_2",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    126
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_3",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    158
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_4",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    158
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_5",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    190
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_6",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    190
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_7",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    222
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_8",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    222
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_9",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    254
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_10",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    254
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_11",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    286
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_12",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    286
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_13",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    318
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_14",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    318
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_15",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    350
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_16",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    350
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_17",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    382
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_18",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    382
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_19",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    414
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_20",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    414
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_21",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    446
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_22",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    446
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_23",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    478
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_24",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    478
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_25",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    510
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_26",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    510
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_27",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    542
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_28",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    542
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_29",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    574
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_30",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    574
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_31",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    606
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_32",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    606
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_33",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    638
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_34",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    638
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_35",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    670
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_36",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    670
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_37",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    702
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_38",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    702
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_39",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    734
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_40",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    734
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_41",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    766
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_42",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    766
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_43",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    798
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_44",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    798
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_45",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    830
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_46",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    830
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_47",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    862
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_48",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    862
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_49",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    894
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_50",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    894
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_51",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    926
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_52",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    926
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_53",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    958
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_54",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    958
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_55",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    990
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_56",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    990
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_57",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    16,
+    1022
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_v_58",
+   "image": "props/palisade_v.png",
+   "at_px": [
+    1872,
+    1022
+   ],
+   "anchor": [
+    6,
+    84
+   ]
+  },
+  {
+   "id": "palisade_gate_open_1",
+   "image": "props/palisade_gate_open.png",
+   "at_px": [
+    960,
+    94
+   ],
+   "anchor": [
+    65,
+    92
+   ]
+  },
+  {
+   "id": "forge_shed_1",
+   "image": "props/forge_shed.png",
+   "at_px": [
+    320,
+    318
+   ],
+   "anchor": [
+    71,
+    180
+   ],
+   "frames": 3,
+   "fps": 6,
+   "light": {
+    "radius": 4.0,
+    "color": "#ff9a2e",
+    "dx": -42,
+    "dy": -53
+   }
+  },
+  {
+   "id": "anvil_stump_1",
+   "image": "props/anvil_stump.png",
+   "at_px": [
+    464,
+    318
+   ],
+   "anchor": [
+    14,
+    21
+   ],
+   "light": {
+    "radius": 0.8,
+    "color": "#ff9a2e",
+    "dx": -1,
+    "dy": -22
+   }
+  },
+  {
+   "id": "grindstone_1",
+   "image": "props/grindstone.png",
+   "at_px": [
+    528,
+    318
+   ],
+   "anchor": [
+    17,
+    33
+   ]
+  },
+  {
+   "id": "coal_pile_shovel_1",
+   "image": "props/coal_pile_shovel.png",
+   "at_px": [
+    208,
+    318
+   ],
+   "anchor": [
+    19,
+    32
+   ]
+  },
+  {
+   "id": "smith_tool_rack_1",
+   "image": "props/smith_tool_rack.png",
+   "at_px": [
+    624,
+    286
+   ],
+   "anchor": [
+    21,
+    40
+   ]
+  },
+  {
+   "id": "map_table_1",
+   "image": "props/map_table.png",
+   "at_px": [
+    768,
+    318
+   ],
+   "anchor": [
+    31,
+    38
+   ],
+   "light": {
+    "radius": 1.5,
+    "color": "#ffc94e",
+    "dx": -27,
+    "dy": -37
+   }
+  },
+  {
+   "id": "lectern_book_1",
+   "image": "props/lectern_book.png",
+   "at_px": [
+    688,
+    318
+   ],
+   "anchor": [
+    10,
+    33
+   ]
+  },
+  {
+   "id": "notice_board_1",
+   "image": "props/notice_board.png",
+   "at_px": [
+    912,
+    318
+   ],
+   "anchor": [
+    23,
+    40
+   ]
+  },
+  {
+   "id": "stool_1",
+   "image": "props/stool.png",
+   "at_px": [
+    720,
+    414
+   ],
+   "anchor": [
+    8,
+    15
+   ]
+  },
+  {
+   "id": "chair_1",
+   "image": "props/chair.png",
+   "at_px": [
+    848,
+    414
+   ],
+   "anchor": [
+    8,
+    28
+   ]
+  },
+  {
+   "id": "training_dummy_1",
+   "image": "props/training_dummy.png",
+   "at_px": [
+    1168,
+    318
+   ],
+   "anchor": [
+    16,
+    47
+   ]
+  },
+  {
+   "id": "training_dummy_2",
+   "image": "props/training_dummy.png",
+   "at_px": [
+    1264,
+    318
+   ],
+   "anchor": [
+    16,
+    47
+   ]
+  },
+  {
+   "id": "training_dummy_3",
+   "image": "props/training_dummy.png",
+   "at_px": [
+    1360,
+    318
+   ],
+   "anchor": [
+    16,
+    47
+   ]
+  },
+  {
+   "id": "archery_target_1",
+   "image": "props/archery_target.png",
+   "at_px": [
+    1456,
+    318
+   ],
+   "anchor": [
+    13,
+    37
+   ]
+  },
+  {
+   "id": "weapon_rack_1",
+   "image": "props/weapon_rack.png",
+   "at_px": [
+    1536,
+    318
+   ],
+   "anchor": [
+    27,
+    51
+   ]
+  },
+  {
+   "id": "arrow_bucket_1",
+   "image": "props/arrow_bucket.png",
+   "at_px": [
+    1424,
+    382
+   ],
+   "anchor": [
+    6,
+    29
+   ]
+  },
+  {
+   "id": "watchtower_1",
+   "image": "props/watchtower.png",
+   "at_px": [
+    1696,
+    286
+   ],
+   "anchor": [
+    45,
+    186
+   ],
+   "light": {
+    "radius": 3.0,
+    "color": "#ff9a2e",
+    "dx": 10,
+    "dy": -143
+   }
+  },
+  {
+   "id": "spear_bundle_1",
+   "image": "props/spear_bundle.png",
+   "at_px": [
+    1584,
+    190
+   ],
+   "anchor": [
+    12,
+    54
+   ]
+  },
+  {
+   "id": "crate_stack_1",
+   "image": "props/crate_stack.png",
+   "at_px": [
+    192,
+    734
+   ],
+   "anchor": [
+    21,
+    39
+   ]
+  },
+  {
+   "id": "barrel_1",
+   "image": "props/barrel.png",
+   "at_px": [
+    272,
+    734
+   ],
+   "anchor": [
+    10,
+    24
+   ]
+  },
+  {
+   "id": "barrel_stack_1",
+   "image": "props/barrel_stack.png",
+   "at_px": [
+    336,
+    734
+   ],
+   "anchor": [
+    21,
+    35
+   ]
+  },
+  {
+   "id": "sack_pile_1",
+   "image": "props/sack_pile.png",
+   "at_px": [
+    400,
+    734
+   ],
+   "anchor": [
+    19,
+    18
+   ]
+  },
+  {
+   "id": "handcart_1",
+   "image": "props/handcart.png",
+   "at_px": [
+    480,
+    734
+   ],
+   "anchor": [
+    23,
+    28
+   ]
+  },
+  {
+   "id": "firewood_pile_1",
+   "image": "props/firewood_pile.png",
+   "at_px": [
+    592,
+    734
+   ],
+   "anchor": [
+    24,
+    30
+   ]
+  },
+  {
+   "id": "pavilion_commander_1",
+   "image": "props/pavilion_commander.png",
+   "at_px": [
+    1008,
+    702
+   ],
+   "anchor": [
+    94,
+    147
+   ],
+   "light": {
+    "radius": 3.5,
+    "color": "#ff9a2e",
+    "dx": 0,
+    "dy": -43
+   }
+  },
+  {
+   "id": "banner_pole_1",
+   "image": "props/banner_pole.png",
+   "at_px": [
+    880,
+    670
+   ],
+   "anchor": [
+    8,
+    71
+   ],
+   "frames": 3,
+   "fps": 6
+  },
+  {
+   "id": "banner_pole_2",
+   "image": "props/banner_pole.png",
+   "at_px": [
+    1168,
+    670
+   ],
+   "anchor": [
+    8,
+    71
+   ],
+   "frames": 3,
+   "fps": 6
+  },
+  {
+   "id": "campfire_1",
+   "image": "props/campfire.png",
+   "at_px": [
+    1008,
+    446
+   ],
+   "anchor": [
+    19,
+    36
+   ],
+   "frames": 4,
+   "fps": 6,
+   "light": {
+    "radius": 4.5,
+    "color": "#ff9a2e",
+    "dx": 0,
+    "dy": -14
+   }
+  },
+  {
+   "id": "stump_seat_1",
+   "image": "props/stump_seat.png",
+   "at_px": [
+    912,
+    446
+   ],
+   "anchor": [
+    11,
+    16
+   ]
+  },
+  {
+   "id": "stump_seat_2",
+   "image": "props/stump_seat.png",
+   "at_px": [
+    1104,
+    446
+   ],
+   "anchor": [
+    11,
+    16
+   ]
+  },
+  {
+   "id": "log_bench_h_1",
+   "image": "props/log_bench_h.png",
+   "at_px": [
+    992,
+    542
+   ],
+   "anchor": [
+    24,
+    14
+   ]
+  },
+  {
+   "id": "cooking_tripod_pot_1",
+   "image": "props/cooking_tripod_pot.png",
+   "at_px": [
+    1168,
+    478
+   ],
+   "anchor": [
+    18,
+    48
+   ],
+   "light": {
+    "radius": 1.5,
+    "color": "#ff9a2e",
+    "dx": 0,
+    "dy": -4
+   }
+  },
+  {
+   "id": "bedroll_1",
+   "image": "props/bedroll.png",
+   "at_px": [
+    1424,
+    798
+   ],
+   "anchor": [
+    22,
+    17
+   ]
+  },
+  {
+   "id": "bedroll_2",
+   "image": "props/bedroll.png",
+   "at_px": [
+    1520,
+    798
+   ],
+   "anchor": [
+    22,
+    17
+   ]
+  },
+  {
+   "id": "bedroll_3",
+   "image": "props/bedroll.png",
+   "at_px": [
+    1616,
+    798
+   ],
+   "anchor": [
+    22,
+    17
+   ]
+  },
+  {
+   "id": "tent_small_tan_1",
+   "image": "props/tent_small_tan.png",
+   "at_px": [
+    704,
+    894
+   ],
+   "anchor": [
+    41,
+    71
+   ]
+  },
+  {
+   "id": "tent_small_blue_1",
+   "image": "props/tent_small_blue.png",
+   "at_px": [
+    1280,
+    894
+   ],
+   "anchor": [
+    41,
+    71
+   ]
+  },
+  {
+   "id": "well_stone_1",
+   "image": "props/well_stone.png",
+   "at_px": [
+    640,
+    542
+   ],
+   "anchor": [
+    27,
+    83
+   ]
+  },
+  {
+   "id": "torch_pole_1",
+   "image": "props/torch_pole.png",
+   "at_px": [
+    912,
+    158
+   ],
+   "anchor": [
+    8,
+    65
+   ],
+   "frames": 4,
+   "fps": 6,
+   "light": {
+    "radius": 3.5,
+    "color": "#ff9a2e",
+    "dx": 0,
+    "dy": -46
+   }
+  },
+  {
+   "id": "torch_pole_2",
+   "image": "props/torch_pole.png",
+   "at_px": [
+    1040,
+    158
+   ],
+   "anchor": [
+    8,
+    65
+   ],
+   "frames": 4,
+   "fps": 6,
+   "light": {
+    "radius": 3.5,
+    "color": "#ff9a2e",
+    "dx": 0,
+    "dy": -46
+   }
+  },
+  {
+   "id": "brazier_1",
+   "image": "props/brazier.png",
+   "at_px": [
+    1488,
+    542
+   ],
+   "anchor": [
+    10,
+    41
+   ],
+   "frames": 4,
+   "fps": 6,
+   "light": {
+    "radius": 3.0,
+    "color": "#ff9a2e",
+    "dx": 0,
+    "dy": -24
+   }
+  },
+  {
+   "id": "lantern_post_1",
+   "image": "props/lantern_post.png",
+   "at_px": [
+    816,
+    638
+   ],
+   "anchor": [
+    8,
+    43
+   ],
+   "light": {
+    "radius": 2.5,
+    "color": "#ffc94e",
+    "dx": 11,
+    "dy": -25
+   }
+  },
+  {
+   "id": "laundry_line_1",
+   "image": "props/laundry_line.png",
+   "at_px": [
+    1664,
+    606
+   ],
+   "anchor": [
+    33,
+    39
+   ]
+  },
+  {
+   "id": "washtub_1",
+   "image": "props/washtub.png",
+   "at_px": [
+    1776,
+    670
+   ],
+   "anchor": [
+    12,
+    21
+   ]
+  },
+  {
+   "id": "rock_medium_1",
+   "image": "props/rock_medium.png",
+   "at_px": [
+    80,
+    478
+   ],
+   "anchor": [
+    16,
+    24
+   ]
+  },
+  {
+   "id": "bush_berry_1",
+   "image": "props/bush_berry.png",
+   "at_px": [
+    48,
+    542
+   ],
+   "anchor": [
+    20,
+    29
+   ]
+  },
+  {
+   "id": "bush_round_1",
+   "image": "props/bush_round.png",
+   "at_px": [
+    48,
+    382
+   ],
+   "anchor": [
+    19,
+    27
+   ]
+  },
+  {
+   "id": "rock_small_1",
+   "image": "props/rock_small.png",
+   "at_px": [
+    80,
+    286
+   ],
+   "anchor": [
+    16,
+    17
+   ]
+  },
+  {
+   "id": "bush_round_2",
+   "image": "props/bush_round.png",
+   "at_px": [
+    80,
+    798
+   ],
+   "anchor": [
+    19,
+    27
+   ]
+  },
+  {
+   "id": "bush_round_3",
+   "image": "props/bush_round.png",
+   "at_px": [
+    48,
+    734
+   ],
+   "anchor": [
+    19,
+    27
+   ]
+  },
+  {
+   "id": "barrel_water_1",
+   "image": "props/barrel_water.png",
+   "at_px": [
+    48,
+    222
+   ],
+   "anchor": [
+    10,
+    29
+   ]
+  },
+  {
+   "id": "rock_medium_2",
+   "image": "props/rock_medium.png",
+   "at_px": [
+    1808,
+    478
+   ],
+   "anchor": [
+    16,
+    24
+   ]
+  },
+  {
+   "id": "rock_small_2",
+   "image": "props/rock_small.png",
+   "at_px": [
+    1776,
+    766
+   ],
+   "anchor": [
+    16,
+    17
+   ]
+  },
+  {
+   "id": "bush_berry_2",
+   "image": "props/bush_berry.png",
+   "at_px": [
+    1808,
+    190
+   ],
+   "anchor": [
+    20,
+    29
+   ]
+  },
+  {
+   "id": "bush_small_1",
+   "image": "props/bush_small.png",
+   "at_px": [
+    1808,
+    286
+   ],
+   "anchor": [
+    12,
+    17
+   ]
+  },
+  {
+   "id": "bush_round_4",
+   "image": "props/bush_round.png",
+   "at_px": [
+    1776,
+    574
+   ],
+   "anchor": [
+    19,
+    27
+   ]
+  },
+  {
+   "id": "bush_round_5",
+   "image": "props/bush_round.png",
+   "at_px": [
+    1808,
+    702
+   ],
+   "anchor": [
+    19,
+    27
+   ]
+  },
+  {
+   "id": "bush_round_6",
+   "image": "props/bush_round.png",
+   "at_px": [
+    1744,
+    990
+   ],
+   "anchor": [
+    19,
+    27
+   ]
+  },
+  {
+   "id": "rock_small_3",
+   "image": "props/rock_small.png",
+   "at_px": [
+    1584,
+    990
+   ],
+   "anchor": [
+    16,
+    17
+   ]
+  },
+  {
+   "id": "hay_bale_1",
+   "image": "props/hay_bale.png",
+   "at_px": [
+    944,
+    990
+   ],
+   "anchor": [
+    16,
+    21
+   ]
+  },
+  {
+   "id": "rock_medium_3",
+   "image": "props/rock_medium.png",
+   "at_px": [
+    1328,
+    990
+   ],
+   "anchor": [
+    16,
+    24
+   ]
+  },
+  {
+   "id": "barrel_water_2",
+   "image": "props/barrel_water.png",
+   "at_px": [
+    560,
+    990
+   ],
+   "anchor": [
+    10,
+    29
+   ]
+  },
+  {
+   "id": "crate_1",
+   "image": "props/crate.png",
+   "at_px": [
+    1488,
+    990
+   ],
+   "anchor": [
+    11,
+    21
+   ]
+  },
+  {
+   "id": "rock_medium_4",
+   "image": "props/rock_medium.png",
+   "at_px": [
+    272,
+    990
+   ],
+   "anchor": [
+    16,
+    24
+   ]
+  },
+  {
+   "id": "barrel_water_3",
+   "image": "props/barrel_water.png",
+   "at_px": [
+    656,
+    990
+   ],
+   "anchor": [
+    10,
+    29
+   ]
+  },
+  {
+   "id": "bush_small_2",
+   "image": "props/bush_small.png",
+   "at_px": [
+    1648,
+    990
+   ],
+   "anchor": [
+    12,
+    17
+   ]
+  },
+  {
+   "id": "flowers_white_1",
+   "image": "props/flowers_white.png",
+   "at_px": [
+    112,
+    478
+   ],
+   "anchor": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "flowers_red_1",
+   "image": "props/flowers_red.png",
+   "at_px": [
+    144,
+    574
+   ],
+   "anchor": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "flowers_white_2",
+   "image": "props/flowers_white.png",
+   "at_px": [
+    1776,
+    414
+   ],
+   "anchor": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "flowers_white_3",
+   "image": "props/flowers_white.png",
+   "at_px": [
+    176,
+    862
+   ],
+   "anchor": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "grass_tall_1",
+   "image": "props/grass_tall.png",
+   "at_px": [
+    1744,
+    926
+   ],
+   "anchor": [
+    21,
+    25
+   ]
+  },
+  {
+   "id": "mushrooms_red_1",
+   "image": "props/mushrooms_red.png",
+   "at_px": [
+    400,
+    926
+   ],
+   "anchor": [
+    11,
+    12
+   ]
+  }
+ ]
+}

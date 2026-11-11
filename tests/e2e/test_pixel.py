@@ -24,9 +24,12 @@ FIGURE = (12, 5)
 BUILD = os.path.join(ROOT, 'build')
 
 
-def repo_manifest():
+def repo_manifest(theme=None):
+    """build/manifest.json as the theme `theme` sees it (maps and characters of that theme, own and inherited; T1)."""
     with open(os.path.join(BUILD, 'manifest.json')) as f:
-        return json.load(f)
+        m = json.load(f)
+    t = m['themes'][theme or m['default_theme']]
+    return dict(m, maps=t['maps'], characters=t['characters'])
 
 
 def tile_center(tile, t):
@@ -96,7 +99,7 @@ def reference(m, dump, N):
 
 
 def compare(e, dump, shot_path, m=None):
-    m = m or repo_manifest()
+    m = m or repo_manifest(dump.get('theme'))
     N = dump['n']
     tile = m['maps'][dump['map']]['tile']
     ref, boxes, items = reference(m, dump, N)

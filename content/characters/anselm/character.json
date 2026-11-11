@@ -1,9 +1,0 @@
-{
-  "format": 1,
-  "id": "anselm",
-  "name": "Anselm",
-  "role": "Schreiber",
-  "greeting": "Einen Augenblick, ich suche die Stelle.",
-  "tag_color": "#8a6fd0",
-  "persona": "persona.md"
-}

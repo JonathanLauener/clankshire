@@ -1,77 +1,41 @@
 {
   "format": 1,
   "id": "lager",
-  "name": "Söldnerlager",
+  "name": { "en": "Mercenary camp", "de": "Söldnerlager" },
+  "extends": "platzhalter",
   "spritemaker": "retro",
   "proplib": "camp",
-  "cast": [
-    "edda",
-    "bruno",
-    "mira",
-    "anselm",
-    "till"
-  ],
+  "cast": ["edda", "bruno", "mira", "anselm", "till"],
   "leader": "edda",
-  "fallback_character": "platzhalter",
   "player_character": "du",
   "map_template": "lager",
   "activity_places": {
-    "code": "forge",
-    "read": "table",
-    "plan": "table",
-    "test": "training",
-    "research": "lookout",
-    "shell": "supply",
-    "delegate": "command",
-    "rest": "campfire"
+    "code": "forge", "read": "table", "plan": "table", "test": "training",
+    "research": "lookout", "shell": "supply", "delegate": "command", "rest": "campfire"
   },
   "activity_words": {
-    "code": "Code",
-    "read": "liest",
-    "plan": "plant",
-    "test": "Tests",
-    "research": "Recherche",
-    "shell": "Befehle",
-    "delegate": "verteilt",
-    "rest": "Pause"
+    "en": { "code": "Code", "read": "reading", "plan": "planning", "test": "Tests",
+            "research": "Research", "shell": "Commands", "delegate": "delegating", "rest": "Break" },
+    "de": { "code": "Code", "read": "liest", "plan": "plant", "test": "Tests",
+            "research": "Recherche", "shell": "Befehle", "delegate": "verteilt", "rest": "Pause" }
   },
+  "extra_name": { "en": "Mercenary {n}", "de": "Söldner {n}" },
   "ui": {
     "font": "Pixelify Sans",
     "font_px": 8,
     "title_font": "Jacquard 24",
+    "border_px": 2,
     "colors": {
-      "panel": "#1a1620",
-      "panel_border": "#d9b98a",
-      "text": "#eee8e6",
-      "dim": "#a2b0ce",
-      "accent": "#c8161d",
-      "ok": "#6fae5a",
-      "warn": "#ff9a2e"
-    },
-    "border_px": 2
+      "panel": "#1a1620", "panel_border": "#d9b98a", "text": "#eee8e6", "dim": "#a2b0ce",
+      "accent": "#c8161d", "ok": "#6fae5a", "warn": "#ff9a2e"
+    }
   },
   "sounds": {},
-  "music": {
-    "day": [],
-    "night": [],
-    "volume": 0.4
-  },
+  "music": { "day": [], "night": [], "volume": 0.4 },
   "daynight": {
-    "hours": {
-      "dawn": 6,
-      "day": 8,
-      "dusk": 19,
-      "night": 21
-    },
+    "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
     "night_tint": "#2a3358",
     "dusk_tint": "#a2603c"
   },
-  "weather": {
-    "kinds": [
-      "clear",
-      "rain",
-      "fog",
-      "snow"
-    ]
-  }
+  "weather": { "kinds": ["clear", "rain", "fog", "snow"] }
 }

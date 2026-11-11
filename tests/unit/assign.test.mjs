@@ -88,7 +88,7 @@ test("rule 3: more agents than residents - extra figures with numbered names, no
   assert.deepEqual([1, 2, 3, 4].map((n) => r.byAgent["t" + n]), ["bruno", "mira", "anselm", "till"]);
   for (let n = 5; n <= 12; n++) {
     assert.equal(r.byAgent["t" + n], "extra-t" + n);
-    assert.deepEqual(r.extras["t" + n], { id: "extra-t" + n, char: "platzhalter", name: "Söldner " + (n - 4), n: n - 4, agent: "t" + n });
+    assert.deepEqual(r.extras["t" + n], { id: "extra-t" + n, char: "platzhalter", name: "Agent " + (n - 4), n: n - 4, agent: "t" + n });
   }
   assert.equal(r.write.length, 5, "labels only for residents");
   assert.ok(r.write.every((w) => !w.char.startsWith("extra-")));
@@ -144,4 +144,17 @@ test("rule 4: after writing the labels, rule 1 gives the same result and nothing
   assert.deepEqual(second.byAgent, first.byAgent);
   assert.deepEqual(second.write, []);
   assert.deepEqual(second.extras, first.extras);
+});
+
+test("rule 3: the name of the extra figures comes from the theme (extra_name per language, Spec 01 §5)", () => {
+  const agents = [1, 2, 3, 4, 5, 6, 7].map((n) => A(n));
+  const de = assignCharacters(agents, RES, Object.assign({}, OPTS, { extraName: "Söldner {n}" }));
+  assert.deepEqual(["t5", "t6", "t7"].map((t) => de.extras[t].name), ["Söldner 1", "Söldner 2", "Söldner 3"]);
+  const en = assignCharacters(agents, RES, Object.assign({}, OPTS, { extraName: "Mercenary {n} of the camp" }));
+  assert.equal(en.extras.t6.name, "Mercenary 2 of the camp");
+  const stem = assignCharacters(agents, RES, Object.assign({}, OPTS, { extraName: "Gast" }));
+  assert.equal(stem.extras.t5.name, "Gast 1", "a stem without {n} gets the number appended");
+  const fn = assignCharacters(agents, RES, Object.assign({}, OPTS, { extraName: (n) => "#" + n }));
+  assert.equal(fn.extras.t7.name, "#3");
+  assert.equal(assignCharacters(agents, RES, "platzhalter").extras.t6.name, "Agent 1", "default without options");
 });
