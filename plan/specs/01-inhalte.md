@@ -211,7 +211,8 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   Fußpunkt des Spielers: der erste Bereich der Liste, der sie enthält, sonst `dialog_bg` der Karte, sonst
   `dialog.bg` des Themes (§5, auch geerbt), sonst die Themenfarbe `ui.colors.backdrop`. Ein Innenraum ohne eigenen
   Hintergrund nimmt nicht den der Außenkarte, sondern den des Themes. Seitenverhältnis und Größe frei (Empfehlung
-  16:9, z. B. 320 × 180 oder 480 × 270 zp); eingepasst wird ganzzahlig und mittig, ohne Verzerrung (§7).
+  16:9 in **derselben Pixeldichte wie die Nahansichten**, beim Bildgenerator 960 × 540 zp zu Nahansichten von
+  512 × 672 zp); eingepasst wird ganzzahlig, ohne Verzerrung, und die Nahansicht davor im selben Faktor (§7, #39).
 - Vorgemerkt, nicht Teil des Plans: Import aus dem Editor Tiled (`.tmj`) in dieses Format.
 
 ## §5 Theme: `content/themes/<id>/theme.json`
@@ -305,8 +306,14 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
 - **Bilder der Dialogansicht** (Dialog-Hintergründe, Nahansichten samt Sprite-Ersatz, Rahmen, Titelbild): je Faktor
   k von 1 bis K, K = der Faktor, mit dem das Bild 3840 × 2160 Gerätepixel füllt, mindestens die größte Stufe N,
-  höchstens 16. Die Dialogansicht wählt den größten Faktor, mit dem das Bild in die Fläche passt, mittig, nie
-  verzerrt (`pure/theme.js fitInteger`); reicht nicht einmal 1, wird mittig beschnitten.
+  höchstens 16. Die Dialogansicht zeichnet **Hintergrund und Nahansicht im selben Faktor k** (Wunsch des Nutzers,
+  #39; `pure/theme.js`): k bestimmt der Hintergrund, der größte Faktor, bei dem er je Achse höchstens 12,5 %
+  über die Fläche hinausragt (dann mittig beschnitten; sonst passt er ganz hinein, mittig, Rand `backdrop`). Grund für
+  die Toleranz: das Fenster ist kleiner als der Monitor (Leiste, App-Rahmen; bei 1920 × 1080 etwa 1895 × 1023
+  Gerätepixel), ein 960 × 540-Hintergrund fiele sonst auf k = 1. Die Nahansicht mit demselben k, oben ausgerichtet
+  (kleiner Rand über dem Kopf), unten von der Fläche bzw. hinter der Eingabebox abgeschnitten, waagerecht nach dem
+  Layout. Ohne Hintergrundbild (nur `backdrop`) bestimmt die Nahansicht k: größter Faktor, mit dem sie ganz
+  hineinpasst; reicht nicht einmal 1, wird mittig beschnitten. Nie ein nicht ganzzahliger Faktor, nie Glättung.
 - **Figur:** ein kanonisches Sheet: gleichmäßiges Raster, eine Zeile je vorhandener Kombination aus Slot und
   Richtung (gespiegelte eingeschlossen), Spalten = Frames. Dazu Porträt und Nahansicht (je Slot ein Streifen der
   Frames). Gezeichnet wird über ein Clip-Fenster (Weg A, S1 bestätigt); Einzelbilder je Frame braucht es nicht.

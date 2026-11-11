@@ -22,7 +22,9 @@ Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht
 
 ## Dir gehören
 `mod/castle/src/ui/dialog.js` (Dialogansicht), `mod/castle/src/ui/termbar.js`, `mod/castle/src/host/actions.js`,
-`mod/castle/src/host/history.js` (neu: Verlauf lesen), `mod/castle/src/terminal.js`, `hooks/castle-hook.sh` und
+`mod/castle/src/host/history.js` (neu: Verlauf lesen), `mod/castle/src/terminal.js`, in `mod/castle/src/pure/theme.js`
+nur die Faktor-Wahl der Dialogansicht (#39) samt `tests/unit/theme*.test.mjs`, in `docs/themes.md` nur der Abschnitt
+zu Dialog-Hintergründen und Nahansichten (Empfehlung 960 × 540 zp), `hooks/castle-hook.sh` und
 `tests/tools/test_hooks.py` (nur der Verlauf nach Spec 03 §5), `docs/hook.md`, `tests/e2e/test_dialog*.py`,
 `tests/e2e/test_terminal*.py`. In `main.js`, `registry.js`, `strings/en.js`, `strings/de.js` nur die nötigen Einträge.
 
@@ -38,6 +40,13 @@ Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht
    - Hintergrund des Bereichs am Fußpunkt des Spielers, Nahansicht des Agenten (Animations-Slots `dialog.idle`,
      `dialog.talk` beim Blättern einer neuen Antwort, `dialog.think` während er arbeitet; ohne sie Standbild),
      ganzzahlig vergrößert und scharf; Name, Rolle, Zustand, Aufgabe.
+   - **Ein Faktor für die ganze Ansicht** (Issue #39, Wunsch des Nutzers; Regel in Spec 01 §7): Der Hintergrund
+     bestimmt k (größter Faktor mit höchstens 12,5 % Überstand je Achse, mittig beschnitten), die Nahansicht wird
+     mit demselben k gezeichnet, oben ausgerichtet, unten abgeschnitten; ohne Hintergrundbild bestimmt die
+     Nahansicht k wie bisher. Heute wählt `fitInteger` je Bild für sich: bei 1080p bekäme ein Hintergrund
+     960 × 540 k = 2 (bzw. ohne Toleranz 1) und eine Nahansicht 512 × 672 k = 1, gemischte Pixelgrößen.
+     Prüfe die Größe von `build/`, wenn viele Nahansichten von 512 × 672 zp bis K gebacken werden (Spec 01 §7), und
+     berichte Zahlen; ändere den Build nicht selbst.
    - Sprechblase: ganze letzte Antwort, Markdown als Klartext, Codeblöcke in Festbreitenschrift, seitenweise;
      zurückblättern in den Verlauf (frühere Eingaben und Antworten). Während der Agent arbeitet: Tätigkeit live.
    - Box unten: Textfeld (Muster: mitgelieferter Mod `prompt`, Spec 02 §9), `Enter` sendet (`hc send`, Regeln aus
@@ -77,6 +86,10 @@ Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht
     über Fake-Szenarien: richtiger Inhalt, richtige Optionen, richtiger Hintergrund je Bereich (draußen, Zelt,
     Bereich am Feuer), Nahansicht der Figur.
   - Lange Antwort mit Code: seitenweise, Verlauf zurück und vor.
+  - Gemeinsamer Faktor (#39): Unit-Test (Hintergrund 960 × 540, Nahansicht 512 × 672, Fläche 1895 × 1023 und
+    1920 × 1080 → k = 2, Nahansicht 1024 × 1344 oben ausgerichtet und beschnitten; Fläche 950 × 1023 → k = 1; ohne
+    Hintergrund → k aus der Nahansicht) und Pixelprobe in der App: ein Hintergrundpixel und ein Nahansichtpixel
+    belegen gleich viele Gerätepixel. Der PR schließt #13 und #39.
   - „Ja“/„Nein“ bei einer Bestätigung zeichnet die Tasten aus `plan/FACTS.md` auf; Text mit Anführungszeichen,
     Umlauten und Zeilenumbruch wird genau so als `send` aufgezeichnet; danach Bestätigungs-Satz in der Blase.
   - `Esc` in der Dialogansicht ändert nichts und sendet nichts; `Strg+Q` verlässt, die Karte hat die Tastatur,

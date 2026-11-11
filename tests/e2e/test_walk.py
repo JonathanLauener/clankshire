@@ -526,9 +526,10 @@ def test_camera_edges(e):
     time.sleep(0.1)
     d = e.dump()
     leg, seg = d['player']['leg'], d['camera_seg']
-    mv = mp['size'][0] * mp['tile']
     px_per_ms = (leg['to'][0] - leg['from'][0]) / leg['dur']
-    t_clamp = (mv - d['view_art'][0] / 2 - leg['from'][0]) / px_per_ms
+    # The camera ends on whole pixels: the right edge is floor(map - view) also while moving (Spec 02 §6, G2-4), so
+    # it reaches it when the player is at lim + view/2 (with a view of 947.5 px half a pixel before mv - view/2).
+    t_clamp = (lim[0] + d['view_art'][0] / 2 - leg['from'][0]) / px_per_ms
     assert seg['phase'] == 'move' and seg['x'] == lim[0], seg
     # Same speed from the same render on: the figure's transition takes leg.dur from its first render, the camera
     # reaches the clamp line exactly when the drawn figure crosses it (not shorter by the render delay).

@@ -15,7 +15,7 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | Kachelgröße | Karten-Kacheln höchstens 1024 Gerätepixel | S1 Q8 |
 | Animations-Takt | ein Zeitgeber 125 ms (8 Hz), `cx.notify()` nur bei geändertem Bild; bei 60 fps 1,9 % CPU und 1,27 ms je Frame (20 Figuren). Höchstens etwa 50 sichtbare Figuren; Takt bei inaktivem Fenster anhalten | S1 Q4, Q5 |
 | Lauf-Technik | eine lange lineare Transition zur letzten freien Kachel, beim Loslassen auf die nächste Kachelmitte umgelenkt | S1 Q6 |
-| Kamera | Welt-Ebene mit derselben Dauer und Kurve wie der Spieler (linear): kein Zittern | S1 Q6 |
+| Kamera | Welt-Ebene mit derselben Dauer und Kurve wie der Spieler (linear): kein Zittern. Zwei verschachtelte Ebenen mit gegenläufigen linearen Übergängen ergeben eine stehende Summe (0 abweichende Pixel), danach eine saubere Verschiebung (G2-4) | S1 Q6, G2-4 |
 | Tiefe | nach y sortieren, jedes Element mit fester `.id()` (ohne springen Figuren) | S1 Q7 |
 | Schild-Ebene | eigene Ebene mit gleicher Transition wie die Figur, Versatz konstant | S1 S4 |
 | Schrift | immer Subpixel-Glättung mit Farbsäumen, nicht abschaltbar. MVP: hinnehmen, Größen in Vielfachen der Entwurfsgröße | S1 Q11 |
