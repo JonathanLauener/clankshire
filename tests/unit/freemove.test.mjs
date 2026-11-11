@@ -5,6 +5,7 @@ import { makeGrid } from "../../mod/castle/src/pure/grid.js";
 import { tileCenter } from "../../mod/castle/src/pure/motion.js";
 import {
   footBox, boxAt, boxFree, unit, nearestTile, cast, footCross, opening, nudge, settleTarget, plan, MIN_MOVE,
+  footTile, restPoint, restCandidates, driftTarget,
 } from "../../mod/castle/src/pure/freemove.js";
 
 const T = 16;
@@ -102,6 +103,112 @@ test("settleTarget: the nearest free anchor reachable in a straight line", () =>
     assert.ok(d < T, `${p} -> ${t}: ${d}`);
     if (d > 0) assert.ok(wayFree(p, unit([c[0] - p[0], c[1] - p[1]]), d), `${p} -> ${t}: way blocked`);
   }
+});
+
+test("footTile: the tile under the foot point", () => {
+  assert.deepEqual(footTile(T, at([2, 2])), [2, 2]);
+  assert.deepEqual(footTile(T, [2 * T + 0.2, 3 * T]), [2, 3]);
+  assert.deepEqual(footTile(T, [2 * T - 0.01, 3 * T - 0.01]), [1, 2]);
+});
+
+test("restPoint: the nearest whole drawing pixel with a free box, at most half a pixel per axis, never into a door", () => {
+  // Third G2 user test: the figure stands where it was let go, crisp (whole pixels), no snapping onto the tile.
+  const p = [at([2, 2])[0] + 3.3, at([2, 2])[1] - 5.6];
+  assert.deepEqual(restPoint(grid, T, fb, p, null), [43, 41]);           // 43.3, 41.4
+  assert.deepEqual(restPoint(grid, T, fb, at([2, 2]), null), at([2, 2]));      // whole already: unchanged
+  // Flush against the left wall (box edge on x 16) a hair inside: the flush point, never into the wall.
+  assert.deepEqual(restPoint(grid, T, fb, [20.3, 40.2], null), [20, 40]);
+  assert.deepEqual(restPoint(grid, T, fb, [20.0000001, 40], null), [20, 40]);
+  // 0.4 px above the gap [3,6] (a door here) the rounding would put the foot point into it: rounds up instead.
+  const door = (t) => t[0] === 3 && t[1] === 6;
+  assert.deepEqual(restPoint(grid, T, fb, [56, 95.6], door), [56, 95]);
+  assert.deepEqual(restPoint(grid, T, fb, [56, 95.6], null), [56, 96]);
+  // Random free points: the result is whole, its box free, at most half a pixel per axis away (no doors here).
+  for (let i = 0; i < 400; i++) {
+    const q = [17 + ((i * 37.37) % 125), 17 + ((i * 53.53) % 110)];
+    if (!boxFree(grid, T, boxAt(q, fb))) continue;
+    const r = restPoint(grid, T, fb, q, null);
+    assert.ok(Number.isInteger(r[0]) && Number.isInteger(r[1]), `${q} -> ${r}`);
+    assert.ok(boxFree(grid, T, boxAt(r, fb)), `${q} -> ${r}: box blocked`);
+    assert.ok(Math.abs(r[0] - q[0]) <= 0.5 + 1e-9 && Math.abs(r[1] - q[1]) <= 0.5 + 1e-9, `${q} -> ${r}`);
+  }
+});
+
+test("restPoint with a direction: never back against the way, at most one pixel forward; accept adds one more", () => {
+  // G2 review: a stop decided from where the figure is drawn must not draw it backwards (it was pulled back up to
+  // 4.5 px): forward along the way it went (ceil for +, floor for -), the nearest pixel on an axis without motion.
+  assert.deepEqual(restPoint(grid, T, fb, [43.2, 41.7], null, [1, 0]), [44, 42]);
+  assert.deepEqual(restPoint(grid, T, fb, [43.8, 41.3], null, [-1, 0]), [43, 41]);
+  assert.deepEqual(restPoint(grid, T, fb, [43.2, 41.2], null, unit([1, 1])), [44, 42]);
+  assert.deepEqual(restPoint(grid, T, fb, [43.8, 41.8], null, unit([-1, -1])), [43, 41]);
+  assert.deepEqual(restPoint(grid, T, fb, [43, 41.0000004], null, [0, 1]), [43, 41]);   // a hair off: that pixel
+  // Flush against the left wall walking left is allowed; forward into a door (the gap [3,6] here): the other side.
+  assert.deepEqual(restPoint(grid, T, fb, [20.3, 40], null, [-1, 0]), [20, 40]);
+  const door = (t) => t[0] === 3 && t[1] === 6;
+  assert.deepEqual(restPoint(grid, T, fb, [56, 95.2], door, [0, 1]), [56, 95]);
+  assert.deepEqual(restPoint(grid, T, fb, [56, 95.2], null, [0, 1]), [56, 96]);
+  // accept: tried first, on the candidates with one more pixel forward (before the side behind).
+  assert.deepEqual(restPoint(grid, T, fb, [43.2, 41], null, [1, 0], (q) => q[0] >= 45), [45, 41]);
+  assert.deepEqual(restPoint(grid, T, fb, [43.2, 41], null, [1, 0], () => false), [44, 41]);   // nothing: as without
+  assert.deepEqual(restCandidates([43.2, 41.6], [1, 0], true), [[44, 42], [44, 41], [45, 42], [43, 42], [45, 41], [43, 41]]);
+  // accept never takes a point behind on a moving axis (only forward ones are tried with it).
+  assert.deepEqual(restPoint(grid, T, fb, [43.2, 41.6], null, [1, 0], (q) => q[0] !== 44 && q[0] !== 45), [44, 42]);
+  // Random free points and ways: whole, box free, never behind, at most 1 px forward, 0.5 px across.
+  for (let i = 0; i < 400; i++) {
+    const q = [17 + ((i * 37.37) % 125), 17 + ((i * 53.53) % 110)];
+    const d = unit([[1, 0, -1][i % 3], [1, 0, -1][Math.floor(i / 3) % 3]]);
+    if (!boxFree(grid, T, boxAt(q, fb)) || (!d[0] && !d[1])) continue;
+    const r = restPoint(grid, T, fb, q, null, d);
+    if (!boxFree(grid, T, boxAt([Math.ceil(q[0]), Math.ceil(q[1])], fb)) || !boxFree(grid, T, boxAt([Math.floor(q[0]), Math.floor(q[1])], fb))) continue;
+    for (let c = 0; c < 2; c++) {
+      const v = (r[c] - q[c]) * Math.sign(d[c]);
+      if (d[c]) assert.ok(v >= -1e-9 && v <= 1 + 1e-9, `${q} way ${d} -> ${r}`);
+      else assert.ok(Math.abs(r[c] - q[c]) <= 0.5 + 1e-9, `${q} way ${d} -> ${r}`);
+    }
+  }
+});
+
+test("nudge: from the upper half of a tile beside a side door, onto the door's line (the foot tile's line)", () => {
+  // G2 review: E's target "door in front" is the tile beside the foot tile; in the upper half of that tile the
+  // nearest anchor is the row above (a wall here), so the corner correction must also try the foot tile's row.
+  const g = makeGrid([
+    "##########",
+    "#......#.#",
+    "#........#",   // a door at [7,2] in the wall column 7
+    "#......#.#",
+    "##########",
+  ]);
+  const anchor2 = at([6, 2]);
+  for (let off = 0; off < T; off++) {
+    const p = [7 * T - fb.hw, 2 * T + off];                      // flush against the wall column, foot row 2
+    if (!boxFree(g, T, boxAt(p, fb))) continue;
+    const n = nudge(g, T, fb, p, [1, 0]);
+    assert.equal(n, anchor2[1] - p[1], `foot y ${p[1]}: nudge ${n}`);
+    const pl = plan(g, T, fb, p, [1, 0]);
+    const overRow1 = p[1] + 1 - fb.bh < 2 * T;                    // the box still reaches into row 1 (blocked ahead)
+    assert.ok(overRow1 ? pl.kind === "nudge" : pl.kind === "move", `foot y ${p[1]}: ${pl && pl.kind}`);
+  }
+  // Row 1 (nearest and foot row both 1, a wall ahead and the row below not under the foot): 0 as before.
+  assert.equal(nudge(g, T, fb, [7 * T - fb.hw, T + 8], [1, 0]), 0);
+});
+
+test("driftTarget: like settleTarget, but never onto or through a door; null when nothing qualifies", () => {
+  // Free of doors it is settleTarget.
+  for (const q of [[at([2, 2])[0] + 3, at([2, 2])[1] - 2], [at([2, 2])[0] + 9, at([2, 2])[1]], [at([2, 2])[0], 2 * T + 3]]) {
+    assert.deepEqual(driftTarget(grid, T, fb, q, null), settleTarget(grid, T, fb, q));
+  }
+  // Just below the gap [3,6] (a door), in the upper part of [3,7]: the nearest anchor is the door's; the drift
+  // goes to [3,7].
+  const door = (t) => t[0] === 3 && t[1] === 6;
+  const q = [56, 7 * T + 2];
+  assert.ok(boxFree(grid, T, boxAt(q, fb)));
+  assert.deepEqual(settleTarget(grid, T, fb, q), [3, 6]);
+  assert.deepEqual(driftTarget(grid, T, fb, q, door), [3, 7]);
+  // Above the door, in [3,5] near its bottom: the way to [3,6]'s neighbours below crosses the door; stays above.
+  const q2 = [56, 5 * T + 15];
+  assert.deepEqual(driftTarget(grid, T, fb, q2, door), [3, 5]);
+  // Every tile round it a door: nothing to drift onto.
+  assert.equal(driftTarget(grid, T, fb, [at([2, 2])[0] + 3, at([2, 2])[1] - 2], () => true), null);
 });
 
 test("nearestTile and the free invariant: wherever the box is free, its nearest tile and foot tile are free", () => {

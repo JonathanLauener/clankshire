@@ -187,9 +187,9 @@ Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home s
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
+| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
 | `world.json` | je Projekt: Karte, Thema, Bewohner; Standard-Thema | später über den Dienst (Spec 05) |
-| `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] } }`: letzte Position je Karte, `last` = Karte beim Start | nein |
+| `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] \| [x, y, dir, px, py] } }`: letzte Position je Karte, `last` = Karte beim Start; in `free` zusätzlich die freie Stelle `px, py` in Zeichenpixeln (`x, y` = Kachel unter dem Fußpunkt) | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |
 
 `world.json`:

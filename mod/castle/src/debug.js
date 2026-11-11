@@ -3,13 +3,16 @@
 //
 //   debug:dump[:<token>]          writes state/dump.json through dump.json.tmp and mv; the token is "req"
 //   debug:tp:<x>,<y>[,<map>]      puts the player on a tile (and map)
+//   debug:pos:<px>,<py>[,<map>[,<dir>]]   puts the player on a free position in drawing pixels (whole pixels, the
+//                                 foot box must be free; movement mode free, player.js placeAt), facing dir if given
 //   debug:spawn:<n>[:walk|stand[:<x>,<y>]]   n test figures without agent (systems/wander.js); n = 0 removes them
 //   debug:open:<panel>[:<arg>]    opens a panel (registry.js, or the test panel "test")
 //   debug:close                   closes the open panel
 //   debug:set:<key>:<value>       client setting for this run only (value as JSON if it parses, else text):
 //                                 n (2, 3, "auto"), animations (true/false), hide ("hud,tags": layers not drawn,
 //                                 for the pixel probe), debug_overlay (true/false), movement (free, corner, snap,
-//                                 grid: player.js); not written to client.json
+//                                 grid: player.js), sit_after_s, free_drift_after_s, free_drift_s; not written to
+//                                 client.json
 //   debug:fig:<id>:<field>:<json> sets one field of a figure (state, bubble, dim, anim, dir, name, agentId)
 //   debug:system:faulty           adds the deliberately broken test system (systems/faulty.js)
 //   debug:clear[:errors]          empties world.errors (and the error counters of the systems)
@@ -46,6 +49,11 @@ export async function debugCommand(view, what, arg, cx) {
     const x = Number(parts[0]), y = Number(parts[1]);
     if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error(`debug:tp needs <x>,<y>: ${arg}`);
     view.teleport([Math.round(x), Math.round(y)], parts[2] ? parts[2].trim() : null);
+  } else if (what === "pos") {
+    const parts = arg.split(",");
+    const x = Number(parts[0]), y = Number(parts[1]);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error(`debug:pos needs <px>,<py>: ${arg}`);
+    view.player.placeAt([x, y], parts[2] ? parts[2].trim() : null, parts[3] ? parts[3].trim() : null);
   } else if (what === "spawn") {
     const [n, mode, at] = arg.split(":");
     const count = Math.max(0, Math.floor(Number(n) || 0));

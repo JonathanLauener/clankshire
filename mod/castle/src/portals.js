@@ -1,5 +1,6 @@
 // portals.js - doors and gates of a map (Spec 01 §4 "portals", Spec 02 §6, Spec 04 §12).
-//   door: entering the tile (player.js ends every run ON the first portal tile) locks the input, fades a black
+//   door: entering the tile (player.js ends every run ON the first portal tile; movement mode free: when the foot
+//         point enters it, never by resting or drifting, pure/freemove.js restPoint/driftTarget) locks the input, fades a black
 //         plate in over 150 ms, switches the map, puts the player on the spawn of the target map (portal.spawn, else
 //         "default") and fades out again. Keys held through the fade walk on afterwards. positions.json keeps the
 //         tile the player left from and the new one.

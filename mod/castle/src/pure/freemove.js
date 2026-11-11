@@ -1,4 +1,6 @@
 // freemove.js - free movement against the tile grid (G2 rework: movement mode "free", player.js).
+// Third G2 user test: "I do not want tile based movement only tile based collision": walking and resting are free,
+// only the collision is per tile (restPoint: where a figure let go stands; driftTarget: the optional slow drift).
 //
 // The figure is a point (its anchor, Spec 02 §3: bottom centre of a tile when it stands on one) with a small foot
 // box. Positions are drawing pixels; the grid comes from map collision (pure/grid.js makeGrid). A tile is blocked
@@ -23,10 +25,30 @@
 //       which the box can move towards the unit axis vector `side` again (a slide along a wall ends where the wall
 //       does), or Infinity
 //   nudge(grid, tile, fb, p, d)            -> offset along the axis across d: moving along the axis vector d is
-//       blocked, but the tile ahead of the nearest anchor line is free (a door, a gap): slide onto that line first
-//       (corner correction, the figure does not hang on the edge of a gap); 0 if that does not help
+//       blocked, but the tile ahead of the nearest anchor line, or of the line of the foot tile, is free (a door, a
+//       gap): slide onto that line first (corner correction, the figure does not hang on the edge of a gap); 0 if
+//       that does not help. The two lines differ in the upper half of a tile (the anchor sits at its bottom): a
+//       figure resting there faces the tile beside its foot tile (E's "door in front", G2 review), so that line
+//       counts too. The box spans at most two lines across, so at most one of them is free ahead.
 //   settleTarget(grid, tile, fb, p)        -> [x, y] the free tile whose anchor is nearest to p and that the box
 //       reaches in a straight line (the tile of the nearest anchor always does)
+//   footTile(tile, p)                      -> [x, y] the tile under the foot point: floor(p / tile) (motion.tileAt;
+//       doors and gates trigger there, the dump's player.tile in free mode)
+//   restCandidates(p, dir, further)        -> whole-pixel points round p in the order they are tried: per axis
+//       forward along dir first (ceil for +, floor for -; an axis without motion: the nearer side first), then the
+//       other side; further: also the next pixel forward on a moving axis (before the side behind). Fewer second
+//       choices first, then the nearer point. A value within 1e-6 of a whole pixel counts as that pixel.
+//   restPoint(grid, tile, fb, p, isPortal, dir, accept) -> [x, y] where a figure let go at p stands (G2, third user
+//       test: no snapping onto a tile): the first of restCandidates(p, dir) whose box is free. dir (the way the
+//       figure went, optional): never back against it, so a stop never draws the figure backwards (G2 review: at
+//       most one pixel forward instead of the nearest pixel); without dir the nearest whole pixel. accept(q)
+//       (optional): an extra condition tried first on the points of restCandidates(p, dir, true) that are not
+//       behind p (player.js: the camera at rest must not go back either). A point whose foot tile is another tile
+//       than p's and a portal is skipped (rounding never enters a door); p itself if no such point fits (only when
+//       p's box is not free)
+//   driftTarget(grid, tile, fb, p, isPortal) -> [x, y] | null  the tile a resting figure slowly drifts onto: like
+//       settleTarget, but never a portal tile and never a way on which the foot point enters one; null if none of
+//       the nine tiles round the nearest anchor qualifies (the figure stays where it is)
 //   plan(grid, tile, fb, p, vec, opts)     -> { kind, to, dir, end, portal, dist } | null  where the figure goes for
 //       the key vector vec ([-1|0|1, -1|0|1], diagonal allowed), until the next event:
 //         kind "move"  along unit(vec); end "wall" (contact), or "portal" (the foot point entered a portal tile)
@@ -170,13 +192,17 @@ export function nudge(grid, tile, fb, p, d) {
   const box = boxAt(p, fb);
   // The tile index (on axis a) of the strip the box would enter.
   const k = s > 0 ? Math.ceil(box[a + 2] / tile - EPS) : Math.floor(box[a] / tile + EPS) - 1;
-  const n = nearestTile(tile, p);
-  const ahead = a === 0 ? [k, n[1]] : [n[0], k];
-  if (!grid.free(ahead[0], ahead[1]) || !grid.free(n[0], n[1])) return 0;
-  const off = tileCenter(tile, n)[b] - p[b];
-  if (Math.abs(off) <= MIN_MOVE) return 0;
-  const dir = b === 0 ? [sgn(off), 0] : [0, sgn(off)];
-  return cast(grid, tile, fb, p, dir, Math.abs(off)).dist >= Math.abs(off) - EPS ? off : 0;
+  const n = nearestTile(tile, p), f = footTile(tile, p);
+  for (const line of n[b] === f[b] ? [n[b]] : [n[b], f[b]]) {
+    const own = b === 1 ? [n[0], line] : [line, n[1]];
+    const ahead = a === 0 ? [k, line] : [line, k];
+    if (!grid.free(ahead[0], ahead[1]) || !grid.free(own[0], own[1])) continue;
+    const off = tileCenter(tile, own)[b] - p[b];
+    if (Math.abs(off) <= MIN_MOVE) continue;
+    const dir = b === 0 ? [sgn(off), 0] : [0, sgn(off)];
+    if (cast(grid, tile, fb, p, dir, Math.abs(off)).dist >= Math.abs(off) - EPS) return off;
+  }
+  return 0;
 }
 
 export function settleTarget(grid, tile, fb, p) {
@@ -192,6 +218,60 @@ export function settleTarget(grid, tile, fb, p) {
     best = { t, dist };
   }
   return best ? best.t : n;
+}
+
+export function footTile(tile, p) {
+  return [Math.floor(p[0] / tile), Math.floor(p[1] / tile)];
+}
+
+export function restCandidates(p, dir, further) {
+  const opts = [0, 1].map((c) => {
+    const v = p[c];
+    const lo = Math.floor(v + 1e-6), hi = Math.ceil(v - 1e-6);
+    const s = dir && Math.abs(dir[c]) > 1e-6 ? sgn(dir[c]) : 0;
+    if (!s) return lo === hi ? [lo] : v - lo <= hi - v ? [lo, hi] : [hi, lo];
+    const fwd = s > 0 ? hi : lo, back = s > 0 ? lo : hi;
+    const out = [fwd];
+    if (further) out.push(fwd + s);
+    if (back !== fwd) out.push(back);
+    return out;
+  });
+  const cands = [];
+  opts[0].forEach((x, i) => opts[1].forEach((y, j) => cands.push({ q: [x, y], rank: i + j, d: Math.hypot(x - p[0], y - p[1]) })));
+  cands.sort((u, w) => u.rank - w.rank || u.d - w.d);
+  return cands.map((c) => c.q);
+}
+
+export function restPoint(grid, tile, fb, p, isPortal, dir = null, accept = null) {
+  const own = footTile(tile, p);
+  const fits = (q) => {
+    if (!boxFree(grid, tile, boxAt(q, fb))) return false;
+    const t = footTile(tile, q);
+    return !((t[0] !== own[0] || t[1] !== own[1]) && isPortal && isPortal(t));
+  };
+  const ahead = (q) => [0, 1].every((c) => !dir || Math.abs(dir[c]) <= 1e-6 || (q[c] - p[c]) * sgn(dir[c]) >= -1e-6);
+  if (accept) for (const q of restCandidates(p, dir, true)) if (ahead(q) && fits(q) && accept(q)) return q;
+  for (const q of restCandidates(p, dir, false)) if (fits(q)) return q;
+  return [p[0], p[1]];
+}
+
+export function driftTarget(grid, tile, fb, p, isPortal) {
+  const n = nearestTile(tile, p);
+  let best = null;
+  for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const t = [n[0] + ox, n[1] + oy];
+    if (!grid.free(t[0], t[1]) || (isPortal && isPortal(t))) continue;
+    const c = tileCenter(tile, t);
+    const dist = Math.hypot(c[0] - p[0], c[1] - p[1]);
+    if (best && dist >= best.dist - EPS) continue;
+    if (dist > EPS) {
+      const d = unit([c[0] - p[0], c[1] - p[1]]);
+      if (cast(grid, tile, fb, p, d, dist).dist < dist - EPS) continue;
+      if (isPortal && footCross(tile, p, d, dist, isPortal)) continue;
+    }
+    best = { t, dist };
+  }
+  return best ? best.t : null;
 }
 
 function leg(tile, p, d, dist, kind, end, isPortal) {

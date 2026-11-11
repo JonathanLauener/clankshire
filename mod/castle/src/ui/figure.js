@@ -12,16 +12,28 @@
 //   propFrame(prop, now, animOn) -> frame index of a prop strip
 //   propElement(prop, r)   -> element with the fixed id "prop-<id>"
 //   motionOf(fig)          -> { duration, easing: "linear" }: declared in every render, also standing
-//   trackMotion(m, target, dur, now, frame, nudge) -> target   follows GPUI's transition state of one element
+//   trackMotion(m, target, dur, now, frame, nudge, decl) -> target   follows GPUI's transition state of one element
 //       (gpui-kit motion.rs transition_with_status: the first value is taken at once, a new target transitions from
 //       the value drawn at that instant, duration 0 takes the target at once, a target equal to the start of the
 //       running transition shortens it by the part already gone, "reversing"). m.value = what this render draws.
 //       nudge (only for a leg, never at rest): such a reversing target, while that transition still runs, is moved
 //       by a thousandth of a drawing pixel, so the declared duration holds. Without nudge (at rest) a moved target
 //       gives way to the real one once its transition is over (positions at rest are whole drawing pixels, Spec 02
-//       §6); while it still runs GPUI goes on to it (lockstep) and nudgeEnd(m) says when to draw again.
+//       §6); while it still runs GPUI goes on to it (lockstep) and nudgeEnd(m) says when to draw again (unless it
+//       would run clearly longer than declared: then it gives way at once, see below).
 //       An element not drawn in the previous render starts afresh (GPUI drops its state).
+//       The same target declared again keeps GPUI's running transition whatever the new duration. When that
+//       transition (still moving) would end clearly later than the declaration says (a stop: the rest of a cut
+//       leg's long transition, G2 review: the camera crept on for 2 s and the map moved 1 device pixel late), or,
+//       for a new declaration `decl` (a new leg, a new camera segment), clearly earlier (a diagonal into the wall a
+//       straight leg was going to: the axis kept the straight leg's timing and the figure was drawn up to 17 px off
+//       its way, the camera then jumped), the target is moved by a thousandth of a pixel (on the far side) so that
+//       GPUI takes the declared duration; at rest it gives way to the whole value afterwards like a reversing nudge.
 //   nudgeEnd(m)            -> when the moved target of a mirror is reached (end of its transition), or null
+//   sampleMotion(m, now)   -> [x, y] where GPUI draws the element at `now` (the transitions of the last render), or
+//                             null without a state (player.js decides a stop from it)
+//   motionEnd(m)           -> when the last transition of a mirror that still moves ends (GPUI draws frames until
+//                             then), or null (dump: nothing creeps on after a stop)
 //   jumpPos(p, now)        -> where the player is drawn in a jump frame (player.js p.jump; camera.js marks it)
 // The player (G2): in the render that draws a jump (teleport, map change, snap; camera.js sets jump.frame) its
 // element declares the jump's point with duration 0, so GPUI does not animate from the old place (the fly-in of
@@ -33,9 +45,11 @@ import { targetOf, posOf } from "../state.js";
 
 export const STAND_MS = 16;      // transition declared while standing (an instant move, e.g. teleport)
 const REVERSE_NUDGE = 0.002;     // drawing pixels (trackMotion)
+const RESTART_SLACK = 4;         // ms: a running transition of the same target ending this much later restarts
+const EARLY_SLACK = 20;          // ms: ... or, for a new declaration, ending this much earlier (and still running)
 const KEEP_DRAWN = 120;
 
-export function trackMotion(m, target, dur, now, frame, nudge) {
+export function trackMotion(m, target, dur, now, frame, nudge, decl) {
   const fresh = m.frame == null || (m.frame !== frame && m.frame !== frame - 1);
   if (fresh) m.ch = [null, null];
   m.frame = frame;
@@ -46,7 +60,8 @@ export function trackMotion(m, target, dur, now, frame, nudge) {
     let tg = out[c];
     const st = m.ch[c];
     if (!st || dur <= 0) {
-      if (!st || st.from !== tg || st.target !== tg) m.ch[c] = { from: tg, target: tg, orig: tg, start: now, dur: Math.max(0, dur) };
+      if (!st || st.from !== tg || st.target !== tg) m.ch[c] = { from: tg, target: tg, orig: tg, start: now, dur: Math.max(0, dur), decl };
+      else st.decl = decl;
       value[c] = tg;
       from[c] = tg;
       continue;
@@ -57,14 +72,25 @@ export function trackMotion(m, target, dur, now, frame, nudge) {
       const orig = tg;
       // Only while that transition still runs (finished, GPUI's factor is 1) and never at rest (the caller).
       if (nudge && Math.abs(tg - st.from) < REVERSE_NUDGE / 2 && k > 0 && k < 1) tg = st.from + REVERSE_NUDGE;
-      m.ch[c] = { from: sampled, target: tg, orig, start: now, dur };
+      m.ch[c] = { from: sampled, target: tg, orig, start: now, dur, decl };
       out[c] = tg;
-    } else if (!nudge && tg === st.orig && st.target !== tg && k >= 1) {
+    } else if (!nudge && tg === st.orig && st.target !== tg && (k >= 1 || st.start + st.dur > now + Math.max(0, dur) + RESTART_SLACK)) {
       // At rest the moved target gives way to the real one once its transition is over (G2 review: the camera
-      // stood on x.002); a transition of a thousandth of a pixel, invisible.
-      m.ch[c] = { from: sampled, target: tg, orig: tg, start: now, dur };
+      // stood on x.002); a transition of a thousandth of a pixel, invisible. At once if that transition would end
+      // clearly later than declared (a stop: a moved target of a long leg kept GPUI drawing for seconds).
+      m.ch[c] = { from: sampled, target: tg, orig: tg, start: now, dur, decl };
+    } else if ((tg === st.target || tg === st.orig) && st.from !== st.target && k < 1 && retime(st, now, dur, decl)) {
+      // The same target (also one moved before), but the running transition ends clearly later (or, newly
+      // declared, earlier) than declared (see the head): moved by a thousandth beyond the target, never onto the
+      // running target itself (GPUI would keep it).
+      const sg = tg >= sampled ? 1 : -1;
+      let moved = tg + sg * REVERSE_NUDGE;
+      if (moved === st.target) moved = tg - sg * REVERSE_NUDGE;
+      m.ch[c] = { from: sampled, target: moved, orig: tg, start: now, dur, decl };
+      out[c] = moved;
     } else {
       out[c] = st.target;            // the same target (as declared before): GPUI goes on, whatever the duration
+      st.decl = decl;
     }
     value[c] = sampled;
     from[c] = m.ch[c].from;
@@ -74,10 +100,32 @@ export function trackMotion(m, target, dur, now, frame, nudge) {
   return out;
 }
 
+/** Whether a running transition of the same target must take the declared duration (trackMotion). */
+function retime(st, now, dur, decl) {
+  const end = st.start + st.dur, want = now + Math.max(0, dur);
+  if (end > want + RESTART_SLACK) return true;
+  // Earlier: only with a good part still to go (a transition about to end, e.g. a glide's last lag ms, ends anyway).
+  return decl !== undefined && st.decl !== decl && end < want - EARLY_SLACK && end - now > EARLY_SLACK;
+}
+
 export function nudgeEnd(m) {
   let end = null;
   for (const st of (m && m.ch) || []) if (st && st.target !== st.orig) end = Math.max(end == null ? -Infinity : end, st.start + st.dur);
   return end;
+}
+
+export function motionEnd(m) {
+  let end = null;
+  for (const st of (m && m.ch) || []) if (st && st.from !== st.target) end = Math.max(end == null ? -Infinity : end, st.start + st.dur);
+  return end;
+}
+
+export function sampleMotion(m, now) {
+  if (!m || !m.ch || !m.ch[0] || !m.ch[1]) return null;
+  return m.ch.map((st) => {
+    const k = st.dur > 0 ? Math.max(0, Math.min(1, (now - st.start) / st.dur)) : 1;
+    return st.from + (st.target - st.from) * k;
+  });
 }
 
 export function jumpPos(p, now) {
@@ -92,12 +140,14 @@ export function jumpPos(p, now) {
 // Only the slot actually shown counts: a sitting player (G2, player.js; the user asked for an animation when
 // standing still) plays the frames and fps of its "sit" slot from the content like every figure, and the animation
 // timer runs while it sits if that slot has more than one frame. A character without "sit" falls back to idle
-// (Spec 01 §3), which stays still.
+// (Spec 01 §3), which stays still. The same stillness holds during a leg marked `still` (player.js, free mode: the
+// few-ms rest leg onto whole pixels and the slow drift onto a tile keep the standing slot, third G2 user test:
+// "walk animation off or very calm"), so a drift of 10 s never runs the animation timer.
 export const STILL_PLAYER = true;
 
 export function animates(fig, anim) {
   if (!anim || !(anim.frames > 1)) return false;
-  return !(STILL_PLAYER && fig.isPlayer && !fig.leg && anim.slot === "idle");
+  return !(STILL_PLAYER && fig.isPlayer && (!fig.leg || fig.leg.still) && anim.slot === "idle");
 }
 
 export function motionOf(fig) {
@@ -130,7 +180,8 @@ export function figureElement(fig, r) {
       lin = { duration: 0, easing: "linear" };
     }
     fig.mirror = fig.mirror || { ch: [null, null], frame: null };
-    t = trackMotion(fig.mirror, t, lin.duration, r.now, cam.frame, !!fig.leg && !jumpNow);
+    const decl = jumpNow ? `jump${fig.jump.id}` : fig.leg ? `leg${fig.leg.id}` : "rest";
+    t = trackMotion(fig.mirror, t, lin.duration, r.now, cam.frame, !!fig.leg && !jumpNow, decl);
     const log = fig.drawnLog || (fig.drawnLog = []);
     const v = fig.mirror.value, f = fig.mirror.from;
     log.push({ t: r.now, map: r.world ? r.world.mapId : fig.mapId, x: round2(v[0]), y: round2(v[1]),
