@@ -9,7 +9,9 @@
 //   - an axis clamped at the start stands (one job in the scheduler wakes the camera at the moment the player
 //     crosses the clamp line, never a timer per tile);
 //   - the moving part: target = the camera at the end of the segment, duration = the time until then. Same speed
-//     and curve as the player, so the figure keeps its screen position. Both axes share one duration (world.js
+//     and curve as the player, so the figure keeps its screen position. The way starts where the figure's
+//     transition starts (leg.drawnFrom: the figure drawn in the render that starts it), which after a turn lies
+//     beside leg.from (the figure catches up across the new way). Both axes share one duration (world.js
 //     declares one), so a diagonal leg whose axes reach their clamp lines at different times is cut there: the
 //     segment ends at the first such moment (one job), the next one goes on from there.
 // The declared values stay the same in every render of a segment (a re-render never restarts the transition).
@@ -35,10 +37,14 @@
 //                                   at the edge; frame: number of this render; drawn: [x, y] the camera GPUI draws
 //                                   in it). Marks leg.drawn (time of the first render of a leg) and p.jump.drawn.
 //     snap()                     the next frame jumps (teleport, map change)
-//     dump()                     { phase, x, y, dur, wake, since, woke, segments, leg, leg_dur, frame, drawn }
-//                                (woke: wake time of the last waiting segment, since: when the current one was
-//                                planned, leg: id and duration of the player's leg it follows)
-import { STAND_MS, trackMotion, jumpPos, nudgeEnd } from "./ui/figure.js";
+//     restAt(world, viewArt, pos) -> [x, y] the camera at rest for a player standing at pos (whole pixels, clamped)
+//     drawnAt(now)               -> [x, y] where GPUI draws the camera at `now` (mirror of the last render), or null
+//                                (player.js: a stop never puts the camera at rest behind where it is drawn)
+//     dump()                     { phase, x, y, dur, wake, since, woke, segments, leg, leg_dur, frame, drawn,
+//                                moving_until } (woke: wake time of the last waiting segment, since: when the
+//                                current one was planned, leg: id and duration of the player's leg it follows,
+//                                moving_until: end of the last transition of the camera that still moves, or null)
+import { STAND_MS, trackMotion, jumpPos, nudgeEnd, sampleMotion, motionEnd } from "./ui/figure.js";
 
 export const WAKE_KEY = "camera";
 
@@ -70,6 +76,16 @@ export function createCamera(view) {
       this.forceSnap = true;
     },
 
+    restAt(world, viewArt, pos) {
+      const m = world.map, T = m.tile;
+      const ax = [axisInfo(m.size[0] * T, viewArt[0]), axisInfo(m.size[1] * T, viewArt[1])];
+      return [clampR(ax[0], pos[0] - viewArt[0] / 2), clampR(ax[1], pos[1] - viewArt[1] / 2)];
+    },
+
+    drawnAt(now) {
+      return this.mirror.frame === this.frames ? sampleMotion(this.mirror, now) : null;
+    },
+
     frame(world, viewArt, now) {
       this.frames++;
       const m = world.map;
@@ -82,7 +98,14 @@ export function createCamera(view) {
         jump.drawn = now;
       }
       const leg = onMap ? p.leg : null;
-      if (leg && leg.drawn == null && !jump) leg.drawn = now;   // this render starts the figure's transition
+      if (leg && leg.drawn == null && !jump) {        // this render starts the figure's transition
+        leg.drawn = now;
+        // ... from where the figure is drawn now (GPUI starts it there): the camera follows that way, not leg.from
+        // (after a turn the figure catches up across the new way for the whole leg; the camera, clamped on the
+        // other axis, jumped to the logical place and a stop then moved the map back, G2 review)
+        const fresh = p.mirror && p.mirror.frame === this.frames - 1;
+        leg.drawnFrom = fresh ? sampleMotion(p.mirror, now) : null;
+      }
       const rest = onMap ? `rest${p.pos[0]},${p.pos[1]}` : "away";
       const key = `${world.mapId}|${viewArt[0]}x${viewArt[1]}|${leg ? "leg" + leg.id : rest}${jump ? "|jump" + jump.id : ""}`;
       const s = this.seg;
@@ -111,7 +134,8 @@ export function createCamera(view) {
         this.follow(out, leg, ax, half, now);
       }
       // GPUI shortens a transition back to its own start ("reversing"): never declare exactly that point.
-      const nudged = trackMotion(this.mirror, [out.x, out.y], out.dur, now, this.frames, out.phase === "move");
+      out.decl = this.segments + 1;                    // a new declaration (trackMotion: same target, new timing)
+      const nudged = trackMotion(this.mirror, [out.x, out.y], out.dur, now, this.frames, out.phase === "move", out.decl);
       out.x = nudged[0];
       out.y = nudged[1];
       if (out.phase !== "move") {
@@ -135,7 +159,7 @@ export function createCamera(view) {
 
     /** The segment for this render: its frame number and where GPUI draws the camera now (mirror). */
     drawn(seg, now, tracked) {
-      if (!tracked) trackMotion(this.mirror, [seg.x, seg.y], seg.dur, now, this.frames, false);
+      if (!tracked) trackMotion(this.mirror, [seg.x, seg.y], seg.dur, now, this.frames, false, seg.decl);
       seg.frame = this.frames;
       seg.drawn = this.mirror.value ? [this.mirror.value[0], this.mirror.value[1]] : [seg.x, seg.y];
       return seg;
@@ -148,11 +172,12 @@ export function createCamera(view) {
       const lag = lagOf(leg, now);
       const tl = now - lag;
       const t0 = leg.t0, t1 = leg.t0 + leg.dur;
+      const from = leg.drawnFrom || leg.from;            // where the figure's transition started (drawn)
       const axes = [];
       for (let i = 0; i < 2; i++) {
         const a = ax[i];
-        const u0 = leg.from[i] - half[i], u1 = leg.to[i] - half[i];
-        if (a.fixed !== undefined || leg.dur <= 0 || u0 === u1) {
+        const u0 = from[i] - half[i], u1 = leg.to[i] - half[i];
+        if (a.fixed !== undefined || leg.dur <= 0 || Math.abs(u0 - u1) < 1e-6) {
           axes.push({ rest: clampR(a, u1) });
           continue;
         }
@@ -169,7 +194,9 @@ export function createCamera(view) {
           axes.push({ rest: clampR(a, u1) });
           continue;
         }
-        const u = (t) => clampF(a, u0 + (u1 - u0) * ((t - t0) / leg.dur));
+        // At the leg's ends exactly u0 and u1: interpolated, 528 - 255.5 came out as 272.4999… and rounded to another
+        // pixel than the camera at rest (272.5 -> 273): the map moved 1 px back after a stop (G2 review).
+        const u = (t) => clampF(a, t >= t1 ? u1 : t <= t0 ? u0 : u0 + (u1 - u0) * ((t - t0) / leg.dur));
         axes.push({ sa, sb, u, start: clampR(a, u(sa)), end: clampR(a, u(sb)) });
       }
       // The segment ends at the first event after tl: an axis reaches its clamp line (or the leg ends), or a
@@ -211,7 +238,7 @@ export function createCamera(view) {
       return s ? { phase: s.phase, x: s.x, y: s.y, dur: Math.round(s.dur), wake: s.wake, since: s.since,
         woke: this.woke || null, segments: this.segments, leg: s.leg,
         leg_dur: s.legDur == null ? null : Math.round(s.legDur), frame: s.frame, drawn: s.drawn || null,
-        jump: s.jump || null } : null;
+        jump: s.jump || null, moving_until: motionEnd(this.mirror) } : null;
     },
   };
 }

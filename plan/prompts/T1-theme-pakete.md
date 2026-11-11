@@ -40,6 +40,7 @@ angleichen; §0 bleibt Vorgabe), Anpassungen in `tests/e2e/`, wo Pfade oder Kenn
    - Persona-Vorlage um die feste Regel ergänzen: Jede Antwort beginnt mit einem kurzen Satz, der den Auftrag
      bestätigt, in der Sprache des Nutzers.
    - optional Rahmen für Box und Sprechblase im Theme (sonst aus den Farben gezeichnet).
+   - optional ein Titelbild des Themes für das Startmenü (M2), Ersatz ein Dialog-Hintergrund.
    Alle Platzhalter-Bilder per Skript selbst erzeugt (Standardbibliothek + `tools/px.py`), Herkunft in `CREDITS.md`.
 3. **Build, Prüfung, Installation** je Theme, mit Vererbung. `tools/castle validate` nennt je Fehler, was genau
    fehlt und wie man es behebt (Datei, Größe, Slot, Sprache). Bestehende Befehle bleiben gleich zu bedienen.
@@ -55,6 +56,28 @@ angleichen; §0 bleibt Vorgabe), Anpassungen in `tests/e2e/`, wo Pfade oder Kenn
    Claude-Sitzung im Projekt gefunden): Schritt für Schritt ein neues Theme anlegen, was Pflicht ist, wie man
    Bilder in Zeichengröße liefert, wie man prüft (`validate`, `build`, `install` in eine eigene Instanz,
    `debug:set:theme`, Dump), Regeln (eigene Inhalte, CREDITS). Verweist für Einzelheiten auf `docs/themes.md`.
+
+7. **Offene Punkte aus dem Skill-Entwurf** (Orchestrator-Entscheid, Nutzer prüft am Morgen):
+   - Standard-Theme steht in `client.json theme` (Nutzer: „Standard in den Einstellungen“); `world.json
+     default_theme` entfällt oder ist nur Ersatz beim Laden alter Dateien.
+   - `lines` nach Sprache zuerst: `lines.en.greeting`, `lines.en.ack`; Namen und Rollen je Sprache optional
+     (`name`/`role` als Text oder `{ "en": …, "de": … }`). Eine `persona.md` je Figur (der Agent antwortet in der
+     Sprache des Nutzers).
+   - `portrait` bleibt für Hinweise und Leiste; die Dialogansicht nimmt `closeup`. Slot `talk` bleibt für zwei
+     Figuren, die sich in der Welt unterhalten (Spec 04 §16); die Dialogansicht nutzt `dialog.*`.
+   - Neues Theme-Feld für überzählige Agenten je Sprache (heute fest „Söldner n“ in `pure/assign.js`), z. B.
+     `extra_name: { "en": "Mercenary {n}", "de": "Söldner {n}" }`, Standard „Agent {n}“; `assign.js` nimmt es als
+     Argument (kleine Nacharbeit an A2, mit Unit-Test).
+   - Nahansicht und Dialog-Hintergrund: Seitenverhältnis frei, Einpassung ganzzahlig und mittig, ohne Verzerrung;
+     Empfehlung im Skill 16:9 für Hintergründe.
+   - Schriften je Theme getrennt bauen (keine Kollision gleichnamiger Dateien in `build/fonts/`).
+   - `props[].light.dx/dy` (vom Build schon benutzt) in Spec 01 §4 aufnehmen.
+   - Spätere Skills (D1, D2) liegen ebenfalls unter `.claude/skills/`, nicht unter `skills/` (PLAN.md §5 anpassen
+     ist Sache des Orchestrators: unter „Braucht Änderung außerhalb“ nennen).
+   - Der Skill `.claude/skills/castle-theme/` ist noch nicht eingecheckt und wurde von einer anderen Sitzung um den
+     lokalen Bildgenerator (ComfyUI, `tools/comfy*.py`, `tools/pixelize.py`) ergänzt: diese Teile unverändert
+     lassen, nur die Theme-Formate angleichen. Die Werkzeuge dieser Sitzung (tools/comfy*, tools/pixelize.py,
+     tools/figure_batch.py, tests/tools/test_pixelize.py, drafts/cast/, drafts/gen1/) nicht anfassen.
 
 ## Abnahme
 - `tools/castle validate` ohne Fehler für alle Themes; `python3 -m unittest discover -s tests/tools` grün (neue

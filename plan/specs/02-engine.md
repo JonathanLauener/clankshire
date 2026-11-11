@@ -100,13 +100,46 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
 - Gitter aus `collision`. Geschwindigkeit in Kacheln pro Sekunde: Spieler 4,5 (mit Umschalt 8), Figuren 3 (auf dem
   Weg zum Nutzer oder zum Auftrag 4,5). Figuren laufen immer auf dem Gitter, vier Richtungen.
 - **Bewegungsarten des Spielers** (G2, zum Ausprobieren; `client.json movement`, Pausenmenü „Bewegung“,
-  `debug:set:movement:<art>`): `free` (Standard: kein Gitter beim Laufen, Diagonale aus zwei Tasten mit normierter
-  Geschwindigkeit, Kollision mit einem kleinen Fußkasten, Gleiten an Wänden, beim Loslassen Einrasten auf die nächste
-  freie Kachelmitte; Logik in `pure/freemove.js`), `corner` (Abbiegen sofort, diagonal auf die neue Zeile/Spalte
-  gleiten), `snap` (Abbiegen sofort, Sprung auf die nächste Kachelmitte), `grid` (die Regeln unten: rechtwinklig an der
-  nächsten Kachelmitte). In `free`, `corner`, `snap` wirkt Umschalt sofort, in `grid` an der nächsten Kachelmitte.
+  `debug:set:movement:<art>`): `free` (Standard: kein Gitter beim Laufen und in Ruhe, nur die Kollision ist
+  kachelbasiert: Diagonale aus zwei Tasten mit normierter Geschwindigkeit, Kollision mit einem kleinen Fußkasten,
+  Gleiten an Wänden; Logik in `pure/freemove.js`; Ruheplatz siehe unten), `corner` (Abbiegen sofort, diagonal auf
+  die neue Zeile/Spalte gleiten), `snap` (Abbiegen sofort, Sprung auf die nächste Kachelmitte), `grid` (die Regeln
+  unten: rechtwinklig an der nächsten Kachelmitte). In `free`, `corner`, `snap` wirkt Umschalt sofort, in `grid` an
+  der nächsten Kachelmitte.
   Jeder Druck wirkt im nächsten Render (gemessen beim Durcheinanderdrücken aller vier Tasten, 15/s: Median 8 ms,
   höchstens 17 ms). Türen und Tore lösen aus, wenn die Kachel unter dem Fußpunkt ein Portal ist.
+- **Ruheplatz in `free`** (G2, dritte Rückmeldung: „I hate the snapping … only tile based collision“): Beim
+  Loslassen bleibt die Figur dort stehen, wo sie gezeichnet ist, auf einem ganzen Zeichenpixel (scharf), nie zurück
+  gegen die Laufrichtung: auf dem nächsten ganzen Zeichenpixel in Laufrichtung (höchstens 1 Zeichenpixel; einer mehr,
+  wenn sonst die Kamera in Ruhe zurückginge: höchstens 2), quer dazu dem nächsten. Ein Wegstück von wenigen ms in der
+  Geschwindigkeit des Laufs, das den Slot behält; nie in eine Tür (`restPoint`). Entschieden wird im ersten Render
+  nach dem Loslassen aus der gezeichneten Stelle (`player.frame`): GPUI lässt die Lauf-Transition bis dahin
+  weiterlaufen und startet die nächste vom dann gezeichneten Wert (Prüfung G2: an der Loslass-Stelle entschieden,
+  wurden Figur und Kamera bis 4,5 px darüber hinaus gezeichnet und zurückgezogen). Kommt kein Render, entscheidet
+  ein Einzel-Job nach 100 ms aus der logischen Stelle. Gegen eine Wand mit gehaltener Taste ebenso.
+  Danach läuft keine Transition weiter (siehe Kamera). Die Kachel des Spielers ist in `free` die Kachel unter
+  dem Fußpunkt (`player.tile` im Dump, `player.moved`, `E`, Speichern); die Raster-Arten behalten die Kachel der
+  nächsten Kachelmitte (auf der Kachelmitte dieselbe).
+  **Hingleiten** (Vorschlag des Nutzers, Standard an; `client.json free_drift_after_s` Standard 5, 0 = aus,
+  `free_drift_s` Standard 10; Pausenmenü „Ruheplatz: frei / zur Kachel“; `debug:set`): Steht die Figur
+  `free_drift_after_s` ohne Eingabe neben einer Kachelmitte, gleitet sie in einer einzigen linearen Transition von
+  `free_drift_s` (nie schneller als Gehen) auf die nächste freie Kachelmitte, die der Fußkasten gerade erreicht (nie
+  auf oder durch eine Tür: `driftTarget`; gibt es keine, bleibt sie stehen). Slot unverändert und still (kein
+  Animations-Takt), die Kamera im Gleichschritt. Danach setzt sie sich, sobald `sit_after_s` vorbei ist. Gestartet
+  vom Logik-Takt, kein eigener Zeitgeber. Jede frische Taste und Umschalt brechen das Gleiten sofort ab: Die Figur
+  steht dort (gerundet), eine Bewegungstaste läuft im selben Durchgang aus der aktuellen Position los (gezeichnet im
+  nächsten Render). Hingleiten aus: Die Figur setzt sich nach `sit_after_s` an ihrer freien Stelle. Hinter einem
+  Panel (Pausenmenü, Hilfe, Dialog) und im Terminal läuft die Welt weiter: Hingleiten und Sitzen kommen wie ohne
+  Panel (eine Taste im Panel zählt als Eingabe). Während der Blende einer Tür und solange eine andere Karte gezeigt
+  wird, gleitet sie nicht; das Sitzen wartet dann nicht auf das Hingleiten.
+  **Aus freier Position:** `E`-Ziel mit eigener Kachel = Kachel unter dem Fußpunkt, Nachbarkachel in Blickrichtung
+  für Tür, Tor, Schild; eine Figur ist „vorn“, wenn ihr Ankerpunkt vor dem Fußpunkt liegt (höchstens 1,5 Kacheln in
+  Blickrichtung, höchstens eine halbe Kachel daneben), „nah“ im Umkreis von 1,5 Kacheln um den Fußpunkt (in
+  Zeichenpixeln). Eine Tür vorn betritt `E` nach den Regeln von `free` (gerade in Blickrichtung, Eckkorrektur,
+  wenige Wegstücke). Die Eckkorrektur gleitet auf die Linie der nächsten Kachelmitte oder der Kachel unter dem
+  Fußpunkt (in der oberen Hälfte einer Kachel liegt die nächste Kachelmitte eine Zeile höher): eine Tür neben der
+  eigenen Kachel wird so von überall in ihr erreicht, mit `E` und mit gehaltener Taste. `debug:tp` setzt auf die Kachelmitte, `debug:pos:<px>,<py>[,<karte>[,<dir>]]` auf eine freie
+  Stelle.
 - **Sprünge ohne Hereinfliegen:** GPUI behält den Übergangszustand eines Elements über einen Kartenwechsel; ein neues
   Ziel wird vom zuletzt gezeichneten Wert aus animiert. Nach Teleport, Kartenwechsel und Sprung zeichnet der erste
   Render Figur und Kamera mit Dauer 0 an der Zielstelle, erst der nächste startet das Wegstück.
@@ -125,15 +158,22 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
   Wegstücks, Umlenken, Logik-Takt, vor jedem Dump), nie über einen Zeitgeber je Kachel.
   **Sitzen:** Steht der Spieler `sit_after_s` Sekunden (`client.json`, Standard 10, 0 = nie) ohne Eingabe, zeigt
   seine Figur den Slot `sit` (Frames laut Inhalt; ohne `sit` bleibt sie im ersten `idle`-Bild). Geprüft im
-  Logik-Takt. Jede Bewegungstaste läuft sofort los, `E` steht auf.
-  `close()` der Karte speichert die Kachel, an der der Spieler beim Loslassen stünde (über `exec`, weil
+  Logik-Takt. Jede Bewegungstaste läuft sofort los, `E` steht auf. In `free` wartet das Sitzen auf ein fälliges
+  Hingleiten, das starten kann.
+  `close()` der Karte speichert die Kachel, an der der Spieler beim Loslassen stünde (in `free` die Stelle:
+  `positions.json` `[x, y, dir, px, py]` mit der freien Position in Zeichenpixeln und der Kachel unter dem Fußpunkt;
+  `[x, y, dir]` alter Dateien und der Raster-Arten lädt auf die Kachelmitte) (über `exec`, weil
   `fs.writeFile` beim Schließen des Fensters nicht mehr fertig wird). Zeigt `plan/FACTS.md`, dass Kachel-für-Kachel besser läuft, wird nur
   `pure/motion.js` anders benutzt, die Schnittstelle bleibt.
 - **Kamera:** folgt dem Spieler mit derselben Dauer und Kurve (linear), auf die Kartengrenzen begrenzt. Ist die
   Karte kleiner als das Fenster, steht sie mittig. Gerechnet in Bildschirmzeit (ab dem Render, der die Transition
   der Figur startet), damit beide gleich lang laufen. Am Rand steht sie, bis die gezeichnete Figur die
   Begrenzungslinie überquert; geweckt von einem Einzel-Job je Wegstück. Positionen in ganzen Zeichenpixeln, am
-  rechten und unteren Rand `floor(Karte - Sicht)`.
+  rechten und unteren Rand `floor(Karte - Sicht)`. Der Weg der Kamera beginnt dort, wo die Transition der Figur
+  beginnt (die gezeichnete Stelle; nach einer Richtungsänderung holt die Figur quer zum neuen Weg auf). Ein Ziel, das
+  gleich bleibt, aber eine andere Dauer bekommt (ein Halt, ein neues Wegstück auf dieselbe Wandlinie), wird um ein
+  Tausendstel Pixel verschoben, damit GPUI die neue Dauer nimmt (G2-Prüfung: sonst kroch die Kamera nach einem Halt
+  2 s weiter, und die Figur wurde bis 17 px neben ihrem Weg gezeichnet).
 - **Figuren:** Weg per A*, gerade Stücke zusammengefasst, je Stück eine `transition`. Die Position zu jedem
   Zeitpunkt berechnet `pure/motion.js` aus `leg` und Zeit.
 - Figuren und Spieler versperren einander nie. Zwei Figuren dürfen kurz auf derselben Kachel stehen, enden aber
@@ -257,11 +297,12 @@ auf `hello`, die Welt ignoriert `hello`.
 | `debug:dump[:<token>]` | schreibt `state/dump.json` über `state/dump.json.tmp` und `mv` (nie halb lesbar); das Token steht im Feld `req` |
 | `key:down:<taste>`, `key:up:<taste>` | Taste drücken, loslassen |
 | `debug:tp:<x>,<y>[,<karte>]` | Spieler versetzen |
+| `debug:pos:<px>,<py>[,<karte>[,<dir>]]` | Spieler auf eine freie Stelle in Zeichenpixeln setzen (Bewegungsart `free`; Fußkasten muss frei sein) |
 | `debug:spawn:<n>[:walk\|stand[:<x>,<y>]]` | n Test-Figuren ohne Agent, die umherlaufen oder stehen; `0` entfernt sie |
 | `debug:fake:<szenario>` | Fake-Quelle mit `tests/fixtures/<szenario>.json` einschalten; `debug:fake:off` zurück |
 | `debug:step:<ms>` | Fake-Zeit vorstellen |
 | `debug:open:<panel>[:<argument>]`, `debug:close` | Panel öffnen, schließen (`test` = Test-Panel) |
-| `debug:set:<key>:<wert>` | Einstellung nur für diesen Lauf: `n`, `animations`, `hide` (`hud,tags`), `debug_overlay` |
+| `debug:set:<key>:<wert>` | Einstellung nur für diesen Lauf: `n`, `animations`, `hide` (`hud,tags`), `debug_overlay`, `movement`, `sit_after_s`, `free_drift_after_s`, `free_drift_s` |
 | `debug:fig:<id>:<feld>:<json>` | ein Feld einer Figur setzen (`state`, `bubble`, `dim`, `anim`, `dir`, `name`, `agentId`) |
 | `debug:system:faulty`, `debug:clear[:errors]` | absichtlich fehlerhaftes Test-System; Fehlerliste leeren |
 | `debug:overlay:<terminal>\|close` | Test-Dialog mit Terminal ohne Leiste (Fokus-Tests, A4) |

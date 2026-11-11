@@ -23,7 +23,7 @@ import { SYSTEMS, PANELS } from "./src/registry.js";
 import { makeUnits, chooseN, detectScale, readZoom, deviceSize, MIN_TILES } from "./src/host/units.js";
 import { loadManifest, makeAssets } from "./src/host/assets.js";
 import { makeStore } from "./src/host/store.js";
-import { createWorld, setMap, placePlayer } from "./src/state.js";
+import { createWorld, setMap } from "./src/state.js";
 import { Engine } from "./src/engine.js";
 import { walkPath, walkTo, stopWalk } from "./src/walk.js";
 import { createInput } from "./src/input.js";
@@ -163,9 +163,8 @@ export default class Castle extends View {
     w.player.charId = w.settings.char || w.theme.player_character || w.theme.fallback_character;
     const saved = pos.maps && pos.maps[mapId];
     const spawn = (w.map.spawns && w.map.spawns.default) || [0, 0, "down"];
-    const ok = Array.isArray(saved) && w.map.grid.free(saved[0], saved[1]);
-    const at = ok ? saved : spawn;
-    placePlayer(w, [at[0], at[1]], at[2] || "down", mapId);
+    // [x, y, dir] or, saved in free mode, [x, y, dir, px, py] (player.js placeSaved; a blocked one: the spawn)
+    this.player.placeSaved(mapId, saved, spawn);
     this.player.reset();
   }
 
@@ -395,6 +394,12 @@ export default class Castle extends View {
     this.units.set(readZoom(), this.scale, N);
     const viewArt = [this.units.devToArt(dev[0]), this.units.devToArt(dev[1])];
     this.viewArt = viewArt;
+    // A stop of the free movement mode is decided here, from where the figure is drawn now (player.js frame()).
+    try {
+      this.player.frame(now, viewArt);
+    } catch (e) {
+      this.renderError("player.frame", e);
+    }
     const camera = this.camera(viewArt, now);      // the render's clock: figure and camera share it
     // The camera plans its wake-up job inside this render (camera.js); settle() armed the job timer before it.
     this.engine.sched.arm(cx, (cx) => this.due(cx));

@@ -17,7 +17,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | A2 | #7 | abgenommen | 9b8ab58 | 14 reine Module, 111 Unit-Tests; QuickJS-Verträglichkeit nur über verbotene Sprachmittel geprüft |
 | A3 | #8 | abgenommen | f62f648 | e2e 15/15 zweimal, Pixelprobe N=2/N=3/Zoom 1,2 diff 0; 20 Figuren 1,31 ms je Frame; 14 Befunde behoben |
 | A4 | #9 | abgenommen | | walk+focus 26/26 zweimal, Suite 41/41, echte Tasten; 14 Befunde (2 hoch) behoben |
-| G2 | #10 | wartet auf Nutzer | | Nacharbeit 2: Bewegungsarten free/corner/snap/grid, Zelt-Hereinfliegen behoben |
+| G2 | #10 | wartet auf Nutzer | | Nacharbeit 3: Frei ohne Einrasten (nur Kollision auf Kacheln), Hingleiten nach 5 s über 10 s, dann Sitzen |
 | I1 | #33 | offen | | Sprachen Englisch/Deutsch, Standard Englisch (Wunsch aus G2) |
 | T1 | #34 | offen | | Theme-Pakete, Anleitung, Projekt-Skill (Wunsch aus G2) |
 | B1 | #11 | offen | | |
@@ -71,3 +71,4 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | G2 | Ansprechen: Nahansicht des Agenten mit Hintergrund je Bereich, große Eingabebox unten, Antworten in der Sprechblase (ganz, seitenweise, Verlauf), Optionen in der Box, Bestätigungs-Satz nach dem Senden, Strg+Q verlässt, kein Esc | Neufassung Spec 04 §5, Paket B3 |
 | G2 | Oberfläche Englisch und Deutsch, Standard Englisch | Paket I1 |
 | G2 | Karten, Dialog-Hintergründe, Figuren, Dialog-Animationen leicht austauschbar; Anleitung und Skill für den Agenten | Paket T1 (Spec 01 §0) |
+| G2 | „Frei“ fühlt sich am besten an, aber kein Einrasten: freie Bewegung, nur Kollision auf Kacheln; nach 5 s langsam (≈10 s) zur nächsten Kachel gleiten, dann sitzen | Nacharbeit 3: Ruheplatz frei, Hingleiten als Option (Standard an, im Pausenmenü umschaltbar); Wandgleiten bleibt |

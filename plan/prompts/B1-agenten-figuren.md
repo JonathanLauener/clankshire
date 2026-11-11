@@ -1,6 +1,6 @@
 # B1 Agenten als Figuren
 
-**Modell:** Opus · **Braucht:** G2 · **Instanz:** `INST=b1` · **Gleichzeitig erlaubt mit:** B2
+**Modell:** Opus · **Braucht:** T1 · **Instanz:** `INST=b1` (Arbeitsbereich 10: `WS=10`) · **Gleichzeitig erlaubt mit:** B2
 
 ## Auftrag
 Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Die Welt ist spielbar, aber noch leer. Du
@@ -13,6 +13,8 @@ Claude-Sitzungen entwickeln und testen.
 - `plan/specs/03-herdr.md` §1–§4, §12. `plan/specs/02-engine.md` §3, §7, §8, §11.
 - `plan/specs/04-bedienung.md` §3 (Schild, Blasen), §2 (Zähler).
 - `plan/FACTS.md`, `plan/facts/S3.md` Abschnitt „Festlegungen“, `spike/s3/dumps/` (echte Datenform).
+- `plan/specs/01-inhalte.md` §0 und die von T1 angeglichenen Abschnitte (Besetzung, `extra_name`, Theme je Projekt).
+- Tests mit echter App auf Arbeitsbereich 10 (`WS=10`); Arbeitsbereich 9 kann eine Instanz des Nutzers belegen.
 - `mod/castle/src/pure/model.js`, `assign.js`, `director.js`, `spots.js` (Kopfzeilen), `mod/castle/main.js`.
 
 ## Dir gehören
@@ -44,7 +46,7 @@ ergänzen, was dieser Auftrag verlangt.
     Schildtext stimmt mit Aufgabe und Tätigkeitswort; Wechsel im Sekundentakt lösen keine Wanderung aus.
   - `blocked`: Figur bleibt sofort stehen, Zustand `needs_you`, richtige Blase je Art; nach Auflösung geht sie weiter.
   - `done`: Jubel, Blase `✓`, danach Weg zum Ruheort.
-  - `crowd`: zwölf Agenten, fünf Bewohner: Zusatzfiguren „Söldner n“; kein Arbeitsplatz doppelt belegt; die
+  - `crowd`: zwölf Agenten, fünf Bewohner: Zusatzfiguren mit dem Namen aus `extra_name` des Themes (T1; im Theme `lager` „Mercenary n“/„Söldner n“); kein Arbeitsplatz doppelt belegt; die
     Anführerin wird nur dem Orchestrator zugeteilt.
   - `two-projects`: nur Figuren des aktuellen Projekts in der Welt, Zähler über beide.
   - Zuteilung schreibt genau einmal je Agent das Label `castle.char` (im Fake-Protokoll sichtbar).

@@ -1,77 +1,103 @@
-# B3 Dialogbox und Terminal
+# B3 Dialogansicht und Terminal
 
 **Modell:** Opus · **Braucht:** B1 · **Instanz:** `INST=b3`
 
 ## Auftrag
-In Herdr Castle läuft der Nutzer zu einer Figur und spricht sie an. Zuerst erscheint eine Dialogbox wie in einem
-Rollenspiel mit der letzten Nachricht des Agenten und passenden Antworten. Eine Taste weiter öffnet sich das
-echte Terminal des Agenten groß über der Karte, und nach dem Schließen hat die Karte die Tastatur wieder. Du
-baust beides samt den Aktionen dahinter. Das ist der Kern der täglichen Arbeit: Der Weg von „Figur ansprechen“
-bis „im Terminal tippen“ muss mit zwei Tastendrücken gehen und darf nie die Tastatur verlieren.
+In Herdr Castle läuft der Nutzer zu einer Figur und spricht sie an (`E`). Die Welt blendet über Schwarz in eine
+**Dialogansicht**: groß die Nahansicht des Agenten vor dem Hintergrund des Bereichs, in dem der Spieler steht
+(Zeltinneres, draußen, am Feuer …), daneben eine Sprechblase mit der ganzen letzten Antwort des Agenten (seitenweise,
+mit Verlauf), unten eine große Box zum Schreiben. Von hier aus öffnet sich auf Wunsch das echte Terminal des
+Agenten über der Welt. Das ist der Kern der täglichen Arbeit: schnell, ohne Tastaturverlust, und ohne je etwas in
+Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht bei G2 selbst beschrieben
+(Spec 04 §5, `plan/STATUS.md` „Wünsche und Mängel“); halte dich genau daran.
 
 ## Lies zuerst
-- `plan/specs/04-bedienung.md` §5, §6, §1. `plan/specs/03-herdr.md` §6, §7, §8, §9.
-- `plan/facts/S2.md` und `plan/facts/S3.md` (Abschnitte „Festlegungen“), `spike/s2/mods/focuslab/`.
-- `plan/specs/02-engine.md` §9 (Panel-Schnittstelle), §10.
-- `mod/castle/src/ui/skin.js`, `src/input.js`, `src/systems/agents.js` (Kopfzeilen und Ereignisse).
+- `plan/specs/04-bedienung.md` §5 (Dialogansicht, maßgeblich), §6, §1. `plan/specs/03-herdr.md` §5 (Verlauf aus dem
+  Hook), §6, §7, §8, §9. `plan/specs/01-inhalte.md` §0 und die von T1 angeglichenen Abschnitte (Dialog-Hintergründe,
+  Nahansicht, `lines`).
+- `plan/FACTS.md`, `plan/facts/S2.md` und `plan/facts/S3.md` („Festlegungen“), `spike/s2/mods/focuslab/`.
+- `plan/specs/02-engine.md` §9 (Panel-Schnittstelle, `focusTarget`), §10.
+- `mod/castle/src/ui/skin.js`, `src/input.js`, `src/systems/agents.js`, `src/host/assets.js` (Funktionen für
+  Hintergrund, Nahansicht, Sätze aus T1), `hooks/castle-hook.sh`, `docs/hook.md` (Kopfzeilen, Ereignisse).
 
 ## Dir gehören
-`mod/castle/src/ui/dialog.js`, `mod/castle/src/ui/termbar.js`, `mod/castle/src/host/actions.js`,
-`mod/castle/src/terminal.js` (Öffnen, Schließen, Zustand), `tests/e2e/test_dialog*.py`, `tests/e2e/test_terminal*.py`.
-In `main.js`, `registry.js`, `strings.de.js` nur die nötigen Einträge.
+`mod/castle/src/ui/dialog.js` (Dialogansicht), `mod/castle/src/ui/termbar.js`, `mod/castle/src/host/actions.js`,
+`mod/castle/src/host/history.js` (neu: Verlauf lesen), `mod/castle/src/terminal.js`, `hooks/castle-hook.sh` und
+`tests/tools/test_hooks.py` (nur der Verlauf nach Spec 03 §5), `docs/hook.md`, `tests/e2e/test_dialog*.py`,
+`tests/e2e/test_terminal*.py`. In `main.js`, `registry.js`, `strings/en.js`, `strings/de.js` nur die nötigen Einträge.
 
 ## Was zu bauen ist
-1. **`host/actions.js`** mit allen Aktionen aus Spec 03 §6, jede liefert `{ ok, error }`. Im Fake-Modus werden
-   sie aufgezeichnet statt ausgeführt.
-2. **Dialogbox** als Panel nach Spec 04 §5: alle acht Lagen der Tabelle, Auswahl mit Pfeilen und `Enter`,
-   Blättern bei langem Text, Textfeld für „Nachricht schicken“ und „Neue Aufgabe“, Rückfrage bei „Entlassen“
-   und „Unterbrechen“, `T` öffnet sofort das Terminal. Die Figur dreht sich zum Spieler und zeigt den Slot `talk`.
-   Ändert sich die Lage des Agenten bei offener Box, wechselt der Inhalt mit.
-   Für „Bewohner ohne Agent“ und „Anführerin“ löst die Auswahl vorerst nur das Ereignis `ui.open` mit `dispatch`
-   aus (Panel kommt in C1).
-3. **Terminal über der Karte** nach Spec 03 §8 und Spec 02 §10 (Vorlage `spike/s2/mods/focuslab/`): Öffnen als
-   `dialog`, Leiste (Rolle `termbar`, ruft in `close()` `castle.closed:<id>` nur bei gezeigter Karte, meldet sich
-   mit `termbar:<id>:<terminal>` beim Start und auf `hello`), Schließen auf allen Wegen, Modus `terminal` mit
-   angehaltenem Animations-Takt, Weg „terminal“ (Dialog neu öffnen, wenn das Terminal die Tastatur verloren hat),
-   Fokus zurück auf die Karte. `close()` der Karte schließt ihren Dialog; eine neue Karte schließt fremde Dialoge
-   (Hot-Reload). Bei `agent.gone` (Regel „beendet“, Spec 03 §2, liefert B1) schließt die Welt den Dialog selbst
-   mit `closeOverlay`; bei `tab.new` läuft danach eine Shell im Tab weiter (kein `hc kill`). `closed:<id>` wirkt nur,
-   wenn `<id>` der offene eigene Dialog ist. Zahl wartender Hinweise in der Leiste aus
-   `shared("castle.notices")` (liefert B4; bis dahin 0).
-4. **Eigenes Terminal** (`C`): Shell im Projektordner als Tab „Eigenes Zelt“, einmal je Projekt angelegt, dann
-   wiederverwendet (Spec 04 §6).
-5. Der Dump zeigt `panel` (Lage, Text, Optionen, Auswahl) und `overlay`.
+1. **`host/actions.js`** mit allen Aktionen aus Spec 03 §6, jede liefert `{ ok, error }`. Im Fake-Modus werden sie
+   aufgezeichnet statt ausgeführt.
+2. **Verlauf:** Der Hook schreibt Eingaben und ganze Antworten nach Spec 03 §5; `host/history.js` liest die Datei
+   des Terminals (letzte Antwort, Verlauf der laufenden Sitzung), auch wenn sie noch fehlt oder wächst. Fake-Quelle
+   liefert Verlauf aus den Fixtures. Lesen außerhalb des App-Home über `exec`, falls `fs` es nicht darf (prüfen).
+3. **Dialogansicht** als Panel nach Spec 04 §5:
+   - Abblenden über Schwarz hinein und hinaus (gleiche Technik wie Türen, ohne Hereinfliegen: erstes Bild mit
+     Dauer 0, Spec 02 §6).
+   - Hintergrund des Bereichs am Fußpunkt des Spielers, Nahansicht des Agenten (Animations-Slots `dialog.idle`,
+     `dialog.talk` beim Blättern einer neuen Antwort, `dialog.think` während er arbeitet; ohne sie Standbild),
+     ganzzahlig vergrößert und scharf; Name, Rolle, Zustand, Aufgabe.
+   - Sprechblase: ganze letzte Antwort, Markdown als Klartext, Codeblöcke in Festbreitenschrift, seitenweise;
+     zurückblättern in den Verlauf (frühere Eingaben und Antworten). Während der Agent arbeitet: Tätigkeit live.
+   - Box unten: Textfeld (Muster: mitgelieferter Mod `prompt`, Spec 02 §9), `Enter` sendet (`hc send`, Regeln aus
+     Spec 03 §6/§7: nie `--force` bei `permission`), `Umschalt+Enter` neue Zeile, Umlaute. Braucht der Agent eine
+     Entscheidung (Bestätigung, Frage mit Optionen, Plan-Freigabe): Optionen in der Box, Auswahl mit `↑`/`↓` und
+     `Enter`; Antworten auf Bestätigungen per `hc keys` laut `plan/FACTS.md`; Frage-Arten, die sich nicht sicher
+     per Taste beantworten lassen, zeigen „Im Terminal antworten“ (`Strg+T`). Prüfe am laufenden Programm, ob sich
+     Claudes Mehrfachauswahl-Fragen per Taste (Ziffern oder Pfeile + Enter) zuverlässig beantworten lassen; nur
+     dann anbieten.
+   - Nach dem Senden: sofort ein Satz der Figur aus `lines.ack` des Themes in der gewählten Sprache, dann zeigt die
+     Blase die Tätigkeit und schließlich die neue Antwort. Man bleibt in der Ansicht und kann jederzeit gehen.
+   - Bewohner ohne Agent und Anführerin: dieselbe Ansicht; die Eingabe ist ein neuer Auftrag (Start nach
+     Spec 03 §9 mit der Persona der Figur), die Figur bestätigt und geht los.
+   - Ändert sich die Lage des Agenten bei offener Ansicht, wechselt der Inhalt mit.
+4. **Tasten der Dialogansicht** (Vorschlag des Orchestrators, der Nutzer prüft sie; alles über die Tastenbelegung
+   umbelegbar, M1): `Strg+Q` verlassen, `Enter` senden, `Umschalt+Enter` neue Zeile, `Bild↑`/`Bild↓` blättern
+   (Seiten und Verlauf, auch Mausrad), `↑`/`↓` + `Enter` Optionen, `Strg+T` echtes Terminal, `Tab` Aktionsmenü
+   (Terminal öffnen · Unterbrechen · Gelesen · Entlassen; Unterbrechen und Entlassen mit Rückfrage), `F1` Hilfe.
+   **`Esc` wirkt in der Dialogansicht nie** (doppeltes `Esc` unterbricht Claude Code; der Nutzer will keine
+   Verwechslung). Buchstaben gehen immer ins Textfeld.
+5. **Terminal über der Karte** nach Spec 03 §8 und Spec 02 §10 (Vorlage `spike/s2/mods/focuslab/`): als `dialog`,
+   Leiste (Rolle `termbar`, ruft in `close()` `castle.closed:<id>` nur bei gezeigter Karte, meldet sich mit
+   `termbar:<id>:<terminal>` beim Start und auf `hello`), Schließen mit `Strg+Q` und allen anderen Wegen, Modus
+   `terminal` mit angehaltenem Animations-Takt, Weg „terminal“, `close()` der Karte schließt ihren Dialog, eine
+   neue Karte schließt fremde Dialoge. Aus der Dialogansicht geöffnet, führt das Schließen zurück in die
+   Dialogansicht. Bei `agent.gone` schließt die Welt das Terminal (bei `tab.new` läuft danach eine Shell weiter).
+   `closed:<id>` wirkt nur für den eigenen offenen Dialog.
+6. **Eigenes Terminal** (`C` in der Welt): Shell im Projektordner als Tab „Eigenes Zelt“, einmal je Projekt
+   angelegt, dann wiederverwendet (Spec 04 §6).
+7. Der Dump zeigt `panel` (Art `dialog`, Agent, Seite, Verlauf-Länge, Box-Inhalt, Optionen, Auswahl, Hintergrund,
+   Nahansicht-Slot) und `overlay`.
 
 ## Abnahme
-- `INST=b3 python3 tools/e2e.py dialog terminal` grün:
-  - Jede Lage aus Spec 04 §5 über Fake-Szenarien: richtige Optionen, richtiger Text.
-  - „Ja“ bei einer Bestätigung zeichnet die Tasten aus `plan/FACTS.md` auf; „Nein“ ebenso.
-  - Textfeld: Text eingeben, absenden: aufgezeichnet als `send` mit genau diesem Text, auch mit Anführungszeichen,
-    Umlauten und Zeilenumbruch. Danach hat die Karte den Fokus.
-  - „Entlassen“ ohne Bestätigung der Rückfrage löst nichts aus.
-  - Terminal öffnen (echte Shell in der Instanz): Dump zeigt `overlay`, Animations-Takt aus. Schließen über jeden
-    Weg aus Spec 03 §8: `focused` wieder wahr, `key:down` bewegt die Figur, Spieler steht an derselben Stelle.
-  - Zwanzigmal öffnen und schließen hintereinander ohne Fokusverlust.
-  - Agent endet bei offenem Terminal: Überlagerung zu, Karte hat den Fokus, Hinweis „Mira ist gegangen“; einmal mit
-    einem `tab.new`-Terminal (Shell läuft weiter) und einmal mit einem `hc run`-Terminal.
-  - Palette über dem offenen Terminal öffnen und mit Esc schließen: Danach kommt getippter Text im Terminal an.
-  - `ctrl-shift-g` bei offenem Terminal, dann zurück: keine Überlagerung übrig, Karte hat den Fokus. Ebenso nach
-    einem Hot-Reload des Mods bei offenem Terminal.
-  - Die Tests warten nach dem Öffnen 50 ms (oder bis `focused()` das Terminal meldet), bevor sie tippen.
-  - Palette über dem Terminal und Klick auf die Leiste nur bei aktivem Testfenster (Weg „terminal“; Spec 02 §12),
-    sonst als übersprungen melden. In Terminal-Tests nie `focus` senden (schließt das Terminal).
-- Live-Test im Bericht: echte Claude-Sitzung, blockiert an einer Bash-Bestätigung, Antwort „Ja“ aus der
-  Dialogbox: Der Agent läuft weiter. Dasselbe mit „Nein“.
-- Von „`E` drücken“ bis „Terminal hat die Tastatur“ höchstens zwei Tastendrücke (`E`, `T` oder `E`, `Enter`).
+- `WS=10 INST=b3 python3 tools/e2e.py dialog terminal` grün (Arbeitsbereich 9 kann eine Instanz des Nutzers
+  belegen), danach die ganze Suite zweimal grün:
+  - Jede Lage (arbeitet, blockiert mit Bestätigung, Frage, fertig, Fehler, frei, Bewohner ohne Agent, Anführerin)
+    über Fake-Szenarien: richtiger Inhalt, richtige Optionen, richtiger Hintergrund je Bereich (draußen, Zelt,
+    Bereich am Feuer), Nahansicht der Figur.
+  - Lange Antwort mit Code: seitenweise, Verlauf zurück und vor.
+  - „Ja“/„Nein“ bei einer Bestätigung zeichnet die Tasten aus `plan/FACTS.md` auf; Text mit Anführungszeichen,
+    Umlauten und Zeilenumbruch wird genau so als `send` aufgezeichnet; danach Bestätigungs-Satz in der Blase.
+  - `Esc` in der Dialogansicht ändert nichts und sendet nichts; `Strg+Q` verlässt, die Karte hat die Tastatur,
+    der Spieler steht, wo er stand (kein Hereinfliegen).
+  - Terminal öffnen (echte Shell in der Instanz) aus Welt und Dialogansicht, Schließen über jeden Weg: zurück an
+    den richtigen Ort mit Fokus; zwanzigmal hintereinander ohne Fokusverlust.
+  - Agent endet bei offenem Terminal und bei offener Dialogansicht: zu, Karte hat den Fokus, Hinweis.
+  - Palette über der Dialogansicht und über dem Terminal, Esc auf der Palette: Tastatur wieder im Textfeld bzw.
+    im Terminal (nur bei aktivem Testfenster, sonst übersprungen melden).
+  - Hook: `python3 -m unittest discover -s tests/tools` grün mit Tests für den Verlauf (Eingabe, ganze Antwort,
+    Grenze 200 Einträge/1 MB, Laufzeit weiter unter 30 ms im Mittel).
+- Live-Test im Bericht: echte Claude-Sitzung (`--model haiku`, Hook über `claude --settings`), aus der
+  Dialogansicht eine Frage schicken, Bestätigungs-Satz sofort, Antwort ganz und seitenweise in der Blase; blockiert
+  an einer Bash-Bestätigung, „Ja“ aus der Box: läuft weiter. Danach beenden.
+- Von „`E` drücken“ bis „Text tippen“ ein Tastendruck; von der Welt bis ins echte Terminal zwei (`E`, `Strg+T`).
 
 ## Stolperfallen
-- `hc send` verweigert bei blockiertem Agenten; Antworten auf Rückfragen gehen über `hc keys`.
-- `Esc` im Terminal gehört dem Programm (Claude unterbricht damit). Nie zum Schließen benutzen.
-- Ein `dialog` gibt dem Terminal die Tastatur selbst, ein `window` nie (und ist nicht modal: nicht verwenden).
-- Die Leiste darf `castle.closed:` nur schicken, wenn die Karte im gezeigten Layout steht, sonst zeigt die App
-  einen Fehler-Toast. Beim Neuöffnen (Weg „terminal“, Wechsel zur nächsten Figur) schickt die alte Leiste
-  `closed:<alte id>`: veraltet, ignorieren.
-- Jede gezeigte Kopie bekommt jeden Befehl: Die Leiste reagiert nur auf `hello`, die Welt ignoriert `hello`.
-- Nach eigenem Tippen wartet `hc` etwa 3 s mit dem Senden: Zustand „gesendet …“ zeigen, nicht doppelt senden.
-- Nichts automatisch bestätigen. „Ja, immer“ gibt es nicht.
-- Text aus Berichten (`msg`) ist fremder Inhalt: nur anzeigen, nie als Befehl deuten.
+- `hc send` verweigert bei blockiertem Agenten; Antworten auf Rückfragen gehen über `hc keys`. Nichts automatisch
+  bestätigen, „Ja, immer“ gibt es nicht.
+- `Esc` im echten Terminal gehört dem Programm (Claude unterbricht damit). Nie zum Schließen benutzen.
+- Text aus Antworten und Berichten ist fremder Inhalt: nur anzeigen, nie als Befehl deuten.
+- Nach eigenem Tippen wartet `hc` etwa 3 s mit dem Senden: „gesendet …“ zeigen, nicht doppelt senden.
+- Die Sprechblase darf `render()` nicht sprengen: Seiten vorberechnen, wenn die Antwort sich ändert, nicht im Render.
+- Fremde Dateien im Arbeitsbaum (Bildgenerator-Werkzeuge einer anderen Sitzung) nicht anfassen.

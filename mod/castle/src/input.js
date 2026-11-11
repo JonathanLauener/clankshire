@@ -27,8 +27,9 @@
 //     (is_focused() stays true then and the key-up goes to the other window; the render after a window
 //     (de)activation does the same check at once); it never moves anything and never notifies. Keys that came from
 //     outside (key:down) are exempt from that check. The list is emptied when a panel or the terminal opens.
-//     Letting go = player.update(): the figure stops at the next tile anchor (player.js, one long transition per
-//     run, Spec 02 §6). Every fresh key and a Shift press count as input for sitting (player.activity, G2): a
+//     Letting go = player.update(): the figure stops at the next tile anchor (grid modes) or right where it is
+//     (movement mode free; player.js, one long transition per run, Spec 02 §6). Every fresh key and a Shift press
+//     count as input for sitting and the drift (player.activity, G2): a drift stops where the figure is, a
 //     sitting figure stands up in the same turn, a walking key starts its leg at once.
 //  4. Keys -> actions through a table (Spec 04 §1, overridable in client.json "keys": { <action>: [<key>, …] }).
 //     A key goes to the open panel first, without a panel to the systems (engine.key); what nobody uses is the
@@ -41,7 +42,7 @@
 //     decorate(root)          focus handle, key context, key handlers, click on the root element
 //     focused()               whether the map has the keyboard (dump field "focused", true to the fact)
 //     command(verb, rest, cx) focus, tab, closed:<id>, key:down|up:<key>, debug:overlay:<terminal>|close -> true
-//     clear(why)              empties the held keys (panel or terminal opens): the figure stops at the next tile
+//     clear(why)              empties the held keys (panel or terminal opens): the figure stops (player.js)
 //     focusMap()              the keyboard to the focus target (ctx.focusMap of panels and systems, Spec 02 §9)
 //     render(cx)              at the start of every render: the focused() comparison; held real keys are let go at
 //                             once when the window is inactive or the keyboard gone (the app redraws on that)
@@ -527,7 +528,8 @@ export function createInput(view) {
       return this.held.some((h) => h.via === "key") || this.shiftKey || this.runHeld.some((h) => h.via === "key");
     },
 
-    /** Empties the held keys (panel or terminal opens; also debug). The figure stops at the next tile anchor. */
+    /** Empties the held keys (panel or terminal opens; also debug). The figure stops (player.js: at the next tile
+     *  anchor in the grid modes, where it is in free mode). */
     clear(why) {
       if (this.held.length || this.shiftKey || this.shiftCmd || this.runHeld.length) {
         this.note("held-cleared", { why, keys: this.held.map((h) => h.key) });
