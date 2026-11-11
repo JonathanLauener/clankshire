@@ -29,6 +29,8 @@
 //       straight leg was going to: the axis kept the straight leg's timing and the figure was drawn up to 17 px off
 //       its way, the camera then jumped), the target is moved by a thousandth of a pixel (on the far side) so that
 //       GPUI takes the declared duration; at rest it gives way to the whole value afterwards like a reversing nudge.
+//   keptEnds(m, target, dur, now, frame, nudge, decl) -> [end|null, end|null]   per axis the end of a running
+//                             transition trackMotion would keep for that declaration (camera.js: the figure's way)
 //   nudgeEnd(m)            -> when the moved target of a mirror is reached (end of its transition), or null
 //   sampleMotion(m, now)   -> [x, y] where GPUI draws the element at `now` (the transitions of the last render), or
 //                             null without a state (player.js decides a stop from it)
@@ -59,7 +61,8 @@ export function trackMotion(m, target, dur, now, frame, nudge, decl) {
   for (let c = 0; c < 2; c++) {
     let tg = out[c];
     const st = m.ch[c];
-    if (!st || dur <= 0) {
+    const how = decide(st, tg, dur, now, nudge, decl);
+    if (how === "set") {
       if (!st || st.from !== tg || st.target !== tg) m.ch[c] = { from: tg, target: tg, orig: tg, start: now, dur: Math.max(0, dur), decl };
       else st.decl = decl;
       value[c] = tg;
@@ -68,18 +71,18 @@ export function trackMotion(m, target, dur, now, frame, nudge, decl) {
     }
     const k = st.dur > 0 ? Math.max(0, Math.min(1, (now - st.start) / st.dur)) : 1;
     const sampled = st.from + (st.target - st.from) * k;
-    if (tg !== st.target && tg !== st.orig) {
+    if (how === "new") {
       const orig = tg;
       // Only while that transition still runs (finished, GPUI's factor is 1) and never at rest (the caller).
       if (nudge && Math.abs(tg - st.from) < REVERSE_NUDGE / 2 && k > 0 && k < 1) tg = st.from + REVERSE_NUDGE;
       m.ch[c] = { from: sampled, target: tg, orig, start: now, dur, decl };
       out[c] = tg;
-    } else if (!nudge && tg === st.orig && st.target !== tg && (k >= 1 || st.start + st.dur > now + Math.max(0, dur) + RESTART_SLACK)) {
+    } else if (how === "give") {
       // At rest the moved target gives way to the real one once its transition is over (G2 review: the camera
       // stood on x.002); a transition of a thousandth of a pixel, invisible. At once if that transition would end
       // clearly later than declared (a stop: a moved target of a long leg kept GPUI drawing for seconds).
       m.ch[c] = { from: sampled, target: tg, orig: tg, start: now, dur, decl };
-    } else if ((tg === st.target || tg === st.orig) && st.from !== st.target && k < 1 && retime(st, now, dur, decl)) {
+    } else if (how === "retime") {
       // The same target (also one moved before), but the running transition ends clearly later (or, newly
       // declared, earlier) than declared (see the head): moved by a thousandth beyond the target, never onto the
       // running target itself (GPUI would keep it).
@@ -98,6 +101,30 @@ export function trackMotion(m, target, dur, now, frame, nudge, decl) {
   m.value = value;
   m.from = from;
   return out;
+}
+
+/** What trackMotion does with one axis: "set" (taken at once), "new" (a new target), "give" (a moved target gives
+ *  way at rest), "retime" (the same target with the declared duration), "keep" (GPUI goes on as it runs). */
+function decide(st, tg, dur, now, nudge, decl) {
+  if (!st || dur <= 0) return "set";
+  const k = st.dur > 0 ? Math.max(0, Math.min(1, (now - st.start) / st.dur)) : 1;
+  if (tg !== st.target && tg !== st.orig) return "new";
+  if (!nudge && tg === st.orig && st.target !== tg && (k >= 1 || st.start + st.dur > now + Math.max(0, dur) + RESTART_SLACK)) return "give";
+  if (st.from !== st.target && k < 1 && retime(st, now, dur, decl)) return "retime";
+  return "keep";
+}
+
+/** Per axis: the end of a running transition that trackMotion would keep for this declaration (GPUI goes on with
+ *  it instead of the declared duration: the same target, a transition about to end), else null. camera.js asks
+ *  before ui/figure.js declares the player's leg: on such an axis the figure arrives then, not at the leg's end. */
+export function keptEnds(m, target, dur, now, frame, nudge, decl) {
+  const fresh = !m || m.frame == null || (m.frame !== frame && m.frame !== frame - 1);
+  return [0, 1].map((c) => {
+    const st = fresh ? null : m.ch[c];
+    if (decide(st, target[c], dur, now, nudge, decl) !== "keep" || st.from === st.target) return null;
+    const end = st.start + st.dur;
+    return end > now ? end : null;
+  });
 }
 
 /** Whether a running transition of the same target must take the declared duration (trackMotion). */

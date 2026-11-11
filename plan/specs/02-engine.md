@@ -167,13 +167,21 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
   `pure/motion.js` anders benutzt, die Schnittstelle bleibt.
 - **Kamera:** folgt dem Spieler mit derselben Dauer und Kurve (linear), auf die Kartengrenzen begrenzt. Ist die
   Karte kleiner als das Fenster, steht sie mittig. Gerechnet in Bildschirmzeit (ab dem Render, der die Transition
-  der Figur startet), damit beide gleich lang laufen. Am Rand steht sie, bis die gezeichnete Figur die
-  Begrenzungslinie überquert; geweckt von einem Einzel-Job je Wegstück. Positionen in ganzen Zeichenpixeln, am
-  rechten und unteren Rand `floor(Karte - Sicht)`. Der Weg der Kamera beginnt dort, wo die Transition der Figur
-  beginnt (die gezeichnete Stelle; nach einer Richtungsänderung holt die Figur quer zum neuen Weg auf). Ein Ziel, das
-  gleich bleibt, aber eine andere Dauer bekommt (ein Halt, ein neues Wegstück auf dieselbe Wandlinie), wird um ein
-  Tausendstel Pixel verschoben, damit GPUI die neue Dauer nimmt (G2-Prüfung: sonst kroch die Kamera nach einem Halt
-  2 s weiter, und die Figur wurde bis 17 px neben ihrem Weg gezeichnet).
+  der Figur startet), damit beide gleich lang laufen. Positionen in ganzen Zeichenpixeln, am rechten und unteren Rand
+  `floor(Karte - Sicht)`, auch während der Fahrt. Der Weg der Kamera beginnt dort, wo die Transition der Figur
+  beginnt (die gezeichnete Stelle; nach einer Richtungsänderung holt die Figur quer zum neuen Weg auf).
+  Die Welt hängt in **zwei verschachtelten Ebenen** (`world` und darin `world-wait`, `ui/world.js`), die Kamera ist
+  ihre Summe; jede Achse hat eigene Dauern. Der ganze Kameraweg eines Wegstücks wird im Render festgelegt, der das
+  Wegstück startet: stehen, fahren, oder am Rand warten. Beim Warten läuft die äußere Ebene schon mit Lauftempo, die
+  innere gleich schnell dagegen, bis die gezeichnete Figur die Begrenzungslinie überquert: die Summe steht und fährt
+  dann los, ohne Render (G2-4: ein Weck-Render kam unter Last zu spät, die Kamera hing nach und ging beim Halt
+  zurück). Beide Ebenen einer Achse werden als Paar erklärt: beide behalten ihre Transition oder beide starten neu.
+  GPUI behält eine laufende Transition bei gleichem Ziel und verkürzt eine, deren neues Ziel ihr eigener Start ist
+  („reversing“); solche Ziele werden um Tausendstel Pixel verschoben (`camera.js` bildet `motion.rs` nach). Ein
+  Einzel-Job je Wegstück weckt beim Überqueren nur noch den Dump und gibt den Teil der inneren Ebene an die äußere ab;
+  er darf zu spät kommen. Weicht die gezeichnete Kamera mehr als `RESYNC_PX` von ihrem Weg ab (Fenstergröße
+  geändert), fährt sie in `STAND_MS` zurück auf ihn. `debug:set:camera_wake_late:<ms>` verspätet den Job (nur als
+  Nachweis), der Dump zeigt `camera_seg.log`.
 - **Figuren:** Weg per A*, gerade Stücke zusammengefasst, je Stück eine `transition`. Die Position zu jedem
   Zeitpunkt berechnet `pure/motion.js` aus `leg` und Zeit.
 - Figuren und Spieler versperren einander nie. Zwei Figuren dürfen kurz auf derselben Kachel stehen, enden aber
