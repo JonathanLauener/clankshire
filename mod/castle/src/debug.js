@@ -12,8 +12,9 @@
 //                                 n (2, 3, "auto"), animations (true/false), hide ("hud,tags": layers not drawn,
 //                                 for the pixel probe), debug_overlay (true/false), movement (free, corner, snap,
 //                                 grid: player.js), sit_after_s, free_drift_after_s, free_drift_s, lang (en, de:
-//                                 the texts switch at once, strings.js; the dump shows "lang"); not written to
-//                                 client.json
+//                                 the texts switch at once, strings.js; the dump shows "lang"), theme (theme id,
+//                                 themes.js), project (current project key for this run; themes.js copies it to
+//                                 world.projectKey); not written to client.json
 //   debug:fig:<id>:<field>:<json> sets one field of a figure (state, bubble, dim, anim, dir, name, agentId)
 //   debug:system:faulty           adds the deliberately broken test system (systems/faulty.js)
 //   debug:clear[:errors]          empties world.errors (and the error counters of the systems)

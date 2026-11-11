@@ -30,7 +30,10 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
     e.status(), e.pid(), e.state_path(name), e.write_state(name, obj)
     e.start()                   starts the instance without the update pill and records the launch
     e.seed_update_notes(), e.mark_launch()   the two halves of e.start() for a test that starts the app itself
-    e.manifest()                build/manifest.json of the repository (the bake, not the instance's copy)
+    e.manifest(theme=None)      build/manifest.json of the repository (the bake, not the instance's copy) as one theme
+                                sees it: "maps" and "characters" of that theme (own and inherited, package T1), default
+                                the content's default theme (what the mod shows with a client.json without "theme")
+    e.manifest_raw()            the whole build/manifest.json (every theme under "themes")
     e.installed_manifest_path() manifest.json of the copy in the instance
     e.window_active(), e.focus_window(), e.guard()   real keys only while the test window is active
     e.key(key)                  one real key press: wtype if the window is active, else
@@ -243,11 +246,18 @@ class E2E:
     def pid(self):
         return int(self.dev('pid').stdout.strip())
 
-    def manifest(self):
+    def manifest_raw(self):
         if self._manifest is None:
             with open(os.path.join(BUILD, 'manifest.json')) as f:
                 self._manifest = json.load(f)
         return self._manifest
+
+    def manifest(self, theme=None):
+        m = self.manifest_raw()
+        themes = m.get('themes') or {}
+        tid = next((t for t in (theme, m.get('default_theme'), m.get('base_theme')) if t in themes), next(iter(themes), None))
+        t = themes.get(tid) or {}
+        return dict(m, maps=t.get('maps', {}), characters=t.get('characters', {}), theme=tid)
 
     def installed_manifest_path(self):
         return os.path.join(self.home, 'data', 'castle', 'build', 'manifest.json')

@@ -1,0 +1,78 @@
+{
+ "format": 1,
+ "id": "haus",
+ "name": {
+  "en": "House",
+  "de": "Haus"
+ },
+ "tile": 32,
+ "size": [
+  8,
+  6
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "####.###"
+ ],
+ "spawns": {
+  "default": [
+   4,
+   4,
+   "up"
+  ],
+  "tuer": [
+   4,
+   4,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "haustisch",
+   "kind": "table",
+   "name": {
+    "en": "House table",
+    "de": "Haustisch"
+   },
+   "sign": [
+    3,
+    3
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    4,
+    5
+   ],
+   "kind": "door",
+   "to": "testfeld",
+   "spawn": "haus_aus"
+  }
+ ],
+ "points": {},
+ "residents": [],
+ "homes": {},
+ "lights": [],
+ "props": []
+}

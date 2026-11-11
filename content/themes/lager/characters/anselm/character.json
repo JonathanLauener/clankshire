@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "anselm",
+  "name": "Anselm",
+  "role": {
+    "en": "Scribe",
+    "de": "Schreiber"
+  },
+  "tag_color": "#8a6fd0",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "One moment, I'm finding the passage.",
+      "ack": [
+        "Noted. I'll look it up.",
+        "Let me write that down and check.",
+        "I'll read up on it."
+      ]
+    },
+    "de": {
+      "greeting": "Einen Augenblick, ich suche die Stelle.",
+      "ack": [
+        "Notiert. Ich schlage es nach.",
+        "Ich schreibe es auf und prüfe es.",
+        "Ich lese mich ein."
+      ]
+    }
+  }
+}

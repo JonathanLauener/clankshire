@@ -35,7 +35,7 @@ class Build(Tmp):
                   grid_sheet(3, 6, 8, 8), role='Test', greeting='Hallo', tag_color='#112233', persona='persona.md')
         self.char('twin', {'use': 'walker'})
         self.char('mit_portrait', portrait='portrait.png', files={'portrait.png': Img(6, 6, '#abcdef')})
-        with open(os.path.join(self.content, 'characters', 'walker', 'persona.md'), 'w') as f:
+        with open(os.path.join(self.content, 'themes', 't', 'characters', 'walker', 'persona.md'), 'w') as f:
             f.write('# Walker\n')
 
     def read(self, out=None):
@@ -49,12 +49,12 @@ class Build(Tmp):
         self.assertEqual(m['format'], 1)
         self.assertEqual(m['scales'], [2, 3])
         self.assertEqual(m['built'], '2023-11-14T22:13:20Z')
-        w = m['characters']['walker']
+        w = m['themes']['t']['characters']['walker']
         self.assertEqual((w['name'], w['role'], w['greeting'], w['tag_color']), ('Walker', 'Test', 'Hallo', '#112233'))
         sp = w['sprite']
         self.assertEqual((sp['cell'], sp['anchor']), ([8, 8], [4, 7]))
         self.assertEqual(sorted(sp['sheets']), ['2', '3'])
-        self.assertRegex(sp['sheets']['2'], r'^characters/walker/sheet@2x\.[0-9a-f]{8}\.png$')
+        self.assertRegex(sp['sheets']['2'], r'^themes/t/characters/walker/sheet@2x\.[0-9a-f]{8}\.png$')
         self.assertEqual(sp['cols'], 3)
         self.assertEqual(sp['rows'], 8)                       # idle x4 directions (mirror included), walk x4
         for slot, dirs in sp['anims'].items():
@@ -67,14 +67,17 @@ class Build(Tmp):
         for n in (2, 3):
             im = Img.load(os.path.join(self.out, sp['sheets'][str(n)]))
             self.assertEqual((im.w, im.h), (3 * 8 * n, 8 * 8 * n))
-        self.assertEqual(m['characters']['mit_portrait']['portrait']['size'], [6, 6])
+        self.assertEqual(m['themes']['t']['characters']['mit_portrait']['portrait']['size'], [6, 6])
         self.assertEqual(r['manifest']['themes']['t']['fonts'], [])
+        self.assertEqual((m['base_theme'], m['default_theme']), ('t', 't'))
+        self.assertEqual(w['from'], 't')
 
     def test_use_bakes_once(self):
         self.project()
         r = manifest.build(self.content, self.out)
         m = self.read()
-        self.assertEqual(m['characters']['twin']['sprite'], m['characters']['walker']['sprite'])
+        chars = m['themes']['t']['characters']
+        self.assertEqual(chars['twin']['sprite'], chars['walker']['sprite'])
         self.assertEqual(sum(1 for k in r['baked'] if k.startswith('characters/')), 2)    # walker and pf, not twin
         sheets = [f for f in tree(self.out) if '@2x' in f and 'sheet' in f]
         self.assertEqual(len(sheets), 2)
@@ -82,7 +85,7 @@ class Build(Tmp):
     def test_mirrored_rows_are_flipped_in_the_sheet(self):
         self.project()
         manifest.build(self.content, self.out)
-        sp = self.read()['characters']['walker']['sprite']
+        sp = self.read()['themes']['t']['characters']['walker']['sprite']
         sheet = Img.load(os.path.join(self.out, sp['sheets']['2']))
         # source colours differ per cell; the mirrored row must equal the flipped source row
         r, l = sp['anims']['walk']['right']['row'], sp['anims']['walk']['left']['row']
@@ -96,10 +99,10 @@ class Build(Tmp):
         self.map(size=(8, 6), props=[{'id': 'k', 'image': 'props/k.png', 'at_px': [20, 30], 'anchor': [4, 7], 'frames': 2, 'fps': 5,
                                       'light': {'radius': 2, 'color': '#ff9a2e'}}],
                  lights=[{'at': [1, 1], 'radius': 1, 'color': '#ffffff'}], places=[])
-        os.makedirs(os.path.join(self.content, 'maps', 'm', 'props'))
-        Img(16, 8, '#ff00ff').save(os.path.join(self.content, 'maps', 'm', 'props', 'k.png'))
+        os.makedirs(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'props'))
+        Img(16, 8, '#ff00ff').save(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'props', 'k.png'))
         manifest.build(self.content, self.out)
-        mp = self.read()['maps']['m']
+        mp = self.read()['themes']['t']['maps']['m']
         self.assertEqual((mp['tile'], mp['size']), (8, [8, 6]))
         self.assertEqual(len(mp['collision']), 6)
         p = mp['props'][0]
@@ -118,7 +121,7 @@ class Build(Tmp):
         self.project()
         self.map('big', tile=32, size=(40, 33), places=[])
         manifest.build(self.content, self.out)
-        mp = self.read()['maps']['big']
+        mp = self.read()['themes']['t']['maps']['big']
         for n in ('2', '3'):
             for c in mp['chunks'][n]['ground']:
                 self.assertLessEqual(c['w'] * int(n), 1024)
@@ -133,7 +136,7 @@ class Build(Tmp):
     def test_map_without_front(self):
         self.project()
         manifest.build(self.content, self.out)
-        c = self.read()['maps']['m']['chunks']['2']
+        c = self.read()['themes']['t']['maps']['m']['chunks']['2']
         self.assertEqual((c['front'], c['night_front']), ([], []))
         self.assertTrue(c['ground'] and c['night_ground'])
 
@@ -141,7 +144,7 @@ class Build(Tmp):
         self.project()
         self.map(front=True, places=[])
         manifest.build(self.content, self.out)
-        c = self.read()['maps']['m']['chunks']['2']
+        c = self.read()['themes']['t']['maps']['m']['chunks']['2']
         self.assertEqual(len(c['front']), 1)
         day = Img.load(os.path.join(self.out, c['ground'][0]['file']))
         night = Img.load(os.path.join(self.out, c['night_ground'][0]['file']))
@@ -154,7 +157,7 @@ class Build(Tmp):
         self.project()
         self.map(size=(8, 6), places=[], lights=[{'at': [4, 3], 'radius': 2, 'color': '#ffffff'}])
         manifest.build(self.content, self.out)
-        c = self.read()['maps']['m']['chunks']['2']
+        c = self.read()['themes']['t']['maps']['m']['chunks']['2']
         night = Img.load(os.path.join(self.out, c['night_ground'][0]['file']))
         near, far = night.get(4 * 2 * 8 + 8, 3 * 2 * 8 + 8), night.get(2, 2)
         self.assertGreater(sum(near[:3]), sum(far[:3]))
@@ -164,7 +167,7 @@ class Build(Tmp):
         folder = self.map(places=[], layers={'ground': 'ground.png', 'night_ground': 'n.png'})
         Img(64, 48, '#010203').save(os.path.join(folder, 'n.png'))
         manifest.build(self.content, self.out)
-        c = self.read()['maps']['m']['chunks']['2']
+        c = self.read()['themes']['t']['maps']['m']['chunks']['2']
         self.assertEqual(Img.load(os.path.join(self.out, c['night_ground'][0]['file'])).get(1, 1)[:3], (1, 2, 3))
 
     def test_deterministic_and_incremental(self):
@@ -191,16 +194,16 @@ class Build(Tmp):
     def test_change_rebakes_only_that_package(self):
         self.project()
         manifest.build(self.content, self.out)
-        Img(64, 48, '#123456').save(os.path.join(self.content, 'maps', 'm', 'ground.png'))
+        Img(64, 48, '#123456').save(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'ground.png'))
         r = manifest.build(self.content, self.out)
-        self.assertEqual(r['baked'], ['maps/m'])
-        self.assertIn('characters/walker', r['reused'])
+        self.assertEqual(r['baked'], ['maps/t/m'])
+        self.assertIn('characters/t/walker', r['reused'])
 
     def test_orphans_are_removed(self):
         self.project()
         manifest.build(self.content, self.out)
-        old = self.read()['maps']['m']['chunks']['2']['ground'][0]['file']
-        Img(64, 48, '#123456').save(os.path.join(self.content, 'maps', 'm', 'ground.png'))
+        old = self.read()['themes']['t']['maps']['m']['chunks']['2']['ground'][0]['file']
+        Img(64, 48, '#123456').save(os.path.join(self.content, 'themes', 't', 'maps', 'm', 'ground.png'))
         manifest.build(self.content, self.out)
         self.assertFalse(os.path.exists(os.path.join(self.out, old)))
 
@@ -209,7 +212,7 @@ class Build(Tmp):
         manifest.build(self.content, self.out, scales=(4,))
         m = self.read()
         self.assertEqual(m['scales'], [4])
-        self.assertEqual(list(m['characters']['walker']['sprite']['sheets']), ['4'])
+        self.assertEqual(list(m['themes']['t']['characters']['walker']['sprite']['sheets']), ['4'])
 
     def test_errors_stop_the_build(self):
         self.project()
@@ -229,7 +232,8 @@ class Build(Tmp):
         self.theme(sounds={'notify.done': 'sounds/a.wav'})
         manifest.build(self.content, self.out)
         t = self.read()['themes']['t']
-        self.assertEqual(t['fonts'], ['fonts/f.ttf'])
+        self.assertEqual(t['fonts'], ['fonts/f.%s.ttf' % bake.digest(b'font')])        # flat folder, hashed name
+        self.assertEqual(self.read()['fonts'], t['fonts'])
         self.assertEqual(t['sounds']['notify.done'], 'themes/t/sounds/a.wav')
         self.assertTrue(os.path.isfile(os.path.join(self.out, 'themes/t/sounds/a.wav')))
 
@@ -240,7 +244,7 @@ class SingleImageFigure(Tmp):
         self.char('solo', {'sheet': 'sheet.png', 'cell': [24, 40], 'anims': {'idle': {'cells': {'down': [[0, 0]]}}}},
                   grid_sheet(1, 1, 24, 40))
         r = manifest.build(self.content, self.out)
-        sp = r['manifest']['characters']['solo']['sprite']
+        sp = r['manifest']['themes']['t']['characters']['solo']['sprite']
         self.assertEqual((sp['cell'], sp['cols'], sp['rows']), ([24, 40], 1, 1))
         self.assertEqual(sp['head_top'], 0)
 
@@ -279,21 +283,34 @@ class Cli(Tmp):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         with open(os.path.join(out, 'manifest.json')) as f:
             m = json.load(f)
-        self.assertIn('platzhalter', m['characters'])
-        self.assertEqual(sorted(m['maps']), ['lager', 'lager/zelt_kommando', 'lager/zelt_schlaf', 'testfeld', 'testfeld/haus'])
-        lager = m['maps']['lager']
-        self.assertEqual((lager['size'], lager['tile']), ([60, 34], 32))
-        kinds = {p['kind'] for p in lager['places']}
+        self.assertEqual((m['base_theme'], m['default_theme']), ('platzhalter', 'lager'))
+        self.assertEqual(sorted(m['themes']), ['lager', 'platzhalter'])
+        base, lager = m['themes']['platzhalter'], m['themes']['lager']
+        self.assertEqual(sorted(base['characters']), ['platzhalter'])
+        self.assertEqual(sorted(base['maps']), ['testfeld', 'testfeld/haus'])
+        self.assertEqual(sorted(lager['maps']), ['lager', 'lager/zelt_kommando', 'lager/zelt_schlaf', 'testfeld', 'testfeld/haus'])
+        self.assertEqual((lager['maps']['testfeld']['from'], lager['maps']['lager']['from']), ('platzhalter', 'lager'))
+        self.assertEqual(lager['maps']['testfeld'], dict(base['maps']['testfeld']))       # inherited: the same bake
+        mp = lager['maps']['lager']
+        self.assertEqual((mp['size'], mp['tile']), ([60, 34], 32))
+        kinds = {p['kind'] for p in mp['places']}
         self.assertEqual(kinds, {'forge', 'table', 'training', 'lookout', 'supply', 'command', 'campfire', 'bed'})
-        self.assertEqual(sorted(m['maps']['testfeld']['size']), [12, 20])
-        self.assertEqual(m['themes']['lager']['leader'], 'edda')
-        self.assertTrue(m['characters']['edda']['sprite'] == m['characters']['platzhalter']['sprite'])
-        self.assertEqual(sorted(m['characters']), ['anselm', 'bruno', 'du', 'edda', 'mira', 'platzhalter', 'till'])
+        self.assertEqual(sorted(base['maps']['testfeld']['size']), [12, 20])
+        self.assertEqual((lager['leader'], lager['chain']), ('edda', ['lager', 'platzhalter']))
+        self.assertEqual(lager['characters']['edda']['sprite'], base['characters']['platzhalter']['sprite'])
+        self.assertEqual(sorted(lager['characters']), ['anselm', 'bruno', 'du', 'edda', 'mira', 'platzhalter', 'till'])
+        self.assertEqual(lager['from']['dialog.bg'], 'platzhalter')
+        self.assertEqual([a['id'] for a in mp['areas']], ['feuer'])
+        self.assertTrue(mp['dialog_bg'] and lager['maps']['lager/zelt_kommando']['dialog_bg'])
+        self.assertIsNone(lager['maps']['lager/zelt_schlaf']['dialog_bg'])
+        self.assertEqual({c: lager['characters'][c]['closeup']['source'] for c in ('edda', 'bruno', 'mira', 'till')},
+                         {'edda': 'closeup', 'bruno': 'closeup', 'mira': 'closeup', 'till': 'sprite'})
+        self.assertTrue(lager['fonts'] and all(f.startswith('fonts/') for f in lager['fonts']))
 
     def test_preview_character_and_map(self):
         a, b = os.path.join(self.tmp, 'p.png'), os.path.join(self.tmp, 'm.png')
         self.assertEqual(self.run_castle('preview', 'character', 'platzhalter', '-o', a).returncode, 0)
-        r = self.run_castle('preview', 'map', 'testfeld', '-o', b, '--figures', '--collision', '--night')
+        r = self.run_castle('preview', 'map', 'testfeld', '-o', b, '--figures', '--collision', '--night', '--areas')
         self.assertEqual(r.returncode, 0, r.stderr)
         im = Img.load(b)
         self.assertEqual((im.w, im.h), (640, 384))

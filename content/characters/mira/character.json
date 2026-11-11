@@ -1,9 +1,0 @@
-{
-  "format": 1,
-  "id": "mira",
-  "name": "Mira",
-  "role": "Späherin",
-  "greeting": "Was gibt es?",
-  "tag_color": "#6fae5a",
-  "persona": "persona.md"
-}

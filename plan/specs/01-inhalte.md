@@ -28,33 +28,56 @@ neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Ski
   `dialog.think`), sonst ihr Sprite ganzzahlig vergrößert.
 - Bis T1 umgesetzt ist, gelten §1–§11 mit den bisherigen Pfaden.
 
-## §1 Grundsatz und Ordner
-Die Engine enthält keine Grafik und keine Stil-Annahme. Alles Sichtbare kommt aus Paketen in `content/`.
-Wer andere Sprites oder Karten will, tauscht Dateien in `content/` und ruft `tools/castle build` und
-`tools/castle install` auf. Code ändert sich dabei nie. Quellen liegen in Zeichengröße vor (1 Bildpunkt der
-Zeichnung = 1 Pixel der Datei, „Zeichenpixel“). Der Build vergrößert ganzzahlig.
+## §1 Grundsatz und Ordner (umgesetzt mit T1)
+Die Engine enthält keine Grafik und keine Stil-Annahme. Alles Sichtbare, Hörbare und die Besetzung kommen aus
+Theme-Paketen in `content/themes/`. Wer andere Sprites, Karten oder Figuren will, legt ein Theme an oder tauscht
+Dateien darin und ruft `tools/castle build` und `tools/castle install` auf. Code ändert sich dabei nie. Quellen
+liegen in Zeichengröße vor (1 Bildpunkt der Zeichnung = 1 Pixel der Datei, „Zeichenpixel“, zp). Der Build vergrößert
+ganzzahlig. Anleitung für Menschen: `docs/themes.md`; für Agenten der Projekt-Skill `.claude/skills/castle-theme/`.
 
 ```
 content/
-  characters/<id>/   character.json, persona.md, sheet.png oder frames/, portrait.png (optional)
-  maps/<id>/         map.json, ground.png, front.png (optional), props/*.png, interiors/<iid>/…
-  themes/<id>/       theme.json, fonts/, sounds/, music/, ui/
-  _referenzen/       Stil-Vorlagen des Nutzers (wird vom Build ignoriert)
+  defaults.json        { "format": 1, "theme": "lager" }: Standard-Theme der Inhalte (gilt, solange client.json
+                       kein "theme" hat); fehlt die Datei, gilt das Basis-Theme
+  themes/<id>/
+    theme.json         Name, extends, Besetzung, Anführerin, Spielerfigur, Startkarte, Tätigkeiten, Texte,
+                       Farben, Schriften, Dialog-Teile, Töne, Musik, Tag und Nacht (§5)
+    CREDITS.md         Herkunft jeder Bild-, Ton- und Schriftdatei (Pflicht)
+    characters/<cid>/  character.json, persona.md, sheet.png oder frames/, closeup…, portrait.png (§2)
+    maps/<mid>/        map.json, ground.png, front.png, props/, Dialog-Hintergründe, interiors/<iid>/ (§4)
+    dialog/            Ersatz-Hintergrund der Dialogansicht, Rahmen von Box und Sprechblase (§5 "dialog")
+    fonts/ sounds/ music/ ui/
+  _referenzen/         Stil-Vorlagen des Nutzers (wird vom Build ignoriert)
 ```
-Kennungen (`id`): `[a-z0-9_-]{1,32}`. Koordinaten: `[x, y]` in Kacheln, Ursprung oben links, wenn nicht anders gesagt.
-Richtungen: `down`, `left`, `right`, `up`. Jede JSON-Datei trägt `"format": 1`.
+- **Basis-Theme:** genau ein Theme ohne `extends` (im Repo `platzhalter`). Es muss jedes Teil haben, das ein Theme
+  braucht (§5 „Basis-Theme“), und füllt damit jede Lücke. Jedes andere Theme nennt mit `extends` sein Eltern-Theme
+  (Kette bis zum Basis-Theme). Ein Theme mit nur `format`, `id`, `name`, `extends` und `CREDITS.md` lädt schon.
+- **Vererbung:** Figuren und Karten gelten je Kennung, das nächste Theme der Kette gewinnt, und zwar als **ganzer
+  Ordner** (eine eigene Karte `lager` ersetzt die geerbte samt ihren Innenräumen). `theme.json` wird Schlüssel für
+  Schlüssel gemischt: Objekte mischen sich (eigene Schlüssel gewinnen, z. B. einzelne Farben in `ui.colors`), Listen,
+  einfache Werte und `null` ersetzen (`null` heißt „keins“, z. B. `"sounds": { "door": null }`). Dateinamen in
+  `theme.json` gelten relativ zu dem Theme, das sie nennt.
+- **Texte je Sprache:** Felder, die der Nutzer liest (Namen, Rollen, Karten-, Orts- und Bereichsnamen, Theme-Name,
+  `extra_name`), sind entweder ein Text `"…"` (gilt für jede Sprache) oder `{ "en": "…", "de": "…" }`. Sprachen:
+  `en` (Standard und Ersatz) und `de`. Fehlt eine Sprache, gilt Englisch.
+- Kennungen (`id`): `[a-z0-9_-]{1,32}`, gleich dem Ordnernamen. Koordinaten: `[x, y]` in Kacheln, Ursprung oben
+  links, wenn nicht anders gesagt. Richtungen: `down`, `left`, `right`, `up`. Jede JSON-Datei trägt `"format": 1`.
 
-## §2 Figur: `content/characters/<id>/character.json`
+## §2 Figur: `content/themes/<id>/characters/<cid>/character.json`
 ```json
 {
   "format": 1,
   "id": "mira",
   "name": "Mira",
-  "role": "Späherin",
-  "greeting": "Was gibt es?",
+  "role": { "en": "Scout", "de": "Späherin" },
   "tag_color": "#6fae5a",
   "persona": "persona.md",
   "portrait": "portrait.png",
+  "lines": {
+    "en": { "greeting": "What is it?", "ack": ["Alright, I'll look into that.", "I'll scout it out."] },
+    "de": { "greeting": "Was gibt es?", "ack": ["Gut, ich sehe mir das an.", "Ich kundschafte das aus."] }
+  },
+  "closeup": "closeup.png",
   "sprite": {
     "sheet": "sheet.png",
     "cell": [32, 48], "offset": [0, 0], "gap": [0, 0],
@@ -70,9 +93,9 @@ Richtungen: `down`, `left`, `right`, `up`. Jede JSON-Datei trägt `"format": 1`.
   }
 }
 ```
-- Pflicht: `id`, `name`. Alles andere ist optional.
-- **`sprite` fehlt:** Die Figur benutzt die Platzhalter-Figur des Themas (`theme.fallback_character`).
-  `"sprite": { "use": "<andere id>" }` teilt das Sprite einer anderen Figur.
+- Pflicht: `id`, `name` (Text je Sprache, §1). Alles andere ist optional.
+- **`sprite` fehlt:** Die Figur benutzt das Sprite der Platzhalter-Figur des Themes (`theme.fallback_character`).
+  `"sprite": { "use": "<andere id>" }` teilt das Sprite einer anderen Figur desselben Themes (auch einer geerbten).
 - **Raster:** `sheet` ist ein gleichmäßiges Raster aus Zellen der Größe `cell`, ab `offset`, mit Abstand `gap`.
   `cell` ist frei wählbar (bis 256 je Seite). `anchor` ist der Bodenkontakt (Mitte zwischen den Füßen) in der Zelle.
 - **Animation, Kurzform:** `row` ist die erste Zeile. Die Richtungen der Animation (`dirs`, sonst `directions`
@@ -87,8 +110,25 @@ Richtungen: `down`, `left`, `right`, `up`. Jede JSON-Datei trägt `"format": 1`.
 - **Voreinstellung:** `"preset": "rpgmaker"` erzeugt `anims` für ein Sheet mit 3 Spalten und 4 Zeilen
   (Zeilen down, left, right, up; `idle` = mittlere Spalte, `walk` = Spalten 0, 1, 2, 1). Weitere Voreinstellungen
   sind erlaubt, wenn sie getestet sind.
-- `portrait`: Bild für Dialogbox und Hinweise. Fehlt es, nimmt der Build das erste `idle`-Bild Richtung `down`.
-- `persona.md`: Text, der an den System-Prompt des Agenten angehängt wird. Vorlage in §10.
+- `portrait`: Bild für Hinweise und Leiste (nicht für die Dialogansicht). Fehlt es, nimmt der Build das erste
+  `idle`-Bild Richtung `down`.
+- **`lines`** je Sprache: `greeting` (Begrüßung beim Ansprechen) und `ack` (mehrere kurze Bestätigungs-Sätze, die
+  die Figur sofort nach dem Senden in der Dialogansicht sagt, Spec 04 §5). Ersatz je Schlüssel: Sprache der
+  Oberfläche, dann Englisch, dann `lines` des Themes (§5) in der Sprache, dann dessen Englisch. Das ältere Feld
+  `greeting` (ein Satz für alle Sprachen) gilt, wenn die eigenen `lines` keine Begrüßung haben, vor der des Themes
+  (Warnung: veraltet).
+- **`closeup`** (Nahansicht in der Dialogansicht, Spec 04 §5), drei Formen; Seitenverhältnis und Größe frei:
+  - `"closeup": "closeup.png"`: ein Standbild (Slot `dialog.idle`).
+  - Raster wie ein Sprite, eine Richtung: `{ "sheet": "closeup.png", "cell": [96, 128], "anims":
+    { "dialog.idle": { "row": 0, "frames": 2, "fps": 2 }, "dialog.talk": { "row": 1, "frames": 2, "fps": 6 },
+    "dialog.think": { "row": 2, "frames": 1 } } }` (`cells` ohne Richtung: `[[spalte, zeile], …]`).
+  - Ein Bild oder eine Bildliste je Slot: `{ "images": { "dialog.idle": "closeup/neutral.png",
+    "dialog.think": "closeup/thinking.png", "dialog.talk": ["t0.png", "t1.png"] }, "fps": 6 }`; je Slot auch
+    `{ "files": […], "fps": n, "loop": b, "durations": […] }`. Alle Bilder einer Nahansicht gleich groß.
+  `dialog.idle` ist Pflicht in jeder Nahansicht. Fehlt `closeup`, zeigt die Dialogansicht die `idle`-Bilder (Richtung
+  `down`) des Sprites ganzzahlig vergrößert.
+- `persona.md`: Text, der an den System-Prompt des Agenten angehängt wird (eine Datei je Figur; der Agent antwortet
+  in der Sprache des Nutzers). Vorlage in §10.
 
 ## §3 Animations-Slots und Ersatzketten
 Die Engine fragt nur nach diesen Namen. Was eine Figur nicht hat, wird ersetzt. Pflicht ist nur `idle`.
@@ -103,21 +143,30 @@ Die Engine fragt nur nach diesen Namen. Was eine Figur nicht hat, wird ersetzt. 
 | `need` | braucht den Nutzer (Bestätigung) | `idle` |
 | `wonder` | braucht den Nutzer (Frage) | `need`, dann `idle` |
 | `cheer` | ist fertig | `idle` |
-| `talk` | Dialogbox offen | `idle` |
+| `talk` | zwei Figuren unterhalten sich in der Welt (Spec 04 §16) | `idle` |
 
 Fehlende Richtung: `down`, sonst die erste vorhandene. Das Hüpfen, das Ausrufezeichen und andere Hinweise
 zeichnet die Engine selbst. Sie hängen nie vom Sprite ab.
 
-## §4 Karte: `content/maps/<id>/map.json`
+**Slots der Nahansicht** (nur in `closeup`, eine Richtung): `dialog.idle` (wartet; Pflicht in jeder Nahansicht),
+`dialog.talk` (die Blase zeigt einen neuen Satz, z. B. `lines.ack` oder eine neue Antwort), `dialog.think` (der Agent
+arbeitet). Ersatz: `dialog.talk` und `dialog.think` → `dialog.idle` → Sprite-Ersatz (§2). Vorgemerkt für spätere
+Pakete (die Engine fragt heute nicht danach, `validate` warnt nicht): `dialog.<gefühl>` mit den Gefühlen des
+Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`, `worried`, `scared`, `surprised`,
+`confused`, `sad`, `annoyed`, `tired`, `determined`, `laughing`, `smug`, `relieved`, `excited`, `sleepy`, `shy`,
+`crying`, `skeptical`, `bored`, `dizzy`, `apologetic`, `flirty`), Ersatz `dialog.idle`. Das neutrale Bild ist
+`dialog.idle`.
+
+## §4 Karte: `content/themes/<id>/maps/<mid>/map.json`
 ```json
 {
-  "format": 1, "id": "lager", "name": "Söldnerlager",
+  "format": 1, "id": "lager", "name": { "en": "Mercenary camp", "de": "Söldnerlager" },
   "tile": 32, "size": [60, 34],
   "layers": { "ground": "ground.png", "front": "front.png", "night_ground": null, "night_front": null },
   "collision": ["############", "#..........#", "…"],
   "spawns": { "default": [30, 20, "down"], "tor": [2, 17, "right"] },
   "places": [
-    { "id": "schmiede", "kind": "forge", "name": "Schmiede", "sign": [12, 6],
+    { "id": "schmiede", "kind": "forge", "name": { "en": "Forge", "de": "Schmiede" }, "sign": [12, 6],
       "spots": [ { "at": [12, 8], "face": "up" }, { "at": [14, 8], "face": "up" } ] }
   ],
   "portals": [
@@ -126,14 +175,18 @@ zeichnet die Engine selbst. Sie hängen nie vom Sprite ab.
   ],
   "props": [
     { "id": "feuer", "image": "props/feuer.png", "at_px": [960, 590], "anchor": [16, 30],
-      "frames": 4, "fps": 6, "light": { "radius": 4, "color": "#ff9a2e" } }
+      "frames": 4, "fps": 6, "light": { "radius": 4, "color": "#ff9a2e", "dx": 0, "dy": -14 } }
   ],
   "lights": [ { "at": [12, 7], "radius": 3, "color": "#ff9a2e" } ],
   "points": { "stroll": [[25, 20], [34, 22]] },
   "residents": ["edda", "bruno", "mira", "anselm", "till"],
-  "homes": { "edda": [31, 12] }
+  "homes": { "edda": [31, 12] },
+  "dialog_bg": "dialog_bg.png",
+  "areas": [ { "id": "feuer", "name": { "en": "At the fire", "de": "Am Feuer" }, "rect": [28, 11, 7, 5],
+               "dialog_bg": "dialog_feuer.png" } ]
 }
 ```
+- `name`, `places[].name`, `areas[].name`: Texte je Sprache (§1).
 - `ground.png` und `front.png` haben genau `size × tile` Pixel. `ground` liegt unter den Figuren, `front`
   (durchsichtig bis auf Dächer, Baumkronen, Zeltfronten) über ihnen. Beide sind fertig gemalte Bilder: Wie sie
   entstehen (von Hand, per Skript, per Editor), ist dem Format gleich.
@@ -145,103 +198,180 @@ zeichnet die Engine selbst. Sie hängen nie vom Sprite ab.
   `supply`, `command`, `campfire`, `bed`. Themen dürfen eigene hinzufügen. `sign`: Kachel für das Ortsschild.
 - `portals`: `door` führt zu einer anderen Karte (`to`, `spawn`) und löst beim Betreten der Kachel aus.
   `gate` öffnet die Projektliste. Innenräume liegen in `interiors/<iid>/` mit eigener `map.json`, ihre Kennung
-  ist `<karte>/<iid>`, und sie haben ein Portal zurück.
+  ist `<karte>/<iid>`, und sie haben ein Portal zurück. Ziele von Türen dürfen geerbte Karten sein.
 - `props`: frei stehende Dinge, die mit den Figuren nach Tiefe sortiert werden. `at_px` ist der Ankerpunkt auf
   der Karte in Zeichenpixeln, `anchor` der Ankerpunkt im Bild. `frames` > 1: waagerechter Streifen gleich
-  breiter Frames. `light` und `lights`: Lichtquellen für die Nacht.
+  breiter Frames. `light` (`radius` in Kacheln, `color`, `dx`/`dy`: Versatz der Lichtmitte vom Anker in zp) und
+  `lights`: Lichtquellen für die Nacht.
 - `points.stroll`: Ziele für umherlaufende Figuren. `residents`: feste Bewohner in Reihenfolge der Zuteilung.
   `homes`: Stammplatz je Bewohner (sonst ein Platz am `campfire`).
+- **Dialogansicht:** `dialog_bg` ist das Bild hinter der Nahansicht für die ganze Karte (oder den Innenraum), Datei
+  im Kartenordner. `areas` sind Rechtecke `rect` = [x, y, Breite, Höhe] in Kacheln mit eigenem `dialog_bg` (Pflicht)
+  und Kennung `id` (Pflicht, eindeutig je Karte). Welcher Hintergrund gilt, entscheidet die Kachel unter dem
+  Fußpunkt des Spielers: der erste Bereich der Liste, der sie enthält, sonst `dialog_bg` der Karte, sonst
+  `dialog.bg` des Themes (§5, auch geerbt), sonst die Themenfarbe `ui.colors.backdrop`. Ein Innenraum ohne eigenen
+  Hintergrund nimmt nicht den der Außenkarte, sondern den des Themes. Seitenverhältnis und Größe frei (Empfehlung
+  16:9, z. B. 320 × 180 oder 480 × 270 zp); eingepasst wird ganzzahlig und mittig, ohne Verzerrung (§7).
 - Vorgemerkt, nicht Teil des Plans: Import aus dem Editor Tiled (`.tmj`) in dieses Format.
 
-## §5 Thema: `content/themes/<id>/theme.json`
+## §5 Theme: `content/themes/<id>/theme.json`
 ```json
 {
-  "format": 1, "id": "lager", "name": "Söldnerlager",
+  "format": 1, "id": "lager", "name": { "en": "Mercenary camp", "de": "Söldnerlager" },
+  "extends": "platzhalter",
   "cast": ["edda", "bruno", "mira", "anselm", "till"], "leader": "edda",
   "fallback_character": "platzhalter", "player_character": "du",
   "map_template": "lager",
   "activity_places": { "code": "forge", "read": "table", "plan": "table", "test": "training",
                        "research": "lookout", "shell": "supply", "delegate": "command", "rest": "campfire" },
-  "activity_words": { "code": "Code", "read": "liest", "plan": "plant", "test": "Tests",
-                      "research": "Recherche", "shell": "Befehle", "delegate": "verteilt", "rest": "Pause" },
+  "activity_words": { "en": { "code": "Code", "read": "reading", "plan": "planning", "test": "Tests",
+                              "research": "Research", "shell": "Commands", "delegate": "delegating", "rest": "Break" },
+                      "de": { "code": "Code", "read": "liest", "plan": "plant", "test": "Tests",
+                              "research": "Recherche", "shell": "Befehle", "delegate": "verteilt", "rest": "Pause" } },
+  "extra_name": { "en": "Mercenary {n}", "de": "Söldner {n}" },
+  "lines": { "en": { "greeting": "Hello.", "ack": ["Alright, I'll look into that."] }, "de": { … } },
   "ui": { "font": "Pixelify Sans", "font_px": 8, "title_font": "Jacquard 24",
           "colors": { "panel": "#1a1620", "panel_border": "#d9b98a", "text": "#eee8e6", "dim": "#a2b0ce",
-                      "accent": "#c8161d", "ok": "#6fae5a", "warn": "#ff9a2e" },
+                      "accent": "#c8161d", "ok": "#6fae5a", "warn": "#ff9a2e", "backdrop": "#000000" },
           "border_px": 2 },
+  "dialog": { "bg": "dialog/bg.png",
+              "box": { "image": "dialog/box.png", "border": [6, 6, 6, 6] },
+              "bubble": { "image": "dialog/bubble.png", "border": [4, 4, 4, 4] } },
+  "title": "ui/title.png",
   "sounds": { "notify.permission": "sounds/horn.mp3", "notify.done": "sounds/done.mp3" },
   "music": { "day": [], "night": [], "volume": 0.4 },
   "daynight": { "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
                 "night_tint": "#2a3358", "dusk_tint": "#a2603c" },
-  "weather": { "kinds": ["clear", "rain", "fog", "snow"] }
+  "weather": { "kinds": ["clear", "rain", "fog", "snow"] },
+  "spritemaker": "retro", "proplib": "camp"
 }
 ```
+- Pflicht in jedem Theme: `format`, `id`, `name`; dazu `extends` in jedem Theme außer dem Basis-Theme. Alles andere
+  erbt (§1).
+- **Basis-Theme** (kein `extends`) muss selbst haben: `cast`, `leader`, `fallback_character` (mit Sprite),
+  `player_character`, `map_template`, `activity_places` (alle acht), `ui.colors` (die sieben Farben `panel`,
+  `panel_border`, `text`, `dim`, `accent`, `ok`, `warn`) und `dialog.bg`.
 - Tätigkeiten der Engine (fest): `code`, `read`, `plan`, `test`, `research`, `shell`, `delegate`, `rest`.
   `activity_places` ordnet jeder eine Ortsart zu. Hat die Karte keinen Ort dieser Art: `campfire`, dann der
-  Stammplatz, dann `spawns.default`.
+  Stammplatz, dann `spawns.default`. `activity_words`: Wort je Tätigkeit für das Namensschild, je Sprache
+  (`{ "en": {…}, "de": {…} }`, Ersatz Englisch) oder eine Tabelle für alle Sprachen (ohne Sprach-Schlüssel; sie gilt
+  beim Mischen mit dem Eltern-Theme als dieselbe Tabelle für jede Sprache).
+- `extra_name`: Name überzähliger Agenten (mehr Agenten als Bewohner, Spec 03 §4) je Sprache, `{n}` zählt je
+  Projekt; Standard „Agent {n}“ (`pure/assign.js` nimmt ihn als Argument, `assets.extraName(n)`).
+- `lines`: Begrüßung und Bestätigungs-Sätze für Figuren ohne eigene (§2), je Sprache.
 - Oberfläche: Panels werden aus Flächen und Rändern gezeichnet (`colors`, `border_px`). `font_px` ist die
-  Entwurfsgröße der Pixelschrift. Schriften liegen in `fonts/` und werden vom Build in den Mod kopiert.
-- Töne: Schlüssel siehe Spec 04 §17. Fehlende Schlüssel bleiben stumm.
+  Entwurfsgröße der Pixelschrift. `backdrop`: Farbe hinter der Welt und hinter ganzzahlig eingepassten Bildern
+  der Dialogansicht, letzter Ersatz des Dialog-Hintergrunds (Standard Schwarz). Schriften (TTF/OTF) liegen in
+  `fonts/`; der Build kopiert die Schriften aller Themes in einen Ordner (`build/fonts/<name>.<hash>.<endung>`, also
+  keine Kollision gleichnamiger Dateien) und von dort in den Mod. `ui.font`/`ui.title_font` sind Familiennamen wie
+  in der Datei.
+- `dialog`: `bg` Ersatz-Hintergrund der Dialogansicht (§4); `box` und `bubble` optional ein Rahmen für Eingabebox und
+  Sprechblase: Bild mit festen Ecken und Rändern `border` = [links, oben, rechts, unten] in zp (neun Teile; Ränder
+  und Mitte werden wiederholt). Ohne Rahmen zeichnet die Engine Box und Blase aus `ui.colors` und `border_px`.
+- `title`: optional ein Titelbild für das Startmenü (M2). Ersatz: ein Dialog-Hintergrund aus dem nächsten Theme der
+  Kette, das eins hat: je Theme `title`, dann `dialog.bg`, dann `dialog_bg` der Startkarte (eigene vor geerbten,
+  `pure/theme.js titleOf`); ohne jedes Bild `backdrop`.
+- Töne: Schlüssel siehe Spec 04 §17 (MP3 mono 44,1 kHz, unter 2 s). Fehlende Schlüssel bleiben stumm, `null` schaltet
+  einen geerbten Ton ab. Musik: Wiedergabelisten `day`, `night` (Pfade relativ zum Theme), `volume` 0 bis 1.
+- `spritemaker`, `proplib`: Erzeuger-Skripte des Themes (§11), für Werkzeuge, nicht für die Engine.
 
 ## §6 Zustandsdateien (keine Quellen, vom Mod geschrieben)
 Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home schreiben. Geschrieben wird über
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
-| `world.json` | je Projekt: Karte, Thema, Bewohner; Standard-Thema | später über den Dienst (Spec 05) |
+| `client.json` | Spielername, eigene Figur (`char`), **Standard-Theme (`theme`)**, Sprache (`lang`: `en` Standard, `de`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
+| `world.json` | je Projekt: Karte, Theme, Bewohner | später über den Dienst (Spec 05) |
 | `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] \| [x, y, dir, px, py] } }`: letzte Position je Karte, `last` = Karte beim Start; in `free` zusätzlich die freie Stelle `px, py` in Zeichenpixeln (`x, y` = Kachel unter dem Fußpunkt) | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |
 
 `world.json`:
 ```json
-{ "format": 1, "default_theme": "lager",
+{ "format": 1,
   "projects": { "shared:sp3": { "name": "Teichner", "map": "lager", "theme": "lager", "residents": null } } }
 ```
 Der Projektschlüssel ist in Spec 05 §2 festgelegt (`<realm>:<space-id ohne Rechner-Präfix>`).
+**Welches Theme die Welt zeigt** (`src/themes.js`, `pure/theme.js pickTheme`): `world.json projects.<key>.theme`,
+sonst `client.json theme`, sonst `world.json default_theme` (nur ältere Dateien), sonst das Standard-Theme der Inhalte
+(`content/defaults.json`, im Manifest `default_theme`), sonst das Basis-Theme. Eine unbekannte Kennung wird
+übersprungen und als Fehler im Dump gezeigt. Kartenkennungen bleiben über Themes gleich: `positions.json` lädt
+weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf dessen `map_template`.
 
 ## §7 Build-Ergebnis: `build/`
 `tools/castle build` schreibt alles nach `build/` und `tools/castle install` kopiert es nach
-`<App-Home>/data/castle/build/`. Der Mod liest nur `build/manifest.json` und die dort genannten Dateien.
-- **Vergrößerung:** jede Bilddatei für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
+`<App-Home>/data/castle/build/` (Schriften zusätzlich nach `mods/castle/fonts/`). Der Mod liest nur
+`build/manifest.json` und die dort genannten Dateien.
+- **Vergrößerung:** jede Bilddatei der Welt für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
+- **Bilder der Dialogansicht** (Dialog-Hintergründe, Nahansichten samt Sprite-Ersatz, Rahmen, Titelbild): je Faktor
+  k von 1 bis K, K = der Faktor, mit dem das Bild 3840 × 2160 Gerätepixel füllt, mindestens die größte Stufe N,
+  höchstens 16. Die Dialogansicht wählt den größten Faktor, mit dem das Bild in die Fläche passt, mittig, nie
+  verzerrt (`pure/theme.js fitInteger`); reicht nicht einmal 1, wird mittig beschnitten.
 - **Figur:** ein kanonisches Sheet: gleichmäßiges Raster, eine Zeile je vorhandener Kombination aus Slot und
-  Richtung (gespiegelte eingeschlossen), Spalten = Frames. Dazu Porträt. Gezeichnet wird über ein Clip-Fenster
-  (Weg A, S1 bestätigt); Einzelbilder je Frame braucht es nicht.
-- **Karte:** `ground`, `front` und die Nachtfassungen in Kacheln von höchstens 1024 Gerätepixeln Kantenlänge (S1). Nachtfassung ohne eigene Bilder: Tagbild mit `night_tint` multipliziert, an Lichtquellen
-  aufgehellt. Dazu Lichtschein-Bilder je Radius, eine Minikarte (ein Bild, Faktor so, dass die längere Seite
-  höchstens 480 Zeichenpixel hat), Props vergrößert.
+  Richtung (gespiegelte eingeschlossen), Spalten = Frames. Dazu Porträt und Nahansicht (je Slot ein Streifen der
+  Frames). Gezeichnet wird über ein Clip-Fenster (Weg A, S1 bestätigt); Einzelbilder je Frame braucht es nicht.
+- **Karte:** `ground`, `front` und die Nachtfassungen in Kacheln von höchstens 1024 Gerätepixeln Kantenlänge (S1).
+  Nachtfassung ohne eigene Bilder: Tagbild mit `night_tint` des Themes multipliziert, aus dem die Karte stammt, an
+  Lichtquellen aufgehellt. Dazu Lichtschein-Bilder je Radius, eine Minikarte (ein Bild, Faktor so, dass die längere
+  Seite höchstens 480 Zeichenpixel hat), Props vergrößert, Dialog-Hintergründe der Karte und ihrer Bereiche.
+- Jedes Paket wird einmal gebacken, unter dem Theme, aus dem es stammt (`build/themes/<theme>/characters/<cid>/…`,
+  `…/maps/<mid>/…`, `…/dialog/…`); erbende Themes verweisen auf dieselben Dateien.
 - **`manifest.json`:**
 ```json
-{ "format": 1, "built": "2026-11-10T12:00:00Z", "scales": [2, 3],
-  "characters": { "mira": {
-      "name": "Mira", "role": "Späherin", "greeting": "…", "tag_color": "#6fae5a",
-      "persona": "characters/mira/persona.md",
-      "sprite": { "cell": [32, 48], "anchor": [16, 46], "head_top": 5, "cols": 4, "rows": 9,
-                  "sheets": { "2": "characters/platzhalter/sheet@2x.ab12cd34.png", "3": "…" },
-                  "anims": { "walk": { "down": { "row": 3, "frames": 4, "fps": 8, "loop": true } } } },
-      "portrait": { "size": [32, 32], "files": { "2": "…", "3": "…" } } } },
-  "maps": { "lager": { "name": "…", "tile": 32, "size": [60, 34], "collision": ["…"], "spawns": {}, "places": [],
-      "portals": [], "points": {}, "residents": [], "homes": {}, "lights": [],
-      "chunks": { "2": { "ground": [ { "file": "…", "x": 0, "y": 0, "w": 1024, "h": 1024 } ],
-                         "front": [], "night_ground": [], "night_front": [] } },
-      "props": [ { "id": "feuer", "at_px": [960, 590], "anchor": [16, 30], "size": [32, 32], "frames": 4, "fps": 6,
-                   "files": { "2": "…" }, "light": {} } ],
-      "mini": { "file": "…", "scale": 0.25 }, "glows": { "4": { "2": "…" } } } },
-  "themes": { "lager": { } } }
+{ "format": 1, "built": "2026-11-11T12:00:00Z", "scales": [2, 3],
+  "base_theme": "platzhalter", "default_theme": "lager",
+  "fonts": ["fonts/PixelifySans-Variable.9ba86cd0.ttf"],
+  "themes": { "lager": {
+      "id": "lager", "name": { "en": "…", "de": "…" }, "extends": "platzhalter", "chain": ["lager", "platzhalter"],
+      "cast": [], "leader": "edda", "fallback_character": "platzhalter", "player_character": "du",
+      "map_template": "lager", "activity_places": {}, "activity_words": {}, "extra_name": {}, "lines": {}, "ui": {},
+      "daynight": {}, "weather": {},
+      "dialog": { "bg": { "size": [320, 180], "files": { "1": "themes/platzhalter/dialog/bg@1x.e8b180f4.png", "2": "…" } },
+                  "box": null, "bubble": null },
+      "title": null, "sounds": {}, "music": {}, "fonts": ["fonts/…"],
+      "from": { "cast": "lager", "dialog.bg": "platzhalter", "characters.platzhalter": "platzhalter", "maps.testfeld": "platzhalter" },
+      "characters": { "mira": {
+          "name": "Mira", "role": { "en": "Scout", "de": "Späherin" }, "tag_color": "#6fae5a", "lines": {},
+          "from": "lager", "persona": "themes/lager/characters/mira/persona.md",
+          "sprite": { "cell": [32, 48], "anchor": [16, 46], "head_top": 5, "cols": 4, "rows": 9,
+                      "sheets": { "2": "themes/platzhalter/characters/platzhalter/sheet@2x.ab12cd34.png", "3": "…" },
+                      "anims": { "walk": { "down": { "row": 3, "frames": 4, "fps": 8, "loop": true } } } },
+          "sprite_from": "platzhalter/platzhalter", "fallback": true,
+          "portrait": { "size": [32, 48], "files": { "2": "…", "3": "…" } },
+          "closeup": { "size": [96, 128], "source": "closeup", "form": "images", "from": "lager",
+                       "anims": { "dialog.idle": { "frames": 1, "fps": 1, "loop": true, "files": { "1": "…", "2": "…" } } } } } },
+      "maps": { "lager": { "name": {}, "from": "lager", "tile": 32, "size": [60, 34], "collision": ["…"],
+          "spawns": {}, "places": [], "portals": [], "points": {}, "residents": [], "homes": {}, "lights": [],
+          "chunks": { "2": { "ground": [ { "file": "…", "x": 0, "y": 0, "w": 512, "h": 512 } ],
+                             "front": [], "night_ground": [], "night_front": [] } },
+          "props": [ { "id": "feuer", "at_px": [960, 590], "anchor": [16, 30], "size": [32, 32], "frames": 4, "fps": 6,
+                       "files": { "2": "…" }, "light": {} } ],
+          "mini": { "file": "…", "scale": 0.25 }, "glows": { "4": { "2": "…" } },
+          "dialog_bg": { "size": [320, 180], "files": {} },
+          "areas": [ { "id": "feuer", "name": {}, "rect": [28, 11, 7, 5], "dialog_bg": { "size": [320, 180], "files": {} } } ] } } } } }
 ```
-  Alle Pfade sind relativ zu `build/`. `anims` enthält nur vorhandene Slots; die Ersatzkette (§3) wendet der Mod
-  an. `head_top` ist die oberste deckende Pixelzeile des ersten `idle`-Bildes (für Schild und Blase).
-  `x, y, w, h` der Kacheln sind Zeichenpixel.
+  Alle Pfade sind relativ zu `build/`. Jedes Theme steht vollständig aufgelöst im Manifest (eigene und geerbte
+  Teile); `from` nennt je Teil das Theme, aus dem es kommt (Dump `theme_info.parts`): das nächste Theme der Kette, das
+  den Schlüssel hat (ein leeres Objekt zählt nicht); bei Objekten, die sich mischen, zusätzlich jeder Schlüssel darin,
+  der aus einem anderen Theme kommt (`"ui.colors.dim": "platzhalter"`). Jede Datei, die das Manifest nennt, liegt nach
+  jedem Build in `build/`, auch wenn Teile aus dem Cache kommen. Texte stehen wie in den
+  Quellen (Text oder je Sprache); der Mod wählt die Sprache. `anims` enthält nur vorhandene Slots; die Ersatzkette
+  (§3) wendet der Mod an. `head_top` ist die oberste deckende Pixelzeile des ersten `idle`-Bildes (für Schild und
+  Blase). `x, y, w, h` der Kacheln sind Zeichenpixel. Eine Figur ohne eigenes Sprite trägt das Sprite der
+  Platzhalter-Figur des Themes (`fallback: true`, `sprite_from`) und deren Nahansicht-Ersatz.
+- **Laden im Mod** (`host/assets.js`): `useTheme(id)` stellt um; `map`, `character`, `lines`, `ack`, `extraName`,
+  `activityWord`, `dialogBackground(map, tile)`, `closeup(char)`, `closeupSlot`, `dialogFrame`, `title`, `parts`
+  antworten für dieses Theme in der Sprache der Oberfläche.
 
 ## §8 Befehle von `tools/castle`
 Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools/castlelib/cmd_<name>.py` mit
 `register(subparsers)` und wird automatisch gefunden. So können Pakete Befehle ergänzen, ohne dieselbe Datei zu ändern.
 | Befehl | Wirkung | Paket |
 |---|---|---|
-| `validate [pfad]` | prüft alle Inhalte (§9), Ausgabe eine Zeile je Fehler, Rückgabe 1 bei Fehlern | A1 |
-| `build [--scales 2,3] [--frames] [--out build]` | backt Inhalte (§7) | A1 |
+| `validate [pfad]` | prüft alle Themes (§9), Ausgabe eine Zeile je Meldung mit Datei, Feld, Fehler und Abhilfe (nach „→“), Rückgabe 1 bei Fehlern; mit Pfad (z. B. `content/themes/<id>`) nur Meldungen zu diesem Ordner, Fehler anderswo werden gezählt und geben ebenfalls Rückgabe 1; ein Pfad, den es nicht gibt oder der nicht unter `content/` liegt, ist ein Fehler | A1, T1 |
+| `build [--scales 2,3] [--frames] [--out build] [--force]` | backt alle Themes (§7) | A1, T1 |
 | `install [--home <pfad>] [--real]` | kopiert `mod/`, `layouts/`, `build/` ins App-Home und trägt `keys/castle.json` in dessen `keys.json` ein (nicht bei `--real`). Ohne `--home` das der Dev-Instanz. Das echte Home nur mit `--real` | A1, A4 |
-| `preview character\|map <id> -o <png> [--night] [--figures]` | Vorschau-PNG für Menschen | A1 |
+| `preview character\|map <id> -o <png> [--theme <id>] [--night] [--figures] [--collision] [--areas]` | Vorschau-PNG für Menschen (Figur mit Nahansicht-Slots; Karte mit Bereichen der Dialogansicht); ohne `--theme` das Standard-Theme, sonst das erste Theme mit dieser Kennung | A1, T1 |
 | `doctor` | prüft Werkzeuge, App-Version gegen `plan/FACTS.md`, Installation | A1, C4 |
 | `hooks install\|uninstall\|status` | Claude-Code-Hook | B2 |
 | `dispatch`, `roster`, `leader` | Agenten starten, Besetzung auflisten | C1 |
@@ -251,29 +381,60 @@ Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools
 | `stats` | Statistik aus dem Ereignisprotokoll | E3 |
 | `remote setup\|up\|down\|status\|serve\|local` | Mehrspieler-Verbindung, Dienst, Nur-lokal | F2 |
 
+Kein Gerüst-Befehl für Themes: Vorlage ist das Platzhalter-Theme, Anleitung `docs/themes.md`.
+
 ## §9 Prüfregeln (`validate`)
-- JSON lesbar, `format` = 1, Kennung gleich Ordnername, Pflichtfelder vorhanden.
-- Figur: Sheet vorhanden, jede genannte Zelle liegt im Bild, `anchor` in der Zelle, `idle` vorhanden,
-  `persona` vorhanden wenn genannt. Warnung (kein Fehler) für fehlende Slots.
+Jede Meldung nennt Datei und Feld, was fehlt oder falsch ist, und wo es hilft, wie man es behebt (nach „→“). Ein
+Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
+- Alle Dateien: JSON lesbar, `format` = 1, Kennung gleich Ordnername, Pflichtfelder vorhanden. Texte je Sprache:
+  Objekt nur mit `en`/`de` (andere Sprachen: Warnung), `en` Pflicht (Fehler), fehlendes `de`: Warnung. Alte
+  Ordner `content/characters/`, `content/maps/`: Fehler mit Hinweis auf die Theme-Ordner.
+- Themes: genau ein Basis-Theme; `extends` zeigt auf ein vorhandenes Theme ohne Kreis (ist die Kette kaputt, steht
+  nur dieser Fehler da, keine Folgefehler der aufgelösten Prüfung); `CREDITS.md` vorhanden (Fehler), jede Bild-, Ton-
+  und Schriftdatei darin genannt (sonst Warnung): Pfad oder Dateiname als eigenes Wort (nicht als Ende eines anderen
+  Pfads) oder ein Ordner darüber als eigener Eintrag (in Backticks, als ganze Tabellenzelle oder als erstes Wort einer
+  Zeile oder eines Listenpunkts; ein Ordner am Anfang eines anderen Pfads oder mitten in einem Satz zählt nicht; in Backticks mit `*` ein Muster); Basis-Theme vollständig (§5);
+  `content/defaults.json` nennt ein vorhandenes Theme.
+- Theme, aufgelöst über die Kette: Besetzung, Anführerin, Platzhalter-Figur (mit Sprite), Spielerfigur und Startkarte
+  existieren; jede Tätigkeit hat eine Ortsart; `activity_words` je Sprache (fehlende Wörter je Sprache und unbekannte
+  Tätigkeiten: Warnung);
+  `extra_name` mit `{n}` (sonst Warnung); `lines` (wie bei Figuren); Farben; `font_px`, `border_px`; Schriften:
+  Familienname aus `ui.font`/`ui.title_font` steht in einer Datei in `fonts/` des Themes oder seiner Eltern (sonst
+  Warnung). Eigene Dateien aus `theme.json` vorhanden und lesbar; Rahmen mit vier Rändern, die eine Mitte lassen;
+  Töne: MP3/WAV lesbar, Länge über 2 s Warnung, ab 15 s Fehler, nicht mono 44,1 kHz Warnung.
+- Figur: `name`; `tag_color` ist eine Farbe; `persona`, `portrait` vorhanden wenn genannt; `persona.md` enthält die
+  feste Bestätigungs-Regel (sonst Warnung); `lines` je Sprache mit `greeting` (Satz) und `ack` (Liste kurzer Sätze),
+  `en` Pflicht; `closeup` lesbar, alle Bilder gleich groß, Zellen im Bild, `dialog.idle` vorhanden, unbekannte
+  Slots Warnung; Sprite: Sheet vorhanden, jede genannte Zelle liegt im Bild, `anchor` in der Zelle, `idle`
+  vorhanden, `use` ohne Kreis. Warnung (kein Fehler) für fehlende Slots und für das alte `greeting`.
 - Karte: Bildgrößen = `size × tile`; `collision` hat `size[1]` Zeilen mit je `size[0]` Zeichen; jeder Spawn,
   Arbeitsplatz, Stammplatz und Spazierpunkt ist begehbar; jeder Arbeitsplatz ist von `spawns.default` aus
-  erreichbar; Portale zeigen auf vorhandene Karten und Spawns; jeder Innenraum hat ein Portal zurück;
-  Bewohner existieren als Figuren.
-- Thema: Besetzung, Anführerin, Platzhalter, Spielerfigur und Kartenvorlage existieren; jede Tätigkeit hat eine Ortsart.
+  erreichbar; Portale zeigen auf vorhandene Karten (auch geerbte) und Spawns; jeder Innenraum hat ein Portal zurück;
+  Bewohner existieren als Figuren des Themes; `dialog_bg` lesbar; `areas` mit eindeutiger `id`, `rect` innerhalb
+  der Karte und lesbarem `dialog_bg`; `lights[]` mit `at` und `radius` > 0, `props[].light` mit `radius` > 0, `dx`/`dy`
+  Zahlen, `color` eine Farbe; `props[].at_px` ist [x, y].
 
-## §10 Entwicklungs-Inhalte (liefert A1)
-- `characters/platzhalter`: einzige Figur mit Sprite, erzeugt vom Spritemaker `retro` (§11) mit dem neutralen
-  Aussehen der bisherigen Figur `du`. Slots: `idle`, `walk` (vier Richtungen), `work`, `work.forge`,
-  `work.table`, `sit`, `need`, `wonder`, `cheer`.
-- `characters/edda|bruno|mira|anselm|till|du`: nur `character.json` und `persona.md`, ohne `sprite`,
-  mit verschiedenen `tag_color`. `persona.md` nach dieser Vorlage: „Wer du bist“ (zwei Sätze), „Ton“
-  (drei Stichpunkte), „Regeln“ (fest: Die Rolle färbt nur den Ton der Antworten. Code, Commits, Dateien und
-  Gründlichkeit bleiben davon unberührt.).
-- `maps/lager` (60 × 34 Kacheln) aus den vorhandenen Bausteinen in `tools/camp_own/`: alle acht Ortsarten,
-  ein Tor, zwei betretbare Zelte als Innenräume (`zelt_kommando` mit Ortsart `command`, `zelt_schlaf` mit `bed`).
-- `maps/testfeld` (20 × 12, schlichte Farbflächen, per Skript): feste, kleine Karte für Tests, mit je einem Ort
-  jeder Art, einem Innenraum und einem Tor.
-- `themes/lager` wie in §5.
+## §10 Entwicklungs-Inhalte (A1, umgebaut mit T1)
+- **`content/themes/platzhalter`** (Basis-Theme): Figur `platzhalter` (einzige Figur mit Sprite, erzeugt vom
+  Spritemaker `retro` (§11) mit dem neutralen Aussehen der früheren Figur `du`; Slots `idle`, `walk` (vier
+  Richtungen), `work`, `work.forge`, `work.table`, `sit`, `need`, `wonder`, `cheer`), Karte `testfeld` (20 × 12,
+  schlichte Farbflächen, per Skript: je ein Ort jeder Art, ein Innenraum `haus`, ein Tor), neutrale Farben,
+  Dialog-Hintergrund `dialog/bg.png` (`placeholders.py`), Sätze (`lines`) und Tätigkeitswörter auf Englisch und
+  Deutsch, `extra_name` „Agent {n}“.
+- **`content/themes/lager`** (`extends: platzhalter`): Figuren `edda|bruno|mira|anselm|till|du` ohne `sprite`, mit
+  verschiedenen `tag_color`, Rollen und `persona.md` nach der Vorlage unten; die fünf aus `cast` mit `lines` auf
+  Englisch und Deutsch, `du` (Spielerfigur, nicht in `cast`, spricht nicht) ohne eigene `lines` (Ersatz: die des Themes);
+  Nahansichten als Platzhalter (`placeholders.py`): `edda` Standbild, `bruno` Raster mit `dialog.idle`, `dialog.talk`,
+  `dialog.think`, `mira` ein Bild je Slot; Karte `lager` (60 × 34 Kacheln, `maps/lager/make.py` aus der Bibliothek
+  `camp`): alle acht Ortsarten, ein Tor, zwei betretbare Zelte (`zelt_kommando` mit `command` und eigenem
+  Dialog-Hintergrund, `zelt_schlaf` mit `bed` ohne), `dialog_bg` draußen, Bereich `feuer` um das Lagerfeuer;
+  Schriften, Farben, `extra_name` „Mercenary {n}“/„Söldner {n}“, Tag und Nacht. Dialog-Hintergrund für Orte ohne
+  eigenen und die Platzhalter-Figur erbt es vom Basis-Theme. Töne bringt E4 (`sounds`, `music` leer).
+- `content/defaults.json`: Standard-Theme `lager`.
+- **Persona-Vorlage** (`persona.md`): „Wer du bist“ (zwei Sätze), „Ton“ (drei Stichpunkte), „Regeln“ mit zwei festen
+  Sätzen: „Die Rolle färbt nur den Ton der Antworten. Code, Commits, Dateien und Gründlichkeit bleiben davon
+  unberührt.“ und „Jede Antwort beginnt mit einem kurzen Satz, der den Auftrag bestätigt, in der Sprache des
+  Nutzers.“
 
 ## §11 Spritemaker und Requisiten-Bibliotheken (austauschbarer Stil)
 - **Spritemaker:** `tools/spritemakers/<name>/make.py --look <look.json> --out <figurenordner>` schreibt
@@ -284,4 +445,5 @@ Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools
   (der vorhandene Generator `tools/chibi_retro/chibi.py`).
 - **Requisiten-Bibliothek:** `tools/proplibs/<name>/` stellt Bodenmaler und benannte Requisiten bereit
   (Vertrag wie in `drafts/v2/BRIEF.md`, Abschnitt „Prop contract“). Erste Bibliothek: `camp` (aus `tools/camp_own/`).
-- Welche Bibliotheken gelten, steht im Thema: `"spritemaker": "retro"`, `"proplib": "camp"`.
+  Karten-Skripte (`content/themes/<id>/maps/<mid>/make.py`) setzen Requisiten mit `tools/castlelib/mapkit.py`.
+- Welche Bibliotheken gelten, steht im Theme: `"spritemaker": "retro"`, `"proplib": "camp"`.

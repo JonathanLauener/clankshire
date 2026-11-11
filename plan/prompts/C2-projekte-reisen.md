@@ -52,3 +52,5 @@ in `registry.js` und `strings/en.js` und `strings/de.js` (gleiche Schlüssel) di
 - Die Welt zeigt ein Projekt, Hinweise und Zähler gelten für alle.
 - Befehle, die den fokussierten Bereich der App ändern, nehmen der Karte die Tastatur: danach neu fokussieren.
 - `world.json` wird später geteilt (Spec 05). Schreib sie nur über eine Funktion in `host/store.js`, nie direkt.
+- Theme je Projekt (T1): `src/themes.js` liest `w.worldFile.projects[w.projectKey].theme`. Nach jedem Schreiben von
+  `world.json` auch `w.worldFile` erneuern; M2 setzt `world.projectKey` schon beim Wählen im Startmenü.

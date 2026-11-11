@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "bruno",
+  "name": "Bruno",
+  "role": {
+    "en": "Smith",
+    "de": "Schmied"
+  },
+  "tag_color": "#ff9a2e",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "Hammer or tongs?",
+      "ack": [
+        "Alright, I'll hammer that out.",
+        "It's on the anvil.",
+        "Give me a moment, I'm on it."
+      ]
+    },
+    "de": {
+      "greeting": "Hammer oder Zange?",
+      "ack": [
+        "Gut, das schmiede ich dir.",
+        "Liegt schon auf dem Amboss.",
+        "Einen Moment, ich bin dran."
+      ]
+    }
+  },
+  "closeup": {
+    "sheet": "closeup.png",
+    "cell": [
+      96,
+      128
+    ],
+    "anims": {
+      "dialog.idle": {
+        "row": 0,
+        "frames": 2,
+        "fps": 2
+      },
+      "dialog.talk": {
+        "row": 1,
+        "frames": 2,
+        "fps": 6
+      },
+      "dialog.think": {
+        "row": 2,
+        "frames": 1,
+        "fps": 1
+      }
+    }
+  }
+}
