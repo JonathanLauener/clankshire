@@ -12,12 +12,77 @@
 //   propFrame(prop, now, animOn) -> frame index of a prop strip
 //   propElement(prop, r)   -> element with the fixed id "prop-<id>"
 //   motionOf(fig)          -> { duration, easing: "linear" }: declared in every render, also standing
+//   trackMotion(m, target, dur, now, frame, nudge) -> target   follows GPUI's transition state of one element
+//       (gpui-kit motion.rs transition_with_status: the first value is taken at once, a new target transitions from
+//       the value drawn at that instant, duration 0 takes the target at once, a target equal to the start of the
+//       running transition shortens it by the part already gone, "reversing"). m.value = what this render draws.
+//       nudge (only for a leg, never at rest): such a reversing target, while that transition still runs, is moved
+//       by a thousandth of a drawing pixel, so the declared duration holds. Without nudge (at rest) a moved target
+//       gives way to the real one once its transition is over (positions at rest are whole drawing pixels, Spec 02
+//       §6); while it still runs GPUI goes on to it (lockstep) and nudgeEnd(m) says when to draw again.
+//       An element not drawn in the previous render starts afresh (GPUI drops its state).
+//   nudgeEnd(m)            -> when the moved target of a mirror is reached (end of its transition), or null
+//   jumpPos(p, now)        -> where the player is drawn in a jump frame (player.js p.jump; camera.js marks it)
+// The player (G2): in the render that draws a jump (teleport, map change, snap; camera.js sets jump.frame) its
+// element declares the jump's point with duration 0, so GPUI does not animate from the old place (the fly-in of
+// the G2 user test); the mirror's values of every render go to p.drawnLog (dump player.drawn).
 // Sizes come from the manifest (cell, anchor, cols, rows, prop size); nothing here knows a picture size.
 import { div, image } from "gpui-kit";
 import { resolveAnim, frameAt } from "../pure/anim.js";
-import { targetOf } from "../state.js";
+import { targetOf, posOf } from "../state.js";
 
 export const STAND_MS = 16;      // transition declared while standing (an instant move, e.g. teleport)
+const REVERSE_NUDGE = 0.002;     // drawing pixels (trackMotion)
+const KEEP_DRAWN = 120;
+
+export function trackMotion(m, target, dur, now, frame, nudge) {
+  const fresh = m.frame == null || (m.frame !== frame && m.frame !== frame - 1);
+  if (fresh) m.ch = [null, null];
+  m.frame = frame;
+  const out = [target[0], target[1]];
+  const value = [0, 0];
+  const from = [0, 0];
+  for (let c = 0; c < 2; c++) {
+    let tg = out[c];
+    const st = m.ch[c];
+    if (!st || dur <= 0) {
+      if (!st || st.from !== tg || st.target !== tg) m.ch[c] = { from: tg, target: tg, orig: tg, start: now, dur: Math.max(0, dur) };
+      value[c] = tg;
+      from[c] = tg;
+      continue;
+    }
+    const k = st.dur > 0 ? Math.max(0, Math.min(1, (now - st.start) / st.dur)) : 1;
+    const sampled = st.from + (st.target - st.from) * k;
+    if (tg !== st.target && tg !== st.orig) {
+      const orig = tg;
+      // Only while that transition still runs (finished, GPUI's factor is 1) and never at rest (the caller).
+      if (nudge && Math.abs(tg - st.from) < REVERSE_NUDGE / 2 && k > 0 && k < 1) tg = st.from + REVERSE_NUDGE;
+      m.ch[c] = { from: sampled, target: tg, orig, start: now, dur };
+      out[c] = tg;
+    } else if (!nudge && tg === st.orig && st.target !== tg && k >= 1) {
+      // At rest the moved target gives way to the real one once its transition is over (G2 review: the camera
+      // stood on x.002); a transition of a thousandth of a pixel, invisible.
+      m.ch[c] = { from: sampled, target: tg, orig: tg, start: now, dur };
+    } else {
+      out[c] = st.target;            // the same target (as declared before): GPUI goes on, whatever the duration
+    }
+    value[c] = sampled;
+    from[c] = m.ch[c].from;
+  }
+  m.value = value;
+  m.from = from;
+  return out;
+}
+
+export function nudgeEnd(m) {
+  let end = null;
+  for (const st of (m && m.ch) || []) if (st && st.target !== st.orig) end = Math.max(end == null ? -Infinity : end, st.start + st.dur);
+  return end;
+}
+
+export function jumpPos(p, now) {
+  return p.leg && p.leg.drawn == null ? p.leg.from : posOf(p, now);
+}
 
 // The standing player does not play its idle slot (frame 0 only). Reason: the player is always on the map, so an
 // idle with several frames would wake the animation timer and redraw the window for ever, against Spec 02 §5 and
@@ -55,8 +120,25 @@ export function figureElement(fig, r) {
   const [ax, ay] = sp.anchor;
   const [sw, sh] = r.assets.sheetSize(sp);
   const fr = figureFrame(fig, sp, r.now, r.animOn);
-  const t = targetOf(fig);
-  const lin = motionOf(fig);
+  let t = targetOf(fig);
+  let lin = motionOf(fig);
+  if (fig.isPlayer) {
+    const cam = r.camera || {};
+    const jumpNow = !!(fig.jump && fig.jump.frame != null && fig.jump.frame === cam.frame);
+    if (jumpNow) {                     // drawn there at once (no transition from the old place or map)
+      t = jumpPos(fig, r.now);
+      lin = { duration: 0, easing: "linear" };
+    }
+    fig.mirror = fig.mirror || { ch: [null, null], frame: null };
+    t = trackMotion(fig.mirror, t, lin.duration, r.now, cam.frame, !!fig.leg && !jumpNow);
+    const log = fig.drawnLog || (fig.drawnLog = []);
+    const v = fig.mirror.value, f = fig.mirror.from;
+    log.push({ t: r.now, map: r.world ? r.world.mapId : fig.mapId, x: round2(v[0]), y: round2(v[1]),
+      from: [round2(f[0]), round2(f[1])], to: [round2(t[0]), round2(t[1])], dur: Math.round(lin.duration),
+      jump: jumpNow ? fig.jump.id : null, leg: fig.leg ? fig.leg.id : null,
+      cam: cam.drawn ? [round2(cam.drawn[0]), round2(cam.drawn[1])] : null });
+    if (log.length > KEEP_DRAWN) log.shift();
+  }
   const fid = `fig-${fig.id}`;
   let clip = div().absolute().left(0).top(0).w(a(cw)).h(a(chh)).overflow_hidden()
     .child(image(sheet).id(`${fid}-sheet`).absolute()
@@ -72,6 +154,10 @@ export function figureElement(fig, r) {
     .child(clip);
   if (fig.dim) el = el.opacity(0.35);
   return el;
+}
+
+function round2(v) {
+  return Math.round(v * 100) / 100;
 }
 
 export function propFrame(prop, now, animOn) {

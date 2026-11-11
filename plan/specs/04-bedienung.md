@@ -1,6 +1,6 @@
 # Spec 04: Bedienung und Oberfläche
 
-Maße in Zeichenpixeln (zp) oder Kacheln (32 zp). Alle Texte stehen in `strings.de.js`. Farben und Schrift kommen
+Maße in Zeichenpixeln (zp) oder Kacheln (32 zp). Alle Texte stehen in `strings/<sprache>.js` (Englisch, Deutsch). Farben und Schrift kommen
 aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 
 ## §1 Tasten (Standard, in den Einstellungen umstellbar)
@@ -9,7 +9,7 @@ aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 | Laufen | `W A S D` oder Pfeile | Welt |
 | Rennen | Umschalt halten | Welt |
 | Ansprechen, Tür, Schild, Tor | `E` oder `Enter` | Welt |
-| Terminal der nächsten Figur direkt | `T` | Welt, Dialog, Listen |
+| Terminal der nächsten Figur direkt | `T` | Welt, Listen (in der Dialogansicht eine eigene Taste, §5) |
 | Zum dringendsten Hinweis teleportieren | `G` | Welt |
 | Hinweis beantworten | `1`, `2`, `3` | Welt, wenn ein Hinweis Antworten anbietet |
 | Hinweise durchgehen | `N` | Welt |
@@ -20,8 +20,10 @@ aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 | Projekte | `P` | Welt |
 | Chronik (Stufen, Statistik) | `K` | Welt |
 | Eigenes Terminal (Shell im Projektordner) | `C` | Welt |
-| Hilfe | `F1` oder `H` | überall |
-| Zurück, schließen, Pausenmenü | `Esc` | überall |
+| Hilfe | `F1` oder `H` | überall (in der Dialogansicht nur `F1`: Buchstaben gehen ins Textfeld) |
+| Pausenmenü, zurück in Menüs der Welt | `Esc` | nur in der Welt und ihren Menüs; nie in der Dialogansicht, nie über einem Terminal (doppeltes `Esc` unterbricht Claude Code) |
+| Dialogansicht verlassen | `Strg+Q` | Dialogansicht |
+| Senden, neue Zeile | `Enter`, `Umschalt+Enter` | Dialogansicht |
 | Auswahl | Pfeile oder `W S`, `Enter` | Panels |
 | Terminal schließen | `Strg+Q` (auch `Strg+Umschalt+W`/`X`) | Welt, Terminal |
 | Klassische Ansicht ↔ Welt | `Strg+G` | überall |
@@ -75,27 +77,38 @@ oder Textfeldern.
   Erinnerungston alle 2 Minuten bei offenen Bestätigungen (abschaltbar).
 - Ein Mitspieler spricht gerade mit der Figur: Zusatz „Lau ist dran“.
 
-## §5 Dialogbox (Ansprechen)
-Auslöser: `E` bei einer Figur auf der Nachbarkachel in Blickrichtung oder im Umkreis von 1,5 Kacheln. Die Figur
-dreht sich zum Spieler (Slot `talk`). Box unten mittig, Breite höchstens 20 Kacheln, Höhe 5 Kacheln: links
-Porträt und Name mit Rolle, rechts Text, darunter Auswahl.
-| Lage | Text | Auswahl |
-|---|---|---|
-| Bestätigung | Titel und Detail der Rückfrage | Ja · Nein · Terminal öffnen |
-| Frage | Frage und Optionen zum Lesen | Terminal öffnen |
-| arbeitet | „Ich bin an: <Aufgabe>.“, Tätigkeit, Fortschritt | Terminal öffnen · Nachricht schicken · Unterbrechen |
-| fertig | Anfang der letzten Antwort (`last`), sonst `msg` | Terminal öffnen · Neue Aufgabe · Gelesen · Entlassen |
-| Fehler | `msg` | Terminal öffnen · Entlassen |
-| frei (Agent wartet) | Begrüßung der Figur | Neue Aufgabe · Terminal öffnen · Entlassen |
-| Bewohner ohne Agent | Begrüßung der Figur | Auftrag geben (öffnet §10 mit dieser Figur) |
-| Anführerin | Begrüßung | Befehle · Mit ihr sprechen (ihr Terminal; läuft sie nicht: starten) |
-- „Nachricht schicken“ und „Neue Aufgabe“ öffnen ein Textfeld in der Box; `Enter` sendet, `Esc` bricht ab.
-- „Entlassen“ und „Unterbrechen“ fragen nach („Wirklich?“ Ja · Nein).
-- `T` öffnet aus jeder Lage sofort das Terminal. Langer Text blättert mit `Enter`.
+## §5 Dialogansicht (Ansprechen; Neufassung nach G2, Umsetzung B3)
+Auslöser: `E` bei einer Figur (Nachbarkachel in Blickrichtung oder Umkreis 1,5 Kacheln). Gilt für Agenten,
+Bewohner ohne Agent und die Anführerin gleich.
+- **Wechsel:** Abblenden über Schwarz (wie bei Türen), dann die Dialogansicht; zurück genauso. Die Welt läuft im
+  Logik-Takt weiter, der Spieler steht, die Figur dreht sich zu ihm.
+- **Bild:** Hintergrund des Bereichs, in dem der Spieler steht (Zeltinneres, draußen, am Feuer …; Spec 01 §0).
+  Davor groß **nur der Agent** (Nahansicht der Figur aus dem Theme, sonst ihr Sprite ganzzahlig vergrößert), mit
+  Name, Rolle, Zustand und Aufgabe. Animationen der Nahansicht (`dialog.idle`, `dialog.talk`, `dialog.think`) aus
+  dem Theme; ohne sie das Standbild.
+- **Sprechblase** am Agenten: seine **ganze letzte Antwort** (Verlauf aus dem Hook, Spec 03 §5), Markdown als
+  Klartext, Codeblöcke in Festbreitenschrift, **seitenweise** wie in einem Rollenspiel. Während der Agent
+  arbeitet, zeigt sie live die Tätigkeit („liest Dateien …“). Die Blase lässt sich durch den **Verlauf** der
+  laufenden Sitzung zurückblättern (frühere Eingaben und Antworten).
+- **Box** unten über die ganze Breite: Textfeld (`Enter` sendet, `Umschalt+Enter` neue Zeile, auch Umlaute).
+  Braucht der Agent eine Entscheidung (Bestätigung, Frage mit Optionen, Plan-Freigabe), stehen die Optionen in
+  der Box (Auswahl, dann senden). Frage-Arten, die sich nicht sicher per Taste beantworten lassen (S3), zeigen
+  „Im Terminal antworten“.
+- **Nach dem Senden** bleibt man in der Ansicht: Sofort spricht die Figur einen kurzen Satz aus ihren `lines.ack`
+  („Alright, I'll look into that.“), zusätzlich weist die Persona den Agenten an, jede Antwort mit einem kurzen
+  Bestätigungssatz zu beginnen. So weiß der Nutzer, dass er gehen kann; der Agent arbeitet weiter.
+- **Bewohner ohne Agent und Anführerin:** dieselbe Ansicht; die Eingabe ist ein neuer Auftrag, die Figur bestätigt
+  und geht los (Start nach Spec 03 §9).
+- **Weitere Aktionen:** echtes Terminal öffnen (§6; nach dem Schließen zurück in die Dialogansicht), Unterbrechen
+  (mit Rückfrage), Gelesen, Entlassen (mit Rückfrage). Ihre Tasten legt der Nutzer vor B3 fest (offen).
+- **Tasten:** `Strg+Q` verlässt die Ansicht. `Esc` wirkt hier nie. Das Textfeld hat die Tastatur
+  (Panel-`focusTarget`, Spec 02 §9/§10).
+- Text aus Antworten ist fremder Inhalt: nur anzeigen, nie als Befehl deuten.
 
 ## §6 Terminal über der Karte
-Wie Spec 03 §8. Leiste oben: Porträt, Name, Aufgabe, Zustand, „2 warten“, Taste zum Schließen. Nach dem
-Schließen steht der Spieler, wo er war, und die Karte hat die Tastatur. `C` öffnet auf dieselbe Art eine Shell
+Wie Spec 03 §8. Leiste oben: Porträt, Name, Aufgabe, Zustand, „2 warten“, Taste zum Schließen (`Strg+Q`). Aus der
+Dialogansicht geöffnet, führt das Schließen zurück in die Dialogansicht; sonst steht der Spieler, wo er war, und die
+Karte hat die Tastatur. `C` öffnet auf dieselbe Art eine Shell
 im Projektordner (ein Tab „Eigenes Zelt“ je Projekt, wird wiederverwendet).
 
 ## §7 Übersichtskarte (`M`)
@@ -148,7 +161,8 @@ Arbeit. Stufe n braucht insgesamt `100 × n^1,5` Punkte (gerundet). Aufstieg: Hi
 Ton, kurzer Jubel der Figur. Die Stufe steht klein neben dem Namen im Schild.
 
 ## §14 Einstellungen, Pause, Hilfe
-- `Esc` in der Welt öffnet das Pausenmenü: Weiter · Einstellungen · Hilfe · Klassische Ansicht.
+- `Esc` in der Welt öffnet das Pausenmenü: Weiter · Bewegung (Art wechseln, Spec 02 §6) · Einstellungen · Hilfe ·
+  Klassische Ansicht.
 - Einstellungen: Spielername, eigene Figur, Vergrößerung (automatisch, 2, 3), Animationen an/aus,
   Tag/Nacht an/aus, Wetter (echt, zufällig, aus) mit Ort, Eigenleben an/aus, Töne und Musik mit Lautstärke,
   Erinnerungston, Tastenbelegung, Filter-Vorlagen. Gespeichert in `client.json`, wirkt sofort.
@@ -179,5 +193,5 @@ Terminal (einstellbar). Schalter und Lautstärke getrennt für Töne und Musik. 
 auch hier: `playSound` prüft sie nicht selbst, also vor jedem Aufruf `settings().sounds.enabled` lesen.
 
 ## §18 Texte
-Alle sichtbaren Wörter stehen in `strings.de.js` als flache Tabelle mit Platzhaltern (`"notice.needs": "{name}
-braucht dich"`). Tätigkeitswörter und Ortsnamen kommen aus Thema und Karte.
+Alle sichtbaren Wörter stehen in `strings/en.js` und `strings/de.js` als flache Tabellen mit Platzhaltern
+(`"notice.needs": "{name} needs you"`); Sprache in `client.json lang`, Standard Englisch. Tätigkeitswörter und Ortsnamen kommen aus Thema und Karte.

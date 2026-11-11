@@ -90,11 +90,15 @@ Modell: Empfehlung. Opus für alles mit Fokus, Zeitverhalten oder Architektur, S
 | | A3 | Mod-Gerüst und Zeichnen | Opus | A1, A2 | | Welt sichtbar, Debug-Kanal, E2E |
 | | A4 | Eingabe, Laufen, Kamera, Türen | Opus | A3 | | spielbare Welt |
 | | G2 | Gate: Nutzer läuft herum | Nutzer | A4 | | |
-| 3 Agenten | B1 | Agenten als Figuren | Opus | G2 | B2 | Figuren folgen Agenten |
+| 2b Nacharbeit G2 | I1 | Sprachen Englisch/Deutsch (Standard Englisch) | Opus | G2 | | `strings/en.js`, `strings/de.js` |
+| | T1 | Theme-Pakete, Anleitung, Projekt-Skill | Opus | I1 | | `content/themes/<id>/` selbsttragend, `docs/themes.md`, `.claude/skills/castle-theme/` |
+| 3 Agenten | B1 | Agenten als Figuren | Opus | T1 | B2 | Figuren folgen Agenten |
 | | B2 | Hook für Tätigkeit | Sonnet | G2 | B1 | `hooks/`, `castle hooks` |
-| | B3 | Dialogbox und Terminal | Opus | B1 | | Ansprechen, Terminal über der Karte |
+| | B3 | Dialogansicht und Terminal | Opus | B1 | | Ansprechen in Nahansicht, Terminal über der Karte |
 | | B4 | Hinweise und Schnellantworten | Opus | B3 | | „braucht dich“ oben rechts |
-| | G3 | Gate: echter Agent in der Welt | Nutzer | B2, B4 | | |
+| | M1 | Einstellungsmenü mit Tastenbelegung und Sprache | Opus | B4 | | Wunsch aus G2 |
+| | M2 | Startmenü (Fortsetzen, Projekt/Karte, Sitzung beitreten, Einstellungen) | Opus | M1 | | Wunsch aus G2 |
+| | G3 | Gate: echter Agent in der Welt | Nutzer | B2, B4, M2 | | |
 | 4 Führen und Finden | C1 | Befehle und Anführerin | Opus | G3 | C2 | Agenten aus der Welt starten |
 | | C2 | Projekte und Reisen | Sonnet | G3 | C1 | Karte pro Projekt |
 | | C3 | Übersichtskarte, Filter, Suche | Sonnet | C2 | | Finden und Teleport |

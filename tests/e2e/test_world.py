@@ -117,8 +117,8 @@ def test_spawn_walk(e):
 
 
 def test_quiet(e):
-    """Without figures the render counter does not grow within 5 s."""
-    e.fresh('testfeld')
+    """Without figures the render counter does not grow within 5 s (sitting off: it may start inside the window)."""
+    e.fresh('testfeld', client={'format': 1, 'sit_after_s': 0})
     now = time.localtime()
     if now.tm_sec > 50:                 # the HUD clock redraws once per minute: stay inside one minute
         time.sleep(62 - now.tm_sec)

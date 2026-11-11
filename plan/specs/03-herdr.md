@@ -118,6 +118,12 @@ Claude Code meldet Zustände selbst (OSC 7501). Welches Werkzeug gerade läuft, 
   `CASTLE_HC_TIMEOUT` Sekunden (Standard 5). `castle.tool` trägt auch bei Unter-Agenten den echten Werkzeugnamen.
 - Schreiben im Hintergrund, damit Claude nicht wartet: `hc label "$HC_TERMINAL_ID" castle.act=… castle.tool=… &`.
 - Bei `Stop` zusätzlich `castle.last`.
+- **Verlauf für die Dialogansicht** (G2, Umsetzung B3): Der Hook hängt jede Eingabe (`UserPromptSubmit`, Feld
+  `prompt`) und jede ganze Antwort (`Stop`, `last_assistant_message`, ungekürzt) als Zeile an
+  `${CASTLE_STATE_DIR:-~/.local/state/castle}/history/<HC_SESSION>/<terminal>.jsonl` an:
+  `{"ts":…,"session":"<session_id>","role":"user"|"agent","text":"…"}`. Je Datei höchstens 200 Einträge oder
+  1 MB (älteste fallen weg). Nur lokal; über Rechner hinweg später über den Dienst (Spec 05). Die Dialogansicht
+  liest daraus die ganze letzte Antwort und den Verlauf der laufenden Sitzung.
 - Jedes Ereignis als Zeile an `${CASTLE_STATE_DIR:-~/.local/state/castle}/events.jsonl` (Tests lenken
   `CASTLE_STATE_DIR` und `XDG_RUNTIME_DIR` ins Projekt um):
   `{"ts":<unix ms>,"terminal":"t7","event":"tool"|"stop"|"prompt"|"end","act":"code","tool":"Edit"}` (Grundlage der

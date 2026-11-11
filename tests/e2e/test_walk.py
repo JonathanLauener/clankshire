@@ -2,6 +2,8 @@
 
 Keys come as commands (castle.key:down|up:<key>, the same way as real keys); one test repeats the walk with real
 keys (wtype), only while the test window is active (Spec 02 §12). Checks read the dump, never pictures.
+Every test here runs in the movement mode grid (client.json "movement"; G2 made free the default): they pin the grid
+rules of A4; test_walk_modes.py covers free, corner and snap.
 """
 import json
 import math
@@ -135,8 +137,11 @@ def edge_start(e, map_id, step):
     raise AssertionError('no tile of %s reaches the edge in direction %r' % (map_id, step))
 
 
+GRID = {'format': 1, 'movement': 'grid'}     # these tests pin the rules of the movement mode grid (G2: free is default)
+
+
 def start(e, map_id, tile):
-    e.fresh(map_id)
+    e.fresh(map_id, client=dict(GRID))
     e.castle('debug:tp:%d,%d' % tuple(tile))
     d = resting(e)
     assert d['player']['tile'] == list(tile), d['player']
@@ -343,7 +348,7 @@ def test_walk_run_real_shift(e):
 def test_walk_key_map_from_client_json(e):
     """The key map comes from Spec 04 §1 and can be overridden in client.json "keys" (action -> keys): also run
     (Space instead of Shift) and back (Q instead of Esc: it opens and closes the pause menu, Esc no longer does)."""
-    e.fresh('testfeld', client={'format': 1, 'keys': {'up': ['i'], 'interact': ['x'], 'run': ['space'], 'back': ['q']}})
+    e.fresh('testfeld', client=dict(GRID, keys={'up': ['i'], 'interact': ['x'], 'run': ['space'], 'back': ['q']}))
     e.castle('debug:tp:8,4')
     d = resting(e)
     assert d['input']['keys']['up'] == ['i'] and d['input']['keys']['down'] == ['s', 'down'], d['input']['keys']

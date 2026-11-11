@@ -41,7 +41,7 @@ def active_window(e):
 def world(e, tile=(10, 4)):
     """A fresh world on testfeld; the map holds the keyboard after the start (focus() in init and after 300 ms: on a
     layout switch the first one alone does not hold, S2 Nr. 2)."""
-    e.fresh('testfeld')
+    e.fresh('testfeld', client={'format': 1, 'movement': 'grid'})   # key_moves(): a tap is one tile (grid)
     e.castle('debug:tp:%d,%d' % tile)
     resting(e)
     d = e.wait(lambda: (lambda x: x if x and x['focused'] is True else None)(e.try_dump(0.5)), 1.5, interval=0.05,

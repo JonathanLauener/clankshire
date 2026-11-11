@@ -1,0 +1,235 @@
+// freemove.js - free movement against the tile grid (G2 rework: movement mode "free", player.js).
+//
+// The figure is a point (its anchor, Spec 02 §3: bottom centre of a tile when it stands on one) with a small foot
+// box. Positions are drawing pixels; the grid comes from map collision (pure/grid.js makeGrid). A tile is blocked
+// for the box when the box overlaps it by more than EPS (touching is allowed), so a figure can stand flush against
+// a wall and slide along it.
+//
+//   footBox(tile)                          -> { hw, bh }  half width and height of the foot box, from the tile size
+//       (width tile/2, height a little over tile/2: then the tile of the nearest anchor and the tile under the
+//       foot point are always free, see the head of player.js)
+//   boxAt(p, fb)                           -> [x0, y0, x1, y1]  the box around anchor p: x p-hw .. p+hw,
+//                                             y p+1-bh .. p+1 (the feet stand on the last pixel row of a tile)
+//   boxFree(grid, tile, box)               -> no blocked tile overlapped by more than EPS
+//   unit(v)                                -> v / |v| (or [0, 0])
+//   nearestTile(tile, p)                   -> [x, y] tile of the nearest anchor (round of the tile index)
+//   cast(grid, tile, fb, p, d, max)        -> { dist, hitX, hitY }  how far the box can move from p along the
+//       unit vector d before it would overlap a blocked tile (max at most); hitX/hitY: the axis that stops it
+//       (both at a corner). A box that overlaps a blocked tile already gives dist 0.
+//   footCross(tile, p, d, max, isPortal)   -> { dist, tile } | null  the first tile the foot point p enters along d
+//       (within max) for which isPortal(tile) is true; the tile under p at the start never counts (a spawn on a
+//       door only triggers when entered again). The foot point is "in" floor(p / tile).
+//   opening(grid, tile, fb, p, slide, side, max) -> distance along the unit axis vector `slide` (at most max) after
+//       which the box can move towards the unit axis vector `side` again (a slide along a wall ends where the wall
+//       does), or Infinity
+//   nudge(grid, tile, fb, p, d)            -> offset along the axis across d: moving along the axis vector d is
+//       blocked, but the tile ahead of the nearest anchor line is free (a door, a gap): slide onto that line first
+//       (corner correction, the figure does not hang on the edge of a gap); 0 if that does not help
+//   settleTarget(grid, tile, fb, p)        -> [x, y] the free tile whose anchor is nearest to p and that the box
+//       reaches in a straight line (the tile of the nearest anchor always does)
+//   plan(grid, tile, fb, p, vec, opts)     -> { kind, to, dir, end, portal, dist } | null  where the figure goes for
+//       the key vector vec ([-1|0|1, -1|0|1], diagonal allowed), until the next event:
+//         kind "move"  along unit(vec); end "wall" (contact), or "portal" (the foot point entered a portal tile)
+//         kind "slide" vec is diagonal and blocked: along the free component; end "open" (the diagonal is free
+//                      again), "wall" or "portal"
+//         kind "nudge" vec is straight and blocked: across onto the anchor line of a free gap; end "aligned"
+//       null: blocked (the figure only turns). opts: { isPortal(tile), prefer: 0 | 1 (axis tried first for a
+//       slide: the axis of the newest key) }. `dir` is the unit vector of the leg.
+// Pure: imports only pure/, no side effects, no clock.
+import { tileCenter } from "./motion.js";
+
+export const EPS = 1e-6;
+export const MIN_MOVE = 0.005;       // drawing pixels: a shorter way counts as blocked (no endless tiny legs)
+export const PORTAL_EPS = 0.001;     // a leg that enters a portal tile ends this far inside it
+const AFTER = 0.01;                  // opening(): look this far past a boundary (the box has left the tile)
+const GUARD = 4096;
+
+export function footBox(tile) {
+  return { hw: Math.max(1, Math.floor(tile / 4)), bh: Math.floor(tile / 2) + 1 };
+}
+
+export function boxAt(p, fb) {
+  return [p[0] - fb.hw, p[1] + 1 - fb.bh, p[0] + fb.hw, p[1] + 1];
+}
+
+/** Tile indices overlapped by more than EPS on one axis: [first, last] (last < first: none). */
+function span(a0, a1, tile) {
+  return [Math.floor((a0 + EPS) / tile), Math.ceil((a1 - EPS) / tile) - 1];
+}
+
+export function boxFree(grid, tile, b) {
+  const [c0, c1] = span(b[0], b[2], tile), [r0, r1] = span(b[1], b[3], tile);
+  for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) if (!grid.free(x, y)) return false;
+  return true;
+}
+
+export function unit(v) {
+  const l = Math.hypot(v[0], v[1]);
+  return l > 0 ? [v[0] / l, v[1] / l] : [0, 0];
+}
+
+export function nearestTile(tile, p) {
+  return [Math.round((p[0] - Math.floor(tile / 2)) / tile), Math.round((p[1] - (tile - 1)) / tile)];
+}
+
+function sgn(v) {
+  return v > 0 ? 1 : v < 0 ? -1 : 0;
+}
+
+export function cast(grid, tile, fb, p, d, max = Infinity) {
+  const dx = d[0], dy = d[1];
+  const b = boxAt(p, fb);
+  if (!boxFree(grid, tile, b)) return { dist: 0, hitX: dx !== 0, hitY: dy !== 0 };
+  if (!dx && !dy) return { dist: 0, hitX: false, hitY: false };
+  // Next boundary per axis that the leading edge reaches (index of the grid line).
+  let kx = dx > 0 ? Math.ceil(b[2] / tile - EPS) : dx < 0 ? Math.floor(b[0] / tile + EPS) : 0;
+  let ky = dy > 0 ? Math.ceil(b[3] / tile - EPS) : dy < 0 ? Math.floor(b[1] / tile + EPS) : 0;
+  for (let g = 0; g < GUARD; g++) {
+    const sx = dx > 0 ? (kx * tile - b[2]) / dx : dx < 0 ? (kx * tile - b[0]) / dx : Infinity;
+    const sy = dy > 0 ? (ky * tile - b[3]) / dy : dy < 0 ? (ky * tile - b[1]) / dy : Infinity;
+    const s = Math.max(0, Math.min(sx, sy));
+    if (s >= max) return { dist: max, hitX: false, hitY: false };
+    const crossX = sx <= s + EPS, crossY = sy <= s + EPS;
+    const nx = dx > 0 ? kx : kx - 1;            // the column (row) the box enters at this boundary
+    const ny = dy > 0 ? ky : ky - 1;
+    let [c0, c1] = span(b[0] + dx * s, b[2] + dx * s, tile);
+    let [r0, r1] = span(b[1] + dy * s, b[3] + dy * s, tile);
+    // Every column (row) the leading edge has entered counts, even when it overlaps it by less than EPS: else a
+    // diagonal whose two crossings lie between EPS and EPS/|d| apart never tests the corner tile (review: the box
+    // slipped into a blocked corner).
+    if (dx > 0) c1 = Math.max(c1, kx - 1); else if (dx < 0) c0 = Math.min(c0, kx);
+    if (dy > 0) r1 = Math.max(r1, ky - 1); else if (dy < 0) r0 = Math.min(r0, ky);
+    if (crossY) { r0 = Math.min(r0, ny); r1 = Math.max(r1, ny); }    // entered at the same moment: the corner tile
+    if (crossX) { c0 = Math.min(c0, nx); c1 = Math.max(c1, nx); }
+    let hitX = false, hitY = false;
+    if (crossX) for (let y = r0; y <= r1 && !hitX; y++) if (!grid.free(nx, y)) hitX = true;
+    if (crossY) for (let x = c0; x <= c1 && !hitY; x++) if (!grid.free(x, ny)) hitY = true;
+    if (hitX || hitY) return { dist: s, hitX, hitY };
+    if (crossX) kx += sgn(dx);
+    if (crossY) ky += sgn(dy);
+  }
+  return { dist: 0, hitX: dx !== 0, hitY: dy !== 0 };
+}
+
+export function footCross(tile, p, d, max, isPortal) {
+  const dx = d[0], dy = d[1];
+  if (!isPortal || (!dx && !dy)) return null;
+  let cx = Math.floor(p[0] / tile), cy = Math.floor(p[1] / tile);
+  // Moving towards +: the next tile begins at (c + 1) * tile; towards -: the foot leaves c below c * tile.
+  let bx = dx > 0 ? (cx + 1) * tile : cx * tile;
+  let by = dy > 0 ? (cy + 1) * tile : cy * tile;
+  for (let g = 0; g < GUARD; g++) {
+    const sx = dx > 0 ? (bx - p[0]) / dx : dx < 0 ? (bx - p[0]) / dx : Infinity;
+    const sy = dy > 0 ? (by - p[1]) / dy : dy < 0 ? (by - p[1]) / dy : Infinity;
+    const s = Math.max(0, Math.min(sx, sy));
+    if (s > max) return null;
+    if (sx <= s + EPS) { cx += sgn(dx); bx += sgn(dx) * tile; }
+    if (sy <= s + EPS) { cy += sgn(dy); by += sgn(dy) * tile; }
+    if (isPortal([cx, cy])) return { dist: s, tile: [cx, cy] };
+  }
+  return null;
+}
+
+export function opening(grid, tile, fb, p, slide, side, max) {
+  const a = slide[0] ? 0 : 1, sa = sgn(slide[a]);      // the axis of the slide
+  const b = 1 - a, sb = sgn(side[b]);                  // the side the figure wants to go to
+  if (!sa || !sb) return Infinity;
+  const box = boxAt(p, fb);
+  const free = (s) => {
+    const q = box.slice();
+    q[a] += sa * s;
+    q[a + 2] += sa * s;
+    // The strip just beyond the box towards the side. An edge less than MIN_MOVE short of a boundary counts as
+    // flush (plan() takes such a way as blocked): the strip is the row or column beyond that boundary, not the one
+    // the edge is in (review: a figure 0.003 px off a wall went on in 0.01 px slides and stood still).
+    const edge = sb > 0 ? q[b + 2] : q[b];
+    const k = sb > 0 ? Math.floor((edge + MIN_MOVE) / tile) : Math.ceil((edge - MIN_MOVE) / tile) - 1;
+    const [i0, i1] = span(q[a], q[a + 2], tile);
+    for (let i = i0; i <= i1; i++) {
+      const t = a === 0 ? [i, k] : [k, i];
+      if (!grid.free(t[0], t[1])) return false;
+    }
+    return true;
+  };
+  if (free(AFTER)) return Math.min(AFTER, max);
+  // The strip only gets free where the trailing edge leaves a tile.
+  const trail = sa > 0 ? box[a] : box[a + 2];
+  let m = sa > 0 ? Math.floor(trail / tile + EPS) + 1 : Math.ceil(trail / tile - EPS) - 1;
+  for (let g = 0; g < GUARD; g++) {
+    const s = Math.abs(m * tile - trail) + AFTER;
+    if (s > max) return Infinity;
+    if (free(s)) return s;
+    m += sa;
+  }
+  return Infinity;
+}
+
+export function nudge(grid, tile, fb, p, d) {
+  const a = d[0] ? 0 : 1, s = sgn(d[a]), b = 1 - a;
+  if (!s || d[b]) return 0;
+  const box = boxAt(p, fb);
+  // The tile index (on axis a) of the strip the box would enter.
+  const k = s > 0 ? Math.ceil(box[a + 2] / tile - EPS) : Math.floor(box[a] / tile + EPS) - 1;
+  const n = nearestTile(tile, p);
+  const ahead = a === 0 ? [k, n[1]] : [n[0], k];
+  if (!grid.free(ahead[0], ahead[1]) || !grid.free(n[0], n[1])) return 0;
+  const off = tileCenter(tile, n)[b] - p[b];
+  if (Math.abs(off) <= MIN_MOVE) return 0;
+  const dir = b === 0 ? [sgn(off), 0] : [0, sgn(off)];
+  return cast(grid, tile, fb, p, dir, Math.abs(off)).dist >= Math.abs(off) - EPS ? off : 0;
+}
+
+export function settleTarget(grid, tile, fb, p) {
+  const n = nearestTile(tile, p);
+  let best = null;
+  for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const t = [n[0] + ox, n[1] + oy];
+    if (!grid.free(t[0], t[1])) continue;
+    const c = tileCenter(tile, t);
+    const dist = Math.hypot(c[0] - p[0], c[1] - p[1]);
+    if (best && dist >= best.dist - EPS) continue;
+    if (dist > EPS && cast(grid, tile, fb, p, unit([c[0] - p[0], c[1] - p[1]]), dist).dist < dist - EPS) continue;
+    best = { t, dist };
+  }
+  return best ? best.t : n;
+}
+
+function leg(tile, p, d, dist, kind, end, isPortal) {
+  let s = dist;
+  let portal = null;
+  const pc = footCross(tile, p, d, dist, isPortal);
+  if (pc && pc.dist + PORTAL_EPS <= dist + EPS) {
+    s = Math.min(dist, pc.dist + PORTAL_EPS);
+    end = "portal";
+    portal = pc.tile;
+  }
+  return { kind, to: [p[0] + d[0] * s, p[1] + d[1] * s], dir: d, end, portal, dist: s };
+}
+
+export function plan(grid, tile, fb, p, vec, opts = {}) {
+  const isPortal = opts.isPortal || null;
+  if (!vec || (!vec[0] && !vec[1])) return null;
+  const d = unit(vec);
+  const r = cast(grid, tile, fb, p, d);
+  if (r.dist > MIN_MOVE) return leg(tile, p, d, r.dist, "move", "wall", isPortal);
+  if (vec[0] && vec[1]) {
+    // Blocked diagonally: slide along the free component (the axis of the newest key first) until the diagonal
+    // is free again or the slide meets a wall.
+    for (const a of opts.prefer === 1 ? [1, 0] : [0, 1]) {
+      const dd = a === 0 ? [sgn(vec[0]), 0] : [0, sgn(vec[1])];
+      const rr = cast(grid, tile, fb, p, dd);
+      if (rr.dist <= MIN_MOVE) continue;
+      const side = a === 0 ? [0, sgn(vec[1])] : [sgn(vec[0]), 0];
+      const op = opening(grid, tile, fb, p, dd, side, rr.dist);
+      const open = op < rr.dist - MIN_MOVE;
+      return leg(tile, p, dd, open ? op : rr.dist, "slide", open ? "open" : "wall", isPortal);
+    }
+    return null;
+  }
+  const off = nudge(grid, tile, fb, p, d);
+  if (off) {
+    const dd = d[0] ? [0, sgn(off)] : [sgn(off), 0];
+    return leg(tile, p, dd, Math.abs(off), "nudge", "aligned", isPortal);
+  }
+  return null;
+}

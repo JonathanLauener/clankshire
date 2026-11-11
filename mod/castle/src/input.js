@@ -46,6 +46,7 @@
 //     render(cx)              at the start of every render: the focused() comparison; held real keys are let go at
 //                             once when the window is inactive or the keyboard gone (the app redraws on that)
 //     wantDir()               direction of the newest held key or null (player.js)
+//     wantVec()               [x, y] of the held keys, per axis the newest (movement mode free, player.js)
 //     running()               a key of the action "run" held (default Shift: real or key:down:shift)
 //     keyLabel(action)        first key of an action as the HUD writes it ("E")
 //     close()                 timers off (the map's close())
@@ -496,6 +497,24 @@ export function createInput(view) {
 
     wantDir() {
       return this.held.length ? this.held[this.held.length - 1].dir : null;
+    },
+
+    /** The free mode's key vector [x, y] in {-1, 0, 1}: per axis the newest held key of that axis (two keys of
+     *  different axes give a diagonal; of two opposite keys the newer one wins). */
+    wantVec() {
+      let x = 0, y = 0, hasX = false, hasY = false;
+      for (let i = this.held.length - 1; i >= 0 && !(hasX && hasY); i--) {
+        const d = DIRS[this.held[i].dir];
+        if (!d) continue;
+        if (d[0] && !hasX) {
+          x = d[0];
+          hasX = true;
+        } else if (d[1] && !hasY) {
+          y = d[1];
+          hasY = true;
+        }
+      }
+      return [x, y];
     },
 
     /** A key of the action "run" is held (Spec 04 §1: Shift by default, client.json "keys" may change it). */
