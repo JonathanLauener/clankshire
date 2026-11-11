@@ -13,11 +13,14 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 
 ## Feste Regeln
 - **Stil-neutral.** Die Engine enthält keine Grafik und keine Annahme über Bildgröße, Animationszahl oder Zeichenstil.
-  Alles Sichtbare kommt aus `content/` (Spec 01). Niemand trifft Stil-Entscheidungen oder verbessert Grafik.
+  Alles Sichtbare und Hörbare kommt aus einem Theme-Paket `content/themes/<id>/` (Spec 01 §0): Karten,
+  Dialog-Hintergründe, Figuren samt Persona, Animationen, Töne. Ein neues Theme braucht keine Code-Änderung. Niemand trifft Stil-Entscheidungen oder verbessert Grafik.
   Zum Entwickeln gibt es genau eine Platzhalter-Figur (`platzhalter`).
 - **Eigene Inhalte.** Keine Figuren, Embleme, Grafiken, Töne oder Musik aus bestehenden Werken. Nur selbst Erzeugtes
   oder frei Lizenziertes mit Quellenangabe in `content/**/CREDITS.md`.
-- **Sprache.** Pläne, Doku und Texte in der Oberfläche: Deutsch. Code, Bezeichner, Kommentare, Commit-Texte: Englisch.
+- **Sprache.** Pläne und Doku: Deutsch. Oberfläche: Englisch und Deutsch, umschaltbar, Standard Englisch (Nutzer, G2);
+  jeder sichtbare Text steht in `mod/castle/src/strings/en.js` und `de.js`. Code, Bezeichner, Kommentare,
+  Commit-Texte: Englisch.
 - **Abhängigkeiten.** Python 3 nur mit Standardbibliothek plus `tools/px.py`. JavaScript ohne npm-Pakete.
   Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`.
 - **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh`. Verboten ohne ausdrückliche

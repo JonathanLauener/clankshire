@@ -1,5 +1,33 @@
 # Spec 01: Inhalte (Figuren, Karten, Themen) und Build
 
+## §0 Theme-Pakete (Entscheidung des Nutzers bei G2, 2026-11-10; Umsetzung T1)
+Ein **Theme** ist ein selbsttragender Ordner `content/themes/<id>/` mit **allem Sichtbaren und Hörbaren und der
+Besetzung**: Karten samt Innenräumen, Dialog-Hintergründe je Karte und Bereich, Figuren (Sprites, Nahansicht,
+Animationen für die Dialogansicht, Porträts), Namen, Rollen, Persona-Texte, Begrüßungen und Bestätigungs-Sätze
+(`lines.ack`, je Sprache), Requisiten, Farben und Schriften der Oberfläche, Töne, Musik. Ziel: Ein Agent baut ein
+neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Skill `.claude/skills/castle-theme/`.
+- Ordner (Vorgabe für T1; Einzelheiten legt T1 fest und trägt sie in §1–§11 ein):
+  ```
+  content/themes/<id>/
+    theme.json          Name, Besetzung, Anführerin, Spielerfigur, Startkarte, Tätigkeit → Ortsart, Farben, Töne …
+    characters/<cid>/   character.json (inkl. lines je Sprache), persona.md, sheet.png, closeup.png (optional) …
+    maps/<mid>/         map.json (inkl. dialog_bg, areas), ground.png, front.png, props/, interiors/<iid>/…
+    dialog/             Dialog-Hintergründe (Ersatz für Karten ohne eigenen), Rahmen der Box und Blase
+    fonts/ sounds/ music/ ui/
+    CREDITS.md          Herkunft jeder Datei (Pflicht, CLAUDE.md „Eigene Inhalte“)
+  ```
+- **Vererbung:** Ein Theme darf `"extends": "<id>"` nennen; fehlende Teile kommen aus diesem Theme. Das
+  mitgelieferte Platzhalter-Theme füllt jede Lücke, sodass jedes Theme sofort lädt.
+- **Auswahl:** Standard-Theme in den Einstellungen (`client.json theme`), je Projekt eigenes Theme
+  (`world.json projects.<key>.theme`), wählbar im Startmenü und in der Projektliste.
+- **Prüfen:** `tools/castle validate` prüft jedes Theme vollständig (fehlende Pflichtteile, Größen, Slots,
+  Sprachen) und nennt je Fehler, was zu tun ist. Kein eigener Gerüst-Befehl: Vorlage ist das Platzhalter-Theme.
+- **Dialogansicht** (Spec 04 §5): Hintergrund aus `maps/<mid>/map.json` `dialog_bg` oder einem `areas`-Eintrag
+  (Rechteck in Kacheln mit eigenem `dialog_bg`, z. B. „am Feuer“), sonst `dialog/` des Themes, sonst Themenfarbe.
+  Nahansicht aus `closeup` der Figur (Bild oder eigene Animations-Slots `dialog.idle`, `dialog.talk`,
+  `dialog.think`), sonst ihr Sprite ganzzahlig vergrößert.
+- Bis T1 umgesetzt ist, gelten §1–§11 mit den bisherigen Pfaden.
+
 ## §1 Grundsatz und Ordner
 Die Engine enthält keine Grafik und keine Stil-Annahme. Alles Sichtbare kommt aus Paketen in `content/`.
 Wer andere Sprites oder Karten will, tauscht Dateien in `content/` und ruft `tools/castle build` und
@@ -159,7 +187,7 @@ Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home s
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
+| `client.json` | Spielername, eigene Figur (`char`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`; zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
 | `world.json` | je Projekt: Karte, Thema, Bewohner; Standard-Thema | später über den Dienst (Spec 05) |
 | `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] } }`: letzte Position je Karte, `last` = Karte beim Start | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |
