@@ -8,7 +8,8 @@ pause menu "Bewegung").
   1. Switching: default free, debug:set:movement:<mode>, client.json, the pause menu (saved in client.json, kept
      after a restart of the world); a mode change while walking settles on the grid.
   2. Free: two keys walk diagonally at the normal speed, Shift 8 tiles/s; along a wall the figure slides instead of
-     hanging; letting go settles on the nearest free tile anchor with a short leg.
+     hanging; letting go leaves it where it is (third G2 user test, no snapping: whole drawing pixels, the foot box
+     free, player.tile the tile under the foot point; test_walk_free.py covers resting, the drift and the rest).
   3. Never a blocked tile: a random walk per mode (fixed seed); in free mode the foot box is checked too.
   4. Doors: 20 times into the tent and out again per mode with the key held through the fade: the first position
      drawn on the new map (ui/figure.js mirror of GPUI's transition, dump player.drawn) is the spawn, the camera
@@ -20,6 +21,8 @@ pause menu "Bewegung").
      median <= 20 ms, max <= 35 ms; no press lost, no queue after the last release.
 Times come from the mod: input.presses (key events), player.presses (what each press did), player.trace (legs and
 jumps with the time of the render that drew them first).
+The drift of mode free (player.js, client.json "free_drift_after_s") is off here unless a test sets it (client()):
+these tests pin walking, test_walk_free.py the drift.
 """
 import json
 import math
@@ -73,6 +76,67 @@ def on_anchor(e, d):
     return [round(v, 3) for v in p['pos']] == anchor(tile_size(e, p['map']), p['tile'])
 
 
+def rest_free(e, d):
+    """Free mode at rest (third G2 user test): whole drawing pixels, the foot box free, player.tile = the tile under
+    the foot point."""
+    p = d['player']
+    T = tile_size(e, p['map'])
+    pos = p['pos']
+    whole = all(abs(v - round(v)) < 1e-9 for v in pos)
+    feet = [int(math.floor(pos[0] / T)), int(math.floor(pos[1] / T))]
+    return whole and box_free(e, p['map'], pos, p['foot_box']) and p['tile'] == feet and not p['moving']
+
+
+def rested_ok(e, d, mode):
+    """At rest by the rules of the mode: free on whole pixels anywhere, the grid modes on an anchor."""
+    return rest_free(e, d) if mode == 'free' else on_anchor(e, d)
+
+
+def check_stop(d, t_up, label):
+    """Free mode, the stop after the key-up at t_up (third G2 user test and its review): decided in the first render
+    after it from where the figure was drawn (player.drawn: what each render drew), along the way it was drawn
+    moving in the render before: never drawn back along that way afterwards (figure and camera), resting on whole
+    pixels at most 2 px forward of that drawn point (one pixel more only so that the camera at rest does not go
+    back), at most 0.5 px across. d: a dump at rest with the camera on whole pixels.
+    -> (ms from the key-up to that render or None, px forward, px drawn back figure, px drawn back camera)"""
+    p = d['player']
+    final = p['pos']
+    log = [x for x in p['drawn'] if x['map'] == d['map']]
+    before = [x for x in log if x['t'] < t_up - 0.5]
+    after = [x for x in log if x['t'] >= t_up - 0.5]
+    assert before, (label, 'nothing drawn before the key-up')
+    prev = before[-1]
+    if not after:                                    # it stood before the key-up (a wall): nothing to decide
+        assert abs(prev['x'] - final[0]) < 0.01 and abs(prev['y'] - final[1]) < 0.01, (label, prev, final)
+        return None, 0.0, 0.0, 0.0
+    first = after[0]
+    way = [prev['to'][0] - prev['x'], prev['to'][1] - prev['y']]
+    cam_end = after[-1]['cam']
+    fwd, back_f, back_c = 0.0, 0.0, 0.0
+    for c in (0, 1):
+        f0 = (first['x'], first['y'])[c]
+        if abs(way[c]) > 1e-3:
+            s = 1 if way[c] > 0 else -1
+            f = (final[c] - f0) * s
+            fwd = max(fwd, f)
+            assert -0.01 <= f <= 2.01, '%s: axis %d drawn at %.2f in the first render after the key-up, rests at %r' % (label, c, f0, final[c])
+            back_f = max(back_f, max(((x['x'], x['y'])[c] - final[c]) * s for x in after))
+            back_c = max(back_c, max((x['cam'][c] - cam_end[c]) * s for x in after if x['cam']))
+        else:
+            assert abs(final[c] - f0) <= 0.51, '%s: across axis %d drawn at %.2f, rests at %r' % (label, c, f0, final[c])
+    assert back_f <= 0.01 and back_c <= 0.01, '%s: drawn %.2f px (figure) / %.2f px (camera) past the rest point (way %r; renders %r)' % (
+        label, back_f, back_c, way, [(round(x['t'] - t_up), x['x'], x['y'], x['cam']) for x in [prev] + after[:4]])
+    assert all(abs(v - round(v)) < 1e-9 for v in final), (label, final)
+    return first['t'] - t_up, fwd, back_f, back_c
+
+
+def whole_camera(e):
+    """A dump at rest with the camera declared and drawn on whole pixels."""
+    w = lambda v: v is not None and all(abs(x - round(x)) < 1e-9 for x in v)
+    return e.wait(lambda: (lambda x: x if w(x['camera']) and w(x['camera_seg']['drawn']) and not x['player']['moving'] else None)(e.dump()),
+                  6, interval=0.1, what='camera on whole pixels at rest')
+
+
 def resting(e, timeout=8.0):
     return e.wait(lambda: (lambda d: d if not d['player']['moving'] and not d['input']['held']
                            and d['portal']['phase'] is None else None)(e.dump()), timeout, interval=0.05,
@@ -86,7 +150,7 @@ def no_errors(e, d):
 
 
 def client(mode, **extra):
-    return dict({'format': 1, 'movement': mode}, **extra)
+    return dict({'format': 1, 'movement': mode, 'free_drift_after_s': 0}, **extra)
 
 
 def start(e, map_id, tile, mode, **extra):
@@ -225,7 +289,7 @@ def test_walk_free_diagonal_and_slide(e):
         assert abs(v - tps * T) <= tps * T * 0.01, v
         assert abs(abs(dx) - abs(dy)) < 0.6, 'not 45 degrees: %r' % leg
         d = resting(e)
-        assert on_anchor(e, d), d['player']
+        assert rest_free(e, d), d['player']
     # Under the top wall (row 0) on row 1: up-right slides right to the right wall.
     e.castle('debug:tp:13,2')
     resting(e)
@@ -264,13 +328,14 @@ def test_walk_free_diagonal_and_slide(e):
             p = [x['from'][j] + (x['to'][j] - x['from'][j]) * k / 20 for j in range(2)]
             assert box_free(e, 'testfeld', p, fb), 'box on a blocked tile at %r (%r)' % (p, x)
     d = resting(e)
-    assert on_anchor(e, d), d['player']
+    assert rest_free(e, d), d['player']
     no_errors(e, d)
 
 
 def test_walk_free_settle(e):
-    """Free: letting go settles on the free tile anchor nearest to where the figure was (a short leg at the walking
-    speed, at most about three quarters of a tile); a tap of a few pixels goes back onto the same anchor."""
+    """Free (third G2 user test, "I hate the snapping"): letting go leaves the figure where it is drawn (check_stop:
+    whole pixels, never back, at most 2 px forward, a rest leg of a few ms or nothing), never a leg onto a tile
+    anchor; a tap stays on its foot tile."""
     d = start(e, 'lager', (10, 12), 'free')
     T = tile_size(e, 'lager')
     out = []
@@ -282,21 +347,26 @@ def test_walk_free_settle(e):
         time.sleep(hold)
         for k in keys:
             e.castle('key:up:' + k)
-        d = resting(e)
+        resting(e)
+        d = whole_camera(e)
         ups = [x['t'] for x in d['input']['presses'] if x['kind'] == 'up' and x['key'] == keys[-1] and x['via'] == 'command']
         at = pos_at(d['player']['trace'], ups[-1])
-        want = nearest(T, at)
-        settle = [x for x in legs(d) if x['t0'] >= ups[-1] - 1]
-        out.append((keys, [round((at[0] - T // 2) / T, 2), round((at[1] - (T - 1)) / T, 2)], d['player']['tile'],
-                    settle[-1]['dur'] if settle else 0))
-        assert d['player']['tile'] == want and on_anchor(e, d), (keys, at, want, d['player'])
-        assert settle and settle[-1]['kind'] == 'settle' and settle[-1]['dur'] <= 0.75 * 1000 / WALK_TPS * 1.42, settle
-    print('      Loslassen -> Kachel: %s' % '; '.join('%s bei %r -> %r (%d ms)' % ('+'.join(k), a, t, dur) for k, a, t, dur in out))
+        pos = d['player']['pos']
+        after = [x for x in legs(d) if x['t0'] >= ups[-1] - 1]
+        out.append(('+'.join(keys), [round(v, 2) for v in at], pos, [x['kind'] for x in after]))
+        assert rest_free(e, d), (keys, d['player'])
+        # G2 review: where it is drawn when the first render after the key-up decides (check_stop: never back, at
+        # most 2 px forward); near the release point (what GPUI drew until that render, a frame, plus those pixels).
+        check_stop(d, ups[-1], '+'.join(keys))
+        assert math.hypot(pos[0] - at[0], pos[1] - at[1]) <= 6.0, (keys, at, pos)
+        # no snapping: after the release at most the rest leg onto whole pixels (a leg onto an anchor would be longer)
+        assert all(x['kind'] == 'rest' and x['dur'] <= 1000 * 2.9 / (WALK_TPS * T) + 1 for x in after), (keys, after)
+    print('      Loslassen -> bleibt: %s' % '; '.join('%s bei %r -> %r (%s)' % (k, a, p, ','.join(x) or '-') for k, a, p, x in out))
     e.castle('debug:tp:10,12')
     resting(e)
     tap(e, 'd')
     d = resting(e)
-    assert d['player']['tile'] == [10, 12] and on_anchor(e, d), d['player']
+    assert d['player']['tile'] == [10, 12] and rest_free(e, d), d['player']
     no_errors(e, d)
 
 
@@ -347,7 +417,7 @@ def test_walk_modes_never_blocked(e):
             e.castle('key:up:shift')
         d = resting(e)
         print('      %s: %d Proben, %d Kacheln, Karten %s' % (mode, samples, d['player']['tiles_moved'], sorted(maps)))
-        assert d['player']['blocked_entered'] == [] and on_anchor(e, d), d['player']
+        assert d['player']['blocked_entered'] == [] and rested_ok(e, d, mode), d['player']
         assert d['player']['tiles_moved'] > 15, d['player']['tiles_moved']
         no_errors(e, d)
 
@@ -465,7 +535,8 @@ class Keys:
             return False
 
     def run(self, events):
-        """events: [(ms after start, 'P' | 'p', key)] in one wtype process; returns the wall-clock start in ms."""
+        """events: [(ms after start, 'P' | 'p', key)] in one wtype process (key 'shift': the modifier, -M / -m);
+        returns the wall-clock start in ms."""
         events = sorted(events, key=lambda x: x[0])
         if not self.active():
             self.e.skip('test window no longer active: no real key sent')
@@ -474,7 +545,10 @@ class Keys:
             if at > last:
                 args += ['-s', str(int(round(at - last)))]
             last = at
-            args += ['-' + kind, key]
+            if key == 'shift':
+                args += ['-M' if kind == 'P' else '-m', 'shift']
+            else:
+                args += ['-' + kind, key]
         t0 = time.time() * 1000
         subprocess.run(['wtype'] + args, env=self.e.env, check=True)
         return t0
@@ -566,7 +640,11 @@ def test_walk_mash_reaction(e):
             at = pos_at(d['player']['trace'], max(ups))
             gone = math.hypot(d['player']['pos'][0] - at[0], d['player']['pos'][1] - at[1]) / T
             assert gone <= 2.25, '%s burst %d: %.2f tiles after the last release (a queue)' % (mode, burst, gone)
-            assert on_anchor(e, d), d['player']
+            if mode == 'free':                       # third G2 user test: it stands where it is drawn
+                d = whole_camera(e)
+                check_stop(d, max(ups), '%s burst %d' % (mode, burst))
+                assert gone * T <= 6.0, '%s burst %d: %.2f px from the release point' % (mode, burst, gone * T)
+            assert rested_ok(e, d, mode), d['player']
             res += a
         ms = [x['ms'] for x in res if x['ms'] is not None]
         kinds = {}

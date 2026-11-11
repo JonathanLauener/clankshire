@@ -39,14 +39,22 @@ const S = {
 
   // Pause menu and help (Spec 04 §14, package A4)
   pauseTitle: "Pause",
-  pauseItems: { resume: "Weiter", help: "Hilfe", movement: (name) => `Bewegung: ${name}` },
+  pauseItems: { resume: "Weiter", help: "Hilfe", movement: (name) => `Bewegung: ${name}`, rest: (name) => `Ruheplatz: ${name}` },
   // Movement modes of the player (G2, player.js MODES): name in the pause menu and one line about each
   movementNames: { free: "Frei", corner: "Gleiten", snap: "Springen", grid: "Raster" },
   movementHints: {
-    free: "Frei laufen, auch schräg. Beim Loslassen rastet die Figur auf der nächsten Kachel ein.",
+    free: "Frei laufen, auch schräg. Beim Loslassen bleibt die Figur genau dort stehen.",
     corner: "Raster. Abbiegen sofort: die Figur gleitet schräg auf die neue Reihe.",
     snap: "Raster. Abbiegen sofort: die Figur springt auf die Kachelmitte.",
     grid: "Raster. Abbiegen erst an der nächsten Kachelmitte.",
+  },
+  // Resting place in the movement mode free (third G2 user test, player.js drift): stay free, or drift slowly
+  // onto the nearest tile after a while and sit there
+  restNames: { free: "frei", tile: "zur Kachel" },
+  restHints: {
+    free: "Die Figur bleibt stehen, wo sie ist, und setzt sich dort.",
+    tile: (after, dur) => `Nach ${after} s ohne Eingabe gleitet die Figur in ${dur} s langsam auf die nächste Kachel und setzt sich.`,
+    onlyFree: "Gilt nur für die Bewegung „Frei“.",
   },
   keyChange: "ändern",
   helpTitle: "Hilfe",

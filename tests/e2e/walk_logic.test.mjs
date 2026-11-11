@@ -6,7 +6,10 @@
 // `python3 tools/e2e.py walk`).
 // The A4/G2 tests run in the movement mode grid (makeSim's default here); the tests at the end cover the modes of
 // the second G2 user test (free, corner, snap): mashing all four keys (every press acts at once, no queue, never a
-// blocked tile, continuous but for snap's jumps), diagonals, sliding, corner correction, settling, a mode change.
+// blocked tile, continuous but for snap's jumps), diagonals, sliding, corner correction, a mode change; and the
+// third G2 user test (free without snapping: the figure rests where it was let go, on whole drawing pixels; the
+// optional slow drift onto the nearest tile, then sitting; a press stops the drift at once; E and doors from a free
+// position; positions.json with the free position). makeSim switches the drift off unless a test sets it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
@@ -35,12 +38,12 @@ registerHooks({
 });
 
 const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
-const { createWorld, placePlayer, posOf } = await import(SRC + "state.js");
+const { createWorld, placePlayer, posOf, targetOf } = await import(SRC + "state.js");
 const { makeGrid } = await import(SRC + "pure/grid.js");
 const { createInput } = await import(SRC + "input.js");
 const { createPlayer, WALK_TPS, RUN_TPS } = await import(SRC + "player.js");
 const { legDir, tileCenter } = await import(SRC + "pure/motion.js");
-const { figureFrame, animates, trackMotion, nudgeEnd } = await import(SRC + "ui/figure.js");
+const { figureFrame, animates, trackMotion, nudgeEnd, motionOf, jumpPos } = await import(SRC + "ui/figure.js");
 const { createCamera } = await import(SRC + "camera.js");
 
 const TILE = 16;
@@ -50,7 +53,7 @@ const KEYDIR = { d: "right", a: "left", s: "down", w: "up" };
 const EPS = 1e-6;
 
 /** A world of size [w, h] with a wall round the edge, the player on `start`; keys at planned times. */
-function makeSim({ size = [40, 20], start = [10, 10], settings = {}, rows: given = null } = {}) {
+function makeSim({ size = [40, 20], start = [10, 10], settings = {}, rows: given = null, portals = null } = {}) {
   let NOW = 1_000_000;
   const realNow = Date.now;
   Date.now = () => NOW;
@@ -64,7 +67,8 @@ function makeSim({ size = [40, 20], start = [10, 10], settings = {}, rows: given
   world.maps.m = map;
   world.mapId = "m";
   world.map = map;
-  world.settings = Object.assign({ movement: "grid" }, settings);    // the grid rules unless a test says otherwise
+  // The grid rules unless a test says otherwise; the drift of mode free off (a test that wants it sets it).
+  world.settings = Object.assign({ movement: "grid", free_drift_after_s: 0 }, settings);
   const jobs = new Map();
   let seq = 0;
   const engine = {
@@ -77,7 +81,7 @@ function makeSim({ size = [40, 20], start = [10, 10], settings = {}, rows: given
     },
   };
   const errors = [];
-  const view = { world, engine, portals: null, assets: null, settle() {}, error(w, e) { errors.push(`${w}: ${e}`); } };
+  const view = { world, engine, portals: portals || null, assets: null, settle() {}, error(w, e) { errors.push(`${w}: ${e}`); } };
   view.input = createInput(view);
   view.player = createPlayer(view);
   placePlayer(world, start, "down", "m");
@@ -579,11 +583,19 @@ test("a reversing target moved by trackMotion gives way to the whole value at re
   const rev = trackMotion(m, [0, 0], 500, 500, 3, true);             // back onto its own start while it runs
   assert.ok(Math.abs(rev[0] - 0.002) < 1e-9, String(rev));
   assert.deepEqual(trackMotion(m, [0, 0], 500, 600, 4, true), rev);   // the same leg again: unchanged
-  const early = trackMotion(m, [0, 0], 16, 700, 5, false);           // at rest, the moved transition still runs
+  const early = trackMotion(m, [0, 0], 16, 990, 5, false);           // at rest, the moved transition ends soon
   assert.deepEqual(early, rev);
   assert.equal(nudgeEnd(m), 1000);
   assert.deepEqual(trackMotion(m, [0, 0], 16, 1001, 6, false), [0, 0]);
   assert.equal(nudgeEnd(m), null);
+  // At rest while the moved transition would run on much longer than declared (a stop): gives way at once.
+  const m2 = { ch: [null, null], frame: null };
+  trackMotion(m2, [0, 0], 16, 0, 1, false);
+  trackMotion(m2, [100, 0], 1000, 10, 2, true);
+  trackMotion(m2, [0, 0], 500, 500, 3, true);
+  assert.deepEqual(trackMotion(m2, [0, 0], 16, 700, 4, false), [0, 0]);
+  assert.equal(m2.ch[0].start + m2.ch[0].dur, 716);
+  assert.equal(nudgeEnd(m2), null);
 });
 
 test("the camera at rest wakes once when a moved target is reached and then stands on whole pixels", () => {
@@ -658,7 +670,7 @@ test("sitting after sit_after_s without input; a walking key walks at once", () 
 });
 
 // ---- movement modes free, corner, snap (G2, second user test) -------------------------------------------------
-const { footBox, boxAt, boxFree } = await import(SRC + "pure/freemove.js");
+const { footBox, boxAt, boxFree, restPoint } = await import(SRC + "pure/freemove.js");
 const MODES = ["free", "corner", "snap", "grid"];
 
 /** Random overlapping presses of all four keys: one press every `period` ms (jittered), each held 60-260 ms. */
@@ -706,6 +718,36 @@ function assertNeverBlocked(s, mode, label) {
   }
 }
 
+/** Free mode at rest (third G2 user test): not walking, on whole drawing pixels, the foot box free, and the
+ *  player's tile is the tile under the foot point. */
+function assertRestFree(s, label) {
+  const p = s.world.player;
+  assert.ok(!p.leg, `${label}: still walking`);
+  assert.ok(Number.isInteger(p.pos[0]) && Number.isInteger(p.pos[1]), `${label}: not on whole pixels: ${p.pos}`);
+  assert.ok(boxFree(s.grid, TILE, boxAt(p.pos, footBox(TILE))), `${label}: foot box blocked at ${p.pos}`);
+  assert.deepEqual(p.tile, [Math.floor(p.pos[0] / TILE), Math.floor(p.pos[1] / TILE)], `${label}: tile is not the foot tile`);
+}
+
+const same = (a, b) => Math.abs(a[0] - b[0]) < EPS && Math.abs(a[1] - b[1]) < EPS;
+
+/** G2 review of the third user test: a stop stands on the first whole pixel forward along the way it went (at most
+ *  1 px per moving axis, never behind the point where it stopped), the nearest pixel on an axis without motion. */
+function assertStopForward(rest, at, dir, label) {
+  for (let c = 0; c < 2; c++) {
+    const sg = Math.abs(dir[c]) > 1e-6 ? Math.sign(dir[c]) : 0;
+    const d = rest[c] - at[c];
+    if (sg) assert.ok(d * sg >= -1e-6 && d * sg <= 1 + 1e-6, `${label}: axis ${c} stopped at ${at[c]}, stands at ${rest[c]} (way ${dir})`);
+    else assert.ok(Math.abs(d) <= 0.5 + 1e-6, `${label}: axis ${c} stopped at ${at[c]}, stands at ${rest[c]} (no motion)`);
+  }
+}
+
+/** The way of the last leg before the rest leg that ended at the stop. */
+function wayBefore(L) {
+  const moving = L.filter((l) => l.kind !== "rest");
+  const l = moving[moving.length - 1];
+  return l ? [l.to[0] - l.from[0], l.to[1] - l.from[1]] : [0, 0];
+}
+
 test("mashing all four keys (15/s, overlapping, 30 seeds) in every mode: every press acts at once, no queue", () => {
   for (const mode of MODES) {
     const counts = {};
@@ -735,8 +777,14 @@ test("mashing all four keys (15/s, overlapping, 30 seeds) in every mode: every p
           }
         }
         const pl = s.world.player;
-        assert.ok(!pl.leg, `${mode} seed ${seed}: still walking`);
-        assert.deepEqual(pl.pos, tileCenter(TILE, pl.tile), `${mode} seed ${seed}: not on an anchor`);
+        if (mode === "free") {
+          // Third G2 user test: it stands where the last key was let go (whole pixels, no snapping).
+          assertRestFree(s, `${mode} seed ${seed}`);
+          assertStopForward(pl.pos, at, wayBefore(L), `${mode} seed ${seed}`);
+        } else {
+          assert.ok(!pl.leg, `${mode} seed ${seed}: still walking`);
+          assert.deepEqual(pl.pos, tileCenter(TILE, pl.tile), `${mode} seed ${seed}: not on an anchor`);
+        }
         const gone = Math.hypot(idx(pl.pos, 0) - idx(at, 0), idx(pl.pos, 1) - idx(at, 1));
         assert.ok(gone <= 2.25 + EPS, `${mode} seed ${seed}: ${gone.toFixed(2)} tiles after the last release (a queue)`);
         assertSmooth(s, `${mode} seed ${seed}`);
@@ -748,7 +796,7 @@ test("mashing all four keys (15/s, overlapping, 30 seeds) in every mode: every p
   }
 });
 
-test("free: two keys walk diagonally at the normal speed; letting go settles on the nearest free anchor", () => {
+test("free: two keys walk diagonally at the normal speed; letting go stands right there (whole pixels, no snapping)", () => {
   sim({ settings: { movement: "free" } }, (s) => {
     s.play([[0, "P", "d"], [0, "P", "s"], [300, "p", "s"], [300, "p", "d"]]);
     const L = s.legs();
@@ -759,12 +807,20 @@ test("free: two keys walk diagonally at the normal speed; letting go settles on 
     const at = s.pos(300);
     s.settle();
     const p = s.world.player;
-    assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
-    const want = [Math.round(idx(at, 0)), Math.round(idx(at, 1))];
-    assert.deepEqual(p.tile, want, `released at ${idx(at, 0).toFixed(2)},${idx(at, 1).toFixed(2)}`);
+    assertRestFree(s, "diagonal");
+    // Forward along the way (releasing s first makes a straight leg to the right that d's release replaces in the
+    // same ms: x forward, y the nearest pixel).
+    assertStopForward(p.pos, at, wayBefore(s.legs()), "diagonal");
+    assert.ok(!same(p.pos, tileCenter(TILE, p.tile)), "snapped onto the anchor");
+    // The rounding is a rest leg of a few ms that keeps the slot (no walk frame), or nothing.
     const last = s.legs().at(-1);
-    assert.equal(last.kind, "settle");
-    assert.ok(last.dur <= 1000 / WALK_TPS * 0.75, `settle ${last.dur} ms`);
+    assert.ok((last.kind === "rest" && Math.abs(last.t0 - 300) < EPS && last.dur <= 1000 * Math.SQRT2 / (WALK_TPS * TILE) + EPS)
+      || (last.cut != null && Math.abs(last.cut - 300) < EPS), `${last.kind} at ${last.t0}: ${last.dur} ms`);
+    // Nothing moves afterwards (the drift is off here).
+    const n = s.legs().length, still = p.pos.slice();
+    s.settle(30000);
+    assert.equal(s.legs().length, n);
+    assert.deepEqual(p.pos, still);
   });
   // Shift: 8 tiles/s; Shift pressed while walking re-times the way at once (a waypoint, the target changes).
   sim({ settings: { movement: "free" } }, (s) => {
@@ -773,13 +829,15 @@ test("free: two keys walk diagonally at the normal speed; letting go settles on 
     const fast = L.find((l) => l.t0 >= 100 - EPS && l.speed === RUN_TPS);
     assert.ok(fast && Math.abs(fast.t0 - 100) < EPS, L.map((l) => `${l.t0}:${l.speed}:${l.kind}`).join(" "));
     s.settle();
-    assert.deepEqual(s.world.player.pos, tileCenter(TILE, s.world.player.tile));
+    assertRestFree(s, "shift");
   });
-  // A short tap: a few pixels and back onto the same anchor.
+  // A short tap: a few pixels, and it stays there (the same foot tile).
   sim({ settings: { movement: "free" } }, (s) => {
     s.play([[0, "P", "d"], [50, "p", "d"]]);
     s.settle();
+    assertRestFree(s, "tap");
     assert.deepEqual(s.tile(), [10, 10]);
+    assert.deepEqual(s.world.player.pos, [tileCenter(TILE, [10, 10])[0] + 4, tileCenter(TILE, [10, 10])[1]]);   // 3.6 px -> 4
   });
 });
 
@@ -822,8 +880,7 @@ test("free: sliding along a wall, through a gap, corner correction; the box neve
       s.settle();
       assertNeverBlocked(s, "free", `walls seed ${seed}`);
       assertSmooth(s, `walls seed ${seed}`);
-      const p = s.world.player;
-      assert.deepEqual(p.pos, tileCenter(TILE, p.tile), `seed ${seed}`);
+      assertRestFree(s, `walls seed ${seed}`);
       assert.deepEqual(s.errors, []);
     });
   }
@@ -842,11 +899,12 @@ test("free: a figure less than MIN_MOVE off a wall slides along it with a diagon
       s.settle(1000);
       const at = s.pos(1000);
       assert.ok(Math.abs(at[1] - (TILE + fb.bh - 1)) < 1e-6, `gap ${gap}: stands at ${at} with w + a held`);
-      const tiny = s.legs().filter((l) => Math.hypot(l.to[0] - l.from[0], l.to[1] - l.from[1]) < 0.5);
+      // (the rest leg onto whole pixels in the corner is not one of them)
+      const tiny = s.legs().filter((l) => l.kind !== "rest" && Math.hypot(l.to[0] - l.from[0], l.to[1] - l.from[1]) < 0.5);
       assert.ok(tiny.length <= 1, `gap ${gap}: ${tiny.length} tiny legs`);
       s.play([[1000, "p", "w"], [1000, "p", "a"]]);
       s.settle();
-      assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+      assertRestFree(s, `gap ${gap}`);
     });
   }
   // Keys only, whole milliseconds: d + w from an anchor, w let go, s pressed in the last whole ms before the right
@@ -999,4 +1057,536 @@ test("switching the mode while walking settles on the grid first", () => {
     assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
     assertSmooth(s, "switch");
   });
+});
+
+// ---- third G2 user test: free without snapping, the optional drift, E and doors from a free position --------
+/** A fake portals.js: doors at the given tiles; enter() records and starts no fade (no map change here). */
+function fakePortals(doors) {
+  const entered = [];
+  return {
+    entered,
+    at(mapId, t) {
+      const d = doors.find((x) => x[0] === t[0] && x[1] === t[1]);
+      return d ? { kind: "door", at: [d[0], d[1]], to: "other" } : null;
+    },
+    locked() { return false; },
+    enter(portal, how) { entered.push({ at: portal.at, how, t: Date.now() }); return true; },
+  };
+}
+
+/** Walks d + s for `ms` from the start and lets go: the figure rests off the grid. -> the release position */
+function restOff(s, ms = 290) {
+  s.play([[0, "P", "d"], [0, "P", "s"], [ms, "p", "s"], [ms, "p", "d"]]);
+  const at = s.pos(ms);
+  s.settle(50);
+  return at;
+}
+
+test("free drift: after free_drift_after_s one linear leg of free_drift_s onto the nearest free anchor, still, then sit", () => {
+  sim({ settings: { movement: "free", free_drift_after_s: 5, free_drift_s: 10, sit_after_s: 10 } }, (s) => {
+    restOff(s);
+    assertRestFree(s, "before the drift");
+    const p = s.world.player, pl = s.view.player;
+    const rest = p.pos.slice(), quiet = pl.quietSince - s.T0;
+    s.settle(4000);                                       // t about 4340: still free, nothing moved
+    assert.deepEqual(p.pos, rest);
+    assert.equal(s.legs().filter((l) => l.kind === "drift").length, 0);
+    s.settle(1500);                                       // past 5 s of quiet: the logic tick started the drift
+    const dr = s.legs().filter((l) => l.kind === "drift");
+    assert.equal(dr.length, 1, s.legs().map((l) => l.kind).join(","));
+    const d = dr[0];
+    assert.ok(d.t0 >= quiet + 5000 - EPS && d.t0 <= quiet + 5000 + 500 + EPS, `drift at ${d.t0}, quiet since ${quiet}`);
+    assert.ok(Math.abs(d.dur - 10000) < EPS, `drift ${d.dur} ms`);
+    assert.deepEqual(d.from, rest);
+    assert.deepEqual(d.to, tileCenter(TILE, [Math.round(idx(rest, 0)), Math.round(idx(rest, 1))]));
+    assert.ok(p.leg && p.leg.still && p.anim === "idle", `slot ${p.anim} during the drift`);
+    assert.equal(animates(p, { slot: "idle", frames: 2 }), false);   // no animation timer for 10 s
+    assert.equal(pl.sitAt(), d.t0 + s.T0 + d.dur);
+    s.settle(d.t0 + d.dur - 1 - s.now);
+    assert.ok(p.leg && p.anim !== "sit", "ended early");
+    s.settle(600);
+    assert.equal(p.anim, "sit");
+    assert.ok(!p.leg);
+    assert.deepEqual(p.pos, d.to);
+    assert.deepEqual(p.tile, [Math.round(idx(rest, 0)), Math.round(idx(rest, 1))]);
+    const n = s.legs().length;
+    s.settle(30000);                                      // nothing moves afterwards
+    assert.equal(s.legs().length, n);
+    assert.equal(p.anim, "sit");
+    assert.deepEqual(s.errors, []);
+  });
+});
+
+test("free drift: every press stops it at once from where the figure is (walking key, Shift, E)", () => {
+  for (const key of ["a", "shift", "e"]) {
+    sim({ settings: { movement: "free", free_drift_after_s: 1, free_drift_s: 4, sit_after_s: 2 } }, (s) => {
+      restOff(s);
+      s.settle(2000);
+      const p = s.world.player;
+      assert.ok(p.leg && p.leg.free.kind === "drift", "no drift running");
+      const t = s.now + 1000;
+      s.settle(1000);
+      const mid = s.pos(t);
+      const drift = p.leg;
+      s.play([[t, "P", key]]);
+      assert.equal(drift.cut, t + s.T0, `${key}: the drift was not stopped at the press`);
+      const L = s.legs();
+      if (key === "a") {
+        const last = L.at(-1);
+        assert.ok(last.kind === "move" && Math.abs(last.t0 - t) < EPS && same(last.from, mid), `${key}: ${last.kind} from ${last.from}, at ${mid}`);
+        assert.equal(s.pressLog().at(-1).result, "leg");
+        s.play([[t + 200, "p", "a"]]);
+      } else {
+        s.play([[t + 30, "p", key]]);
+        s.settle(50);
+        assertRestFree(s, key);
+        assertStopForward(p.pos, mid, [drift.to[0] - drift.from[0], drift.to[1] - drift.from[1]], key);
+      }
+      assert.notEqual(p.anim, "sit");
+      // A new quiet spell: the drift comes again after 1 s from the new place (unless the stop, one pixel forward
+      // along the drift, already stands on the anchor).
+      const onAnchor = s.view.player.onAnchor(p.pos);
+      s.settle(1700);
+      assert.ok(s.legs().filter((l) => l.kind === "drift").length === 2 || p.anim === "sit" || onAnchor, `${key}: no second drift`);
+      assert.deepEqual(s.errors, []);
+    });
+  }
+});
+
+test("free drift off (0): the figure stays where it was let go and sits there after sit_after_s", () => {
+  sim({ settings: { movement: "free", free_drift_after_s: 0, sit_after_s: 2 } }, (s) => {
+    restOff(s);
+    const p = s.world.player, rest = p.pos.slice();
+    s.settle(1500);
+    assert.equal(p.anim, "idle");
+    s.settle(1200);
+    assert.equal(p.anim, "sit");
+    assert.deepEqual(p.pos, rest);
+    assert.ok(!same(rest, tileCenter(TILE, s.view.player.nearest(rest))), "rested on an anchor");
+    assert.equal(s.legs().filter((l) => l.kind === "drift").length, 0);
+    assert.equal(s.view.player.driftAt(), null);
+  });
+});
+
+test("free drift: sitting waits for a drift that is due (sit_after_s shorter than free_drift_after_s)", () => {
+  sim({ settings: { movement: "free", free_drift_after_s: 2, free_drift_s: 1, sit_after_s: 1 } }, (s) => {
+    restOff(s);
+    const p = s.world.player;
+    s.settle(1600);
+    assert.equal(p.anim, "idle", "sat before the drift");
+    s.settle(1000);
+    assert.ok(p.leg && p.leg.free.kind === "drift");
+    s.settle(1200);
+    assert.equal(p.anim, "sit");
+    assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+  });
+});
+
+test("free near a door: rounding and the drift never enter it; E walks in from a free position (corner correction)", () => {
+  const rows = [
+    "##########",
+    "#........#",
+    "#...#.#..#",     // a door at [5,2] between two blocks
+    "#........#",
+    "#........#",
+    "##########",
+  ];
+  const door = [5, 2];
+  // Resting in the upper part of [5,3]: the nearest anchor is the door's, the drift goes to [5,3] instead.
+  sim({ rows, start: [5, 3], settings: { movement: "free", free_drift_after_s: 1, free_drift_s: 2 }, portals: fakePortals([door]) }, (s) => {
+    const pl = s.view.player, p = s.world.player;
+    pl.placeAt([91, 50], null);
+    assert.deepEqual(p.pos, [91, 50]);
+    assert.deepEqual(p.tile, [5, 3]);
+    assert.deepEqual(pl.nearest(p.pos), door);
+    s.settle(4000);
+    const dr = s.legs().filter((l) => l.kind === "drift");
+    assert.equal(dr.length, 1);
+    assert.deepEqual(dr[0].to, tileCenter(TILE, [5, 3]));
+    assert.equal(s.view.portals.entered.length, 0, "the drift entered the door");
+  });
+  // Rounding: 0.4 px above the door row the figure rounds away from it (the door is the tile below here).
+  {
+    const g = makeGrid(["#####", "#...#", "#...#", "#####"]);
+    const isP = (t) => t[0] === 2 && t[1] === 2;
+    assert.deepEqual(restPoint(g, TILE, footBox(TILE), [40, 31.6], isP), [40, 31]);
+    assert.deepEqual(restPoint(g, TILE, footBox(TILE), [40, 31.6], null), [40, 32]);
+  }
+  // E with the door in front, 7 px off its line: walks up, slides onto the line, enters (letting go of E does not stop it).
+  sim({ rows, start: [5, 3], settings: { movement: "free" }, portals: fakePortals([door]) }, (s) => {
+    const pl = s.view.player, p = s.world.player;
+    pl.placeAt([81, 58], null);
+    p.dir = "up";
+    const tg = pl.target(Date.now());
+    assert.ok(tg && tg.kind === "door" && tg.where === "front" && tg.at[0] === 5 && tg.at[1] === 2, JSON.stringify(tg));
+    s.play([[s.now + 10, "P", "e"], [s.now + 40, "p", "e"]]);
+    s.settle(2000);
+    const en = s.view.portals.entered;
+    assert.equal(en.length, 1, s.legs().map((l) => `${l.kind}:${l.why}`).join(","));
+    assert.deepEqual(en[0].at, door);
+    const kinds = s.legs().filter((l) => l.why === "interact" || l.why === "leg-end").map((l) => l.kind);
+    assert.ok(kinds.includes("nudge"), kinds.join(","));
+    assertNeverBlocked(s, "free", "E into the door");
+  });
+});
+
+test("free: E targets from a free position (figure in front by drawing pixels, near within 1.5 tiles)", () => {
+  sim({ settings: { movement: "free" } }, (s) => {
+    const pl = s.view.player, p = s.world.player, w = s.world;
+    const fig = (id, pos) => w.figures.set(id, { id, mapId: "m", pos, leg: null, tile: [0, 0] });
+    pl.placeAt([170, 170], null);                   // foot tile [10, 10], 2 px right and 5 px above its anchor
+    p.dir = "right";
+    fig("ahead", [170 + 20, 172]);                  // 20 px ahead, 2 px beside: in front
+    fig("near", [170 - 10, 170 + 14]);              // behind, 17 px away: near
+    let t = pl.target(Date.now());
+    assert.equal(t.kind, "figure");
+    assert.equal(t.id, "ahead");
+    assert.equal(t.where, "front");
+    assert.deepEqual(t.at, [11, 10]);
+    p.dir = "left";
+    t = pl.target(Date.now());
+    assert.equal(t.id, "near");
+    assert.equal(t.where, "near");
+    w.figures.delete("near");
+    t = pl.target(Date.now());
+    assert.equal(t.id, "ahead");                     // 20 px <= 1.5 tiles: near
+    assert.equal(t.where, "near");
+    w.figures.get("ahead").pos = [170 + 26, 170];   // 26 px > 24: out of reach
+    assert.equal(pl.target(Date.now()), null);
+  });
+});
+
+test("free: positions.json keeps the free position; old files and the grid modes load onto the tile", async () => {
+  const s = makeSim({ settings: { movement: "free" } });
+  try {
+    const calls = [];
+    s.view.store = { data: {}, dir: () => "/nonexistent", save(name, obj) { calls.push({ name, obj }); return Promise.resolve(); } };
+    restOff(s);
+    const p = s.world.player, pl = s.view.player;
+    await pl.savePosition(Date.now());
+    const e = calls.at(-1).obj.maps.m;
+    assert.deepEqual(e, [p.tile[0], p.tile[1], p.dir, p.pos[0], p.pos[1]]);
+    // While walking: where it would stand if let go now (whole pixels).
+    s.play([[s.now + 10, "P", "d"]]);
+    s.settle(130);
+    await pl.savePosition(Date.now());
+    const w = calls.at(-1).obj.maps.m, now = s.pos(s.now);
+    assert.ok(Number.isInteger(w[3]) && Math.abs(w[3] - now[0]) <= 0.5 && w[4] === Math.round(now[1]), `${w} vs ${now}`);
+    s.play([[s.now + 1, "p", "d"]]);
+    s.settle(50);
+    // Loading: the free entry, an old one, a blocked free one; in grid mode the tile.
+    const spawn = [3, 3, "down"];
+    assert.equal(pl.placeSaved("m", [10, 10, "up", 171, 165], spawn), "pos");
+    assert.deepEqual(p.pos, [171, 165]);
+    assert.deepEqual(p.dir, "up");
+    assert.equal(pl.placeSaved("m", [12, 11, "left"], spawn), "tile");
+    assert.deepEqual(p.pos, tileCenter(TILE, [12, 11]));
+    assert.equal(pl.placeSaved("m", [1, 1, "left", 3, 3], spawn), "tile");          // box in the wall: the tile
+    assert.deepEqual(p.pos, tileCenter(TILE, [1, 1]));
+    assert.equal(pl.placeSaved("m", [0, 0, "left"], spawn), "spawn");
+    assert.deepEqual(p.pos, tileCenter(TILE, [3, 3]));
+    s.world.settings.movement = "grid";
+    assert.equal(pl.placeSaved("m", [10, 10, "up", 171, 165], spawn), "tile");
+    assert.deepEqual(p.pos, tileCenter(TILE, [10, 10]));
+    assert.deepEqual(s.errors, []);
+  } finally {
+    s.restore();
+  }
+});
+
+// ---- G2 review of the third user test: a side door from the upper half, behind a panel, the stop in the render --
+test("free: a side door beside the foot tile is entered from anywhere in it, by E and by holding the key", () => {
+  // Review: in the upper half of the tile beside a door in a wall column E's target and the HUD showed the door,
+  // but the corner correction aimed at the nearest anchor's row (a wall) and the figure stood at the wall.
+  const rows = [
+    "##########",
+    "#......#.#",
+    "#........#",     // a door at [7,2] in the wall column 7
+    "#......#.#",
+    "##########",
+  ];
+  const door = [7, 2];
+  const fb = footBox(TILE);
+  for (const how of ["e", "hold"]) {
+    for (let y = 2 * TILE; y < 3 * TILE; y++) {
+      for (const x of [7 * TILE - fb.hw - 5, 7 * TILE - fb.hw]) {
+        if (!boxFree(makeGrid(rows), TILE, boxAt([x, y], fb))) continue;
+        sim({ rows, start: [6, 2], settings: { movement: "free" }, portals: fakePortals([door]) }, (s) => {
+          const pl = s.view.player;
+          pl.placeAt([x, y], null, "right");
+          const tg = pl.target(Date.now());
+          assert.ok(tg && tg.kind === "door" && tg.where === "front", `${x},${y}: ${JSON.stringify(tg)}`);
+          if (how === "e") s.play([[s.now + 10, "P", "e"], [s.now + 40, "p", "e"]]);
+          else s.play([[s.now + 10, "P", "d"]]);
+          s.settle(1500);
+          assert.equal(s.view.portals.entered.length, 1, `${how} from ${x},${y}: ${s.legs().map((l) => l.kind).join(",")}`);
+          assertNeverBlocked(s, "free", `${how} ${x},${y}`);
+        });
+      }
+    }
+  }
+});
+
+test("free drift behind a panel: the world goes on, the figure drifts and sits; sit_at never lies in the past", () => {
+  // Review: with a panel open (pause menu) the drift never started and sitting waited for it for ever.
+  sim({ settings: { movement: "free", free_drift_after_s: 5, free_drift_s: 10, sit_after_s: 10 } }, (s) => {
+    restOff(s);
+    const p = s.world.player, pl = s.view.player;
+    assert.ok(!pl.onAnchor(p.pos), "rested on an anchor");
+    s.world.panel = { id: "pause" };
+    for (let i = 0; i < 120 && p.anim !== "sit"; i++) {
+      s.settle(500);
+      const at = pl.sitAt();
+      assert.ok(at == null || at >= s.now + s.T0 - 500 - EPS, `sit_at ${at - s.T0} at ${s.now}`);
+    }
+    assert.equal(p.anim, "sit", "never sat behind the panel");
+    assert.equal(s.legs().filter((l) => l.kind === "drift").length, 1);
+    assert.deepEqual(p.pos, tileCenter(TILE, p.tile));
+  });
+  // The drift blocked (a door's fade): sitting does not wait for it.
+  const portals = Object.assign(fakePortals([]), { lock: false, locked() { return this.lock; } });
+  sim({ settings: { movement: "free", free_drift_after_s: 1, free_drift_s: 2, sit_after_s: 2 }, portals }, (s) => {
+    restOff(s);
+    const p = s.world.player, pl = s.view.player;
+    portals.lock = true;
+    s.settle(3000);
+    assert.equal(p.anim, "sit");
+    assert.equal(s.legs().filter((l) => l.kind === "drift").length, 0);
+    assert.equal(pl.sitAt(), null);
+  });
+});
+
+/** A render as main.js does it, without GPUI: player.frame (a stop decided from where the figure is drawn), the
+ *  camera's segment, the player's element (ui/figure.js: trackMotion with the leg's duration, 0 in a jump frame).
+ *  -> { t, fig, cam } (fig, cam: what this render draws, the mirrors' values) */
+function renderAt(s, cam, art, t) {
+  const p = s.world.player;
+  s.view.player.frame(t, art);
+  const seg = cam.frame(s.world, art, t);
+  const jumpNow = !!(p.jump && p.jump.frame != null && p.jump.frame === seg.frame);
+  p.mirror = p.mirror || { ch: [null, null], frame: null };
+  const decl = jumpNow ? `jump${p.jump.id}` : p.leg ? `leg${p.leg.id}` : "rest";
+  trackMotion(p.mirror, jumpNow ? jumpPos(p, t) : targetOf(p), jumpNow ? 0 : motionOf(p).duration, t, seg.frame, !!p.leg && !jumpNow, decl);
+  return { t: t - s.T0, fig: p.mirror.value.slice(), cam: seg.drawn.slice(), leg: p.leg ? p.leg.id : null };
+}
+
+/** Keys with a render every frame (60 Hz from `phase` ms), the app's order: keys and jobs, then the render. */
+function playRendered(s, cam, art, events, until, phase) {
+  const out = [];
+  const ev = events.slice().sort((a, b) => a[0] - b[0]);
+  let i = 0;
+  for (let f = phase; f <= until; f += 1000 / 60) {
+    while (i < ev.length && ev[i][0] <= f) s.play([ev[i++]]);
+    s.settle(f - s.now);
+    out.push(renderAt(s, cam, art, s.T0 + f));
+  }
+  return out;
+}
+
+/** A sim with the camera and renders: a map larger than the window, a window of fractional size (half not whole;
+ *  art [301, 211]: halves of .5, where interpolation noise once rounded the camera to another pixel). */
+function renderSim(fn, settings = {}, art = [301.4, 211.4]) {
+  sim({ size: [60, 40], start: [30, 20], settings: Object.assign({ movement: "free" }, settings) }, (s) => {
+    const cam = createCamera(s.view);
+    s.view.cameraCtl = cam;
+    fn(s, cam, art);
+  });
+}
+
+test("free stop decided in the render: figure and camera never drawn back, the rest at most 2 px past the drawn point", () => {
+  // Review: deciding at the key-up drew figure and camera past the rest point in the next render (GPUI runs the
+  // walking transition on until then) and pulled them back up to 4.5 px.
+  const ways = { d: [1, 0], a: [-1, 0], s: [0, 1], w: [0, -1], ds: [1, 1], wa: [-1, -1] };
+  let n = 0;
+  for (const view of [[301.4, 211.4], [301, 211]]) for (const run of [false, true]) {
+    for (const [keys, way] of Object.entries(ways)) {
+      for (let k = 0; k < 6; k++) {
+        renderSim((s, cam, art) => {
+          const up = 300 + k * 2.9;
+          const ev = [];                                   // the first renders draw the figure at rest
+          if (run) ev.push([29, "P", "shift"]);
+          for (const key of keys) ev.push([30, "P", key], [up, "p", key]);
+          if (run) ev.push([up + 0.5, "p", "shift"]);
+          const R = playRendered(s, cam, art, ev, up + 600, 5 + k * 1.3);
+          const p = s.world.player;
+          assert.ok(!p.leg, `${keys} ${run}: still walking`);
+          const first = R.find((r) => r.t >= up);
+          const label = `${run ? "run" : "walk"} ${keys} up ${up.toFixed(1)}: first render ${first.t.toFixed(1)}`;
+          // The stop is decided in that render: a rest leg from the drawn point, or standing there.
+          const rest = s.legs().filter((l) => l.kind === "rest").at(-1);
+          assert.ok(rest && Math.abs(rest.t0 - first.t) < EPS && same(rest.from, first.fig), `${label}: ${JSON.stringify(rest)}`);
+          const camEnd = R.at(-1).cam;
+          for (let c = 0; c < 2; c++) {
+            const sg = Math.sign(way[c]);
+            if (sg) {
+              const d = (p.pos[c] - first.fig[c]) * sg;
+              assert.ok(d >= -1e-6 && d <= 2 + 1e-6, `${label}: figure axis ${c} drawn ${first.fig[c]}, rests ${p.pos[c]}`);
+              assert.ok((camEnd[c] - first.cam[c]) * sg >= -0.01, `${label}: camera axis ${c} drawn ${first.cam[c]}, rests ${camEnd[c]}`);
+              // Never drawn backwards after the key-up.
+              const after = R.filter((r) => r.t >= up);
+              for (let i = 1; i < after.length; i++) {
+                assert.ok((after[i].fig[c] - after[i - 1].fig[c]) * sg >= -1e-6, `${label}: figure back at ${after[i].t}`);
+                assert.ok((after[i].cam[c] - after[i - 1].cam[c]) * sg >= -0.01, `${label}: camera back at ${after[i].t}`);
+              }
+            } else {
+              assert.ok(Math.abs(p.pos[c] - first.fig[c]) <= 0.5 + 1e-6, `${label}: across ${first.fig[c]} -> ${p.pos[c]}`);
+            }
+          }
+          assert.ok(Number.isInteger(p.pos[0]) && Number.isInteger(p.pos[1]), `${label}: ${p.pos}`);
+          assert.ok(Number.isInteger(camEnd[0]) && Number.isInteger(camEnd[1]), `${label}: camera at rest ${camEnd}`);
+          assert.deepEqual(R.at(-1).fig, p.pos, `${label}: drawn at rest`);
+          // The camera's last segment of the stop ends where the camera at rest stands (no pixel more or less).
+          const late = R.filter((r) => r.t >= up + 100);
+          assert.ok(late.every((r) => same(r.cam, camEnd)), `${label}: camera moved after the stop`);
+          assert.deepEqual(s.errors, []);
+          n++;
+        }, {}, view);
+      }
+    }
+  }
+  assert.equal(n, 144);
+  // Without a render (window not drawing) the stop's job decides from the logical position after STOP_WAIT_MS.
+  renderSim((s, cam, art) => {
+    playRendered(s, cam, art, [[30, "P", "d"]], 300, 5);
+    s.play([[310, "p", "d"]]);
+    const at = s.pos(310);
+    assert.ok(s.world.player.leg.stop != null, "the stop does not wait for the render");
+    s.settle(1000);
+    const p = s.world.player;
+    assert.ok(!p.leg && p.pos[0] - s.pos(410)[0] <= 1 + EPS && p.pos[0] >= at[0], `${at} -> ${p.pos}`);
+  });
+});
+
+test("free: after a stop nothing creeps on (camera and figure transitions end with the stop, whole pixels)", () => {
+  // Review: d + s, s let go 15 ms before d: the camera kept the straight leg's long transition of the axis that
+  // stood still (the same target) and moved the map 1 device pixel about 2 s later.
+  for (const [hold, gap] of [[320, 15], [300, 8], [350, 30], [410, 15]]) {
+    renderSim((s, cam, art) => {
+      const ev = [[30, "P", "s"], [30, "P", "d"], [hold, "p", "s"], [hold + gap, "p", "d"]];
+      const R = playRendered(s, cam, art, ev, hold + gap + 3000, 4);
+      const p = s.world.player;
+      const stop = hold + gap;
+      const late = R.filter((r) => r.t >= stop + 60);
+      const c0 = late[0].cam;
+      assert.ok(Number.isInteger(c0[0]) && Number.isInteger(c0[1]), `${hold}/${gap}: camera ${c0} 60 ms after the stop`);
+      for (const r of late) {
+        assert.deepEqual(r.cam, c0, `${hold}/${gap}: the camera moved at ${r.t}`);
+        assert.deepEqual(r.fig, p.pos, `${hold}/${gap}: the figure moved at ${r.t}`);
+      }
+      // No transition left running (GPUI would draw frames for it).
+      const now = s.T0 + R.at(-1).t;
+      for (const m of [cam.mirror, p.mirror]) {
+        for (const st of m.ch) assert.ok(st.from === st.target || now >= st.start + st.dur, `${hold}/${gap}: ${JSON.stringify(st)}`);
+      }
+      const end = s.T0 + stop + 60;
+      for (const st of cam.mirror.ch) assert.ok(st.from === st.target || st.start + st.dur <= end, `${hold}/${gap}: camera runs until ${st.start + st.dur - s.T0}`);
+    });
+  }
+});
+
+
+test("free: a new leg whose target on one axis equals the old leg's takes its own timing (drawn on its way)", () => {
+  // e2e of this review: w to the wall above, a 15 ms later (the diagonal ends on the same row of the wall): the y
+  // axis kept the straight leg's faster timing in GPUI, the figure was drawn up to 17 px off its way and the camera,
+  // following the way, jumped when w was let go.
+  const W = 60, H = 40;
+  const rows = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) =>
+    (x === 0 || y === 0 || x === W - 1 || y === H - 1 || y === 17 ? "#" : ".")).join(""));
+  sim({ rows, start: [30, 20], settings: { movement: "free" } }, (s) => {
+    const cam = createCamera(s.view);
+    s.view.cameraCtl = cam;
+    const art = [301.4, 211.4];
+    const ev = [[30, "P", "w"], [45, "P", "a"], [420, "p", "w"], [640, "p", "a"]];   // a after the render that drew w
+    const R = playRendered(s, cam, art, ev, 1400, 4);
+    const p = s.world.player;
+    let worst = 0;
+    for (const r of R) {
+      const tr = s.view.player.trace.filter((x) => x.leg && x.leg.drawn != null && x.leg.drawn <= s.T0 + r.t + EPS).at(-1);
+      if (!tr) continue;
+      const leg = tr.leg, lag = leg.drawn - leg.t0;
+      const end = leg.cut != null ? leg.cut : leg.t0 + leg.dur;
+      const t = Math.min(s.T0 + r.t - lag, end);
+      const k = leg.dur > 0 ? Math.max(0, Math.min(1, (t - leg.t0) / leg.dur)) : 1;
+      const want = [leg.from[0] + (leg.to[0] - leg.from[0]) * k, leg.from[1] + (leg.to[1] - leg.from[1]) * k];
+      worst = Math.max(worst, Math.hypot(r.fig[0] - want[0], r.fig[1] - want[1]));
+    }
+    assert.ok(worst <= 1.5, `drawn up to ${worst.toFixed(2)} px off its way`);
+    for (let i = 1; i < R.length; i++) {
+      assert.ok(Math.abs(R[i].cam[1] - R[i - 1].cam[1]) <= 2, `camera y jumped at ${R[i].t}: ${R[i - 1].cam[1]} -> ${R[i].cam[1]}`);
+    }
+    assert.ok(!p.leg && Number.isInteger(p.pos[0]) && Number.isInteger(p.pos[1]), `${p.pos}`);
+  });
+});
+
+test("trackMotion: the same target with another timing takes the declared duration (late always, early when new)", () => {
+  // ui/figure.js head: GPUI keeps a running transition whose target stays; a stop (shorter) or a new leg whose axis
+  // target is the old one (longer) moves the target by a thousandth so that the declared duration holds.
+  const m = { ch: [null, null], frame: null };
+  trackMotion(m, [0, 0], 16, 0, 1, false, "rest");
+  trackMotion(m, [100, 50], 1000, 10, 2, true, "leg1");
+  assert.deepEqual(trackMotion(m, [100, 50], 1000, 300, 3, true, "leg1"), [100, 50]);     // a re-render: kept
+  // A new leg, the same target on both axes, 2000 ms (the running ones end at 1010): early -> moved, new timing.
+  const early = trackMotion(m, [100, 50], 2000, 320, 4, true, "leg2");
+  assert.ok(Math.abs(early[0] - 100.002) < 1e-9 && Math.abs(early[1] - 50.002) < 1e-9, String(early));
+  assert.equal(m.ch[0].start + m.ch[0].dur, 2320);
+  assert.deepEqual(trackMotion(m, [100, 50], 2000, 400, 5, true, "leg2"), early);          // its re-render: kept
+  {
+    // A new leg onto the moved target's own target with another timing: moved to the other side (a new target).
+    const mm = JSON.parse(JSON.stringify(m));
+    const again = trackMotion(mm, [100, 80], 300, 410, 6, true, "leg3");
+    assert.ok(Math.abs(again[0] - 99.998) < 1e-9 && mm.ch[0].start + mm.ch[0].dur === 710, `${again} ${JSON.stringify(mm.ch[0])}`);
+  }
+  // At rest while that moved transition would run on for 1900 ms: gives way at once (16 ms).
+  assert.deepEqual(trackMotion(m, [100, 50], 16, 420, 6, false, "rest"), [100, 50]);
+  assert.equal(m.ch[0].start + m.ch[0].dur, 436);
+  // A stop: the same plain target with 16 ms while 500 ms remain -> moved, ends 16 ms later.
+  const m2 = { ch: [null, null], frame: null };
+  trackMotion(m2, [0, 0], 16, 0, 1, false, "rest");
+  trackMotion(m2, [100, 0], 1000, 10, 2, true, "leg1");
+  const st = trackMotion(m2, [100, 0], 16, 500, 3, false, "rest");
+  assert.ok(Math.abs(st[0] - 100.002) < 1e-9 && st[1] === 0, String(st));
+  assert.equal(m2.ch[0].start + m2.ch[0].dur, 516);
+  assert.equal(nudgeEnd(m2), 516);
+  // A new leg with the same axis target while the old transition is about to end (10 ms left): kept, ends anyway.
+  const m3 = { ch: [null, null], frame: null };
+  trackMotion(m3, [0, 0], 16, 0, 1, false, "rest");
+  trackMotion(m3, [100, 0], 1000, 10, 2, true, "leg1");
+  assert.deepEqual(trackMotion(m3, [100, 80], 1500, 1000, 3, true, "leg2"), [100, 80]);
+  assert.equal(m3.ch[0].start + m3.ch[0].dur, 1010);
+});
+
+test("free, keys mashed with renders (camera clamped on one axis or free): the stop never draws figure or camera back", () => {
+  // e2e of this review: after a turn the figure is drawn catching up across its new way for the whole leg; the
+  // camera (clamped on the other axis) followed the logical way, and the stop then moved the map 2 px back. The
+  // camera follows the way from where the figure's transition starts (leg.drawnFrom).
+  for (const start of [[5, 20], [30, 20], [30, 3]]) {
+    for (let seed = 1; seed <= 15; seed++) {
+      sim({ size: [60, 40], start, settings: { movement: "free" } }, (s) => {
+        const cam = createCamera(s.view);
+        s.view.cameraCtl = cam;
+        const art = seed % 2 ? [301.4, 211.4] : [301, 211];
+        const ev = mash(rng(seed * 7919 + start[0]), 14, 1000 / 15).map((e) => [e[0] + 40, e[1], e[2]]);
+        const up = Math.max(...ev.filter((e) => e[1] === "p").map((e) => e[0]));
+        const R = playRendered(s, cam, art, ev, up + 700, 3 + (seed % 5) * 3.1);
+        const p = s.world.player;
+        const label = `start ${start} seed ${seed}`;
+        assert.ok(!p.leg && Number.isInteger(p.pos[0]) && Number.isInteger(p.pos[1]), `${label}: ${p.pos}`);
+        const before = R.filter((r) => r.t < up).at(-1), after = R.filter((r) => r.t >= up);
+        const camEnd = R.at(-1).cam;
+        // The way the figure was drawn moving in the last render before the key-up (the next render decides).
+        const way = [after[0].fig[0] - before.fig[0], after[0].fig[1] - before.fig[1]];
+        for (let c = 0; c < 2; c++) {
+          if (Math.abs(way[c]) < 1e-6) continue;
+          const sg = Math.sign(way[c]);
+          for (const r of after) {
+            assert.ok((r.fig[c] - p.pos[c]) * sg <= 1e-6, `${label}: figure drawn past its rest on axis ${c} at ${r.t}`);
+            assert.ok((r.cam[c] - camEnd[c]) * sg <= 0.01, `${label}: camera drawn past its rest on axis ${c} at ${r.t}: ${r.cam} vs ${camEnd}`);
+          }
+        }
+        assert.ok(R.filter((r) => r.t >= up + 200).every((r) => same(r.cam, camEnd) && same(r.fig, p.pos)), `${label}: moved after the stop`);
+        assertNeverBlocked(s, "free", label);
+        assert.deepEqual(s.errors, []);
+      });
+    }
+  }
 });
