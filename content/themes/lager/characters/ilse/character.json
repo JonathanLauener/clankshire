@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "At your service.",
+      "greeting": "Your orders, my lord? Tell me what to do. Please.",
       "ack": [
-        "By my oath, I'll see to it.",
-        "Understood. I ride at once.",
-        "As you command."
+        "Yes, my lord. Scold me if I'm slow, I love it when you're strict.",
+        "As you command. Being bossed around by you makes me so horny.",
+        "Gladly. Will you punish me if I get it wrong?"
       ]
     },
     "de": {
-      "greeting": "Zu Diensten.",
+      "greeting": "Deine Befehle, mein Herr? Sag mir, was ich tun soll. Bitte.",
       "ack": [
-        "Bei meinem Wort, ich nehme mich dessen an.",
-        "Verstanden. Ich breche sofort auf.",
-        "Wie befohlen."
+        "Jawohl, mein Herr. Schimpf mit mir, ich liebe es, wenn du streng bist.",
+        "Wie du befiehlst. Wenn du mich so herumkommandierst, werde ich ganz geil.",
+        "Sehr gern. Bestrafst du mich, wenn ich's falsch mache?"
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

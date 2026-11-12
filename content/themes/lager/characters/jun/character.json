@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Breathe. Then speak.",
+      "greeting": "Whatever they say, I'll do my best. What's the task?",
       "ack": [
-        "Understood. I begin.",
-        "One step at a time.",
-        "With a clear mind, I'm on it."
+        "On it. Full effort.",
+        "Doesn't matter who's watching. I'll do it right.",
+        "Noted. Giving it everything."
       ]
     },
     "de": {
-      "greeting": "Atme. Dann sprich.",
+      "greeting": "Egal, was die anderen sagen, ich gebe mein Bestes. Was gibt's?",
       "ack": [
-        "Verstanden. Ich beginne.",
-        "Ein Schritt nach dem anderen.",
-        "Mit klarem Kopf, ich bin dran."
+        "Bin dran. Volle Kraft.",
+        "Egal, wer zuschaut. Ich mach's richtig.",
+        "Verstanden. Ich geb alles."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

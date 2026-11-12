@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "You found me. What is it?",
+      "greeting": "Oh, you picked me? Really? Me? I'll try not to disappoint you.",
       "ack": [
-        "Quietly, then. I'm on it.",
-        "I'll slip in and take a look.",
-        "Leave it with me."
+        "I'll do my best. Sorry. I keep imagining you touching me and... never mind.",
+        "On it. Someone like you would never want someone like me in bed anyway, right?",
+        "For you? Anything. Literally anything. ...Forget I said that."
       ]
     },
     "de": {
-      "greeting": "Du hast mich gefunden. Was gibt es?",
+      "greeting": "Oh, du hast mich ausgesucht? Wirklich? Mich? Ich versuch, dich nicht zu enttäuschen.",
       "ack": [
-        "Dann leise. Bin dran.",
-        "Ich schleiche mich hinein und sehe nach.",
-        "Überlass das mir."
+        "Ich geb mir Mühe. Ich stell mir ständig vor, wie du mich anfasst … vergiss es.",
+        "Bin dran. Einer wie du will so eine wie mich doch eh nie im Bett, oder?",
+        "Für dich? Alles. Wirklich alles. … Vergiss, dass ich das gesagt hab."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",
