@@ -11,6 +11,7 @@
 //   client.json     { format, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
 //                   lang: "en", name: "", sounds_on: true, sounds_volume: 80, music_on: true, music_volume: 60,
 //                   notice_reminder: true (reminder sound every 2 min for open confirmations, B4 reads it),
+//                   start_menu: true (the start menu at the first start of the world after the app start, ui/start.js, M2),
 //                   scale?: number, char?: string, theme?: string, sit_after_s?: number, keys?: { <action>: [keys] },
 //                   … } (movement and the drift: player.js; lang: "en" or "de", the texts of the interface,
 //                   strings.js; name, sounds_*, music_*: the settings, ui/settings.js, package M1 (sound and music
@@ -28,7 +29,8 @@ export const DEFAULTS = {
   // movement: player.js MODES; free_drift_*: player.js DRIFT_AFTER_S, DRIFT_S (the drift onto a tile in mode free)
   // name, sounds_*, music_*: ui/settings.js (M1)
   "client.json": { format: 1, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
-    lang: "en", name: "", sounds_on: true, sounds_volume: 80, music_on: true, music_volume: 60, notice_reminder: true },
+    lang: "en", name: "", sounds_on: true, sounds_volume: 80, music_on: true, music_volume: 60, notice_reminder: true,
+    start_menu: true },
   "world.json": { format: 1, default_theme: null, projects: {} },
   "positions.json": { format: 1, last: null, maps: {} },
 };

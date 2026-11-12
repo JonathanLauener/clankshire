@@ -17,7 +17,7 @@ for (const lang of ["en", "de"]) {
     talk: S.hints.figure,
     pause: S.pauseTitle,
     labels: [S.pauseItems.resume, S.pauseItems.movement(S.movementNames.free), S.pauseItems.rest(S.restNames.tile),
-             S.settings.pauseItem, S.pauseItems.help],
+             S.settings.pauseItem, S.pauseItems.help, S.pauseItems.classic],
     hint: S.movementHints.free,
     help: S.helpTitle,
     walk: S.actions.walk,

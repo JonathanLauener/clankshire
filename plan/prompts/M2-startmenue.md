@@ -50,3 +50,29 @@ Du baust es.
 - Fremde Dateien im Arbeitsbaum (Bildgenerator-Werkzeuge einer anderen Sitzung) nicht anfassen.
 - Beim Wählen eines Projekts `world.projectKey` setzen (heute nur über `debug:set:project`, T1): erst dann wirkt
   `world.json projects.<key>.theme`. `w.worldFile` aktuell halten, `src/themes.js` liest das Theme daraus.
+
+## Nachtrag des Orchestrators (2026-11-12)
+1. **Stand:** B1, B3, B4 und M1 sind in `main`. Das Einstellungsmenü (`ui/settings.js`, M1) und die Tastenbelegung
+   (`host/keysfile.js`, `pure/keys.js`, `keys.json` im Home der Instanz) gibt es. Pfeile/`W`/`S`/`Enter` im Startmenü
+   über dieselbe Tastenbelegung lesen (keine fest verdrahteten Tasten außer den Pfeilen).
+2. **Erlaubte Änderungen außerhalb deiner Dateien:** in `src/host/store.js` nur der neue Schalter `start_menu`
+   (Standard `true`) in den Voreinstellungen; in `ui/settings.js` nur der eine Eintrag „Start menu at launch /
+   Startmenü beim Start“; in `tools/e2e.py` nur `fresh()`: schreibt `start_menu: false` in jede `client.json`, außer
+   der Test setzt den Schlüssel selbst. So bleiben die bestehenden Tests unverändert. Alle anderen Dateien von B1, B3,
+   B4, M1 (agents.js, dialog.js, terminal.js, systems/notices.js, ui/notices.js, teleport.js, settings.js außer dem
+   Eintrag, pause.js, skin.js, input.js) sind fremd: Brauchst du dort etwas, unter „Braucht Änderung außerhalb“ nennen.
+3. **Takt aus:** Solange das Startmenü offen ist, laufen Logik-Takt und Systeme nicht (keine Agenten-Figuren, keine
+   Hinweise, kein Zeitgeber). Nach der Wahl startet die Welt normal; Hinweise auf Agenten, die schon blockiert sind,
+   erscheinen dann wie beim App-Start.
+4. **Karten:** Unter „Choose project / map“ erscheinen alle Karten aller Themes (auch `lager2` des Themes `lager`).
+   Die Standardkarte bleibt, was das Theme als Startkarte nennt (heute `lager`).
+5. **Texte** unter `start.*` in `strings/en.js` und `de.js` (Englisch Standard). Titel: Name des Themes aus dem
+   Manifest, darunter „Herdr Castle“.
+6. **Leistung:** offenes Startmenü ohne Hintergrund-Animation ≈ 0 Zeichnungen/s (Spec 02 §13), messen und im Bericht
+   nennen.
+7. Sicherheit: kein Eintrag startet oder beendet etwas in Herdr außer `layout.switch main` (Klassische Ansicht).
+   Echte Claude-Sitzungen brauchst du nicht.
+8. **Klassische Ansicht auch im Pausenmenü:** Spec 04 §14 nennt die Zeile „Classic view / Klassische Ansicht“ im
+   Pausenmenü; sie fehlt noch (M1 hat sie offen gelassen). Du darfst in `ui/pause.js` genau diese eine Zeile ergänzen
+   (`layout.switch main`, Text unter `pauseItems`), samt Test; die Erwartung in `tests/e2e/test_lang.py` an die
+   Zeilen des Pausenmenüs entsprechend anpassen.
