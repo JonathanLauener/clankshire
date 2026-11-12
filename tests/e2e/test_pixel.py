@@ -55,13 +55,20 @@ def expected_camera(m, map_id, view_art, player_px):
     return out
 
 
+def shown_figures(dump):
+    """Figures on the shown map. Only the test figure may be there: no resident of the instance's space (agents
+    system, Spec 03 §4; they live on the project's map lager) may stand in the comparison."""
+    fig = [f for f in dump['figures'] if f['map'] == dump['map']]
+    assert len(fig) == 1 and fig[0].get('test'), 'only the test figure on %s: %r' % (dump['map'], fig)
+    return fig
+
+
 def setup(m, dump):
     """What the setup puts where: (char, tile, dir) of the figure and the player, independent of the dump's
     positions. The figure is test-1 (spawned facing down), the player keeps the spawn direction of the map."""
     mp = m['maps'][dump['map']]
     spawn_dir = (mp.get('spawns', {}).get('default') or [0, 0, 'down'])[2]
-    fig = [f for f in dump['figures'] if f['map'] == dump['map']]
-    assert len(fig) == 1, fig
+    fig = shown_figures(dump)
     return [
         {'id': 'fig-' + fig[0]['id'], 'char': fig[0]['char'], 'tile': FIGURE, 'dir': 'down'},
         {'id': 'fig-player', 'char': dump['player']['char'], 'tile': PLAYER, 'dir': spawn_dir},
@@ -110,7 +117,7 @@ def compare(e, dump, shot_path, m=None):
     # The mod must report what the setup made (tile anchors), then the camera must follow Spec 02 §6.
     pl = tile_center(tile, PLAYER)
     assert [round(v, 2) for v in dump['player']['pos']] == pl, 'player at %r, tile anchor %r' % (dump['player']['pos'], pl)
-    fig = [f for f in dump['figures'] if f['map'] == dump['map']][0]
+    fig = shown_figures(dump)[0]
     fp = tile_center(tile, FIGURE)
     assert fig['pos'] == fp, 'figure at %r, tile anchor %r' % (fig['pos'], fp)
     want = expected_camera(m, dump['map'], [d / N for d in dump['view_dev']], pl)
@@ -175,7 +182,9 @@ def test_pixel_probe(e):
     e.castle('debug:tp:%d,%d' % PLAYER)
     e.castle('debug:spawn:1:stand:%d,%d' % FIGURE)
     d = e.dump()
-    assert len(d['figures']) == 1 and d['figures'][0]['tile'] == list(FIGURE), d['figures']
+    tests = [f for f in d['figures'] if f.get('test')]
+    assert len(tests) == 1 and tests[0]['tile'] == list(FIGURE), d['figures']
+    shown_figures(d)
     assert d['player']['tile'] == list(PLAYER)
     probe(e, 2)
     probe(e, 3)

@@ -107,7 +107,8 @@ def test_theme_switch(e):
     e.fresh(LAGER, client={'format': 1})
     e.castle('debug:spawn:2:stand')
     d = e.dump()
-    assert len([f for f in d['figures'] if f['map'] == LAGER]) == 2, d['figures']
+    # Only the test figures: the residents of the instance's space stand on lager too (agents system, Spec 03 §4).
+    assert len([f for f in d['figures'] if f['map'] == LAGER and f.get('test')]) == 2, d['figures']
     e.castle('debug:set:theme:%s' % BASE)
     d = e.wait(lambda: (lambda x: x if x['theme'] == BASE else None)(e.dump()), 3, what='theme platzhalter')
     ti = info(d)
@@ -146,13 +147,23 @@ def test_theme_switch(e):
     e.castle('debug:clear:errors')
 
 
+def no_spaces(e):
+    """A world without any space (fake scenario empty, package B1): no project is chosen on its own, whatever spaces
+    the instance has (the agents system picks a space even without agents, Spec 03 §4)."""
+    e.castle('debug:fake:empty')
+    return e.wait(lambda: (lambda x: x if (x['systems']['agents'].get('fake') or {}).get('name') == 'empty'
+                           and not x['systems']['agents']['pending_build'] and x['project'] is None else None)(e.dump()),
+                  5, interval=0.1, what='fake scenario empty, no project')
+
+
 def test_theme_per_project(e):
     """world.json projects.<key>.theme wins over the setting client.json "theme" for the current project
     (debug:set:project:<key> sets it for the run); without a project the setting applies again."""
     try:
         e.write_state('world.json', {'format': 1, 'projects': {'local:sp1': {'map': 'testfeld', 'theme': BASE},
                                                                'local:sp2': {'map': 'testfeld'}}})
-        d, _ = e.fresh(LAGER, client={'format': 1, 'theme': LAGER})
+        e.fresh(LAGER, client={'format': 1, 'theme': LAGER})
+        d = no_spaces(e)
         assert (d['theme'], info(d)['by'], d['project']) == (LAGER, 'client', None), (d['theme'], info(d)['by'], d['project'])
         e.castle('debug:set:project:local:sp1')
         d = e.wait(lambda: (lambda x: x if x['theme'] == BASE else None)(e.dump()), 3, what='theme of the project')

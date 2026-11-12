@@ -1,0 +1,313 @@
+{
+ "about": "B1 blocked: four agents walk to new places (10 s) and are stopped on the way (20 s): t1 permission (!), t2 question (?), t3 auth (!), t4 error (x); at 40 s everything is resolved and they walk on. Reactions for later packages: keys enter/esc on t1.",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1/sortierbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Sortierbot",
+    "castle.act": "research",
+    "castle.tool": "WebSearch"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Searching the web"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/sortierbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t2",
+   "created_ms": -59000,
+   "cwd": "/home/user/sp1/wetterdienst",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb2",
+    "herdr.seen": "0",
+    "castle.task": "Wetterdienst",
+    "castle.act": "test",
+    "castle.tool": "Bash"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Running the tests"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/wetterdienst"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t3",
+   "created_ms": -58000,
+   "cwd": "/home/user/sp1/kartenleser",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb3",
+    "herdr.seen": "0",
+    "castle.task": "Kartenleser",
+    "castle.act": "code",
+    "castle.tool": "Edit"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Editing map.py"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/kartenleser"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t4",
+   "created_ms": -57000,
+   "cwd": "/home/user/sp1/packer",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb4",
+    "herdr.seen": "0",
+    "castle.task": "Packer",
+    "castle.act": "shell",
+    "castle.tool": "Bash"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Running a command"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/packer"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  }
+ ],
+ "timeline": [
+  {
+   "at": 10000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "shell",
+    "labels.castle.tool": "Bash"
+   }
+  },
+  {
+   "at": 10000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "research",
+    "labels.castle.tool": "WebFetch"
+   }
+  },
+  {
+   "at": 10000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "test",
+    "labels.castle.tool": "Bash"
+   }
+  },
+  {
+   "at": 10000,
+   "terminal": "t4",
+   "set": {
+    "labels.castle.act": "code",
+    "labels.castle.tool": "Write"
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t1",
+   "set": {
+    "status": "blocked",
+    "turn": 1,
+    "report": {
+     "app": "claude-code",
+     "state": "blocked",
+     "kind": "permission",
+     "msg": "approve Bash: npm test"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t2",
+   "set": {
+    "status": "blocked",
+    "turn": 1,
+    "report": {
+     "app": "claude-code",
+     "state": "blocked",
+     "kind": "question",
+     "msg": "answer: Welche Farbe magst du? (Rot · Grün · Blau)"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t3",
+   "set": {
+    "status": "blocked",
+    "turn": 1,
+    "report": {
+     "app": "claude-code",
+     "state": "blocked",
+     "kind": "auth",
+     "msg": "auth: please log in"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t4",
+   "set": {
+    "status": "error",
+    "turn": 1,
+    "report": {
+     "app": "claude-code",
+     "state": "error",
+     "msg": "API Error: overloaded"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t1",
+   "set": {
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running the tests"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t2",
+   "set": {
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Searching the web"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t3",
+   "set": {
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running the tests"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t4",
+   "set": {
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Editing pack.py"
+    }
+   }
+  }
+ ],
+ "react": [
+  {
+   "on": "keys:enter",
+   "terminal": "t1",
+   "after": 500,
+   "set": {
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running npm test"
+    }
+   }
+  },
+  {
+   "on": "keys:esc",
+   "terminal": "t1",
+   "set": {
+    "status": "idle",
+    "turn": 2,
+    "report": {
+     "app": "claude-code",
+     "state": "idle"
+    }
+   }
+  }
+ ]
+}

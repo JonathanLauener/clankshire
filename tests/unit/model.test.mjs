@@ -254,3 +254,46 @@ test("output does not depend on the order of the terminals", () => {
   assert.deepEqual(normalizeAgents({}), []);
   assert.deepEqual(normalizeAgents(null), []);
 });
+
+test("rule 'beendet': a tab.new terminal back at its shell is no agent (Spec 03 §2, exited-to-shell.json)", () => {
+  // The real dump after /exit in a tab.new terminal: status null, foreground bash, program shell, turn 1, castle.*
+  // labels left behind (castle.act, castle.last). Without a SessionEnd hook castle.char stays too: add it.
+  const d = load("exited-to-shell");
+  const withChar = (patch) => {
+    const terminals = d.terminals.map((t) => (t.address !== d.subject ? t
+      : Object.assign({}, t, { labels: Object.assign({}, t.labels, { "castle.char": "mira" }) }, patch || {})));
+    return normalizeAgents({ terminals, spaces: d.spaces, client: null, now: d.captured_ms, prev: null });
+  };
+  const subject = d.terminals.find((t) => t.address === d.subject);
+  assert.equal(subject.status, null);
+  assert.equal(subject.foreground.name, "bash");
+  assert.equal(subject.turn, 1);
+  assert.deepEqual(withChar().map((a) => a.address), [], "turn > 0 and back at the shell: gone");
+  // turn 0, but created long before now: gone as well.
+  assert.deepEqual(withChar({ turn: 0 }).map((a) => a.address), [], "older than 15 s: gone");
+  // turn 0 and young (the wrapper has not started claude yet): still an agent, idle, not starting.
+  const young = withChar({ turn: 0, created_ms: d.captured_ms - 5000 });
+  assert.deepEqual(young.map((a) => a.address + ":" + a.status), [d.subject + ":idle"]);
+  assert.equal(young[0].starting, false);
+  assert.equal(young[0].char, "mira");
+  // Claude started again in that shell: the same figure is an agent again.
+  const again = withChar({ foreground: Object.assign({}, subject.foreground, { name: "claude" }) });
+  assert.deepEqual(again.map((a) => a.address + ":" + a.char + ":" + a.starting), [d.subject + ":mira:true"]);
+  const working = withChar({ status: "working", foreground: Object.assign({}, subject.foreground, { name: "claude" }) });
+  assert.deepEqual(working.map((a) => a.address + ":" + a.status), [d.subject + ":working"]);
+});
+
+test("rule 'beendet' in isAgentTerminal: turn, age (now - created_ms), foreground", () => {
+  const base = { address: "t1", state: "live", labels: { "herdr.space": "sp1", "castle.char": "mira" }, status: null,
+    turn: 0, created_ms: 100000, foreground: { name: "bash" } };
+  const now = 100000 + 15000;
+  assert.equal(isAgentTerminal(base, now), true, "exactly 15 s: not older yet");
+  assert.equal(isAgentTerminal(base, now + 1), false, "older than 15 s");
+  assert.equal(isAgentTerminal(base), true, "without now only the turn counts");
+  assert.equal(isAgentTerminal(Object.assign({}, base, { turn: 2 }), 100001), false, "turn > 0");
+  assert.equal(isAgentTerminal(Object.assign({}, base, { turn: 2, foreground: { name: "claude" } }), now + 1), true);
+  assert.equal(isAgentTerminal(Object.assign({}, base, { turn: 2, status: "idle" }), now + 1), true, "a status wins");
+  assert.equal(isAgentTerminal(Object.assign({}, base, { turn: 1, foreground: undefined }), now), false,
+    "no foreground counts as not claude");
+  assert.equal(isAgentTerminal(Object.assign({}, base, { created_ms: undefined }), now + 99999), true, "age unknown");
+});

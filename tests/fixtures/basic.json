@@ -1,0 +1,520 @@
+{
+ "about": "B1 basic: three agents in one project go through all eight activities (phase k at k*20 s: agent i does activity (k + 3i) mod 8), then t1 switches every second (160-165 s, no walk), t2 is killed (180 s), t3 falls back to its shell (190 s).",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "folder": "/home/user/teichner",
+   "tabs": [
+    {
+     "id": "tb1",
+     "index": 1,
+     "name": "sort",
+     "named": true
+    },
+    {
+     "id": "tb2",
+     "index": 2,
+     "name": "2",
+     "named": false
+    },
+    {
+     "id": "tb3",
+     "index": 3,
+     "name": "3",
+     "named": false
+    }
+   ]
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "argv": [
+    "/usr/bin/bash",
+    "-ic",
+    "\"$@\"; exec \"$0\" -i",
+    "/usr/bin/bash",
+    "claude",
+    "-n",
+    "Sortierbot"
+   ],
+   "created_ms": -60000,
+   "cwd": "/home/user/teichner/sortierbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Sortierbot",
+    "castle.act": "code",
+    "castle.tool": "Edit"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Editing sort.py"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude",
+     "-n",
+     "Sortierbot"
+    ],
+    "cwd": "/home/user/teichner/sortierbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t2",
+   "argv": [
+    "/usr/bin/bash",
+    "-ic",
+    "\"$@\"; exec \"$0\" -i",
+    "/usr/bin/bash",
+    "claude",
+    "-n",
+    "Wetterdienst"
+   ],
+   "created_ms": -59000,
+   "cwd": "/home/user/teichner/wetterdienst",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb2",
+    "herdr.seen": "0",
+    "castle.task": "Wetterdienst",
+    "castle.act": "test",
+    "castle.tool": "Bash"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Running the tests"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude",
+     "-n",
+     "Wetterdienst"
+    ],
+    "cwd": "/home/user/teichner/wetterdienst"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  },
+  {
+   "address": "t3",
+   "argv": [
+    "/usr/bin/bash",
+    "-ic",
+    "\"$@\"; exec \"$0\" -i",
+    "/usr/bin/bash",
+    "claude",
+    "-n",
+    "Kartenleser"
+   ],
+   "created_ms": -58000,
+   "cwd": "/home/user/teichner/kartenleser",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb3",
+    "herdr.seen": "0",
+    "castle.task": "Kartenleser",
+    "castle.act": "delegate",
+    "castle.tool": "Agent"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Starting a helper"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude",
+     "-n",
+     "Kartenleser"
+    ],
+    "cwd": "/home/user/teichner/kartenleser"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  }
+ ],
+ "timeline": [
+  {
+   "at": 20000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "read",
+    "labels.castle.tool": "Read",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Reading the notes"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "research",
+    "labels.castle.tool": "WebSearch",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Searching the web"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "rest",
+    "labels.castle.tool": "",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Thinking"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "plan",
+    "labels.castle.tool": "TodoWrite",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Planning the next steps"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "shell",
+    "labels.castle.tool": "Bash",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running a command"
+    }
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "code",
+    "labels.castle.tool": "Edit",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Editing sort.py"
+    }
+   }
+  },
+  {
+   "at": 60000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "test",
+    "labels.castle.tool": "Bash",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running the tests"
+    }
+   }
+  },
+  {
+   "at": 60000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "delegate",
+    "labels.castle.tool": "Agent",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Starting a helper"
+    }
+   }
+  },
+  {
+   "at": 60000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "read",
+    "labels.castle.tool": "Read",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Reading the notes"
+    }
+   }
+  },
+  {
+   "at": 80000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "research",
+    "labels.castle.tool": "WebSearch",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Searching the web"
+    }
+   }
+  },
+  {
+   "at": 80000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "rest",
+    "labels.castle.tool": "",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Thinking"
+    }
+   }
+  },
+  {
+   "at": 80000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "plan",
+    "labels.castle.tool": "TodoWrite",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Planning the next steps"
+    }
+   }
+  },
+  {
+   "at": 100000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "shell",
+    "labels.castle.tool": "Bash",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running a command"
+    }
+   }
+  },
+  {
+   "at": 100000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "code",
+    "labels.castle.tool": "Edit",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Editing sort.py"
+    }
+   }
+  },
+  {
+   "at": 100000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "test",
+    "labels.castle.tool": "Bash",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running the tests"
+    }
+   }
+  },
+  {
+   "at": 120000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "delegate",
+    "labels.castle.tool": "Agent",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Starting a helper"
+    }
+   }
+  },
+  {
+   "at": 120000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "read",
+    "labels.castle.tool": "Read",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Reading the notes"
+    }
+   }
+  },
+  {
+   "at": 120000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "research",
+    "labels.castle.tool": "WebSearch",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Searching the web"
+    }
+   }
+  },
+  {
+   "at": 140000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "rest",
+    "labels.castle.tool": "",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Thinking"
+    }
+   }
+  },
+  {
+   "at": 140000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "plan",
+    "labels.castle.tool": "TodoWrite",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Planning the next steps"
+    }
+   }
+  },
+  {
+   "at": 140000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "shell",
+    "labels.castle.tool": "Bash",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running a command"
+    }
+   }
+  },
+  {
+   "at": 160000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "code",
+    "labels.castle.tool": "Edit"
+   }
+  },
+  {
+   "at": 161000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "rest",
+    "labels.castle.tool": ""
+   }
+  },
+  {
+   "at": 162000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "code",
+    "labels.castle.tool": "Edit"
+   }
+  },
+  {
+   "at": 163000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "rest",
+    "labels.castle.tool": ""
+   }
+  },
+  {
+   "at": 164000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "code",
+    "labels.castle.tool": "Edit"
+   }
+  },
+  {
+   "at": 165000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "rest",
+    "labels.castle.tool": ""
+   }
+  },
+  {
+   "at": 180000,
+   "terminal": "t2",
+   "remove": true
+  },
+  {
+   "at": 190000,
+   "terminal": "t3",
+   "set": {
+    "status": null,
+    "report": null,
+    "turn": 1,
+    "labels.castle.act": "rest",
+    "labels.castle.last": "Fertig: Karten gelesen.",
+    "foreground": {
+     "name": "bash",
+     "argv": [
+      "/usr/bin/bash"
+     ],
+     "cwd": "/home/user/teichner/kartenleser"
+    },
+    "program": {
+     "key": "shell",
+     "name": "bash",
+     "shell": true,
+     "agent": false
+    }
+   }
+  }
+ ]
+}
