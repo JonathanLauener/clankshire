@@ -31,6 +31,9 @@ Von überall führt ein Tastendruck zum Teleport, zum Wegweiser oder direkt ins 
    Danach hat die Karte den Fokus.
 4. Dump: offenes Panel mit Liste, Auswahl, Markern (Kennung, Kachel, Zustand); `filter`; je Figur `dim`.
 
+5. **Rundgang nach Dringlichkeit (Wunsch des Nutzers, PLAN §13):** „nächster Agent“ geht in der Reihenfolge wartet →
+   fertig → folgt dir → zuletzt aktiv; dieselbe Reihenfolge über `setAgentOrder` in Herdrs Agentenliste.
+
 ## Abnahme
 - `INST=c3 python3 tools/e2e.py overview filter finder` grün (Fake, Szenarien `crowd` und `two-projects`):
   - Übersichtskarte: ein Marker je Figur des aktuellen Projekts an der richtigen Kachel; die Liste enthält die
