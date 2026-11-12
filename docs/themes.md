@@ -226,7 +226,9 @@ Wo im Spiel: die begehbare Welt eines Projekts; Innenräume betritt man über T�
   verschieben die Lichtmitte vom Anker), `points.stroll`, `residents` (wer hier wohnt und Agenten bekommt, in
   Reihenfolge), `homes`: alles in `docs/inhalte.md` („Eine eigene Karte einsetzen“).
 - **Innenräume**: `maps/<mid>/interiors/<iid>/map.json`, eigene Bilder und Kollision, Kennung `<mid>/<iid>`, mit einem
-  Tür-Portal zurück zur Karte.
+  Tür-Portal zurück zur Karte. Eine gehaltene Taste läuft nach jeder Tür weiter: Der Rückkehr-Spawn steht direkt vor
+  der Tür, ohne dass die Taste, mit der man den Innenraum verlässt, wieder auf sie führt, und der Spawn im Innenraum
+  so, dass die Taste, mit der man die Tür betreten hat, nicht gleich wieder zum Ausgang führt.
 - Karten-Skripte setzen Requisiten mit `tools/castlelib/mapkit.py` (Beispiel `content/themes/lager/maps/lager/make.py`).
 
 ### Dialog-Hintergründe

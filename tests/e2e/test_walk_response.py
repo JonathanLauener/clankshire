@@ -645,7 +645,8 @@ def test_walk_sit(e):
     d = start(e, 'testfeld', (10, 4), client={'format': 1, 'sit_after_s': 1})
     assert d['player']['sit_after_s'] == 1 and d['player']['anim'] == 'idle', d['player']
     d = e.wait(lambda: (lambda x: x if x['player']['anim'] == 'sit' else None)(e.dump()), 2.5, what='sitting')
-    assert d['player']['slot'] == 'sit' and not d['player']['moving'], d['player']
+    has_sit = (e.manifest()['characters'][d['player']['char']].get('sprite') or {}).get('anims', {}).get('sit')
+    assert d['player']['slot'] == ('sit' if has_sit else 'idle') and not d['player']['moving'], d['player']   # no sit: idle (Spec 01 §3)
     frames = sit_frames(e, d)
     r0 = d['renders']
     time.sleep(0.6)

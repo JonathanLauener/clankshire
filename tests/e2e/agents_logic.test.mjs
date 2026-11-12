@@ -45,6 +45,7 @@ const { createWorld, setMap, posOf } = await import(SRC + "state.js");
 const { Engine } = await import(SRC + "engine.js");
 const { walkPath, walkTo, stopWalk } = await import(SRC + "walk.js");
 const { makeAssets } = await import(SRC + "host/assets.js");
+const { resolveAnim } = await import(SRC + "pure/anim.js");
 const S = (await import(SRC + "strings.js")).default;
 const { setLang } = await import(SRC + "strings.js");
 const { tagLines } = await import(SRC + "ui/tag.js");
@@ -502,11 +503,22 @@ test("standing residents play their idle of several frames in one phase (few red
   sim.advance(700);
   STUB.terminals = [live("t1"), live("t2")];
   sim.advance(1300);
+  STUB.terminals = [live("t1"), live("t2"), live("t3")];   // t3 -> anselm (placeholder sprite: idle of several frames)
+  sim.advance(1700);
   STUB.terminals = [];
   assert.ok(sim.until(() => sim.figs().every((f) => !f.leg && f.state === "home"), 40000), "all at home");
   sim.advance(1000);
-  const phases = new Set(sim.figs().map((f) => ((f.since % 500) + 500) % 500));
-  assert.deepEqual([...phases], [0], "every standing figure starts its idle on the shared phase: " + sim.figs().map((f) => f.since).join(" "));
+  // Only a looping slot of several frames needs the shared phase (agents.js alignPhase); a one-frame idle is never redrawn.
+  const assets = makeAssets(MANIFEST);
+  assets.useTheme("lager");
+  const multi = sim.figs().filter((f) => {
+    const ch = assets.character(f.charId, assets.theme());
+    const an = ch && ch.sprite ? resolveAnim(ch.sprite, f.anim || "idle", f.dir || "down") : null;
+    return an && an.frames > 1 && an.loop !== false;
+  });
+  assert.ok(multi.some((f) => f.charId === "anselm"), "a resident with an idle of several frames came home: " + sim.figs().map((f) => f.charId).join(" "));
+  const phases = new Set(multi.map((f) => ((f.since % 500) + 500) % 500));
+  assert.deepEqual([...phases], [0], "every standing figure starts its idle on the shared phase: " + multi.map((f) => f.charId + "@" + f.since).join(" "));
 });
 
 test("basic: assignment written once per agent, places of the right kind with the right slot for every activity", () => {

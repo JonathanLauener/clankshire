@@ -1,0 +1,134 @@
+{
+ "format": 1,
+ "id": "zelt_nadia",
+ "name": {
+  "en": "Nadia's tent",
+  "de": "Zelt von Nadia"
+ },
+ "tile": 32,
+ "size": [
+  7,
+  5
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "#######",
+  "##.####",
+  "##....#",
+  "#.#...#",
+  "###.###"
+ ],
+ "spawns": {
+  "default": [
+   3,
+   3,
+   "up"
+  ],
+  "tuer": [
+   3,
+   3,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "bett",
+   "kind": "bed",
+   "name": {
+    "en": "Bed",
+    "de": "Bett"
+   },
+   "sign": [
+    2,
+    2
+   ],
+   "spots": [
+    {
+     "at": [
+      2,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    3,
+    4
+   ],
+   "kind": "door",
+   "to": "lager2",
+   "spawn": "zelt_nadia"
+  }
+ ],
+ "props": [
+  {
+   "id": "trunk_1",
+   "image": "props/trunk.png",
+   "at_px": [
+    176,
+    62
+   ],
+   "anchor": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": "stool_1",
+   "image": "props/stool.png",
+   "at_px": [
+    80,
+    126
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "silk_scarves_1",
+   "image": "props/silk_scarves.png",
+   "at_px": [
+    112,
+    62
+   ],
+   "anchor": [
+    18,
+    28
+   ]
+  },
+  {
+   "id": "dagger_rack_1",
+   "image": "props/dagger_rack.png",
+   "at_px": [
+    144,
+    62
+   ],
+   "anchor": [
+    12,
+    26
+   ]
+  }
+ ],
+ "lights": [],
+ "points": {
+  "stroll": [
+   [
+    3,
+    3
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "dialog_bg": "dlg.png"
+}

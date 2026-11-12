@@ -1,0 +1,241 @@
+{
+ "format": 1,
+ "id": "schmiede",
+ "name": {
+  "en": "Forge",
+  "de": "Schmiede"
+ },
+ "tile": 32,
+ "size": [
+  10,
+  8
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "##########",
+  "#....#.#.#",
+  "####.....#",
+  "#.....#.##",
+  "##.......#",
+  "#.......##",
+  "###.....##",
+  "#####.####"
+ ],
+ "spawns": {
+  "default": [
+   5,
+   6,
+   "up"
+  ],
+  "tuer": [
+   5,
+   6,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "esse",
+   "kind": "forge",
+   "name": {
+    "en": "Forge",
+    "de": "Esse"
+   },
+   "sign": [
+    3,
+    4
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      4
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      6,
+      4
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      8,
+      4
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    5,
+    7
+   ],
+   "kind": "door",
+   "to": "lager2",
+   "spawn": "schmiede"
+  }
+ ],
+ "props": [
+  {
+   "id": "forge_1",
+   "image": "props/forge.png",
+   "at_px": [
+    112,
+    94
+   ],
+   "anchor": [
+    24,
+    46
+   ],
+   "light": {
+    "radius": 4,
+    "color": "#ff9a40",
+    "dx": 0,
+    "dy": -23
+   }
+  },
+  {
+   "id": "anvil_1",
+   "image": "props/anvil.png",
+   "at_px": [
+    208,
+    126
+   ],
+   "anchor": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "grindstone_1",
+   "image": "props/grindstone.png",
+   "at_px": [
+    272,
+    126
+   ],
+   "anchor": [
+    14,
+    26
+   ]
+  },
+  {
+   "id": "tool_rack_1",
+   "image": "props/tool_rack.png",
+   "at_px": [
+    240,
+    62
+   ],
+   "anchor": [
+    18,
+    32
+   ]
+  },
+  {
+   "id": "hammer_rack_1",
+   "image": "props/hammer_rack.png",
+   "at_px": [
+    176,
+    62
+   ],
+   "anchor": [
+    16,
+    30
+   ]
+  },
+  {
+   "id": "water_barrel_1",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    48,
+    222
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "coal_sacks_1",
+   "image": "props/coal_sacks.png",
+   "at_px": [
+    48,
+    158
+   ],
+   "anchor": [
+    14,
+    22
+   ]
+  },
+  {
+   "id": "iron_pile_1",
+   "image": "props/iron_pile.png",
+   "at_px": [
+    272,
+    222
+   ],
+   "anchor": [
+    13,
+    14
+   ]
+  },
+  {
+   "id": "weapon_rack_2_1",
+   "image": "props/weapon_rack_2.png",
+   "at_px": [
+    272,
+    190
+   ],
+   "anchor": [
+    20,
+    34
+   ]
+  },
+  {
+   "id": "bucket_1",
+   "image": "props/bucket.png",
+   "at_px": [
+    80,
+    222
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "woodpile_1",
+   "image": "props/woodpile.png",
+   "at_px": [
+    48,
+    94
+   ],
+   "anchor": [
+    20,
+    26
+   ]
+  }
+ ],
+ "lights": [],
+ "points": {
+  "stroll": [
+   [
+    5,
+    6
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "dialog_bg": "dlg.png"
+}

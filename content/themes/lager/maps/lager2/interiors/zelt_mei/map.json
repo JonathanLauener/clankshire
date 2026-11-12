@@ -1,0 +1,152 @@
+{
+ "format": 1,
+ "id": "zelt_mei",
+ "name": {
+  "en": "Mei's tent",
+  "de": "Zelt von Mei"
+ },
+ "tile": 32,
+ "size": [
+  7,
+  5
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "#######",
+  "##.####",
+  "##....#",
+  "#.#..##",
+  "###.###"
+ ],
+ "spawns": {
+  "default": [
+   3,
+   3,
+   "up"
+  ],
+  "tuer": [
+   3,
+   3,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "bett",
+   "kind": "bed",
+   "name": {
+    "en": "Bed",
+    "de": "Bett"
+   },
+   "sign": [
+    2,
+    2
+   ],
+   "spots": [
+    {
+     "at": [
+      2,
+      2
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    3,
+    4
+   ],
+   "kind": "door",
+   "to": "lager2",
+   "spawn": "zelt_mei"
+  }
+ ],
+ "props": [
+  {
+   "id": "trunk_1",
+   "image": "props/trunk.png",
+   "at_px": [
+    176,
+    62
+   ],
+   "anchor": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": "stool_1",
+   "image": "props/stool.png",
+   "at_px": [
+    80,
+    126
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "paper_lantern_1",
+   "image": "props/paper_lantern.png",
+   "at_px": [
+    112,
+    62
+   ],
+   "anchor": [
+    7,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ff7050",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "sword_stand_low_1",
+   "image": "props/sword_stand_low.png",
+   "at_px": [
+    144,
+    62
+   ],
+   "anchor": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "tea_table_1",
+   "image": "props/tea_table.png",
+   "at_px": [
+    176,
+    126
+   ],
+   "anchor": [
+    13,
+    16
+   ]
+  }
+ ],
+ "lights": [],
+ "points": {
+  "stroll": [
+   [
+    3,
+    3
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "dialog_bg": "dlg.png"
+}
