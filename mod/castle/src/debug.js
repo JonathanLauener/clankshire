@@ -129,6 +129,8 @@ function figureDump(view, f, now) {
     // B1: the slot actually drawn (fallback chain of pure/anim.js), the spot and the target of the director's goal
     slot: ch && ch.sprite ? resolveAnim(ch.sprite, f.anim || "idle", f.dir || "down").slot : null,
     spot: f.spot ?? null, target: targetDump(f), stay: f.goal ? !!f.goal.stay : null, hop: f.hop ? f.hop.to : null,
+    // B1 rework 1: what the figure's element declared (ui/figure.js figureMotion; the player has player.drawn)
+    drawn: f.isPlayer ? null : (f.declLog || []).slice(),
   };
 }
 

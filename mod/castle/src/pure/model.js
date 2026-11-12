@@ -1,6 +1,9 @@
 // model.js - raw Herdr snapshot -> Agent records (Spec 03 §2, Spec 02 §14).
 //
 //   normalizeAgents({ terminals, spaces, client, now, prev }) -> Agent[]
+//   endedTerminals({ terminals, spaces, client, now }) -> [{ address, project, char }]   the terminals the rule
+//       "beendet" takes out (running, herdr.space, castle.char of a former agent, no agent any more): their castle.char
+//       is reserved for them (Spec 03 §4 rule 2, pure/assign.js `reserved`), sorted by address
 //
 // terminals: terminals() (or the fake source), spaces: spaces(), client: client.json (for shared_core),
 // now: ms, prev: the Agent[] returned by the previous call (or null on the first call).
@@ -79,6 +82,25 @@ export function isAgentTerminal(t, now) {
   if (typeof t.turn === "number" && t.turn > 0) return false;
   if (typeof now === "number" && typeof t.created_ms === "number" && now - t.created_ms > EXIT_GRACE_MS) return false;
   return true;
+}
+
+export function endedTerminals(input) {
+  const o = input || {};
+  const terminals = Array.isArray(o.terminals) ? o.terminals : [];
+  const out = [];
+  for (const t of terminals) {
+    if (!t || typeof t !== "object" || (t.state != null && t.state !== "live")) continue;
+    const labels = t.labels || {};
+    const spaceId = str(labels["herdr.space"]);
+    const char = str(labels["castle.char"]);
+    if (!spaceId || !char || isAgentTerminal(t, o.now)) continue;
+    const address = String(t.address);
+    const split = splitAddress(address);
+    const space = findSpace(o.spaces, spaceId, split.machine);
+    out.push({ address, project: projectKey(space || { id: spaceId, machine: split.machine }, o.client), char });
+  }
+  out.sort((a, b) => compareAddress(a.address, b.address));
+  return out;
 }
 
 export function normalizeAgents(input) {

@@ -6,13 +6,14 @@
 //       "wartet auf dich" (blocked), "fertig" (done), "Fehler" (error).
 //   tagProgress(fig, world) -> 0..1 or null: agent.progress (a fraction, or a percentage above 1)
 //   tagElement(fig, r) -> element with the fixed id "tag-<id>", or null (player, dimmed figure, no sprite).
+//       Position and transition from ui/figure.js figureMotion (B1 rework 1): a tag not drawn in the previous render
+//       starts where its figure is now, like the figure's element.
 //       Centred over the figure, bottom edge 4 drawing pixels above the head (sprite.head_top); dark half
 //       transparent plate with a 2 px stripe in the character's tag_color on the left; bubble above it
 //       (fig.bubble: "!", "?", "✓", "×", "z"), bobbing with .loop("top").
 import { div } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { targetOf } from "../state.js";
-import { motionOf } from "./figure.js";
+import { figureMotion, askNextRender } from "./figure.js";
 import { alpha } from "./skin.js";
 
 const GAP = 4;          // drawing pixels between the head and the tag (Spec 04 §3)
@@ -65,11 +66,12 @@ export function tagElement(fig, r) {
   const skin = r.skin;
   const fp = skin.fontPx;
   const lines = tagLines(fig, r.world, r.strings, r.assets);
-  const t = targetOf(fig);
+  const mo = figureMotion(fig, r, "tag");            // where the figure's element goes (a new tag as a new figure)
+  const t = mo.to;
   const headTop = typeof sp.head_top === "number" ? sp.head_top : 0;
   const bottom = t[1] - sp.anchor[1] + headTop - GAP;     // bottom edge of the tag, drawing pixels
   const W = fp * 30, H = fp * 7;                          // the box the plate is centred in
-  const lin = motionOf(fig);
+  const lin = mo.lin;
 
   const progress = tagProgress(fig, r.world);
   const text = v_flex().children(lines.filter(Boolean).map((l) => div().child(l)))
@@ -87,8 +89,9 @@ export function tagElement(fig, r) {
     box = box.child(b);
   }
   box = box.child(plate);
-  return div().id(`tag-${fig.id}`).absolute()
+  const el = div().id(`tag-${fig.id}`).absolute()
     .left(a(t[0] - W / 2)).top(a(bottom - H)).w(a(W)).h(a(H))
     .transition("left", lin).transition("top", lin)
     .child(box);
+  return mo.follow ? askNextRender(el) : el;
 }

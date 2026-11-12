@@ -326,6 +326,13 @@ Dump (Felder dürfen wachsen, nie wegfallen):
   "agents": [], "notices": [], "panel": null, "overlay": null,
   "timers": { "anim": true, "logic": true }, "renders": 0, "systems": {}, "errors": [] }
 ```
+Ergänzt durch B1: `fake_log` (Aktionen der Fake-Quelle, Spec 03 §12; `null` ohne Fake-Quelle); je Figur `slot`
+(der tatsächlich gezeichnete Slot nach den Ersatzregeln), `spot`, `target` (`at`, `map`, `place`, `spot`, `kind`,
+`intent` des Ziels der Regie), `stay` (Regie: stehen bleiben), `hop` (Zielkarte eines Türwegs) und `drawn` (was das
+Element der Figur zuletzt erklärt hat, je Änderung ein Eintrag `{ t, frame, x, y, dur, fresh, map, leg }`; der
+Spieler hat `player.drawn`); unter `systems.agents` `project_name` (Name des Spaces des aktuellen Projekts),
+`cmd_error` (letzte falsche Eingabe eines Debug-Befehls) und `waiting` (Befehle, die auf ein ladendes Szenario
+warten).
 
 ## §12 Tests
 - `tests/unit/*.test.mjs`: `node --test`, importiert direkt aus `mod/castle/src/pure/`.

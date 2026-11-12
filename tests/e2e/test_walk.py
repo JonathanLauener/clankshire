@@ -746,7 +746,8 @@ def test_interact_targets(e):
     d = e.dump()
     ev = [x['data'] for x in d['events'] if x['type'] == 'player.interact' and x['t'] >= t0]
     assert ev and ev[-1]['target'] and ev[-1]['target']['kind'] == 'figure', ev
-    assert ev[-1]['target']['id'] == d['figures'][0]['id'], (ev, d['figures'])
+    tests = [f for f in d['figures'] if f.get('test')]     # not the residents of the instance's space (Spec 03 §4)
+    assert ev[-1]['target']['id'] == tests[0]['id'], (ev, d['figures'])
     e.castle('debug:tp:5,7')                         # diagonal neighbour: within 1.5 tiles
     d = resting(e)
     assert d['player']['target'] and d['player']['target']['where'] == 'near', d['player']['target']

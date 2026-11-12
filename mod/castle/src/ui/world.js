@@ -12,7 +12,9 @@
 // union of every view of the segment (camera span: start, standing place, target), so nothing pops in at the edge.
 // Every figure of the current map is drawn, visible or not: GPUI takes the first value of a new element at once, so
 // a figure whose element appeared only when its leg came into view stood at once at the leg's end (B1 found it);
-// with an element from the start it walks in from where it is drawn.
+// with an element from the start it walks in from where it is drawn. An element that is new all the same (the player
+// changed the map, a new figure, a door step onto this map) starts where its figure is now and walks the rest of its
+// leg from the next render on (ui/figure.js figureMotion, B1 rework 1).
 //
 //   viewRect(world, r)              -> { x0, y0, x1, y1 } in drawing pixels (camera span, plus one tile)
 //   drawnFigures(world)             -> every figure of the current map (player excluded)

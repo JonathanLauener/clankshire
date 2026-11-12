@@ -37,9 +37,19 @@
 //   motionEnd(m)           -> when the last transition of a mirror that still moves ends (GPUI draws frames until
 //                             then), or null (dump: nothing creeps on after a stop)
 //   jumpPos(p, now)        -> where the player is drawn in a jump frame (player.js p.jump; camera.js marks it)
+//   figureMotion(fig, r, which) -> { to, lin, fresh, follow }   what the element of another figure (which "fig") or
+//                             its tag ("tag", ui/tag.js) declares in this render, see below
 // The player (G2): in the render that draws a jump (teleport, map change, snap; camera.js sets jump.frame) its
 // element declares the jump's point with duration 0, so GPUI does not animate from the old place (the fly-in of
 // the G2 user test); the mirror's values of every render go to p.drawnLog (dump player.drawn).
+// The other figures (B1 rework 1, review b1v1; Spec 02 §6 "Sprünge ohne Hereinfliegen"): an element not drawn in the
+// previous render (the player changed the map, a new figure, a figure stepping out of a door onto the shown map) is
+// new to GPUI, which takes its first value at once; declared as leg.to it stood at the end of its straight leg at
+// once and waited there. So its first render declares where the figure is now (posOf, duration 0) and asks for the
+// next render at once: on_size_change of the new element runs after the layout of that render (no timer per
+// figure). That next render declares the rest of the leg with the time left until the leg's end, not its whole
+// duration; later renders declare leg.to and leg.dur as before (GPUI keeps a running transition to the same target).
+// "Drawn in the previous render" is told by the render number (camera.js frame); fig.drawState keeps it per element.
 // Sizes come from the manifest (cell, anchor, cols, rows, prop size); nothing here knows a picture size.
 import { div, image } from "gpui-kit";
 import { resolveAnim, frameAt } from "../pure/anim.js";
@@ -50,6 +60,7 @@ const REVERSE_NUDGE = 0.002;     // drawing pixels (trackMotion)
 const RESTART_SLACK = 4;         // ms: a running transition of the same target ending this much later restarts
 const EARLY_SLACK = 20;          // ms: ... or, for a new declaration, ending this much earlier (and still running)
 const KEEP_DRAWN = 120;
+const KEEP_DECL = 12;
 
 export function trackMotion(m, target, dur, now, frame, nudge, decl) {
   const fresh = m.frame == null || (m.frame !== frame && m.frame !== frame - 1);
@@ -181,6 +192,56 @@ export function motionOf(fig) {
   return { duration: fig.leg ? Math.max(0, fig.leg.dur) : STAND_MS, easing: "linear" };
 }
 
+/** What the element `which` ("fig" or "tag") of a figure other than the player declares in this render (see the
+ *  head): { to: [x, y] drawing pixels of the anchor point, lin: { duration, easing }, fresh: the element was not drawn
+ *  in the previous render, follow: the next render must come at once (fresh while walking) }. Called once per render
+ *  and element; a second call in the same render gives the same answer. Without a render number (r.camera.frame) it
+ *  declares as before: leg.to with the leg's duration. */
+export function figureMotion(fig, r, which) {
+  const frame = r && r.camera ? r.camera.frame : null;
+  if (frame == null) return { to: targetOf(fig), lin: motionOf(fig), fresh: false, follow: false };
+  const all = fig.drawState || (fig.drawState = {});
+  const st = all[which] || (all[which] = { frame: null, freshFrame: null, out: null });
+  if (st.frame === frame && st.out) return st.out;
+  const shown = st.frame != null && st.frame === frame - 1;
+  let out;
+  if (!shown) {
+    out = { to: posOf(fig, r.now), lin: { duration: 0, easing: "linear" }, fresh: true, follow: !!fig.leg };
+    st.freshFrame = frame;
+  } else if (st.freshFrame === frame - 1 && fig.leg) {
+    const left = fig.leg.t0 + Math.max(0, fig.leg.dur) - r.now;
+    out = { to: fig.leg.to, lin: { duration: Math.max(0, left), easing: "linear" }, fresh: false, follow: false };
+  } else {
+    out = { to: targetOf(fig), lin: motionOf(fig), fresh: false, follow: false };
+  }
+  st.frame = frame;
+  st.out = out;
+  if (which === "fig") logDeclared(fig, r.now, frame, out);
+  return out;
+}
+
+/** fig.declLog (dump figures[].drawn): what the figure's element declared, one entry per change (a new element, a
+ *  new target or duration), the newest KEEP_DECL. */
+function logDeclared(fig, now, frame, out) {
+  const log = fig.declLog || (fig.declLog = []);
+  const last = log[log.length - 1];
+  const x = round2(out.to[0]), y = round2(out.to[1]), dur = Math.round(out.lin.duration);
+  if (!out.fresh && last && last.x === x && last.y === y && last.dur === dur && last.frame === frame - 1) {
+    last.frame = frame;
+    return;
+  }
+  const leg = fig.leg;
+  log.push({ t: now, frame, x, y, dur, fresh: out.fresh, map: fig.mapId,
+    leg: leg ? { from: [round2(leg.from[0]), round2(leg.from[1])], to: [round2(leg.to[0]), round2(leg.to[1])], t0: leg.t0,
+      end: leg.t0 + Math.max(0, leg.dur) } : null });
+  if (log.length > KEEP_DECL) log.shift();
+}
+
+/** The next render at once (figureMotion follow): runs after the layout of the render that drew the new element. */
+export function askNextRender(el) {
+  return el.on_size_change((_size, cx) => cx.notify());
+}
+
 export function figureFrame(fig, sprite, now, animOn) {
   const anim = resolveAnim(sprite, fig.anim || "idle", fig.dir || "down");
   const f = animOn && animates(fig, anim) ? frameAt(anim, now - (fig.since || 0)) : 0;
@@ -199,7 +260,13 @@ export function figureElement(fig, r) {
   const fr = figureFrame(fig, sp, r.now, r.animOn);
   let t = targetOf(fig);
   let lin = motionOf(fig);
-  if (fig.isPlayer) {
+  let follow = false;
+  if (!fig.isPlayer) {
+    const mo = figureMotion(fig, r, "fig");
+    t = mo.to;
+    lin = mo.lin;
+    follow = mo.follow;
+  } else {
     const cam = r.camera || {};
     const jumpNow = !!(fig.jump && fig.jump.frame != null && fig.jump.frame === cam.frame);
     if (jumpNow) {                     // drawn there at once (no transition from the old place or map)
@@ -231,6 +298,7 @@ export function figureElement(fig, r) {
     .transition("left", lin).transition("top", lin)
     .child(clip);
   if (fig.dim) el = el.opacity(0.35);
+  if (follow) el = askNextRender(el);
   return el;
 }
 

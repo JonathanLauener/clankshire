@@ -15,8 +15,9 @@ def test_bench_20_walking(e):
     time.sleep(1.5)
     m = e.measure(10)
     d = e.dump()
-    m['figures'] = len(d['figures'])
-    m['steps'] = sum(f['steps'] for f in d['figures'])
+    tests = [f for f in d['figures'] if f.get('test')]      # not the residents of the instance's space (Spec 03 §4)
+    m['figures'] = len(tests)
+    m['steps'] = sum(f['steps'] for f in tests)
     print('      Bank 20 Figuren laufen:', json.dumps(m))
     out = os.path.join(e.dev_dir, 'bench-a3.json')
     with open(out, 'w') as f:
@@ -33,7 +34,8 @@ def test_bench_5_working(e):
         e.skip('test window not active')
     e.castle('debug:spawn:5:stand:9,5')
     for f in e.dump()['figures']:
-        e.castle('debug:fig:%s:anim:"work.forge"' % f['id'])
+        if f.get('test'):                                  # not the residents of the instance's space (Spec 03 §4)
+            e.castle('debug:fig:%s:anim:"work.forge"' % f['id'])
     time.sleep(1)
     m = e.measure(10)
     print('      Bank 5 arbeitende Figuren:', json.dumps(m))

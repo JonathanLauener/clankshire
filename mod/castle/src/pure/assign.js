@@ -8,7 +8,7 @@
 // residents: residents of the project map in assignment order: string[] (same for every project),
 //            { <projectKey>: string[] } or (projectKey) => string[].
 // fallback:  theme.fallback_character as a string, or an options object
-//            { char, leader, known, extraName }:
+//            { char, leader, known, extraName, reserved }:
 //              char:   theme.fallback_character (sprite of the extra figures)
 //              leader: theme.leader: string, { <projectKey>: string } or (projectKey) => string
 //              known:  characters that exist (Set, array, object with ids as keys or (id) => bool);
@@ -16,11 +16,18 @@
 //              extraName: name of the extra figures in the user's language, from the theme's extra_name
 //                      (assets.extraName, Spec 01 §5): a template with {n} ("Mercenary {n}"), a stem without {n}
 //                      (" n" is appended) or (n) => string; default "Agent {n}" (theme.js fillN)
+//              reserved: per project the castle.char of ended terminals (back at their shell, model.js
+//                      endedTerminals): string[] (every project), { <projectKey>: string[] } or (projectKey) => string[]
 // Rules per project (all clients get the same result; input order does not matter):
 //   1. castle.char of an existing character holds. Same character on two agents of one project: the lower
 //      terminal number keeps it, the other one is treated as unlabelled.
 //   2. Unlabelled agents, by creation time (then terminal number), get the next free resident. The leader only
-//      goes to agents with role "orchestrator" (who get the leader first if she is free).
+//      goes to agents with role "orchestrator" (who get the leader first if she is free). A reserved resident (its
+//      name is the castle.char of an ended terminal of the project) goes out only when no other resident is free
+//      (B1 rework 1): a shell where claude starts again gets its figure back, a working agent loses its figure to
+//      it only when the residents had run out (then rule 1 as written). Several ended terminals with the same name
+//      (only after a reserved resident went out, or from labels set by hand or by an older version): the first to
+//      start again gets it; one with a lower number that starts later takes it by rule 1 as well.
 //   3. No resident left: an extra figure "extra-<terminal id>" with the fallback character, named
 //      extraName with n filled in (n counts per project in creation order), no label.
 //   `write` lists the labels to write for rule 2 (only where the label differs).
@@ -97,17 +104,16 @@ export function assignCharacters(agents, residents, fallback) {
     }
     const leader = valueFor(opts.leader, project);
     const res = listFor(residents, project);
+    const reserved = new Set(listFor(opts.reserved, project));
     let n = 0;
     for (const a of group.filter((x) => chosen[x.address] === undefined).sort(byCreated)) {
-      let pick = null;
-      if (a.role === "orchestrator" && leader && !holders[leader] && exists(leader)) pick = leader;
-      if (!pick) {
-        for (const r of res) {
-          if (typeof r !== "string" || !r || r === leader || holders[r] || !exists(r)) continue;
-          pick = r;
-          break;
-        }
-      }
+      // Candidates in order: the leader for an orchestrator, then the residents; a reserved one only in the second
+      // round (no other one free).
+      const cand = [];
+      if (a.role === "orchestrator" && leader && exists(leader)) cand.push(leader);
+      for (const r of res) if (typeof r === "string" && r && r !== leader && exists(r)) cand.push(r);
+      let pick = cand.find((r) => !holders[r] && !reserved.has(r)) || null;
+      if (!pick) pick = cand.find((r) => !holders[r]) || null;
       if (pick) {
         holders[pick] = a.address;
         chosen[a.address] = pick;

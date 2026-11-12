@@ -23,6 +23,12 @@ def tile_of(pos, tile):
     return [int(pos[0] // tile), int(pos[1] // tile)]
 
 
+def spawned(d):
+    """The test figures of debug:spawn (dump test: true). The residents of the current project stand on its map as
+    soon as the instance has a space (agents system, Spec 03 §4): they are not counted here."""
+    return [f for f in d['figures'] if f.get('test')]
+
+
 def no_errors(e, d):
     assert d['errors'] == [], 'errors in the dump: %r' % d['errors']
     st = e.status()
@@ -89,30 +95,30 @@ def test_spawn_walk(e):
     e.fresh('testfeld')
     e.castle('debug:spawn:20')
     d0 = e.dump()
-    assert len(d0['figures']) == 20, len(d0['figures'])
+    assert len(spawned(d0)) == 20, len(spawned(d0))
     rows = collision(e, 'testfeld')
     tile = d0['map_size'][2]
-    start = {f['id']: f['pos'] for f in d0['figures']}
+    start = {f['id']: f['pos'] for f in spawned(d0)}
     t0 = time.time()
     samples = 0
     while time.time() - t0 < 10:
         time.sleep(0.5)
         d = e.dump()
         samples += 1
-        for f in d['figures']:
+        for f in spawned(d):
             assert free(rows, f['tile']), '%s on blocked tile %r' % (f['id'], f['tile'])
             assert free(rows, tile_of(f['pos'], tile)), '%s at %r (blocked)' % (f['id'], f['pos'])
         ys = [y for _, y in d['depth']]
         assert ys == sorted(ys), 'depth layer not sorted by y: %r' % d['depth']
     d = e.dump()
-    moved = [f['id'] for f in d['figures'] if f['steps'] > 0 or f['pos'] != start[f['id']]]
-    still = [f['id'] for f in d['figures'] if f['id'] not in moved]
+    moved = [f['id'] for f in spawned(d) if f['steps'] > 0 or f['pos'] != start[f['id']]]
+    still = [f['id'] for f in spawned(d) if f['id'] not in moved]
     assert not still, 'figures that never moved in 10 s: %r' % still
     drawn = {i for i, _ in d['depth']}
-    assert all('fig-' + f['id'] in drawn for f in d['figures']), 'not every figure in the depth layer'
+    assert all('fig-' + f['id'] in drawn for f in spawned(d)), 'not every figure in the depth layer'
     assert 'fig-player' in drawn
     assert d['timers']['anim'] is True or not d['window_active'], d['timers']
-    print('      20 Figuren: %d Dumps, Schritte gesamt %d, Zeichnungen %d' % (samples, sum(f['steps'] for f in d['figures']), d['renders']))
+    print('      20 Figuren: %d Dumps, Schritte gesamt %d, Zeichnungen %d' % (samples, sum(f['steps'] for f in spawned(d)), d['renders']))
     no_errors(e, d)
 
 
@@ -123,6 +129,9 @@ def test_quiet(e):
     if now.tm_sec > 50:                 # the HUD clock redraws once per minute: stay inside one minute
         time.sleep(62 - now.tm_sec)
     time.sleep(0.5)
+    # The agents system builds the residents of the instance's space (if it has one) in its first logic ticks: on
+    # the project's map lager, not on testfeld; wait for it, then nothing may draw.
+    e.wait(lambda: (lambda x: x if x['systems']['agents']['syncs'] >= 2 else None)(e.dump()), 3, what='agents synced')
     d0 = e.dump()
     time.sleep(5)
     d1 = e.dump()
@@ -144,12 +153,12 @@ def test_faulty_system(e):
     ticks = [x for x in d['errors'] if x['where'] == 'system faulty.tick']
     assert len(ticks) == 3 and 'deliberate test error' in ticks[0]['msg'], d['errors']
     assert any(x['where'] == 'system faulty' for x in d['errors']), d['errors']
-    steps0 = sum(f['steps'] for f in d['figures'])
+    steps0 = sum(f['steps'] for f in spawned(d))
     r0 = d['renders']
     time.sleep(3)
     d2 = e.dump()
     assert len([x for x in d2['errors'] if x['where'] == 'system faulty.tick']) == 3, 'faulty still called'
-    assert sum(f['steps'] for f in d2['figures']) > steps0, 'figures stopped walking'
+    assert sum(f['steps'] for f in spawned(d2)) > steps0, 'figures stopped walking'
     assert d2['renders'] > r0, 'world stopped drawing'
     assert d2['systems']['wander']['on'] is True
     e.castle('debug:clear')
@@ -221,7 +230,7 @@ def test_figure_looks(e):
     e.fresh('testfeld')
     e.castle('debug:spawn:3:stand:5,5')
     d = e.dump()
-    ids = [f['id'] for f in d['figures']]
+    ids = [f['id'] for f in spawned(d)]
     e.castle('debug:fig:%s:state:"needs_you"' % ids[0])
     e.castle('debug:fig:%s:bubble:"!"' % ids[0])
     e.castle('debug:fig:%s:dim:true' % ids[1])
@@ -229,7 +238,7 @@ def test_figure_looks(e):
     e.castle('debug:fig:%s:dir:"left"' % ids[2])
     time.sleep(0.5)
     d = e.dump()
-    f = {x['id']: x for x in d['figures']}
+    f = {x['id']: x for x in spawned(d)}
     assert f[ids[0]]['bubble'] == '!' and f[ids[0]]['state'] == 'needs_you'
     assert f[ids[1]]['dim'] is True and f[ids[2]]['anim'] == 'work.forge'
     assert {'fig-' + i for i in ids} <= {i for i, _ in d['depth']}

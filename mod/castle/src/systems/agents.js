@@ -5,16 +5,21 @@
 //   1. one snapshot from host/herdr.js (real source or the fake source of debug:fake, Spec 03 §12)
 //   2. pure/model.js normalizeAgents -> world.agents (all projects; the HUD counts over all of them)
 //   3. pure/assign.js assignCharacters over all projects (residents, leader, fallback and extra_name of each project's
-//      theme) -> world.cast; the castle.char labels of rule 2 are written once per agent and value (a process call,
+//      theme; reserved: the castle.char of ended terminals per project, pure/model.js endedTerminals, Spec 03 §4 rule
+//      2) -> world.cast; the castle.char labels of rule 2 are written once per agent and value (a process call,
 //      never from render, never repeated for the same value: this.wrote)
 //   4. events agent.new, agent.gone, agent.status { from, to }, agent.activity { from, to }, agent.turn { from, to }
 //      (figure.arrived comes from walk.js, door steps included)
-//   5. the current project: world.projectKey when set from outside (debug:set:project, later C2), else chosen here:
-//      the chosen project while it has agents, else the project of the focused space if it has agents, else the first
-//      space (spaces() order) with agents. Without agents anywhere it stays while its space exists; before the first
-//      agent there is no project and no figure (the world stays as A3/A4 left it: their tests count every figure;
-//      Spec 03 §4 keeps residents at home, an open question to the orchestrator). Figures of other projects are not made; their agents stay in world.agents.
-//      world.projectName: the name of the project's space (the HUD shows it when world.json names no project).
+//   5. the current project (pickProject): world.projectKey when set from outside (debug:set:project, later C2), else
+//      chosen here: the chosen project while it has agents, else the project of the focused space if it has agents,
+//      else the first space (spaces() order) with agents; without agents anywhere the chosen project while its space
+//      exists, else the focused space, else the first space; without any space no project and no figure. So the
+//      residents of a space stand at home before any agent comes (Spec 03 §4, B1 rework 1). Keeping the chosen
+//      project makes the choice depend on what came before (by that rule); within one project the same snapshot
+//      gives the same figures on the same tiles with the same view and slot whatever came before (a figure standing
+//      at a target without a face, e.g. at home, looks REST_DIR like a new one). Figures of other projects are not
+//      made; their agents stay in world.agents. world.projectName: the name of the project's space (the HUD shows it
+//      when world.json names no project).
 //   6. world.figures: the residents of the project map (world.json projects.<key>.residents, else the map's) as
 //      figures with the id of their character, standing at home (state home) while they have no agent; an agent
 //      with an existing castle.char that is no resident and every extra agent (rule 3, "extra-<terminal id>", name
@@ -24,17 +29,21 @@
 //   7. pure/director.js nextGoal per figure (sorted by id) with the maps of the project (main map first, then its
 //      interiors) and the reservations of the other figures (targets first, then the tiles of standing figures,
 //      map-qualified keys); the goal is stored unchanged in fig.goal; state, bubble, spot from it. stay: stop at the
-//      next tile (ctx.stop) and show the slot; arrived: slot and face; walking: a route through ctx.walkTo, over
-//      doors when the target lies on another map of the project (BFS over door portals: walk to the door, vanish,
-//      appear at the spawn of the other map, walk on; Spec 02 §6). When the world (or the project, theme, source)
-//      is built, figures with an agent are put straight onto their target instead of walking there; not when the
-//      first agent of an empty world comes (its figure walks there from home or the gate).
+//      next tile (ctx.stop) and show the slot; arrived: slot and face (REST_DIR without one); walking: a route
+//      through ctx.walkTo, over doors when the target lies on another map of the project (BFS over door portals:
+//      walk to the door, vanish, appear at the spawn of the other map, walk on; Spec 02 §6). When the world (or the
+//      project, theme, source)
+//      is built, figures with an agent are put straight onto their target instead of walking there; not the figure
+//      of an agent that is new in this sync (agent.new after the first sync of a source): it walks there from home
+//      or the gate, also when its project becomes the current one with it.
 //   A standing figure never ends on a tile another figure holds (its target, its waiting place, the tile it stands
 //   on; Spec 02 §6): stay stops at the next tile only when that tile is free, else walks on to the nearest free tile
 //   (grid.nearestFree, never a door), and a standing figure whose tile another figure takes steps aside (fig.aside).
-//   A new or jumped figure waits SPAWN_HOLD_MS before it walks: GPUI takes the first value of a new element at once
-//   (ui/figure.js trackMotion), so a figure that started walking in the same render would appear at the end of its
-//   first leg. A target without a path is tried again after RETRY_MS.
+//   A new figure and a figure out of a door walk at once: ui/figure.js figureMotion draws a new element first where
+//   the figure is (B1 rework 1; the hold of 250 ms before is gone). A target without a path is tried again after
+//   RETRY_MS. A standing figure plays its slot in a shared phase (since on a whole second, PHASE_MS): the frames of
+//   all standing figures change together, so standing residents with an idle of several frames redraw the window
+//   only as often as one of them would (Spec 02 §13).
 // Debug commands: debug:fake:<scenario>[:paused] (tests/fixtures/<scenario>.json; paused: the fake clock moves only
 //   with debug:step), debug:fake:off|pause|play, debug:step:<ms> (fake time on, then a sync at once),
 //   debug:act:<verb>:<terminal>[:<arg>…] (an hc action through the fake source: recorded, reactions apply).
@@ -47,18 +56,20 @@
 // Dump (systems.agents): source, fake, loading, project, project_name, auto, counts, cast, extras, wrote, figures,
 //   cmd_error, syncs, timing.
 import { createHerdr } from "../host/herdr.js";
-import { normalizeAgents } from "../pure/model.js";
+import { normalizeAgents, endedTerminals } from "../pure/model.js";
 import { assignCharacters } from "../pure/assign.js";
 import { nextGoal } from "../pure/director.js";
 import { spotKey, homeSpot } from "../pure/spots.js";
 import { pickTheme } from "../pure/theme.js";
+import { resolveAnim } from "../pure/anim.js";
 import { projectKey, stripMachine } from "../pure/ids.js";
 import { nearestFree } from "../pure/grid.js";
 import { tileCenter, stopAtNextTile } from "../pure/motion.js";
 import { makeFigure, addFigure, removeFigure, mapOf, mapTile, setAnim } from "../state.js";
 
-export const SPAWN_HOLD_MS = 250;
 export const RETRY_MS = 5000;
+export const PHASE_MS = 1000;     // standing figures start their slot on a whole second (frames of 1000/fps ms align)
+export const REST_DIR = "down";   // view of a new figure, and of a figure standing at a target without a face (home)
 
 function isTile(t) {
   return Array.isArray(t) && t.length >= 2 && Number.isInteger(t[0]) && Number.isInteger(t[1]);
@@ -134,7 +145,7 @@ const agents = {
     const t0 = Date.now();
     const snap = this.src.snapshot(now);
     const agentsNow = normalizeAgents({ terminals: snap.terminals, spaces: snap.spaces, client: world.settings, now, prev: this.prev });
-    const asg = this.assign(world, agentsNow, snap);
+    const asg = this.assign(world, agentsNow, snap, now);
     const prev = this.prev;
     this.prev = agentsNow;
     world.agents = agentsNow;
@@ -192,8 +203,12 @@ const agents = {
     return m && Array.isArray(m.residents) ? m.residents.slice() : [];
   },
 
-  assign(world, list, snap) {
+  assign(world, list, snap, now) {
     const A = this.ctx.assets;
+    const reserved = {};
+    for (const x of endedTerminals({ terminals: snap.terminals, spaces: snap.spaces, client: world.settings, now })) {
+      (reserved[x.project] || (reserved[x.project] = [])).push(x.char);
+    }
     const themes = A.manifest.themes || {};
     const cache = {};
     const themeOf = (key) => {
@@ -214,6 +229,7 @@ const agents = {
       leader: (key) => (themes[themeOf(key)] || {}).leader || null,
       known,
       extraName: (n) => A.extraName(n),
+      reserved,
     });
   },
 
@@ -238,6 +254,7 @@ const agents = {
   events(prev, list, asg) {
     const emit = this.ctx.emit;
     const initial = prev == null;
+    this.newAgents = new Set();     // agents new in this sync (not the first sync of a source): they walk (figures)
     const before = new Map();
     for (const a of prev || []) before.set(a.address, a);
     const now = new Set();
@@ -245,6 +262,7 @@ const agents = {
       now.add(a.address);
       const b = before.get(a.address);
       if (!b) {
+        if (!initial) this.newAgents.add(a.address);
         emit("agent.new", { agent: a.address, project: a.project, char: asg.byAddress[a.address] || null, status: a.status, initial });
         continue;
       }
@@ -269,18 +287,21 @@ const agents = {
       return cur;
     }
     const withAgents = new Set(list.map((a) => a.project));
+    const f = snap.focused;
+    let focusedKey = null;
+    if (f && f.space != null) {
+      const sp = spaces.find((s) => s && stripMachine(s.id) === stripMachine(f.space));
+      focusedKey = sp ? projectKey(sp, client) : null;
+    }
     // The chosen project keeps while it has agents; once it has none, another project with agents takes over.
     let pick = cur != null && withAgents.has(cur) ? cur : null;
-    const f = snap.focused;
-    if (!pick && f && f.space != null) {
-      const sp = spaces.find((s) => s && stripMachine(s.id) === stripMachine(f.space));
-      const k = sp ? projectKey(sp, client) : null;
-      if (k && withAgents.has(k)) pick = k;
-    }
+    if (!pick && focusedKey && withAgents.has(focusedKey)) pick = focusedKey;
     if (!pick) pick = keys.find((k) => withAgents.has(k)) || null;
-    if (!pick && list.length) pick = list[0].project;
-    // No agents anywhere: the world stays as it is while the project's space exists.
+    if (!pick && list.length) pick = list[0].project;        // agents of a space spaces() does not list (yet)
+    // No agents anywhere: the chosen project while its space exists, else the focused space, else the first one.
     if (!pick && cur != null && keys.indexOf(cur) >= 0) pick = cur;
+    if (!pick && focusedKey) pick = focusedKey;
+    if (!pick && keys.length) pick = keys[0];
     this.autoKey = pick;
     if (pick !== cur) {
       world.projectKey = pick;
@@ -335,13 +356,12 @@ const agents = {
   },
 
   makeOne(world, id, charId, at, mapId, now, resident) {
-    const fig = makeFigure(world, { id, charId, mapId, tile: at, dir: "down", speed: 3 });
+    const fig = makeFigure(world, { id, charId, mapId, tile: at, dir: REST_DIR, speed: 3 });
     fig.castFig = true;
     fig.resident = !!resident;
     fig.walkAnim = "walk";
     fig.route = null;
     fig.hop = null;
-    fig.holdUntil = this.building ? 0 : now + SPAWN_HOLD_MS;
     addFigure(world, fig);
     this.figIds.add(id);
     return fig;
@@ -361,9 +381,9 @@ const agents = {
   figures(world, list, asg, project, now) {
     const A = this.ctx.assets;
     if (project !== this.project || this.rebuild) {
-      // Built (figures put straight onto their places): a new world, source or theme, or a switch between projects.
-      // The first agent of an empty world is no build: its figure walks there.
-      this.building = this.rebuild || this.project != null;
+      // Built (figures put straight onto their places): a new world, source or theme, or a switch between projects
+      // (also from no project); the figure of an agent new in this sync walks all the same (directOne).
+      this.building = true;
       this.clearFigures(world);
       this.project = project;
       this.rebuild = false;
@@ -532,8 +552,8 @@ const agents = {
     const env = { now, map: maps, theme: world.theme, taken };
     const old = fig.goal;
     let goal = nextGoal(fig, agent, env);
-    if (this.building && !goal.stay && goal.state === "walking" && isTile(goal.at)) {
-      // The world is being built: the figure is already at its place.
+    if (this.building && !goal.stay && goal.state === "walking" && isTile(goal.at) && !(agent && this.newAgents && this.newAgents.has(agent.address))) {
+      // The world is being built: the figure is already at its place (not the figure of a new agent: it walks).
       this.place(world, fig, goal.at, goal.map != null ? goal.map : fig.mapId);
       fig.goal = goal;
       goal = nextGoal(fig, agent, env);
@@ -579,13 +599,24 @@ const agents = {
       fig.restAnim = goal.anim;
       if (!fig.leg) {
         setAnim(fig, goal.anim, now);
-        if (goal.face) fig.dir = goal.face;
+        fig.dir = goal.face || REST_DIR;     // not the last step's direction: the same as a figure put there (built)
       }
     } else {
       fig.restAnim = arrivalAnim(goal);
       this.route(world, fig, goal, now);
     }
+    if (!fig.leg) this.alignPhase(world, fig);
     if (`${fig.state}|${fig.bubble}|${fig.anim}|${fig.dir}|${fig.spot}` !== before) world.dirty = true;
+  },
+
+  /** A standing figure plays a looping slot of several frames in the shared phase: since on a whole second (see the
+   *  head). A slot that plays once (loop false, e.g. a cheer) keeps its start. */
+  alignPhase(world, fig) {
+    if (typeof fig.since !== "number" || fig.since % PHASE_MS === 0) return;
+    const ch = this.ctx.assets.character(fig.charId, world.theme);
+    const an = ch && ch.sprite ? resolveAnim(ch.sprite, fig.anim || "idle", fig.dir || "down") : null;
+    if (!an || !(an.frames > 1) || an.loop === false) return;
+    fig.since = Math.floor(fig.since / PHASE_MS) * PHASE_MS;
   },
 
   // ---- walking over maps ------------------------------------------------------------------------
@@ -595,19 +626,7 @@ const agents = {
     const same = fig.route && fig.route.key === key;
     if (same && (fig.leg || fig.hop)) return;
     if (fig.walkFail && fig.walkFail.key === key && now < fig.walkFail.until) return;
-    const r = { key, at: [goal.at[0], goal.at[1]], map, speed: goal.speed };
-    if (fig.holdUntil && now < fig.holdUntil) {
-      fig.route = r;
-      if (!fig.holdJob) {
-        fig.holdJob = true;
-        this.ctx.after(fig.holdUntil - now + 1, (t) => {
-          fig.holdJob = false;
-          this.redirect(this.ctx.world, fig, t);
-        });
-      }
-      return;
-    }
-    this.startRoute(world, fig, r, now);
+    this.startRoute(world, fig, { key, at: [goal.at[0], goal.at[1]], map, speed: goal.speed }, now);
   },
 
   startRoute(world, fig, r, now) {
@@ -670,19 +689,15 @@ const agents = {
     world.dirty = true;
   },
 
-  /** The figure reached the door of its hop: it vanishes there and appears at the spawn of the other map. */
+  /** The figure reached the door of its hop: it vanishes there, appears at the spawn of the other map and walks on
+   *  at once (on the shown map its new element starts there: ui/figure.js figureMotion). */
   jump(world, fig, now) {
     const hop = fig.hop;
     fig.hop = null;
     if (!hop.spawn) return;
     this.place(world, fig, hop.spawn, hop.to);
     if (hop.dir) fig.dir = hop.dir;
-    fig.holdUntil = now + SPAWN_HOLD_MS;
-    fig.holdJob = true;
-    this.ctx.after(SPAWN_HOLD_MS + 1, (t) => {
-      fig.holdJob = false;
-      this.redirect(this.ctx.world, fig, t);
-    });
+    this.redirect(world, fig, now);
   },
 
   onEvent(evt, world) {

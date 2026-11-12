@@ -281,12 +281,232 @@ function settled(sim, fig) {
     && fig.mapId === (fig.goal.target.map ?? fig.mapId);
 }
 
-test("no agents anywhere: no project and no figure (the world stays as A3/A4 left it)", () => {
+test("no space at all: no project and no figure", () => {
   const sim = makeSim();
   sim.advance(2000);
   assert.equal(sim.world.projectKey, null);
   assert.equal(sim.world.figures.size, 0);
   assert.deepEqual(sim.world.agents, []);
+});
+
+// ---- B1 rework 1 ------------------------------------------------------------------------------------
+const RESIDENTS = ["anselm", "bruno", "edda", "mira", "till"];
+
+// Per resident: id, agent, state, walking, map, tile, home tile, view, slot (the whole visible state of a standing figure).
+function atHome(sim) {
+  const homes = sim.world.maps.lager.homes;
+  return sim.figs().filter((f) => f.castFig).map((f) => [f.id, f.agentId, f.state, !!f.leg, f.mapId, f.tile.join(","),
+    (homes[f.id] || []).join(","), f.dir, f.anim]);
+}
+
+test("a space without agents: the five residents stand at home (Spec 03 §4), before any agent came", () => {
+  STUB.spaces = [{ id: "spA", name: "Teich", machine: null, tabs: [] }];
+  STUB.terminals = [{ address: "t1", state: "live", labels: { "herdr.space": "spA" }, status: null, turn: 0, foreground: { name: "bash" } }];
+  const sim = makeSim();
+  sim.advance(1000);
+  assert.equal(sim.world.projectKey, "local:spA", "the only space");
+  assert.equal(sim.sys.dump(sim.world).auto, true);
+  assert.deepEqual(sim.figs().map((f) => f.id), RESIDENTS);
+  for (const row of atHome(sim)) {
+    assert.deepEqual(row.slice(1, 5), [null, "home", false, "lager"], row.join(" "));
+    assert.equal(row[5], row[6], `${row[0]} at home`);
+  }
+  const fresh = atHome(sim);
+  // The same snapshot after agents came and went gives the same world (places, view and slot).
+  STUB.terminals.push({ address: "t2", state: "live", labels: { "herdr.space": "spA", "castle.act": "code" }, status: "working",
+    turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } });
+  sim.advance(1000);
+  assert.equal(sim.fig("bruno").agentId, "t2");
+  STUB.terminals.pop();
+  assert.ok(sim.until(() => atHome(sim).every((r) => !r[3] && r[2] === "home" && r[5] === r[6]), 30000), "all back home");
+  assert.deepEqual(sim.figs().map((f) => f.id), RESIDENTS);
+  sim.advance(1000);
+  assert.deepEqual(atHome(sim), fresh, "the same world as before the agent came, the view included");
+  STUB.spaces = [];
+  sim.advance(600);
+  assert.equal(sim.world.projectKey, null, "no space: no project");
+  assert.equal(sim.world.figures.size, 0, "and no figure");
+  STUB.terminals = [];
+});
+
+test("the project without agents anywhere: the chosen one while its space exists, else the focused space, else the first", () => {
+  const spA = { id: "spA", name: "Teich", machine: null, tabs: [] }, spB = { id: "spB", name: "Zweit", machine: null, tabs: [] };
+  const spC = { id: "spC", name: "Dritt", machine: null, tabs: [] };
+  STUB.terminals = [];
+  STUB.spaces = [spA, spB];
+  STUB.focused = { space: "spB" };
+  const sim = makeSim();
+  sim.advance(1000);
+  assert.equal(sim.world.projectKey, "local:spB", "no agents: the focused space");
+  STUB.focused = { space: "spA" };
+  sim.advance(1000);
+  assert.equal(sim.world.projectKey, "local:spB", "the chosen one stays while its space exists");
+  STUB.spaces = [spA, spC];
+  sim.advance(1000);
+  assert.equal(sim.world.projectKey, "local:spA", "its space went: the focused space");
+  STUB.focused = null;
+  STUB.spaces = [spC, spB];
+  sim.advance(1000);
+  assert.equal(sim.world.projectKey, "local:spC", "nothing focused: the first space");
+  assert.deepEqual(sim.figs().map((f) => f.id), RESIDENTS, "its residents at home");
+  STUB.spaces = [];
+  STUB.focused = null;
+  sim.advance(600);
+});
+
+test("the project choice keeps the chosen project, so it depends on what came before (point 1 of B1 rework 1)", () => {
+  // "The chosen one while its space exists" (and "the chosen one while it has agents") keep a project another world
+  // with the same snapshot would not choose: the choice depends on what came before, by the rule. What does not depend
+  // on it is the world of one project (the residents' test above and the crowd below).
+  const spA = { id: "spA", name: "Teich", machine: null, tabs: [] }, spB = { id: "spB", name: "Zweit", machine: null, tabs: [] };
+  STUB.terminals = [];
+  STUB.spaces = [spA, spB];
+  STUB.focused = { space: "spB" };
+  const kept = makeSim();
+  kept.advance(1000);
+  STUB.focused = null;
+  kept.advance(1000);
+  assert.equal(kept.world.projectKey, "local:spB", "spaces [spA, spB], no focus: the chosen spB stays");
+  const fresh = makeSim();
+  fresh.advance(1000);
+  assert.equal(fresh.world.projectKey, "local:spA", "the same snapshot in a fresh world: the first space");
+  STUB.spaces = [];
+  fresh.advance(600);
+});
+
+test("after a crowd left (leader in her tent, extra figures), the residents stand as in a fresh world, the view included", () => {
+  const spA = { id: "spA", name: "Teich", machine: null, tabs: [] };
+  STUB.spaces = [spA];
+  STUB.focused = null;
+  STUB.terminals = [];
+  const still = (sim) => sim.figs().every((f) => !f.leg && !f.hop && f.state !== "walking");
+  const fresh = makeSim();
+  fresh.advance(1000);
+  const want = atHome(fresh);
+  assert.deepEqual(want.map((r) => r[0]), RESIDENTS);
+  const sim = makeSim();
+  sim.advance(1000);
+  let c = 0;
+  const ag = (address, act, role) => ({ address, state: "live",
+    labels: Object.assign({ "herdr.space": "spA", "castle.act": act }, role ? { "castle.role": role } : {}),
+    status: "working", turn: 0, created_ms: Date.now() + (c++), foreground: { name: "claude" }, report: { state: "working" } });
+  STUB.terminals = [ag("t1", "delegate", "orchestrator"), ag("t2", "delegate"), ag("t3", "code"), ag("t4", "read"),
+    ag("t5", "plan"), ag("t6", "test"), ag("t7", "research"), ag("t8", "shell")];
+  sim.advance(1000);
+  assert.ok(sim.until(() => still(sim), 90000), "the crowd arrives");
+  assert.equal(sim.figs().length, 8, "five residents and three extra figures");
+  STUB.terminals = [];
+  sim.advance(1000);
+  assert.ok(sim.until(() => still(sim) && sim.figs().length === 5, 90000), "all residents back home, the extras gone");
+  sim.advance(1000);
+  assert.deepEqual(atHome(sim), want);
+  STUB.spaces = [];
+  sim.advance(600);
+});
+
+test("a new agent in another space: its project becomes the current one and its resident walks from home", () => {
+  STUB.spaces = [{ id: "spA", name: "Teich", machine: null, tabs: [] }, { id: "spB", name: "Zweit", machine: null, tabs: [] }];
+  STUB.terminals = [];
+  STUB.focused = null;
+  const sim = makeSim();
+  sim.advance(1000);
+  assert.equal(sim.world.projectKey, "local:spA", "no agents: the first space, its residents at home");
+  assert.equal(sim.world.figures.size, 5);
+  STUB.terminals = [{ address: "t3", state: "live", labels: { "herdr.space": "spB", "castle.act": "read" }, status: "working",
+    turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } }];
+  sim.advance(500);
+  assert.equal(sim.world.projectKey, "local:spB", "the project with the agent");
+  const f = sim.fig("bruno");
+  assert.equal(f.agentId, "t3");
+  assert.deepEqual(f.tile, sim.world.maps.lager.homes.bruno, "starts at home, not put onto the place");
+  assert.equal(f.state, "walking");
+  assert.ok(f.leg, "walks at once");
+  assert.ok(sim.until(() => settled(sim, f), 20000), "arrives");
+  STUB.terminals = [];
+  STUB.spaces = [];
+  sim.advance(600);
+});
+
+test("a figure out of a door walks on at once, a new extra figure walks in from the gate at once (no hold)", () => {
+  const sim = makeSim();
+  const sc = fixture("crowd");               // plus a thirteenth agent at 60 s (an extra figure from the gate)
+  sc.timeline.push({ at: 60000, add: { address: "t20", labels: { "herdr.space": "sp1", "castle.act": "code" },
+    status: "working", report: { state: "working", msg: "x" } } });
+  sim.sys.useSource(sim.world, { scenario: sc, name: "crowd+" });
+  sim.eng.flush();
+  sim.advance(1000);
+  sim.advance(9000);                         // t12, the orchestrator, comes at 10 s: edda walks to the command tent
+  const edda = sim.fig("edda");
+  assert.equal(edda.agentId, "t12");
+  let jumped = null;
+  assert.ok(sim.until(() => {
+    if (edda.mapId === "lager/zelt_kommando") jumped = jumped || sim.now;
+    return jumped != null;
+  }, 40000), "edda steps through the door");
+  // In the same turn as the door step she walks on from the spawn of the tent (the old hold waited 250 ms).
+  const sp = sim.world.maps["lager/zelt_kommando"] || sim.A.map("lager/zelt_kommando");
+  assert.ok(edda.leg || settled(sim, edda), "walks on at once: " + JSON.stringify({ tile: edda.tile, leg: edda.leg, hop: edda.hop }));
+  if (edda.leg) assert.deepEqual(edda.leg.from, posOf(Object.assign({}, edda, { leg: null }), sim.now), "from the spawn");
+  assert.ok(sp.spawns, "tent with spawns");
+  // A new agent beyond the residents: its extra figure appears at the gate and walks in the same sync.
+  assert.ok(sim.until(() => sim.fig("extra-t20"), 70000), "t20 comes");
+  const x = sim.fig("extra-t20");
+  assert.ok(x, "extra figure for t20");
+  assert.ok(x.leg, "walks at once from the gate");
+});
+
+test("an ended terminal keeps its castle.char reserved: a new agent gets another resident, claude again gets it back", async () => {
+  STUB.calls = [];
+  STUB.spaces = [{ id: "spX", name: "Echt", machine: null, tabs: [] }];
+  const term = (address, patch) => Object.assign({
+    address, state: "live", labels: { "herdr.space": "spX", "herdr.seen": "0", "castle.act": "code" },
+    status: "working", turn: 0, created_ms: Date.now() - 100000, foreground: { name: "claude" }, program: { key: "claude" },
+    report: { state: "working" },
+  }, patch);
+  const labels = (char, act = "code") => ({ "herdr.space": "spX", "herdr.seen": "0", "castle.char": char, "castle.act": act });
+  const ended = (address, char) => term(address, { status: null, turn: 1, report: null, foreground: { name: "bash" },
+    program: { key: "shell" }, labels: labels(char, "rest") });
+  const sim = makeSim();
+  // t1 back at its shell with bruno, t2 working as mira.
+  STUB.terminals = [ended("t1", "bruno"), term("t2", { labels: labels("mira") })];
+  sim.advance(1000);
+  assert.deepEqual(sim.world.agents.map((a) => a.address), ["t2"]);
+  // A new agent t5: not bruno (reserved for t1), the next free resident.
+  STUB.terminals.push(term("t5", { created_ms: Date.now() }));
+  sim.advance(1000);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(sim.world.cast.byAddress.t5, "anselm");
+  assert.deepEqual(STUB.calls, [["label", "t5", "castle.char=anselm"]]);
+  STUB.terminals[2] = term("t5", { created_ms: STUB.terminals[2].created_ms, labels: labels("anselm") });
+  // t1 starts claude again: bruno by rule 1, nothing is written.
+  STUB.terminals[0] = term("t1", { labels: labels("bruno") });
+  sim.advance(1000);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(sim.world.cast.byAddress, { t1: "bruno", t2: "mira", t5: "anselm" });
+  assert.equal(sim.fig("bruno").agentId, "t1");
+  assert.equal(STUB.calls.length, 1, "no label rewritten");
+  STUB.terminals = [];
+  STUB.spaces = [];
+  sim.advance(600);
+});
+
+test("standing residents play their idle of several frames in one phase (few redraws, Spec 02 §13)", () => {
+  STUB.spaces = [{ id: "spA", name: "Teich", machine: null, tabs: [] }];
+  STUB.terminals = [];
+  const sim = makeSim();
+  sim.advance(1000);
+  // Residents that came home at different times (an agent came and went for two of them).
+  const live = (address) => ({ address, state: "live", labels: { "herdr.space": "spA", "castle.act": "code" }, status: "working",
+    turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } });
+  STUB.terminals = [live("t1")];
+  sim.advance(700);
+  STUB.terminals = [live("t1"), live("t2")];
+  sim.advance(1300);
+  STUB.terminals = [];
+  assert.ok(sim.until(() => sim.figs().every((f) => !f.leg && f.state === "home"), 40000), "all at home");
+  sim.advance(1000);
+  const phases = new Set(sim.figs().map((f) => ((f.since % 500) + 500) % 500));
+  assert.deepEqual([...phases], [0], "every standing figure starts its idle on the shared phase: " + sim.figs().map((f) => f.since).join(" "));
 });
 
 test("basic: assignment written once per agent, places of the right kind with the right slot for every activity", () => {
@@ -674,12 +894,12 @@ test("the chosen project changes when it has no agents left and another one has;
   assert.equal(projectName(sim.world, S), S.noProject);
 });
 
-test("the first agent of an empty world: its resident walks from home, it is not put onto the place", () => {
+test("the first agent of a world without agents: its resident walks from home, it is not put onto the place", () => {
   STUB.spaces = [{ id: "spX", name: "Echt", machine: null, tabs: [] }];
   STUB.terminals = [];
   const sim = makeSim();
   sim.advance(1500);
-  assert.equal(sim.world.figures.size, 0);
+  assert.equal(sim.world.figures.size, 5, "the residents stand at home before");
   STUB.terminals = [{ address: "t5", state: "live", labels: { "herdr.space": "spX", "castle.act": "read" }, status: "working",
     turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } }];
   sim.advance(500);
@@ -687,7 +907,7 @@ test("the first agent of an empty world: its resident walks from home, it is not
   assert.equal(f.agentId, "t5");
   assert.deepEqual(f.tile, sim.world.maps.lager.homes.bruno, "starts at home");
   assert.equal(f.state, "walking");
-  assert.ok(sim.until(() => f.leg, 2000), "walks");
+  assert.ok(f.leg, "walks at once");
   assert.ok(sim.until(() => settled(sim, f), 20000), "arrives");
   assert.equal(sim.kindOf(f.mapId, f.goal.place), "table");
   STUB.terminals = [];
