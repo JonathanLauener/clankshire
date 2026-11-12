@@ -360,8 +360,8 @@ class Cli(Tmp):
         self.assertEqual(lager['characters']['edda']['closeup']['size'], [512, 672])         # T2: one picture per slot
         for c in ('edda', 'bruno', 'mira', 'till'):                     # T3: only the slots the view uses, up to 4
             cu = lager['characters'][c]['closeup']
-            self.assertTrue({'dialog.idle', 'dialog.think'} <= set(cu['anims']) <= set(formats.DIALOG_SLOTS), c)
-            self.assertEqual(len(cu['unbaked']), 26, c)                   # the feelings (dialog.talk: package P2)
+            self.assertEqual(set(cu['anims']), set(formats.DIALOG_SLOTS), c)
+            self.assertEqual(len(cu['unbaked']), 26, c)                   # the feelings
             self.assertFalse(set(cu['unbaked']) & set(formats.DIALOG_SLOTS), c)
             self.assertEqual(sorted(cu['anims']['dialog.idle']['files'], key=int), ['1', '2', '3', '4'], c)
         self.assertTrue(lager['fonts'] and all(f.startswith('fonts/') for f in lager['fonts']))
