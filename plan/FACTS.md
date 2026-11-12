@@ -1,11 +1,13 @@
 # Fakten (am laufenden Programm geprüft)
 
-Höchste Quelle laut `CLAUDE.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 (S1, S2, S3), 2026-11-10.
+Höchste Quelle laut `CLAUDE.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 (S1, S2, S3), 2026-11-10; V1 (Abgleich mit 0.1.15), 2026-11-12.
 
 ## Versionen und Umgebung (P0)
-herdr-app 0.1.14, `hc` 0.1.19, Claude Code 2.1.316, Hyprland 0.56.2 (Lua), zwei Monitore 1920x1080 mit
-Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgelieferte Doku von 0.1.14 in
-`research/herdr-app-0.1.14/` geht vor `research/src/` (neuerer Quellstand, dort z. B. Wurzel-Option `"toast"`).
+herdr-app 0.1.15, `hc` 0.1.20, Claude Code 2.1.316, Hyprland 0.56.2 (Lua), zwei Monitore 1920x1080 mit
+Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgelieferte Doku von 0.1.15 in
+`research/herdr-app-0.1.15/` geht vor `research/herdr-app-0.1.14/` (ältere Quelle) und `research/src/`.
+S1–S3 liefen auf 0.1.14; V1 hat jede Festlegung gegen 0.1.15 abgeglichen (`plan/facts/V1.md`): unverändert außer
+Toast-Senke.
 
 ## Festlegungen
 | Thema | Festlegung | Quelle |
@@ -20,7 +22,7 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | Schild-Ebene | eigene Ebene mit gleicher Transition wie die Figur, Versatz konstant | S1 S4 |
 | Schrift | immer Subpixel-Glättung mit Farbsäumen, nicht abschaltbar. MVP: hinnehmen, Größen in Vielfachen der Entwurfsgröße | S1 Q11 |
 | Inaktives Fenster | Transitionen, Zeitgeber, `.loop`, `.frames` laufen weiter (nur etwa 28 Bilder/s), GIFs stehen. Keine GIFs für Figuren (20 GIFs = 6,9 % CPU dauerhaft) | S1 Q9 |
-| Unsichtbares Fenster | `render()` läuft nicht (anderer Arbeitsbereich, Sperre, Bildschirm aus). Hinweise und Töne aus dem Logik-Takt | S1, S3 |
+| Unsichtbares Fenster | `render()` läuft nicht (anderer Arbeitsbereich, Sperre, Bildschirm aus). Hinweise und Töne aus dem Logik-Takt. 0.1.15 verrät die Sichtbarkeit nicht: `window()` unverändert, `active` bleibt bei verstecktem Fenster mit Fokus true; erkennbar nur mittelbar (Zeitgeber ruft `cx.notify()`, `render()` bleibt aus: 16 Takte, 0 Zeichnungen in 2 s) | S1, S3, V1 |
 | Installation | kopieren, nie verlinken (verlinkte Mods zeigen keine Bilder und laden nicht neu) | S1 Q14 |
 | Laufzeit-Bilder | nach `data/castle/`, Name mit Inhalts-Hash (gleicher Name lädt nicht neu) | S1 Q10 |
 | Mod-Andocken | Ein Mod-Ordner, der vor dem ersten Start in der Home liegt, wird nicht angedockt; `<mod>.<befehl>` erreicht nur Mods im gezeigten Layout | S3 |
@@ -37,7 +39,7 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | Akkorde | vom Nutzer gewählt (G2), `keys/castle.json`: `layout:castle`: `ctrl-space` → `castle.focus`, `ctrl-q` (und zum Schutz `ctrl-shift-w`/`x`) → `castle.close-terminal`, `ctrl-g` → `layout.switch main`; `global`: `ctrl-g` → `layout.switch castle`; `mod:castle`: `tab`/`shift-tab` → `castle.tab`. Nie `ctrl-shift-u` (fcitx5) | S2 5, G2 |
 | Befehle von außen | `herdr-app do castle.<befehl>[:<arg>]`: Text nach dem ersten Punkt, JSON verworfen, 5 ms; Mod muss sichtbar im gezeigten Layout sein (sonst Exit 1); jede gezeigte Kopie bekommt jeden Befehl, nur die Rolle `world` bearbeitet sie. Dump über Zwischendatei + `mv`, Token `debug:dump:<t>` → Feld `req`; Leser wartet auf gültiges JSON mit seinem Token (`spike/s2/drive.sh`). Echte Tasten: `wtype` nur ans aktive Fenster, `hl.dsp.send_shortcut` mit `window = "pid:<pid>"` auch ans inaktive | S2 11–13 |
 | Terminal über der Karte | `kind: "dialog"` (Tastatur sofort, Esc ans Programm). Leiste ruft in `close()` `castle.closed:<id>` (nur wenn die Karte gezeigt wird); `close()` der Karte schließt den Dialog, eine neue Karte schließt fremde (`hello`/`termbar`). `exit` schließt nur `hc run`-Terminals; bei `tab.new` erkennt die Welt das Agenten-Ende selbst (Regel „beendet“, Spec 03 §2) und schließt den Dialog. Takt aus (≈ 2 Punkte CPU) | S2 6–8 |
-| Toast-Senke | keine in 0.1.14: Wurzel-Option `"toast"` fehlt, eigener `mods/toast` wird beim Start zurückgesetzt. App-Toasts bleiben unten rechts; Muster für später `spike/s2/mods/s2toast/` | S2 10 |
+| Toast-Senke | ab 0.1.15 möglich: Wurzel-Option `"toast": "<mod>"` im Layout; die Senke bekommt `notify()` und App-Toasts (9 ms) mit `{title, body, level, overlay}` (+ `timeout`, `action` nur wenn gesetzt) und schließt sich mit `closeOverlay`. Eingebaut ist keine: App-Toasts bleiben unten rechts (Spec 03 §10). Muster `spike/s2/mods/s2toast/`, `spike/v1/mods/v1toast/`. In 0.1.14 gab es die Option nicht | S2 10, V1 |
 | Ton und Musik | Effekte MP3 mono 44,1 kHz, unter 2 s (ab 15 s bricht die App ab); `settings().sounds.enabled` selbst prüfen. Musik: `mpv` unter `setsid`-Wächter, Lautstärke per IPC, TERM in `close()`, PID-Datei `data/castle/music.pid` gegen Hot-Reload | S2 15, 16 |
 
 ## Umgebung für Agenten
@@ -78,3 +80,4 @@ Skalierung 1,25, Test-Arbeitsbereich 9 (`WS=<n>` für parallele Pakete). Mitgeli
 | 02 §6, 03 §11, 04 §1, §14, 01 §6 | sofortige Umkehr, kein Rückstau; Bewegungsarten `free` (Standard)/`corner`/`snap`/`grid`, Umschalt sofort; Sitzen nach `sit_after_s`; Akkorde `ctrl-space`/`ctrl-q`/`ctrl-g`; erstes Bild nach Sprung mit Dauer 0 (GPUI behält Übergänge über Kartenwechsel) | G2 |
 | 02 §1, 04 §18, 03 §4 | Texte in `strings/en.js`/`de.js` (Standard en, beim Zeichnen geholt, Funktionen oder `{name}` mit `fmt`); Ersatzname aus Theme `extra_name` | I1 |
 | 03 §10, §11, 04 §1, §17 | keine Toast-Senke in 0.1.14; Akkord-Tabelle (Schließen in `layout:castle`), Tab → `castle.tab` ohne Wirkung; Töne unter 2 s, MP3; Musik endet auch beim Hot-Reload | S2 |
+| 03 §10, 02 §1, 04 §4 | Toast-Senke: Voraussetzung (Wurzel-Option `"toast"`) ab 0.1.15 erfüllt und geprüft; Senke bleibt bis zur Entscheidung des Nutzers ausgebaut | V1 |
