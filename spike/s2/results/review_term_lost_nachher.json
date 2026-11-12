@@ -7,7 +7,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "with_opener": [
    "layout",
@@ -24,7 +24,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "map_focused": false,
   "mode": "terminal",
@@ -43,7 +43,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "with_opener": [
    "layout",
@@ -60,7 +60,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "map_focused": false,
   "mode": "terminal",
@@ -83,7 +83,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "with_opener": [
    "layout",
@@ -100,7 +100,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "map_focused": false,
   "mode": "terminal",
@@ -128,7 +128,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "overlays": [
    "layout"
@@ -146,7 +146,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   }
  }
 }

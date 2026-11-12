@@ -16,8 +16,8 @@ const T = { bash: "Bash ausführen?", update: "Datei ändern?", write: "Datei sc
 test("parsePrompt: every known form of Spec 03 §7", () => {
   assert.deepEqual(parsePrompt({ msg: "approve Bash: rm -rf x" }, T),
     { kind: "bash", title: "Bash ausführen?", detail: "rm -rf x", options: [] });
-  assert.deepEqual(parsePrompt({ msg: "approve Update: /home/deep/a.txt" }, T),
-    { kind: "update", title: "Datei ändern?", detail: "/home/deep/a.txt", options: [] });
+  assert.deepEqual(parsePrompt({ msg: "approve Update: /home/user/a.txt" }, T),
+    { kind: "update", title: "Datei ändern?", detail: "/home/user/a.txt", options: [] });
   assert.deepEqual(parsePrompt({ msg: "approve Write: /tmp/neu.txt" }, T),
     { kind: "write", title: "Datei schreiben?", detail: "/tmp/neu.txt", options: [] });
   assert.deepEqual(parsePrompt({ msg: "approve plan" }, T),

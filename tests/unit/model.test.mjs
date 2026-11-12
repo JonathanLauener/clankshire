@@ -9,7 +9,7 @@ const SPACE = "sp843d059392df52f89e5ac69e2c92076c";
 const PROJECT = "shared:" + SPACE;
 const TAB_B = "tb2df416ae39efb050729b3b78e86a5305";
 const TAB_A = "tb3e9d622582aaf2f12126022bbd0e7fba";
-const WORK = "/home/deep/herdr-castle/spike/s3/work";
+const WORK = "/home/user/herdr-castle/spike/s3/work";
 
 function load(name) {
   return JSON.parse(readFileSync(DUMPS + name + ".json", "utf8"));
@@ -110,7 +110,7 @@ const EXPECTED = {
     subject: Object.assign({}, PROBE_B, {
       id: "t10", address: "t10", tab: "tb-s3-trust", tabName: "4", char: "fremd", task: null, status: "idle",
       kind: null, starting: true, turn: 0, statusMs: 1794303636493, created: 1794303623427,
-      cwd: "/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/fremd-ordner",
+      cwd: "/tmp/claude-1000/-home-user-herdr-castle/00000000-0000-4000-8000-000000000002/scratchpad/fremd-ordner",
     }),
   },
   "working": {

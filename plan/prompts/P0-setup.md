@@ -10,7 +10,7 @@ Test-Instanzen, die Ordner stehen. Danach können die Prüf-Agenten sofort arbei
      `herdr` (0.9.1) bleibt unberührt.
    - Welcher Hyprland-Arbeitsbereich für Testfenster frei bleibt (Vorschlag: 9). Hinweis an den Nutzer: Während
      der Messungen in Phase 1 muss das Testfenster sichtbar und aktiv sein, es poppt also zeitweise auf.
-2. **Git:** `git init` in `/home/deep/herdr-castle`. `.gitignore`: `.dev/`, `build/`, `__pycache__/`, `*.pyc`,
+2. **Git:** `git init` in `~/herdr-castle`. `.gitignore`: `.dev/`, `build/`, `__pycache__/`, `*.pyc`,
    `research/src/`, `assets/lpc/cache/`. Kein Remote anlegen (nur auf Wunsch des Nutzers, dann privat über `gh`).
 3. **Aufräumen ohne Löschen:** nach `archive/` verschieben: `tools/chibi_a`, `tools/chibi_b`, `tools/chibi_c`,
    `tools/camp_lpc`, `tools/lpc_compose.py`, `tools/chibi_lineup.py`, `tools/v2_scene.py`, `assets/lpc`,

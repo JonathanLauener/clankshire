@@ -8,9 +8,10 @@ and a mirrored canvas ('right' = mirrored 'left') keeps the light on the top-lef
 """
 import colorsys
 import math
+import os
 import sys
 
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 from px import Img, col, mix  # noqa: E402
 
 W, H = 32, 48

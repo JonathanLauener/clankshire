@@ -13,8 +13,8 @@ shipped docs, the local `claude` 2.1.316 binary and the local Herdr TUI 0.9.1 `-
 | `herdrdev/herdr-layout-examples` | main @ `0ec967640b` (2026-11-01) | |
 
 - Citations are `repo/path:line`. Every cited file is saved under
-  `/home/deep/herdr-castle/research/src/<repo>/<path>`.
-- Excerpts cut out of the local Claude Code binary are in `/home/deep/herdr-castle/research/evidence/`.
+  `~/herdr-castle/research/src/<repo>/<path>`.
+- Excerpts cut out of the local Claude Code binary are in `~/herdr-castle/research/evidence/`.
 - Confidence words: **confirmed in source** (I read the code that does it), **documented** (only the
   docs say so), **inferred** (follows from code, not exercised), **unknown**.
 

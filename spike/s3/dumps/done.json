@@ -10,7 +10,7 @@
       ],
       "cols": 120,
       "created_ms": 1794302525366,
-      "cwd": "/home/deep/herdr-castle/spike/s3/work",
+      "cwd": "/home/user/herdr-castle/spike/s3/work",
       "die_with_parent": false,
       "exit_code": null,
       "finished_ms": null,
@@ -29,7 +29,7 @@
       "name": null,
       "notify": true,
       "parent": null,
-      "pid": 375080,
+      "pid": 100004,
       "reason": null,
       "reported": false,
       "rm": false,
@@ -41,13 +41,13 @@
         "argv": [
           "/usr/bin/bash"
         ],
-        "cwd": "/home/deep/herdr-castle/spike/s3/work",
+        "cwd": "/home/user/herdr-castle/spike/s3/work",
         "name": "bash",
-        "pid": 375080
+        "pid": 100004
       },
       "status_ms": null,
       "template": null,
-      "title": "deep@omarchy-desktop:~/herdr-castle/spike/s3/work",
+      "title": "user@host:~/herdr-castle/spike/s3/work",
       "turn": 0,
       "status": null,
       "program": {
@@ -73,14 +73,14 @@
         "--model",
         "haiku",
         "--settings",
-        "/home/deep/herdr-castle/spike/s3/settings.json",
+        "/home/user/herdr-castle/spike/s3/settings.json",
         "-n",
         "ProbeA",
         "Führe mit dem Bash-Werkzeug den Befehl date aus und nenne das Ergebnis in einem Satz."
       ],
       "cols": 120,
       "created_ms": 1794302896504,
-      "cwd": "/home/deep/herdr-castle/spike/s3/work/a",
+      "cwd": "/home/user/herdr-castle/spike/s3/work/a",
       "die_with_parent": false,
       "exit_code": null,
       "finished_ms": null,
@@ -97,7 +97,7 @@
       "name": null,
       "notify": true,
       "parent": null,
-      "pid": 559034,
+      "pid": 100011,
       "reason": null,
       "reported": true,
       "rm": false,
@@ -116,14 +116,14 @@
           "--model",
           "haiku",
           "--settings",
-          "/home/deep/herdr-castle/spike/s3/settings.json",
+          "/home/user/herdr-castle/spike/s3/settings.json",
           "-n",
           "ProbeA",
           "Führe mit dem Bash-Werkzeug den Befehl date aus und nenne das Ergebnis in einem Satz."
         ],
-        "cwd": "/home/deep/herdr-castle/spike/s3/work/a",
+        "cwd": "/home/user/herdr-castle/spike/s3/work/a",
         "name": "claude",
-        "pid": 559137
+        "pid": 100012
       },
       "status": "done",
       "program": {
@@ -148,7 +148,7 @@
       "index": 1,
       "name": "lab",
       "named": true,
-      "folder": "/home/deep/herdr-castle/spike/s3/work",
+      "folder": "/home/user/herdr-castle/spike/s3/work",
       "machine": null,
       "branch": "main",
       "active": true,
@@ -192,6 +192,6 @@
     "shown": null,
     "pane": "ped6aed1e728729f6412cbdf456c4b4c5",
     "agent": "t2",
-    "cwd": "/home/deep/herdr-castle/spike/s3/work/a"
+    "cwd": "/home/user/herdr-castle/spike/s3/work/a"
   }
 }

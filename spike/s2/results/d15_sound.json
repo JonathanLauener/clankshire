@@ -177,8 +177,8 @@
   "start": {
    "t": 1794314286696,
    "type": "music-start",
-   "pid": 1714877,
-   "file": "/home/deep/herdr-castle/spike/s2/sounds/long20.ogg",
+   "pid": 100001,
+   "file": "/home/user/herdr-castle/spike/s2/sounds/long20.ogg",
    "vol": 20,
    "started": 1794314286685,
    "exec_ms": 11
@@ -200,14 +200,14 @@
   "running_after_32s": true,
   "running_after_stop": [],
   "after_layout_switch": {
-   "pid": 1717078,
+   "pid": 100002,
    "still_running": false,
    "close_marker": [
     "closed-1794314323200.txt"
    ]
   },
   "after_window_close": {
-   "pid": 1717349,
+   "pid": 100003,
    "still_running": false,
    "close_marker": [
     "closed-1794314324235.txt"

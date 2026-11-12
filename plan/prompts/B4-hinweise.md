@@ -42,7 +42,7 @@ Stand: B1 (Agenten als Figuren, Fake-Quelle `debug:fake/step/act`, Szenarien in 
    nicht mit `Esc`. B4 belegt `Esc` nicht.
 4. **Tasten:** `teleport`, `answer1`–`answer3` und `next_notice` stehen schon in `DEFAULT_KEYS` (`input.js`). Neu nur
    `waypoint: ["r"]` und `mark_read: ["x"]`, sonst nichts in `input.js`: M1 baut gleichzeitig in
-   `/home/deep/herdr-castle/.worktrees/m1` das Tastenmenü und liest die Aktionen aus `DEFAULT_KEYS`.
+   `~/herdr-castle/.worktrees/m1` das Tastenmenü und liest die Aktionen aus `DEFAULT_KEYS`.
 5. **Wo Hinweise erscheinen:** in der Welt oben rechts. In der Dialogansicht und über einem Terminal keine Hinweis-Liste,
    aber Ton und (bei inaktivem Fenster) App-Toast nach Spec 04 §4; die Liste ist danach in der Welt vollständig da.
    Weicht die Spec davon ab, gilt die Spec; nenne es.

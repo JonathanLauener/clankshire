@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in the world does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start an agent in Herdr
+        2. Walk to it and press E
+        3. ...
+  - type: input
+    id: version
+    attributes:
+      label: herdr-app version
+      placeholder: "output of herdr-app --version"
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Herdr Castle commit
+      placeholder: "output of git rev-parse --short HEAD"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `tools/castle doctor` and `herdr-app status`
+      render: text
+  - type: textarea
+    id: dump
+    attributes:
+      label: State dump (optional)
+      description: >-
+        herdr-app do castle.debug:dump writes ~/.config/herdr-app/data/castle/state/dump.json.
+        Check it for paths or names you do not want to share before attaching it.
+  - type: input
+    id: desktop
+    attributes:
+      label: Desktop, compositor and display scale
+      placeholder: "Hyprland 0.52, 2560x1440 at scale 1.25"

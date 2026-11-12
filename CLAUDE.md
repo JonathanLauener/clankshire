@@ -24,6 +24,8 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
   Commit-Texte: Englisch.
 - **Abhängigkeiten.** Python 3 nur mit Standardbibliothek plus `tools/px.py`. JavaScript ohne npm-Pakete.
   Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`.
+  Bildgenerator: lokales ComfyUI in `~/ComfyUI` (FLUX.2 klein 4B, Pixel-Art-LoRAs), nur über `tools/comfy.sh`,
+  `tools/comfy_run.py` oder den MCP-Server `comfy`; Ablauf im Skill `castle-theme` (Nutzer, 2026-11-11).
 - **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh`. Verboten ohne ausdrückliche
   Freigabe des Nutzers (die holt nur der Orchestrator ein): `~/.config/herdr-app`, `~/.claude`, `~/.local/bin`, ufw,
   systemd, SSH-Konfiguration, Installieren von Programmen.
