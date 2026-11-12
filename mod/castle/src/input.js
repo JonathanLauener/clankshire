@@ -36,6 +36,12 @@
 //     world's: walking, E (player.interact), Esc (pause menu), F1/H (help). Over a panel the action "back" closes
 //     it when the panel does not use it (the engine only knows the raw Esc). Keys bound in keys.json never reach
 //     on_key_down (only on_key_up), so no single letter is bound there outside "mod:castle".
+//  5. Settings (package M1): client.json "keys" also holds a copy of the chords of keys.json ({ focus,
+//     close_terminal, classic }, pure/keys.js CHORDS); map() puts them into world.chords (the dialog view names its
+//     leave key from there). While the settings wait for a new key (world.panel.capture), a key with Ctrl, Alt or
+//     Super goes to them as well (otherwise chords never reach a panel). After the settings wrote keys.json
+//     (world.keysFileWrites counts it) the app reloads the file and drops the bindings of cx.bind_keys (Spec 02 §10):
+//     the Tab binding of the map is made again 400 ms and 1500 ms later (the "mod:castle" entries hold anyway).
 //
 //   createInput(view) -> input
 //     init(cx)                once in the world's init
@@ -59,6 +65,7 @@
 //                             taken back by "lost" or the focused() path (only by "focus", click, closed).
 import { exec, run, focused as appFocused, openOverlay, closeOverlay, window as appWindow } from "herdr";
 import { DIRS } from "./pure/grid.js";
+import { CHORDS } from "./pure/keys.js";
 
 export const KEY_CONTEXT = "CastleMap";
 export const LOST_MS = 200;           // "lost" path (S2: back 47-239 ms after Esc)
@@ -72,6 +79,7 @@ const TOAST_OVERLAYS = ["toast"];     // toasts never hold the keyboard
 const APP_OVERLAY_IDS = { "frame-settings": "settings", "frame-palette": "palette", help: "help" };
 const KEEP_LOG = 40;
 const KEEP_PRESSES = 120;
+const REBIND_MS = [400, 1500];        // the Tab binding again after the settings wrote keys.json (head, point 5)
 
 // Spec 04 §1: action -> keys (GPUI key names; Shift is a modifier). Panels and systems see e.action.
 export const DEFAULT_KEYS = {
@@ -97,6 +105,16 @@ const WALK = ["up", "down", "left", "right"];
 
 function clone(o) {
   return JSON.parse(JSON.stringify(o));
+}
+
+/** The chords (keys.json) as client.json "keys" copies them, else keys/castle.json's: { focus, close_terminal, classic }. */
+export function chordKeys(override) {
+  const out = {};
+  for (const id of Object.keys(CHORDS)) {
+    const v = override && typeof override === "object" ? override[id] : undefined;
+    out[id] = Array.isArray(v) ? v.filter((k) => typeof k === "string" && k).map((k) => k.toLowerCase()) : CHORDS[id].slice();
+  }
+  return out;
 }
 
 /** The key map of client.json "keys" over the defaults: { action: [keys] } and the reverse { key: action }. */
@@ -147,6 +165,9 @@ export function createInput(view) {
     lostOpen: null,
     keymap: buildKeymap(null),
     keymapSig: "null",
+    chords: chordKeys(null),
+    keysWrites: 0,          // world.keysFileWrites seen (head, point 5)
+    tabBinds: 0,
     tabs: 0,
     overlays: 0,
     testOverlay: null,
@@ -163,21 +184,28 @@ export function createInput(view) {
     init(cx) {
       this.handle = cx.focus_handle();
       this.lastFocused = JSON.stringify(appFocused() ?? null);
-      try {
-        // Beats the UI kit's Tab binding in ShellRoot (S2 Nr. 1c); a reload of keys.json drops it again, then the
-        // "mod:castle" entries of keys/castle.json hold.
-        cx.bind_keys([
-          { keystroke: "tab", action: "castle.tab", context: KEY_CONTEXT },
-          { keystroke: "shift-tab", action: "castle.tab", context: KEY_CONTEXT },
-        ]);
-      } catch (e) {
-        this.error("bind_keys", e);
-      }
+      this.keysWrites = this.world ? this.world.keysFileWrites || 0 : 0;
+      this.bindTab(cx, "init");
       // focus() at once and after 300 ms (S2 Nr. 2), both only without an overlay (head of this file, point 1):
       // settings left open over a layout switch or a hot reload keep the keyboard.
       this.refocusIfClear(cx, "init", false);
       cx.timer.after(START_FOCUS_MS, (cx) => this.refocusIfClear(cx, "start", false));
       this.lostTask = cx.timer.every(LOST_MS, (cx) => this.checkLost(cx));
+    },
+
+    /** Beats the UI kit's Tab binding in ShellRoot (S2 Nr. 1c); a reload of keys.json drops it again, then the
+     *  "mod:castle" entries of keys/castle.json hold, and after a write of the settings it is made again. */
+    bindTab(cx, why) {
+      try {
+        cx.bind_keys([
+          { keystroke: "tab", action: "castle.tab", context: KEY_CONTEXT },
+          { keystroke: "shift-tab", action: "castle.tab", context: KEY_CONTEXT },
+        ]);
+        this.tabBinds++;
+        if (why !== "init") this.note("tab-bound", { why });
+      } catch (e) {
+        this.error("bind_keys", e);
+      }
     },
 
     decorate(root) {
@@ -225,9 +253,13 @@ export function createInput(view) {
       const sig = JSON.stringify(ov ?? null);
       if (sig !== this.keymapSig) {
         this.keymap = buildKeymap(ov);
+        this.chords = chordKeys(ov);
         this.keymapSig = sig;
       }
-      if (this.world) this.world.keys = this.keymap.keys;
+      if (this.world) {
+        this.world.keys = this.keymap.keys;
+        this.world.chords = this.chords;
+      }
       return this.keymap;
     },
 
@@ -283,6 +315,11 @@ export function createInput(view) {
      *  app redraws the window on (de)activation, so this is quicker than the 150 ms check timer (which stays). */
     render(cx) {
       this.map();                                     // world.keys for the help panel (client.json "keys")
+      const writes = this.world ? this.world.keysFileWrites || 0 : 0;
+      if (writes !== this.keysWrites) {               // the settings wrote keys.json (head, point 5)
+        this.keysWrites = writes;
+        for (const ms of REBIND_MS) cx.timer.after(ms, (cx) => this.bindTab(cx, "keys.json"));
+      }
       const active = appWindow()?.active ?? null;
       if (active !== this.lastActive) {
         this.lastActive = active;
@@ -424,6 +461,11 @@ export function createInput(view) {
       }
       // A repeat carries the modifiers of the first press (GPUI on Wayland): only fresh presses tell about Shift.
       if (via === "key" && e.modifiers && !e.is_held) this.setShiftKey(!!e.modifiers.shift);
+      // M1: while the settings wait for a new key, a chord is a key to capture there (head, point 5).
+      if (hasChordMods(e.modifiers) && w.panel && w.panel.capture && !e.is_held && !this.terminalMode()) {
+        eng.key({ key, keystroke: e.keystroke || key, action: null, shift: this.running(), held: false, via });
+        return;
+      }
       if (hasChordMods(e.modifiers)) return;          // chords belong to keys.json and the app
       if (this.terminalMode()) return;                // package B3: the dialog's terminal has the keyboard
       const action = this.actionOf(key);
@@ -671,6 +713,8 @@ export function createInput(view) {
         hold_timer: !!this.holdTask,
         lost_timer: !!this.lostTask,
         tabs: this.tabs,
+        tab_binds: this.tabBinds,
+        chords: this.chords,
         test_overlay: this.testOverlay,
         keys: this.map().keys,
         app_focused: appFocused() ?? null,

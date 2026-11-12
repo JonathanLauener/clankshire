@@ -8,11 +8,16 @@
 // E/Enter, left or right toggles client.json "free_drift_after_s" between 0 (frei: it stays where it was let go and
 // sits there) and the default 5 s (zur Kachel: it drifts slowly onto the nearest tile, then sits; player.js), saved
 // at once; the line below says what it does (and that it only applies to "Frei").
+// "Einstellungen" (package M1) opens the settings (ui/settings.js, args { from: "pause" }); their Esc comes back here
+// with that line chosen (open(world, { sel: "settings" })). The menu is at most PANEL_W drawing pixels wide and never
+// wider than the window (skin.panelWidth); the line below the list wraps (I1: a half wide window cut it off).
+// The key hints name the current keys of up/down, interact and back (settings.js menuKey), so a rebound key shows.
 import { div } from "gpui-kit";
-import { h_flex } from "gpui-base";
 import { MODES, DEFAULT_MODE, DRIFT_AFTER_S, DRIFT_S } from "../player.js";
+import { menuKey } from "./settings.js";
 
-const ITEMS = ["resume", "movement", "rest", "help"];
+const ITEMS = ["resume", "movement", "rest", "settings", "help"];
+export const PANEL_W = 240;               // drawing pixels
 const CHANGE = ["movement", "rest"];       // lines that left/right and E/Enter change
 
 function currentMode(world) {
@@ -38,7 +43,8 @@ function texts(world, S) {
   const mode = currentMode(world);
   const rest = currentRest(world);
   const label = (id) => (id === "movement" ? S.pauseItems.movement(S.movementNames[mode] || mode)
-    : id === "rest" ? S.pauseItems.rest(S.restNames[rest]) : S.pauseItems[id]);
+    : id === "rest" ? S.pauseItems.rest(S.restNames[rest])
+    : id === "settings" ? S.settings.pauseItem : S.pauseItems[id]);
   let hint;
   if (ITEMS[sel] === "rest") {
     hint = rest === "tile"
@@ -56,8 +62,9 @@ export default {
   init(ctx) {
     this.ctx = ctx;
   },
-  open(world) {
-    world.panel.sel = 0;
+  open(world, args) {
+    const back = args && typeof args === "object" ? ITEMS.indexOf(args.sel) : -1;
+    world.panel.sel = back >= 0 ? back : 0;
     world.panel.chosen = null;
   },
   key(e, world) {
@@ -77,6 +84,7 @@ export default {
     world.panel.chosen = item;
     if (item === "resume") this.ctx.closePanel();
     else if (item === "help") this.ctx.openPanel("help");
+    else if (item === "settings") this.ctx.openPanel("settings", { from: "pause" });
     else if (item === "movement") this.cycle(world, 1);
     else if (item === "rest") this.toggleRest(world);
   },
@@ -112,15 +120,17 @@ export default {
     const s = r.skin, S = r.strings;
     const sel = world.panel.sel || 0;
     const t = texts(world, S);
+    const w = s.panelWidth(r.viewArt, PANEL_W);
+    world.panel.width = w;
     const box = s.panel([
       s.list(t.labels, sel, { id: "pause-list" }),
-      s.text(t.hint, { dim: true }),
-      h_flex().gap(r.u.a(s.fontPx)).children([
-        s.keyHint(S.keyNames.updown, S.keySelect),
-        s.keyHint(S.keyNames.enter, CHANGE.includes(ITEMS[sel]) ? S.keyChange : S.keyConfirm),
-        s.keyHint(S.keyNames.escape, S.keyBack),
+      s.text(t.hint, { dim: true, wrap: true }),
+      s.keyHints([
+        s.keyHint(menuKey(world, S, "updown"), S.keySelect),
+        s.keyHint(menuKey(world, S, "interact"), CHANGE.includes(ITEMS[sel]) ? S.keyChange : S.keyConfirm),
+        s.keyHint(menuKey(world, S, "back"), S.keyBack),
       ]),
-    ], { id: "panel-pause", title: S.pauseTitle });
+    ], { id: "panel-pause", title: S.pauseTitle, w });
     return div().id("panel-pause-box").absolute().left(0).top(0).size_full().flex().items_center().justify_center().child(box);
   },
   dump(world) {
@@ -129,6 +139,8 @@ export default {
       title: S.pauseTitle, labels: t.labels, hint: t.hint,
       movement: currentMode(world), rest: currentRest(world),
       drift_after_s: seconds(world, "free_drift_after_s", DRIFT_AFTER_S),
-      saved: world.panel.saved ?? null, saved_key: world.panel.savedKey || null, changes: world.panel.changes || 0 };
+      saved: world.panel.saved ?? null, saved_key: world.panel.savedKey || null, changes: world.panel.changes || 0,
+      width: world.panel.width ?? null,
+      hint_keys: { updown: menuKey(world, S, "updown"), interact: menuKey(world, S, "interact"), back: menuKey(world, S, "back") } };
   },
 };
