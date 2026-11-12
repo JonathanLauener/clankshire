@@ -19,17 +19,22 @@
 // Test-only entries (systems/wander.js, systems/faulty.js, ui/testpanel.js) are added by debug.js, not here.
 //
 // Planned entries: systems/notices.js (B4), systems/daynight.js and systems/weather.js
-// (E1), …; panels ui/dialog.js (B3), ui/overview.js (C3), …
+// (E1), …; panels ui/overview.js (C3), …
 
 import pause from "./ui/pause.js";
 import help from "./ui/help.js";
 import agents from "./systems/agents.js";
+import dialog, { dialogSystem } from "./ui/dialog.js";
+import { terminalSystem } from "./terminal.js";
 
 export const SYSTEMS = [
   agents,                // B1: agents as figures, fake source (debug:fake, debug:step)
+  dialogSystem,          // B3: E on a figure opens the dialog view, agent.gone closes it, history in the logic tick
+  terminalSystem,        // B3: keys C (own shell) and T (nearest agent's terminal), agent.gone closes its terminal
 ];
 
 export const PANELS = [
   pause,                 // A4: Esc in the world (Spec 04 §14)
   help,                  // A4: F1 / H (Spec 04 §14)
+  dialog,                // B3: the dialog view (Spec 04 §5)
 ];

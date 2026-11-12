@@ -460,3 +460,41 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   (Vertrag wie in `drafts/v2/BRIEF.md`, Abschnitt „Prop contract“). Erste Bibliothek: `camp` (aus `tools/camp_own/`).
   Karten-Skripte (`content/themes/<id>/maps/<mid>/make.py`) setzen Requisiten mit `tools/castlelib/mapkit.py`.
 - Welche Bibliotheken gelten, steht im Theme: `"spritemaker": "retro"`, `"proplib": "camp"`.
+
+## §12 Oberfläche der Dialogansicht (`ui.dialog` in `theme.json`; B3, Mockup des Nutzers 2026-11-11)
+Die Dialogansicht (Spec 04 §5) zeichnet zwei Panels im Stil eines Terminal-Panels: das Antwort-Panel links oben (Titel
+im oberen Rahmen: Name des Agenten) und das Eingabe-Panel unten über die ganze Breite (Titel aus den Texten der
+Oberfläche, „Reply“/„Antwort“). Ihr Aussehen kommt aus dem optionalen Block `ui.dialog`; er mischt sich wie `ui`
+Schlüssel für Schlüssel mit dem Eltern-Theme (§1). Ohne ihn sehen die Panels aus wie die übrige Oberfläche.
+```json
+"ui": { "dialog": {
+  "font": "JetBrainsMono Nerd Font", "text_px": 14, "title_px": 11, "hint_px": 10,
+  "line_px": 1, "radius_px": 4, "fill_alpha": 0.95,
+  "shadow_px": 5, "shadow_alpha": 0.6, "float_px": 1, "float_ms": 2000,
+  "colors": { "panel": "#0a0b0e", "panel_border": "#eee8e6", "text": "#eee8e6", "dim": "#6e6466", "accent": "#d94f57" } } }
+```
+| Schlüssel | Bedeutung | Ersatz |
+|---|---|---|
+| `font` | Familienname der Schrift der Panels wie in der Datei (in `fonts/` eines Themes der Kette) | `ui.font` |
+| `text_px` | Textgröße in Zeichenpixeln | `ui.font_px` |
+| `title_px` | Titel im oberen Rahmen (fett) | `ui.font_px` |
+| `hint_px` | Hinweise: „▼ weiter“, Zustand der letzten Aktion, „Enter senden · Strg+Q zurück“ | `ui.font_px` |
+| `line_px` | Breite der Linie, 0 = keine | `ui.border_px` |
+| `radius_px` | Eckenradius | 0 |
+| `fill_alpha` | Deckung der Fläche, 0 bis 1 | 1 |
+| `shadow_px` | harter Schatten ohne Weichzeichnung: Versatz nach rechts und unten, 0 = keiner | 0 |
+| `shadow_alpha` | Deckung des Schattens, 0 bis 1 | 0,6 |
+| `float_px` | sanftes Schweben: höchste Auslenkung nach oben, 0 = keines | 0 |
+| `float_ms` | Dauer eines Auf und Ab in ms (ab 100) | 2000 |
+| `colors` | `#rrggbb` über `ui.colors`: `panel` (Fläche, Titelplatte), `panel_border` (Linie), `text`, `dim`, `accent` (Prompt `❯`, Auswahl), `shadow` | `ui.colors`, `shadow` Schwarz |
+- **Längen** sind Zeichenpixel wie überall in der Oberfläche (Spec 02 §2: `a(n)` = n × N Gerätepixel, ganzzahlig
+  gerundet). Bei 1080p (N = 2) ergeben die Werte oben das Mockup: Text 28, Linie 2, Radius 8, Schatten 10 und Schweben
+  2 Gerätepixel.
+- **Schweben** in ganzen Gerätepixeln: Auslenkung `round(float_px·N · (1 − cos 2πt/float_ms) / 2)`, über den
+  gemeinsamen Animations-Takt (Spec 02 §5, ein Neuzeichnen je Pixelschritt, 2 · float_px · N je Periode), nicht über
+  `.loop` (ein `.loop` zeichnet das Fenster in jedem Bild neu und risse die Ruhe, Spec 02 §13). Der Schatten bleibt
+  stehen; mit „Animationen aus“ steht alles.
+- Ein Rahmenbild (`dialog.bubble` für das Antwort-Panel, `dialog.box` für das Eingabe-Panel, §5) ersetzt Fläche und
+  Linie; Titel, Schatten und Schweben kommen weiter aus `ui.dialog`.
+- `validate` prüft die Schlüssel von `ui.dialog` noch nicht (offen, Werkzeug von T1); die Engine nimmt für fehlende oder
+  ungültige Werte den Ersatz.

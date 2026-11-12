@@ -1,0 +1,83 @@
+{
+ "about": "B3 dialog view, few agents: t1 mira idle with a short history; bruno, anselm and till live at home without agent, edda (leader) too. A started agent (hc run tab.new from the dialog) arrives as t9 with the character the start labelled (reactions on run).",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "folder": "/home/user/sp1",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1/kartenleser",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "1",
+    "castle.task": "Kartenleser",
+    "castle.char": "mira"
+   },
+   "status": "idle",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "idle"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/kartenleser"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   },
+   "history": [
+    {
+     "ts": 1000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Hallo Mira."
+    },
+    {
+     "ts": 2000,
+     "session": "s-1",
+     "role": "agent",
+     "text": "Hallo! Was soll ich auskundschaften?"
+    }
+   ]
+  }
+ ],
+ "timeline": [],
+ "react": [
+  {
+   "on": "run",
+   "add": {
+    "address": "t9",
+    "labels": {
+     "herdr.space": "sp1",
+     "herdr.tab": "tb9",
+     "herdr.seen": "0",
+     "castle.char": "anselm",
+     "castle.task": "Started task",
+     "castle.act": "read"
+    },
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Reading"
+    }
+   }
+  }
+ ]
+}

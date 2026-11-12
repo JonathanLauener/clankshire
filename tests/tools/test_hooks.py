@@ -560,6 +560,182 @@ class TestOrder(HookBase):
         self.assertEqual([p for p in started if alive(p)], [])
 
 
+class TestHistory(HookBase):
+    """History for the dialog view (Spec 03 section 5, package B3): every input and every whole reply as one JSON line
+    of $CASTLE_STATE_DIR/history/<HC_SESSION>/<terminal>.jsonl, at most 200 entries or 1 MB (the oldest go)."""
+
+    def hfile(self, term='t7', session='castle-test'):
+        return os.path.join(self.state, 'history', session, term + '.jsonl')
+
+    def entries(self, term='t7', session='castle-test'):
+        path = self.hfile(term, session)
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding='utf-8') as f:
+            return [json.loads(l) for l in f.read().splitlines()]
+
+    def prompt(self, text, session='s1'):
+        return {'hook_event_name': 'UserPromptSubmit', 'session_id': session, 'prompt': text}
+
+    def stop(self, text, session='s1'):
+        return {'hook_event_name': 'Stop', 'session_id': session, 'last_assistant_message': text}
+
+    def test_input_and_whole_reply(self):
+        """The input and the whole reply exactly as given: quotes, line breaks, umlauts, emoji, tabs, control
+        characters, Markdown; in order, with session, role and time."""
+        ask = 'Sag "Hallo"\nund prüfe \\ die Zeile\t2 \U0001F3F0'
+        reply = '## Ergebnis\n\n```sh\n  echo "x"\n```\n' + 'Satz mit Leerraum   und \x01 Steuerzeichen. ' * 200
+        t0 = time.time() * 1000
+        self.quiet(self.prompt(ask))
+        self.quiet(self.tool('Read'))
+        self.quiet(self.stop(reply))
+        e = self.entries()
+        self.assertEqual([(x['role'], x['text'], x['session']) for x in e], [('user', ask, 's1'), ('agent', reply, 's1')])
+        for x in e:
+            self.assertGreaterEqual(x['ts'], t0 - 1000)
+        self.assertEqual([sorted(x.keys()) for x in e], [['role', 'session', 'text', 'ts']] * 2)
+        # the label still gets only the first 300 code points as plain text
+        self.assertEqual(self.calls()[-1][-1], 'castle.last=' + last_text(reply))
+
+    def test_only_inputs_and_replies(self):
+        """Tool calls, the end of a session, empty or missing texts and texts that are not strings add nothing."""
+        self.quiet(self.tool('Edit'))
+        self.quiet(self.inp('SessionEnd'))
+        self.quiet(self.prompt(''))
+        self.quiet(self.stop(''))
+        self.quiet({'hook_event_name': 'Stop', 'session_id': 's1'})
+        self.quiet({'hook_event_name': 'Stop', 'session_id': 's1', 'last_assistant_message': {'a': 1}})
+        self.quiet({'hook_event_name': 'UserPromptSubmit', 'session_id': 's1', 'prompt': ['x']})
+        self.assertEqual(self.entries(), [])
+
+    def test_real_inputs(self):
+        self.quiet(self.inp('UserPromptSubmit'))
+        self.quiet(self.inp('Stop'))
+        with open(os.path.join(INPUTS, 'UserPromptSubmit.json'), encoding='utf-8') as f:
+            ask = json.load(f)
+        with open(os.path.join(INPUTS, 'Stop.json'), encoding='utf-8') as f:
+            stop = json.load(f)
+        self.assertEqual([(x['role'], x['text'], x['session']) for x in self.entries()],
+                         [('user', ask['prompt'], ask['session_id']), ('agent', stop['last_assistant_message'], stop['session_id'])])
+
+    def test_per_core_and_terminal(self):
+        self.quiet(self.prompt('eins'))
+        self.quiet(self.prompt('zwei'), env=self.env(HC_TERMINAL_ID='t8'))
+        self.quiet(self.prompt('drei'), env=self.env(HC_SESSION='castle-other'))
+        self.quiet(self.prompt('vier'), env=self.env(HC_SESSION=None))
+        self.assertEqual([x['text'] for x in self.entries()], ['eins'])
+        self.assertEqual([x['text'] for x in self.entries('t8')], ['zwei'])
+        self.assertEqual([x['text'] for x in self.entries(session='castle-other')], ['drei'])
+        self.assertEqual([x['text'] for x in self.entries(session='default')], ['vier'])
+
+    def test_limit_200_entries(self):
+        """Past 200 entries the oldest go; the file never holds more than 200, the newest is always there."""
+        most = 0
+        for i in range(230):
+            self.quiet(self.prompt('frage %d' % i) if i % 2 else self.stop('antwort %d' % i))
+            n = len(self.entries())
+            most = max(most, n)
+        e = self.entries()
+        self.assertLessEqual(most, 200)
+        self.assertEqual(e[-1]['text'], 'frage 229')
+        self.assertEqual([x['text'] for x in e], [('frage %d' if i % 2 else 'antwort %d') % i for i in range(230 - len(e), 230)])
+        with open(self.hfile() + '.n') as f:
+            n, b = map(int, f.read().split())
+        self.assertEqual((n, b), (len(e), os.path.getsize(self.hfile())))
+
+    def test_limit_one_megabyte(self):
+        """Past 1 MB the oldest entries go; the newest reply always stays, one above 1 MB cut to the limit."""
+        sizes = []
+        for i in range(12):
+            self.quiet(self.stop(('%02d ' % i) + 'ä' * 60000 + ' Ende'))          # about 120 KB each
+            sizes.append(os.path.getsize(self.hfile()))
+        self.assertLessEqual(max(sizes), 1048576)
+        e = self.entries()
+        self.assertTrue(e[-1]['text'].startswith('11 ') and e[-1]['text'].endswith(' Ende'))
+        self.assertEqual([x['text'][:2] for x in e], ['%02d' % i for i in range(12 - len(e), 12)])
+        # a single reply above the limit stays alone, cut at its end ("…") so that the file keeps the limit
+        for huge in ('x' * 1200000, '\u0001' * 1000000):
+            self.quiet(self.stop(huge))
+            self.assertLessEqual(os.path.getsize(self.hfile()), 1048576)
+            e = self.entries()
+            self.assertEqual(len(e), 1, 'the newest reply alone')
+            self.assertTrue(e[0]['text'].endswith('…') and huge.startswith(e[0]['text'][:-1]), e[0]['text'][-20:])
+            self.assertGreater(len(e[0]['text']), 100000)
+            with open(self.hfile() + '.n') as f:
+                self.assertEqual(list(map(int, f.read().split())), [1, os.path.getsize(self.hfile())])
+
+    def test_side_file_lost(self):
+        """Without the side file the hook counts the file again (an older file, a copy without it)."""
+        for i in range(5):
+            self.quiet(self.prompt('p%d' % i))
+        os.remove(self.hfile() + '.n')
+        self.quiet(self.prompt('p5'))
+        with open(self.hfile() + '.n') as f:
+            self.assertEqual(list(map(int, f.read().split())), [6, os.path.getsize(self.hfile())])
+        with open(self.hfile() + '.n', 'w') as f:
+            f.write('kaputt\n')
+        self.quiet(self.prompt('p6'))
+        with open(self.hfile() + '.n') as f:
+            self.assertEqual(list(map(int, f.read().split())), [7, os.path.getsize(self.hfile())])
+
+    def test_odd_names_no_history(self):
+        """Names outside [A-Za-z0-9_.:-] get no history (and nothing outside the state folder); the labels still come."""
+        for env in (self.env(HC_SESSION='../../x'), self.env(HC_TERMINAL_ID='t7/../../y'), self.env(HC_TERMINAL_ID='..')):
+            self.quiet(self.prompt('frage'), env=env)
+        self.assertFalse(os.path.exists(os.path.join(self.state, 'history', '..', '..', 'x')))
+        hist = os.path.join(self.state, 'history')
+        found = [os.path.join(r, f) for r, _, fs in os.walk(hist) for f in fs] if os.path.exists(hist) else []
+        self.assertEqual(found, [])
+        self.assertEqual(len(self.calls(3)), 3)
+
+    def test_link_or_fifo_not_written(self):
+        """A link or a FIFO at the history file or its side file is never written through, and nothing hangs."""
+        d = os.path.dirname(self.hfile())
+        os.makedirs(d)
+        canary = os.path.join(self.tmp, 'canary')
+        with open(canary, 'w') as f:
+            f.write('wichtige Daten\n')
+        os.symlink(canary, self.hfile())
+        self.quiet(self.prompt('frage'))
+        os.remove(self.hfile())
+        os.symlink(canary, self.hfile() + '.n')
+        self.quiet(self.prompt('frage'))
+        os.remove(self.hfile() + '.n')
+        os.mkfifo(self.hfile())
+        t = time.time()
+        self.quiet(self.stop('antwort'))
+        self.assertLess(time.time() - t, 2)
+        with open(canary) as f:
+            self.assertEqual(f.read(), 'wichtige Daten\n')
+        self.assertTrue(stat.S_ISFIFO(os.stat(self.hfile()).st_mode))
+        self.assertEqual(len(self.calls(2)), 2)              # plan (the second input is no change), rest
+
+    def test_unwritable_state(self):
+        e = self.env(CASTLE_STATE_DIR='/proc/nope/x')
+        self.quiet(self.prompt('frage'), env=e)
+        self.quiet(self.stop('antwort'), env=e)
+        self.assertEqual(len(self.calls(2)), 2)
+
+    def test_speed_with_history(self):
+        """Runtime stays under 30 ms on average with the history: long replies, inputs and tool calls mixed, also
+        while the file is cut at its limits."""
+        report = ('## Ergebnis\n\n- Punkt mit `code` und Leerraum   am Ende  \n```\n  eingerückt\n```\n' * 4000)
+        inputs = [json.dumps(self.prompt('Bitte prüfe das: ' + 'x' * 2000)).encode(),
+                  json.dumps(self.tool('Read')).encode(), json.dumps(self.tool('Edit')).encode(),
+                  json.dumps(self.stop(report)).encode()]
+        env = self.env()
+        total = 0.0
+        for i in range(60):
+            t = time.perf_counter()
+            p = subprocess.run(['sh', HOOK], input=inputs[i % len(inputs)], capture_output=True, env=env, timeout=10)
+            total += time.perf_counter() - t
+            self.assertEqual((p.returncode, p.stdout, p.stderr), (0, b'', b''))
+        mean_ms = total / 60 * 1000
+        print('\n  castle-hook.sh with history: mean %.1f ms over 60 calls' % mean_ms, end=' ')
+        self.assertLess(mean_ms, 30, 'mean %.1f ms' % mean_ms)
+        self.assertLessEqual(os.path.getsize(self.hfile()), 1048576)
+
+
 class TestInstall(unittest.TestCase):
     def setUp(self):
         self.tmp = project_tmp(self, 'hookinst-')
