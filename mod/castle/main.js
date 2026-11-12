@@ -20,6 +20,12 @@
 // while the view covers it). A4: input.js (focus, held keys, key map), player.js (walking, E, positions), camera.js (this.camera()),
 // portals.js (doors with the fade plate in the screen layer, gates). T1: themes.js picks the theme (per project,
 // client.json "theme", the content's default) in boot() and switches in settle() (debug:set:theme:<id>).
+// M2: ui/start.js, the start menu at the first start of the world after the app start (view.start, world.start).
+// While it waits for a choice (also while the settings opened from it are open) the world does not run: no map drawn
+// (its background covers the window), no logic timer (created in settle() only once no choice is pending), no job
+// timer, no system tick, no theme switch (a theme set in those settings applies with the choice, so no theme.changed
+// reaches the systems), debug:step / debug:act held until the choice; the choice starts the world as after an app
+// start.
 import { View, div } from "gpui-kit";
 import { props, nextCommand, run, layout, notify as appNotify, window as appWindow } from "herdr";
 import S, { setLang } from "./src/strings.js";
@@ -43,6 +49,7 @@ import { createTerminal } from "./src/terminal.js";
 import { createActions } from "./src/host/actions.js";
 import { fadeElement as dialogFade } from "./src/ui/dialog.js";
 import { initTermbar, renderTermbar, closeTermbar } from "./src/ui/termbar.js";
+import { createStart } from "./src/ui/start.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
@@ -73,6 +80,9 @@ export default class Castle extends View {
     this.world.actions = createActions(this);
     this.world.teleport = (tile, mapId, dir) => this.player.teleport(tile, mapId, dir);   // B4: G next to a figure
     this.world.dialogFade = null;
+    this.start = createStart(this);                 // M2: the start menu
+    this.world.start = this.start;
+    this.logicTask = null;
     this.assets = null;
     this.engine = null;
     this.skin = null;
@@ -125,7 +135,6 @@ export default class Castle extends View {
         this.settle(cx);
       });
     });
-    this.logicTask = cx.timer.every(LOGIC_MS, (cx) => this.logic(cx));
     cx.spawn(async (cx) => {
       for (;;) {
         const c = await nextCommand();
@@ -148,6 +157,7 @@ export default class Castle extends View {
       w.settings = Object.assign({}, this.store.data["client.json"]);
       this.syncLang();
       w.worldFile = this.store.data["world.json"];
+      this.start.boot();                     // M2: start menu or not; the last project before the theme is picked
       const manifest = await loadManifest();
       this.assets = makeAssets(manifest);
       this.themes.boot();                    // theme (themes.js): w.theme, w.themeId, w.manifest, this.skin
@@ -163,6 +173,7 @@ export default class Castle extends View {
       for (const pnl of PANELS) this.engine.addPanel(pnl);
       this.startMap();
       for (const sys of SYSTEMS) this.engine.addSystem(sys);
+      this.start.afterBoot();                // M2: opens the start menu, or the world runs at once
     } catch (e) {
       this.bootError = e && e.message ? e.message : String(e);
       this.error("boot", e);
@@ -213,12 +224,15 @@ export default class Castle extends View {
   settle(cx) {
     const w = this.world;
     this.syncLang();
-    this.themes.sync();                      // debug:set:theme, a project with its own theme (themes.js)
-    if (this.engine) {
+    if (!this.start.active()) this.themes.sync();   // debug:set:theme, a project's own theme (themes.js); M2: not
+    if (this.engine) {                              // before the start menu's choice
+      this.start.sync();                       // M2: the settings opened from the start menu closed: back to it
       this.engine.flush();
       this.terminal.sync();                    // world.mode follows the terminal overlay and the panel (B3)
-      this.engine.sched.arm(cx, (cx) => this.due(cx));
+      if (this.start.holdsTimers()) this.disarmJobs();
+      else this.engine.sched.arm(cx, (cx) => this.due(cx));
     }
+    this.syncLogic(cx);
     if (w.dirty) {
       w.dirty = false;
       cx.notify();
@@ -236,6 +250,24 @@ export default class Castle extends View {
     if (this.engine && w.map) this.player.hint(Date.now());
   }
 
+  /** The logic timer (Spec 02 §5) runs once the engine exists and the start menu has its choice (M2). */
+  syncLogic(cx) {
+    const want = !!this.engine && !(this.start && this.start.holdsTimers());
+    if (want && !this.logicTask) this.logicTask = cx.timer.every(LOGIC_MS, (cx) => this.logic(cx));
+    else if (!want && this.logicTask) {
+      this.logicTask.cancel();
+      this.logicTask = null;
+    }
+  }
+
+  /** No job timer while the start menu is open (M2): jobs wait (none is due before a choice). */
+  disarmJobs() {
+    const s = this.engine.sched;
+    if (s.task) s.task.cancel();
+    s.task = null;
+    s.armedAt = Infinity;
+  }
+
   due(cx) {
     this.engine.sched.runDue(Date.now(), (k, e) => this.error(`job ${k}`, e));
     this.settle(cx);
@@ -245,6 +277,10 @@ export default class Castle extends View {
     if (!this.engine) return;
     this.logicOn = this.isShown();
     if (!this.logicOn) return;                      // hidden: no logic (Spec 02 §5)
+    if (this.start.active()) {                      // M2: no system ticks before the start menu's choice
+      this.settle(cx);
+      return;
+    }
     const now = Date.now();
     this.world.now = now;
     this.engine.tick(now);
@@ -289,6 +325,7 @@ export default class Castle extends View {
   animKey(now) {
     let key = "", any = false;
     if (!this.assets) return { key, any };
+    if (this.start && this.start.active()) return { key: "start", any };   // M2: the menu covers the world
     const w = this.world;
     // The dialog view covers the world: only its close-up animates (B3).
     const d = w.dialogPanel;
@@ -357,6 +394,7 @@ export default class Castle extends View {
     d.dialog_notice = this.world.dialogNotice || null;
     if (this.portals) d.portal = this.portals.dump();
     if (this.themes) d.theme_info = this.themes.dump();
+    if (this.start) d.start = this.start.dump();                          // M2
     return d;
   }
 
@@ -380,6 +418,7 @@ export default class Castle extends View {
       return;
     }
     if (this.input.command(verb, rest, cx)) return;
+    if (this.start.hold(c)) return;                 // M2: debug:step / debug:act wait for the start menu's choice
     if (verb === "debug") {
       await debugCommand(this, rest[0] || "", rest.slice(1).join(":"), cx);
       return;
@@ -439,6 +478,7 @@ export default class Castle extends View {
     this.units.set(readZoom(), this.scale, N);
     const viewArt = [this.units.devToArt(dev[0]), this.units.devToArt(dev[1])];
     this.viewArt = viewArt;
+    if (this.start.active()) return this.renderStart(root, cx, now, N, viewArt);   // M2: the world waits
     // A stop of the free movement mode is decided here, from where the figure is drawn now (player.js frame()).
     try {
       this.player.frame(now, viewArt);
@@ -478,6 +518,33 @@ export default class Castle extends View {
     const k = this.animKey(now);
     this.frameKey = k.key;
     this.syncAnim(cx, k.any);
+    if (!this.ready) {
+      this.ready = true;
+      this.readyMs = now - this.t0;
+    }
+    return root;
+  }
+
+  /** M2: while the start menu waits for a choice only its background and the open panel (the start menu, or the
+   *  settings opened from it) are drawn: no map, no camera, no figure, no animation timer. */
+  renderStart(root, cx, now, N, viewArt) {
+    const w = this.world;
+    const r = {
+      world: w, u: this.units, N, now, assets: this.assets, theme: w.theme, skin: this.skin, strings: S,
+      camera: null, viewArt, animOn: false,
+    };
+    this.worldHidden = true;
+    this.drawn = [];
+    this.drawnProps = [];
+    try {
+      root = root.child(this.start.background(r));
+    } catch (e) {
+      this.renderError("start.background", e);
+    }
+    const panel = this.engine.panelRender(r);
+    if (panel) root = root.child(panel);
+    this.frameKey = "start";
+    this.syncAnim(cx, false);
     if (!this.ready) {
       this.ready = true;
       this.readyMs = now - this.t0;

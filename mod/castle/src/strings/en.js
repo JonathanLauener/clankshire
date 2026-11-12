@@ -43,7 +43,7 @@ const S = {
 
   // Pause menu and help (Spec 04 §14, package A4)
   pauseTitle: "Pause",
-  pauseItems: { resume: "Resume", help: "Help", movement: (name) => `Movement: ${name}`, rest: (name) => `Rest spot: ${name}` },
+  pauseItems: { resume: "Resume", help: "Help", classic: "Classic view", movement: (name) => `Movement: ${name}`, rest: (name) => `Rest spot: ${name}` },
   // Movement modes of the player (G2, player.js MODES): name in the pause menu and one line about each
   movementNames: { free: "Free", corner: "Glide", snap: "Snap", grid: "Grid" },
   movementHints: {
@@ -157,6 +157,7 @@ const S = {
       sit_after: "Sit down after", n: "Zoom", animations: "Animations", theme: "Default theme", char: "My character",
       name: "Player name", sounds_on: "Sounds", sounds_volume: "Sound volume", music_on: "Music",
       music_volume: "Music volume", notice_reminder: "Reminder sound", reset_all: "Reset all keys",
+      start_menu: "Start menu at launch",
     },
     langNames: { en: "English", de: "Deutsch" },
     on: "on",
@@ -249,6 +250,34 @@ const S = {
     noTile: (name) => `No free spot next to ${name}.`,
     tiles: (n) => (n === 1 ? "1 tile" : `${n} tiles`),
     door: "door",
+  },
+  // The start menu (package M2, ui/start.js): shown at the first start of the world after the app started
+  start: {
+    items: { continue: "Continue", choose: "Choose project / map", join: "Join a friend's session", settings: "Settings",
+      classic: "Classic view" },
+    lockedItem: (label) => `${label} (locked)`,
+    hints: {
+      choose: "The projects of this Herdr session and the maps of every theme.",
+      settings: "Keys, language, movement, display and sound.",
+      classic: "Switches to the normal Herdr layout; the same chord brings you back.",
+    },
+    continueHint: (map, project) => (project ? `Back to ${project}, ${map}, where you left off.` : `Back to ${map}, where you left off.`),
+    joinLocked: "Joining a friend's session over the network comes with the multiplayer part (F0 to F2).",
+    chooseTitle: "Choose project / map",
+    projectsHead: "Projects in this session",
+    noProjects: "No projects in this session",
+    mapsHead: "Maps",
+    agents: (n) => (n === 1 ? "1 agent" : `${n} agents`),
+    projectRow: (name, agents, theme, map, isNew) => `${name} · ${agents} · ${theme} / ${map}${isNew ? " · new" : ""}`,
+    mapRow: (map, theme) => `${map} · ${theme}`,
+    projectHint: "Go there: the theme and map of this project.",
+    newProjectHint: "Not set up yet: choose its theme and map first.",
+    mapHint: "Visit this map without a fixed project.",
+    noChoice: "Nothing to choose here.",
+    setupTitle: (name) => `New project: ${name}`,
+    setupRows: { theme: (name) => `Theme: ${name}`, map: (name) => `Map: ${name}`, go: "Start here" },
+    setupHint: "Left and right change theme and map; the choice is saved for this project.",
+    leftRight: "←/→",
   },
 };
 

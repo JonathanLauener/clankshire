@@ -11,12 +11,14 @@
 // "Einstellungen" (package M1) opens the settings (ui/settings.js, args { from: "pause" }); their Esc comes back here
 // with that line chosen (open(world, { sel: "settings" })). The menu is at most PANEL_W drawing pixels wide and never
 // wider than the window (skin.panelWidth); the line below the list wraps (I1: a half wide window cut it off).
+// "Klassische Ansicht" (Spec 04 §14, package M2): layout.switch main, the normal Herdr layout.
 // The key hints name the current keys of up/down, interact and back (settings.js menuKey), so a rebound key shows.
 import { div } from "gpui-kit";
+import { run } from "herdr";
 import { MODES, DEFAULT_MODE, DRIFT_AFTER_S, DRIFT_S } from "../player.js";
 import { menuKey } from "./settings.js";
 
-const ITEMS = ["resume", "movement", "rest", "settings", "help"];
+const ITEMS = ["resume", "movement", "rest", "settings", "help", "classic"];
 export const PANEL_W = 240;               // drawing pixels
 const CHANGE = ["movement", "rest"];       // lines that left/right and E/Enter change
 
@@ -87,6 +89,15 @@ export default {
     else if (item === "settings") this.ctx.openPanel("settings", { from: "pause" });
     else if (item === "movement") this.cycle(world, 1);
     else if (item === "rest") this.toggleRest(world);
+    else if (item === "classic") this.classic(world);
+  },
+  /** "Klassische Ansicht" (Spec 04 §14, added by M2): the normal Herdr layout; the same chord leads back. */
+  classic(world) {
+    try {
+      run("layout.switch", { name: "main" });
+    } catch (e) {
+      world.errors.push({ t: Date.now(), where: "pause.classic", msg: String(e && e.message ? e.message : e) });
+    }
   },
   /** The next (step 1) or previous (-1) movement mode: in force at once and saved in client.json. */
   cycle(world, step) {
