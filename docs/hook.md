@@ -3,7 +3,7 @@
 Claude Code meldet Herdr, ob es arbeitet oder wartet, aber nicht, welches Werkzeug gerade läuft. Das liefert
 `hooks/castle-hook.sh`: Claude Code ruft ihn bei `PreToolUse`, `UserPromptSubmit`, `Stop` und `SessionEnd` auf,
 und er schreibt Labels an das Terminal des Agenten. Danach richtet sich, an welchen Ort die Figur geht
-(Spec 03 §5).
+(Spec 03 §5). Außerdem schreibt er den Verlauf aus Eingaben und ganzen Antworten, den die Dialogansicht zeigt.
 
 Der Hook läuft bei jedem Werkzeugaufruf, deshalb ist er schnell (im Test etwa 4 ms, auch bei sehr langen
 Antworten), still (nie Ausgabe) und gibt immer 0 zurück. Er liest die Eingabe mit einem einzigen `jq`-Aufruf und
@@ -26,6 +26,24 @@ Stand und schreibt nach, wenn ein neuerer Aufruf ihn geändert hat. Jedes Ereign
 in `~/.local/state/castle/events.jsonl` (umlenken mit `CASTLE_STATE_DIR`), zum Beispiel
 `{"ts":1794310037506,"terminal":"t12","event":"tool","act":"read","tool":"Read"}`; `event` ist `prompt`,
 `tool`, `stop` oder `end`.
+
+## Verlauf für die Dialogansicht
+Jede Eingabe (`UserPromptSubmit`, Feld `prompt`) und jede ganze Antwort (`Stop`, `last_assistant_message`,
+ungekürzt) steht als eine JSON-Zeile in
+`$CASTLE_STATE_DIR/history/<HC_SESSION>/<terminal>.jsonl` (Standard `~/.local/state/castle/…`):
+`{"ts":1794310037506,"session":"<session_id>","role":"user","text":"…"}` bzw. `"role":"agent"`. Zeilenumbrüche und
+Steuerzeichen stehen maskiert in der Zeile (JSON), Umlaute und Emoji unverändert. Die Dialogansicht liest daraus die
+ganze letzte Antwort und den Verlauf der laufenden Sitzung (Einträge mit der `session` des neuesten Eintrags).
+Die ganze Antwort geht von `jq` direkt in die Datei, nie durch eine Shell-Variable: Die Laufzeit wächst nicht mit
+der Länge der Antwort (im Test etwa 11 ms im Mittel mit Antworten von 300 KB, 5 ms ohne).
+
+Grenzen: höchstens 200 Einträge oder 1 MB je Datei, die ältesten fallen weg, der neueste bleibt immer. Eine
+einzelne Antwort über 1 MB wird am Ende gekürzt (Zeichen „…“), bis ihre Zeile in die Grenze passt. Eine Nebendatei
+`<terminal>.jsonl.n` zählt Einträge und Bytes, damit ein Anhängen keinen Prozess kostet; wird eine Grenze überschritten, zählt der Hook die Datei neu und kürzt sie auf 150 Einträge bzw.
+768 KB (so wird sie nur selten neu geschrieben, über `mv` in einem Schritt). Fehlt die Nebendatei, wird einmal neu
+gezählt. Namen außerhalb von `[A-Za-z0-9_.:-]` (Herdrs Kennungen sind es nie) bekommen keinen Verlauf. Wie bei
+`events.jsonl` werden nur gewöhnliche Dateien geschrieben (kein Link, keine FIFO). Der Verlauf bleibt auf dem Rechner,
+auf dem der Agent läuft; über Rechner hinweg später über den Dienst (Spec 05).
 
 ## Einbauen und ausbauen
     tools/castle hooks install      # trägt in hooks/settings.castle.json ein (Datei im Projekt)

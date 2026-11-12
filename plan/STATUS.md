@@ -2,7 +2,7 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-12, B1 und T2 abgenommen, B3 läuft, G2 wartet auf den Nutzer.
+Letzte Änderung: 2026-11-12, B1, T2 und B3 abgenommen, G2 wartet auf den Nutzer.
 Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
 `Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
@@ -23,7 +23,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | B1 | #11 | abgenommen | 9cb0f02 | Agenten als Figuren (echte und Fake-Quelle), Zuteilung Spec 03 §4 mit reservierten castle.char, Bewohner immer zu Hause, kein Vorspringen neuer Figuren; Suite 85/85 zweimal; testfeld 2,0 Zeichnungen/s mit fünf Bewohnern |
 | T2 | #41 | abgenommen | | Karte `lager2` (22 Innenräume, Türen repariert) und 19 erzeugte Figuren mit Nahansicht (28 Slots, 512 × 672), Spielerfigur `du` neu; Standardkarte bleibt `lager`; build/ 8,6 → 237 MB, Bau etwa 3 min; Personas der 15 neuen Figuren sind Entwürfe |
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
-| B3 | #13 | läuft | | mit #39: Hintergrund und Nahansicht im selben Faktor (Wunsch des Nutzers über die Generator-Sitzung) |
+| B3 | #13 | abgenommen | | Dialogansicht nach dem Mockup (Nahansicht rechts im Faktor des Hintergrunds, #39; Antwort-Panel links oben, Eingabe-Panel unten; Theme-Schlüssel `ui.dialog`), Terminal aus Welt und Dialog, Hook-Verlauf; Schutz gegen versehentliches Bestätigen; Live-Test mit haiku; 20 Befunde behoben |
 | B4 | #14 | offen | | |
 | M1 | #30 | offen | | Einstellungsmenü mit Tastenbelegung (Wunsch aus G2) |
 | M2 | #31 | offen | | Startmenü (Wunsch aus G2) |

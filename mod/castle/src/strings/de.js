@@ -86,8 +86,65 @@ const S = {
     bash: "Bash ausführen?", update: "Datei ändern?", write: "Datei schreiben?", plan: "Plan freigeben?", answer: "Frage",
   },
 
-  // Terminal bar placeholder (role termbar; package B3 builds the real bar)
-  termbar: (terminal) => `Terminal ${terminal ?? ""}`,
+  // Dialogansicht (Spec 04 §5, Paket B3): Gespräch mit einer Figur. Namen, Rollen, Begrüßungen, Bestätigungen und
+  // Tätigkeitswörter kommen aus dem Theme; hier stehen die Wörter der Ansicht selbst.
+  dialog: {
+    keyNames: { pageup: "Bild↑", pagedown: "Bild↓", "ctrl-q": "Strg+Q", "ctrl-t": "Strg+T", "shift-enter": "Umschalt+Enter" },
+    states: {
+      working: "arbeitet", blocked: "wartet auf dich", done: "fertig", error: "hat ein Problem", idle: "frei",
+      starting: "macht sich bereit", home: "zu Hause",
+    },
+    leader: "Anführerin",
+    you: "Du",
+    page: (i, n) => `${i}/${n}`,
+    working: (word) => `${word} …`,
+    workingPlain: "Bei der Arbeit …",
+    starting: (name) => `${name} macht sich bereit …`,
+    noReply: "Noch keine Antwort.",
+    taskHint: "Gib einen Auftrag: unten schreiben, Enter drücken.",
+    greeting: "Ja?",
+    authTitle: "Anmeldung nötig",
+    blockedTitle: "Braucht eine Entscheidung",
+    questionChoices: "Auswahl:",
+    answerInTerminal: "Das wird im Terminal beantwortet.",
+    errorTitle: "Etwas ist schiefgegangen",
+    options: { yes: "Ja", no: "Nein", terminal: (key) => `Im Terminal antworten (${key})`, open: (key) => `Terminal öffnen (${key})` },
+    menuTitle: "Aktionen",
+    menu: { terminal: "Terminal öffnen", interrupt: "Unterbrechen", seen: "Gelesen", dismiss: "Entlassen" },
+    menuEmpty: "Hier gibt es keine Aktionen.",
+    confirm: {
+      interrupt: (name) => `${name} unterbrechen?`,
+      dismiss: (name) => `${name} entlassen? Der Agent endet.`,
+    },
+    sending: "Wird gesendet …",
+    sent: "Gesendet.",
+    failed: (why) => `Hat nicht geklappt: ${why}`,
+    replyTitle: "Antwort",
+    more: "▼ weiter",
+    hint: (send, back) => `${send} senden · ${back} zurück`,
+    hintChoose: (keys, send, back) => `${keys} wählen · ${send} bestätigen · ${back} zurück`,
+    choiceTyped: "Text im Feld: erst leeren, dann eine Option wählen.",
+    errors: {
+      no_source: "keine Agenten-Quelle", no_agent: "kein Agent", empty: "nichts zu senden",
+      blocked: "der Agent wartet auf eine Entscheidung", no_space: "Noch kein Projekt: erst einen Space öffnen.",
+      no_terminal: "kein Terminal", terminal_failed: "Das Terminal ging nicht auf.", no_answer: "keine Antwort",
+      exit: "der Befehl ist fehlgeschlagen",
+    },
+    stillBlocked: "Wartet nach 5 s noch: Terminal öffnen.",
+    blockedSend: "Wartet auf eine Entscheidung: erst eine Option wählen.",
+    noSpace: "Noch kein Projekt: erst einen Space öffnen.",
+    terminalFailed: "Das Terminal ging nicht auf.",
+    gone: (name) => `${name} ist gegangen`,
+    waiting: (n) => `${n} warten`,
+    closeHint: (key) => `${key} schließt`,
+    helpTitle: "Tasten der Dialogansicht",
+    keys: {
+      send: "Senden", newline: "Neue Zeile", page: "Blättern, Verlauf", choose: "Option wählen", terminal: "Echtes Terminal",
+      menu: "Aktionen", help: "Diese Hilfe", leave: "Verlassen",
+    },
+  },
+  // Eigene Shell eines Projekts (Taste C, Spec 04 §6): Name ihres Tabs
+  ownTent: "Eigenes Zelt",
 };
 
 export default S;

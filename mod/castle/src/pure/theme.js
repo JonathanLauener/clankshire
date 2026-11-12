@@ -25,6 +25,20 @@
 //   fitInteger(size, box, factors) -> { k, w, h, x, y }: the largest factor whose picture fits into the box,
 //                            centred (x, y may be negative when even the smallest factor is too big: centred crop);
 //                            size and box in the same unit (device pixels for the dialog view), never distorted
+//   dialogFit(o)          -> { k, by, bg, closeup, mismatch }: ONE whole factor for the whole dialog view (Spec 01 §7, issue #39).
+//                            o = { bg: [w, h] | null, closeup: [w, h] | null, box: [w, h], bgFactors, closeupFactors,
+//                            top }, sizes in drawing pixels of the pictures, box in device pixels. With a background
+//                            picture it alone decides k: the largest of its factors with which it sticks out of the
+//                            box by at most 12.5 % per axis (DIALOG_OVERFLOW; then centred and cropped, else it fits
+//                            and stands centred on the backdrop colour); none: the smallest, centred crop. Without one
+//                            the close-up decides (fitInteger: it fits whole; not even 1: centred crop).
+//                            bg = { w, h, x, y, crop } in device pixels (null without picture); closeup = { w, h, y,
+//                            clip_h, crop, k, baked } top aligned at `top` (device pixels, default 0) and cut at the
+//                            bottom of the box (clip_h); its x is the layout's. The close-up uses k when it was baked
+//                            at k (baked: true). When not (the build bakes close-ups to fewer factors than a small
+//                            background needs, Spec 01 §7): k stays the background's and the close-up takes the largest
+//                            factor it has below k (else its smallest), baked: false, mismatch: true on the result, so
+//                            that the dump shows the contradiction instead of a silently smaller k for the view.
 //   titleOf(theme, maps)  -> { kind: "image", pic, source: "title" | "dialog" | "map", from } or a colour: of the
 //                            theme's title picture, its dialog background and the start map's dialog_bg the one from
 //                            the nearest theme of the chain (own before inherited); within one theme in that order;
@@ -149,6 +163,50 @@ export function fitInteger(size, box, factors) {
   let k = ks[0];
   for (const f of ks) if (w * f <= box[0] && h * f <= box[1]) k = f;
   return { k, w: w * k, h: h * k, x: Math.floor((box[0] - w * k) / 2), y: Math.floor((box[1] - h * k) / 2) };
+}
+
+export const DIALOG_OVERFLOW = 0.125;
+
+function isSize(v) {
+  return Array.isArray(v) && v.length >= 2 && v[0] > 0 && v[1] > 0;
+}
+
+function factorList(f) {
+  const ks = (Array.isArray(f) ? f : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1);
+  return ks.length ? ks.sort((a, b) => a - b) : [1];
+}
+
+export function dialogFit(o) {
+  const box = o && isSize(o.box) ? o.box : [1, 1];
+  const bg = o && isSize(o.bg) ? o.bg : null;
+  const cu = o && isSize(o.closeup) ? o.closeup : null;
+  const bgKs = factorList(o && o.bgFactors);
+  const cuKs = factorList(o && o.closeupFactors);
+  const tol = o && typeof o.tol === "number" ? o.tol : DIALOG_OVERFLOW;
+  const top = o && Number.isFinite(o.top) ? Math.max(0, Math.floor(o.top)) : 0;
+  const out = { k: 1, by: "none", bg: null, closeup: null, mismatch: false };
+  if (bg) {
+    // The background alone decides (Spec 01 §7, #39); the close-up follows below.
+    let k = null;
+    for (const f of bgKs) if (bg[0] * f <= box[0] * (1 + tol) && bg[1] * f <= box[1] * (1 + tol)) k = f;
+    if (k == null) k = bgKs[0];
+    const w = bg[0] * k, h = bg[1] * k;
+    out.k = k;
+    out.by = "background";
+    out.bg = { w, h, x: Math.floor((box[0] - w) / 2), y: Math.floor((box[1] - h) / 2), crop: w > box[0] || h > box[1] };
+  } else if (cu) {
+    out.k = fitInteger(cu, [box[0], Math.max(1, box[1] - top)], cuKs).k;
+    out.by = "closeup";
+  }
+  if (cu) {
+    const baked = cuKs.indexOf(out.k) >= 0;
+    const kc = baked ? out.k : (cuKs.filter((f) => f < out.k).pop() || cuKs[0]);
+    const w = cu[0] * kc, h = cu[1] * kc;
+    const clip = Math.max(0, Math.min(h, box[1] - top));
+    out.closeup = { w, h, y: top, clip_h: clip, crop: clip < h, k: kc, baked };
+    out.mismatch = !baked;
+  }
+  return out;
 }
 
 export function titleOf(theme, maps) {

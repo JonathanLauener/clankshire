@@ -1,7 +1,7 @@
 // main.js - Herdr Castle: a walkable pixel world as a Herdr mod (plan/specs/02-engine.md).
 //
 // Roles (props.role): "world" (default; the full-screen map) and "termbar" (the bar over the terminal dialog,
-// a second copy of this mod; package B3 builds it, here only a placeholder that answers "hello").
+// a second copy of this mod: ui/termbar.js, package B3).
 //
 // The world view (technique from spike/s1/mods/renderlab/ and spike/s2/mods/focuslab/):
 // - boot: state files (host/store.js), manifest (host/assets.js), theme, start map, player, systems
@@ -13,8 +13,11 @@
 //   jobs (end of a leg) in one scheduler timer (engine.js)
 // - commands from outside: nextCommand(), handled in order; debug channel and dump in debug.js
 // Hook points for later packages: SYSTEMS/PANELS in registry.js (systems and panels reach the engine through
-// ctx: events, panels, jobs, focus; keys through engine.key), command verbs for the terminal (B3) and notices (B4)
-// below. A4: input.js (focus, held keys, key map), player.js (walking, E, positions), camera.js (this.camera()),
+// ctx: events, panels, jobs, focus; keys through engine.key), command verbs for notices (B4) below. B3: terminal.js
+// (world.terminal: the terminal over the map, commands close-terminal/termbar, mode "terminal"), host/actions.js
+// (world.actions), ui/dialog.js (the dialog view: its black plate drawn after the panel, its close-up frame and the
+// panels' floating in animKey, Tab routed to it as castle.tab arrives as a command, the world left out of the tree
+// while the view covers it). A4: input.js (focus, held keys, key map), player.js (walking, E, positions), camera.js (this.camera()),
 // portals.js (doors with the fade plate in the screen layer, gates). T1: themes.js picks the theme (per project,
 // client.json "theme", the content's default) in boot() and switches in settle() (debug:set:theme:<id>).
 import { View, div } from "gpui-kit";
@@ -36,13 +39,17 @@ import { debugCommand, writeDump, debugOverlay } from "./src/debug.js";
 import { worldLayer } from "./src/ui/world.js";
 import { hudElements, clockText } from "./src/ui/hud.js";
 import { figureFrame, propFrame, animates } from "./src/ui/figure.js";
+import { createTerminal } from "./src/terminal.js";
+import { createActions } from "./src/host/actions.js";
+import { fadeElement as dialogFade } from "./src/ui/dialog.js";
+import { initTermbar, renderTermbar, closeTermbar } from "./src/ui/termbar.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
 const LOGIC_MS = 500;      // logic tick (Spec 02 §5)
-// Verbs of Spec 02 §10 that A3 receives but other packages handle: close-terminal/termbar (B3), notice (B4).
-// focus/tab/key/closed are input.js (A4). "hello" is for the terminal bars only.
-const LATER = new Set(["close-terminal", "termbar", "notice"]);
+// Verbs of Spec 02 §10 that A3 receives but other packages handle: notice (B4). close-terminal/termbar are
+// terminal.js (B3); focus/tab/key/closed are input.js (A4). "hello" is for the terminal bars only.
+const LATER = new Set(["notice"]);
 
 export default class Castle extends View {
   init(p, cx) {
@@ -61,6 +68,10 @@ export default class Castle extends View {
     this.cameraCtl = createCamera(this);
     this.portals = createPortals(this);
     this.themes = createThemes(this);
+    this.terminal = createTerminal(this);
+    this.world.terminal = this.terminal;           // B3: for the systems (dialog, terminal) and host/actions.js
+    this.world.actions = createActions(this);
+    this.world.dialogFade = null;
     this.assets = null;
     this.engine = null;
     this.skin = null;
@@ -88,6 +99,11 @@ export default class Castle extends View {
       this.input.init(cx);
     } catch (e) {
       this.world.errors.push({ t: Date.now(), where: "input.init", msg: String(e) });
+    }
+    try {
+      this.terminal.init(cx);
+    } catch (e) {
+      this.world.errors.push({ t: Date.now(), where: "terminal.init", msg: String(e) });
     }
     // State files first: client.json can steer the scale detection (scale_via, scale) and N.
     this.storeReady = new Promise((resolve) => {
@@ -199,6 +215,7 @@ export default class Castle extends View {
     this.themes.sync();                      // debug:set:theme, a project with its own theme (themes.js)
     if (this.engine) {
       this.engine.flush();
+      this.terminal.sync();                    // world.mode follows the terminal overlay and the panel (B3)
       this.engine.sched.arm(cx, (cx) => this.due(cx));
     }
     if (w.dirty) {
@@ -272,6 +289,9 @@ export default class Castle extends View {
     let key = "", any = false;
     if (!this.assets) return { key, any };
     const w = this.world;
+    // The dialog view covers the world: only its close-up animates (B3).
+    const d = w.dialogPanel;
+    if (w.panel && w.panel.id === "dialog" && d && d.s && d.s.phase !== "out") return d.animKey(w, now);
     const figs = this.drawn.slice();
     if (w.player.mapId === w.mapId) figs.push(w.player);
     for (const f of figs) {
@@ -330,6 +350,10 @@ export default class Castle extends View {
     if (this.input) d.input = this.input.dump();
     if (this.player && d.player) Object.assign(d.player, this.player.dump());
     if (this.cameraCtl) d.camera_seg = this.cameraCtl.dump();
+    if (this.terminal) d.terminal = this.terminal.dump();                 // B3
+    d.world_hidden = !!this.worldHidden;                                  // B3: the dialog view covers the world
+    d.actions = this.world.actions ? this.world.actions.log.slice() : [];
+    d.dialog_notice = this.world.dialogNotice || null;
     if (this.portals) d.portal = this.portals.dump();
     if (this.themes) d.theme_info = this.themes.dump();
     return d;
@@ -346,6 +370,14 @@ export default class Castle extends View {
     if (verb === "hello") return;                   // for the terminal bars (Spec 02 §11)
     await this.booting;
     if (!this.engine) throw new Error(`not started: ${this.bootError}`);
+    if (this.terminal.command(verb, rest, cx)) return;      // close-terminal, termbar (B3)
+    const dlg = this.world.dialogPanel;
+    if (verb === "tab" && dlg && dlg.s && this.world.mode === "dialog") {
+      this.input.command(verb, rest, cx);                  // counted as before; Tab is the dialog's action menu (B3)
+      dlg.handleKey(this.world, { key: "tab", keystroke: "tab", via: "command" });
+      this.world.dirty = true;
+      return;
+    }
     if (this.input.command(verb, rest, cx)) return;
     if (verb === "debug") {
       await debugCommand(this, rest[0] || "", rest.slice(1).join(":"), cx);
@@ -422,16 +454,24 @@ export default class Castle extends View {
       camera, viewArt, animOn,
     };
     const layers = this.engine.layers(r);
-    const drawn = worldLayer(w, r, layers.overWorld);
-    this.lastDepth = drawn.depth;
-    this.drawn = drawn.figures;
-    this.drawnProps = (w.map.props || []).filter((p) => p.frames > 1 && drawn.depth.some((d) => d[0] === `prop-${p.id}`));
-    root = root.child(drawn.el);
-    root = root.child(this.portals.fadeElement(r));
-    if (!w.hide.hud) root = root.children(hudElements(w, r));
-    root = root.children(layers.hud);
+    // B3: once the dialog view covers the window, the world stays out of the tree: its loops (hopping figures,
+    // bobbing bubbles) would keep redrawing the window under the opaque view (Spec 02 §13).
+    const dlg = w.dialogPanel;
+    const covered = !!(w.panel && w.panel.id === "dialog" && dlg && dlg.covers && dlg.covers());
+    this.worldHidden = covered;
+    if (!covered) {
+      const drawn = worldLayer(w, r, layers.overWorld);
+      this.lastDepth = drawn.depth;
+      this.drawn = drawn.figures;
+      this.drawnProps = (w.map.props || []).filter((p) => p.frames > 1 && drawn.depth.some((d) => d[0] === `prop-${p.id}`));
+      root = root.child(drawn.el);
+      root = root.child(this.portals.fadeElement(r));
+      if (!w.hide.hud) root = root.children(hudElements(w, r));
+      root = root.children(layers.hud);
+    }
     const panel = this.engine.panelRender(r);
     if (panel) root = root.child(panel);
+    root = root.child(dialogFade(w));               // the dialog view's black plate, always drawn (B3)
     if (w.settings.debug_overlay) root = root.child(debugOverlay(this, r));
     this.hudMinute = clockText(now, S);
     const k = this.animKey(now);
@@ -445,7 +485,11 @@ export default class Castle extends View {
   }
 
   async close(cx) {
-    if (this.role === "termbar") return;
+    if (this.role === "termbar") {
+      closeTermbar(this);
+      return;
+    }
+    if (this.terminal) this.terminal.closeMap();   // the dialog does not outlive the map (Spec 03 §8)
     if (this.input) this.input.close();
     if (this.player) await this.player.close();     // positions.json now: a walk or a fresh stop is not lost
     if (this.animTask) this.animTask.cancel();
@@ -454,21 +498,12 @@ export default class Castle extends View {
     if (this.engine) this.engine.sched.stop();
   }
 
-  // ---- role termbar (placeholder; package B3 builds the bar in ui/termbar.js) ----------------
+  // ---- role termbar (ui/termbar.js, B3) ---------------------------------------------------------------------
   initTermbar(cx) {
-    cx.spawn(async () => {
-      for (;;) {
-        const c = await nextCommand();
-        if (c !== "hello") continue;                // every other command is the world's
-        const p = props() || {};
-        if (p.overlay) run(`${MOD}.termbar:${p.overlay}:${p.terminal ?? ""}`);
-      }
-    });
+    initTermbar(this, cx);
   }
 
   renderTermbar() {
-    const p = props() || {};
-    return div().id("termbar").size_full().px(12).flex().items_center().bg("#000000").text_color("#ffffff")
-      .child(S.termbar(p.terminal));
+    return renderTermbar(this);
   }
 }

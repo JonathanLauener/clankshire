@@ -34,7 +34,7 @@ content/themes/<id>/
   CREDITS.md            Pflicht: Herkunft jeder Bild-, Ton- und Schriftdatei
   characters/<cid>/     character.json, persona.md, sheet.png (oder frames/), closeup.png …, portrait.png
   maps/<mid>/           map.json, ground.png, front.png, props/*.png, dialog_bg.png …, interiors/<iid>/
-  dialog/               Ersatz-Hintergrund der Dialogansicht, Rahmen von Box und Sprechblase
+  dialog/               Ersatz-Hintergrund der Dialogansicht, Rahmen der Panels (Antwort, Eingabe)
   fonts/                TTF- oder OTF-Schriften (frei lizenziert)
   sounds/ music/        Töne (MP3), Musikstücke
   ui/                   z. B. das Titelbild fürs Startmenü
@@ -164,9 +164,17 @@ klein in den Hinweisen (Porträt).
   Sprache des Nutzers.
 
 ### Nahansicht (`closeup`)
-Wo im Spiel: In der Dialogansicht (Taste `E` bei einer Figur) steht nur der Agent groß vor dem Hintergrund, daneben
-seine Sprechblase. Größe und Seitenverhältnis sind frei; gezeigt wird mit dem größten ganzzahligen Faktor, der
-passt, mittig und unverzerrt. Zeichne ohne Hintergrund (durchsichtig), mit der Palette des Sprites.
+Wo im Spiel: In der Dialogansicht (Taste `E` bei einer Figur) steht nur der Agent groß vor dem Hintergrund, links oben
+das Antwort-Panel, unten über die ganze Breite das Eingabe-Panel. Größe und Seitenverhältnis sind frei. Gezeigt wird
+die Nahansicht im **selben ganzzahligen Faktor wie der Dialog-Hintergrund** (ein Pixel der Nahansicht ist so groß wie
+ein Pixel des Hintergrunds, Issue #39): oben ausgerichtet mit kleinem Rand über dem Kopf, **rechts** mit Abstand zum
+Rand, unten abgeschnitten (am Fensterrand, das Eingabe-Panel liegt davor). Links von ihr steht das Antwort-Panel (36 bis
+50 % der Breite). Eine sehr breite Nahansicht rückt nach rechts bis an den Rand (und wird dort beschnitten), damit
+links mindestens gut ein Drittel des Fensters für das Antwort-Panel bleibt.
+Zeichne Nahansichten darum in **derselben Pixeldichte wie die Hintergründe** (Empfehlung 512 × 672 Zeichenpixel zu
+Hintergründen von 960 × 540) und den wichtigen Teil (Kopf, Oberkörper) nach oben. Nur ohne Hintergrundbild bestimmt
+die Nahansicht den Faktor selbst (größter, mit dem sie ganz hineinpasst). Ohne Hintergrund (durchsichtig), mit der
+Palette des Sprites.
 
 Drei Formen:
 ```json
@@ -193,9 +201,13 @@ Ein Bild oder eine Bildliste je Slot (alle gleich groß), passend für Bildsätz
 | `dialog.think` | der Agent arbeitet | `dialog.idle` |
 | `dialog.<gefühl>` | vorgemerkt (`happy`, `proud`, `thinking`, `scared` …, Liste in Spec 01 §3), die Engine fragt noch nicht danach | `dialog.idle` |
 
-Ohne `closeup` zeigt die Dialogansicht die `idle`-Bilder des Sprites ganzzahlig vergrößert. Große Nahansichten
-(z. B. 512 × 672) sind erlaubt; der Build schreibt jedes Bild für mehrere Faktoren, große Bildsätze machen `build/`
-entsprechend größer.
+Ohne `closeup` zeigt die Dialogansicht die `idle`-Bilder des Sprites im selben Faktor (bei einem Hintergrund von
+320 × 180 auf 1080p also sechsfach). Große Nahansichten (z. B. 512 × 672) sind erlaubt; der Build schreibt jedes Bild
+für die Faktoren 1 bis K (heute K: der größte Faktor, mit dem das Bild ganz in 3840 × 2160 passt, mindestens 3,
+höchstens 16), große Bildsätze machen `build/` entsprechend größer. Den Faktor bestimmt allein der Hintergrund. Fehlt
+der Nahansicht die Datei für diesen Faktor (eine Nahansicht von 512 × 672 hat nur 1 bis 3, ein Hintergrund von
+960 × 540 auf 4K braucht 4, einer von 320 × 180 auf 1080p schon 6), zeigt die Ansicht sie im größten Faktor darunter
+und meldet den Widerspruch (Dump `k_mismatch`): Nahansicht und Hintergrund gehören darum in **dieselbe Pixeldichte**.
 
 ### Karte: `maps/<mid>/map.json`
 Wo im Spiel: die begehbare Welt eines Projekts; Innenräume betritt man über Türen.
@@ -240,18 +252,27 @@ Reihenfolge:
 3. `dialog.bg` des Themes (auch geerbt; das Basis-Theme hat immer einen);
 4. die Themenfarbe `ui.colors.backdrop`.
 
-Bilder liegen im Ordner der Karte (bzw. `dialog/` für den Theme-Ersatz). Größe frei, Empfehlung **16:9**, z. B.
-320 × 180 oder 480 × 270 Zeichenpixel. Eingepasst wird mit dem größten ganzzahligen Faktor, mittig, ohne Verzerrung;
-der Rand bekommt `backdrop`. Keine Figuren ins Bild, Bildmitte ruhig (dort steht der Agent), unteres Drittel ruhig
-(dort liegt die Eingabebox).
+Bilder liegen im Ordner der Karte (bzw. `dialog/` für den Theme-Ersatz). Größe frei, Empfehlung **16:9 in derselben
+Pixeldichte wie die Nahansichten**: beim Bildgenerator **960 × 540 Zeichenpixel** zu Nahansichten von 512 × 672
+(kleinere Sätze wie 320 × 180 zu 96 × 128 gehen genauso). Der Hintergrund bestimmt den Faktor der ganzen Ansicht: der
+größte ganzzahlige Faktor, mit dem er je Achse höchstens 12,5 % über das Fenster hinausragt; dann wird er mittig
+beschnitten, sonst steht er mittig, der Rand bekommt `backdrop`. Die Toleranz gibt es, weil das Fenster etwas kleiner
+als der Bildschirm ist (bei 1920 × 1080 etwa 1895 × 1023 Gerätepixel): 960 × 540 wird dort zweifach gezeigt
+(1920 × 1080, ringsum ein schmaler Streifen abgeschnitten). Halte darum die äußeren Ränder (etwa 6 % je Seite) frei von
+Wichtigem. Keine Figuren ins Bild, rechte Hälfte ruhig (dort steht der Agent), linke Hälfte ruhig (oben das
+Antwort-Panel), unteres Fünftel ruhig (dort liegt das Eingabe-Panel über die ganze Breite).
 
-### Rahmen von Box und Sprechblase (optional)
+### Rahmen der Panels (optional)
 ```json
 "dialog": { "box": { "image": "dialog/box.png", "border": [6, 6, 6, 6] },
             "bubble": { "image": "dialog/bubble.png", "border": [4, 4, 4, 4] } }
 ```
 Ein Bild mit festen Ecken; `border` = Breite der Ränder links, oben, rechts, unten in Zeichenpixeln (neun Teile: Ecken
-bleiben, Ränder und Mitte werden wiederholt). Ohne Rahmen zeichnet die Engine Box und Blase aus den Farben.
+bleiben, Ränder und Mitte werden wiederholt; ein Teil schmaler als 8 Gerätepixel wird gestreckt statt wiederholt).
+`bubble` rahmt das Antwort-Panel, `box` das Eingabe-Panel (die Namen stammen aus der ersten Fassung mit Sprechblase).
+Gezeigt wird er im Faktor der Dialogansicht (sonst im nächstkleineren gebackenen) und ersetzt Fläche und Linie. Ohne
+Rahmen zeichnet die Engine die Panels aus `ui.dialog` (siehe „Oberfläche“). Titel im oberen Rahmen, Schatten und
+Schweben kommen in beiden Fällen aus `ui.dialog`; ein Rahmenbild sollte darum zu dessen Farben passen.
 
 ### Titelbild (optional)
 `"title": "ui/title.png"`: Hintergrund des Startmenüs. Ohne eigenes Titelbild nimmt das Startmenü einen
@@ -272,6 +293,29 @@ Ein Theme mit eigener Startkarte und deren `dialog_bg` zeigt also dieses Bild, n
 `ui.font`, `ui.title_font`: Familienname der Schrift wie in der Datei (z. B. `"Pixelify Sans"`), Datei in `fonts/`
 (nur frei lizenziert, z. B. SIL OFL). Gleichnamige Dateien verschiedener Themes stören sich nicht.
 `ui.font_px`: Entwurfsgröße der Pixelschrift (Schriftgrößen sind Vielfache davon), `ui.border_px`: Randbreite.
+
+**Dialogansicht (`ui.dialog`, optional, Spec 01 §12):** die beiden Panels im Stil eines Terminal-Panels (Titel im
+oberen Rahmen wie `╭─ Freya ─╮`). Längen in Zeichenpixeln: Sie wachsen mit der Vergrößerung N wie die übrige
+Oberfläche (bei 1080p ist N = 2, `"line_px": 1` ist dort eine Linie von 2 Gerätepixeln).
+```json
+"ui": { "dialog": {
+  "font": "JetBrainsMono Nerd Font", "text_px": 14, "title_px": 11, "hint_px": 10,
+  "line_px": 1, "radius_px": 4, "fill_alpha": 0.95,
+  "shadow_px": 5, "shadow_alpha": 0.6, "float_px": 1, "float_ms": 2000,
+  "colors": { "panel": "#0a0b0e", "panel_border": "#eee8e6", "text": "#eee8e6", "dim": "#6e6466", "accent": "#d94f57" } } }
+```
+| Schlüssel | wofür | ohne Angabe |
+|---|---|---|
+| `font` | Schrift der Panels (Datei in `fonts/`; eine Festbreitenschrift passt am besten) | `ui.font` |
+| `text_px`, `title_px`, `hint_px` | Textgröße, Titel im Rahmen, Hinweise („▼ weiter“, „Enter senden · Strg+Q zurück“) | `ui.font_px` |
+| `line_px` | Breite der Linie (0: keine) | `ui.border_px` |
+| `radius_px` | Eckenradius | 0 |
+| `fill_alpha` | Deckung der Fläche (0 bis 1) | 1 |
+| `shadow_px`, `shadow_alpha` | harter Schatten ohne Weichzeichnung: Versatz nach rechts unten (0: keiner), Deckung | 0, 0,6 |
+| `float_px`, `float_ms` | sanftes Schweben: Höhe und Dauer eines Auf und Ab (0: keines; mit „Animationen aus“ steht es) | 0, 2000 |
+| `colors` | `panel` (Fläche und Titelplatte), `panel_border` (Linie), `text`, `dim` (Hinweise), `accent` (Prompt `❯`, Auswahl), `shadow` (Standard Schwarz) | `ui.colors` |
+
+Das Schweben verschiebt die Panels um ganze Gerätepixel (höchstens `float_px` × N), der Schatten bleibt stehen.
 
 ### Töne und Musik
 `"sounds": { "<schlüssel>": "sounds/<datei>.mp3" }`, MP3 mono 44,1 kHz, unter 2 s (ab 15 s bricht die App ab).

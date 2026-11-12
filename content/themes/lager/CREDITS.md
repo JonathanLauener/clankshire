@@ -80,3 +80,10 @@ Kopien aus `assets/fonts/`. Alle sechs sind frei lizenzierte Schriften von Googl
 SIL Open Font License 1.1 (https://openfontlicense.org): Pixelify Sans, Jacquard 12, Jacquard 24,
 Jacquarda Bastarda 9, Silkscreen, VT323. Die Datei `PixelifySans-Variable.ttf` ist `PixelifySans[wght].ttf`
 (nur umbenannt, damit der Name keine eckigen Klammern enthält).
+
+`JetBrainsMonoNerdFont-Regular.ttf` und `JetBrainsMonoNerdFont-Bold.ttf` (Familie „JetBrainsMono Nerd Font“, Schrift
+der Dialogansicht, `ui.dialog.font`): JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors
+(https://github.com/JetBrains/JetBrainsMono), mit den Zusatzzeichen von Nerd Fonts (https://www.nerdfonts.com),
+SIL Open Font License 1.1 (https://openfontlicense.org). Unverändert kopiert aus dem Arch-Paket
+`ttf-jetbrains-mono-nerd-basic` 3.5.1 (`/usr/share/fonts/TTF/`); der Lizenztext liegt daneben als
+`JetBrainsMonoNerdFont-OFL.txt`.
