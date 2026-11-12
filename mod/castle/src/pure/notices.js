@@ -1,42 +1,63 @@
-// notices.js - "braucht dich" notices and prompt parsing (Spec 04 §4, Spec 03 §7, Spec 02 §14).
+// notices.js - "needs you" notices and prompt parsing (Spec 04 §4, Spec 03 §7, Spec 02 §14).
 //
-//   parsePrompt(report, text = TEXT_DE) -> { kind, title, detail, options }
+//   parsePrompt(report, text = null) -> { kind, title, detail, options }
 //       report: the report object ({ msg, ... }), an Agent (uses .msg) or the msg string itself.
-//       "approve Bash: <cmd>"     -> kind "bash",   title "Bash ausführen?",  detail <cmd>
-//       "approve Update: <path>"  -> kind "update", title "Datei ändern?",    detail <path>
-//       "approve Write: <path>"   -> kind "write",  title "Datei schreiben?", detail <path>
-//       "approve plan"            -> kind "plan",   title "Plan freigeben?",  detail null
-//       "answer: <q> (<A> · <B>)" -> kind "answer", title "Frage", detail <q>, options [<A>, <B>]
+//       "approve Bash: <cmd>"     -> kind "bash",   detail <cmd>
+//       "approve Update: <path>"  -> kind "update", detail <path>
+//       "approve Write: <path>"   -> kind "write",  detail <path>
+//       "approve plan"            -> kind "plan",   detail null
+//       "answer: <q> (<A> · <B>)" -> kind "answer", detail <q>, options [<A>, <B>]
 //       anything else             -> kind null, title null, detail = raw text (null without text)
-//       `text` replaces the titles (keys bash, update, write, plan, answer), e.g. strings.js noticeTitles.
+//       title: text[kind] when a table is given (keys bash, update, write, plan, answer), else null. The interface
+//       never keeps a title: it looks it up when it draws (strings noticeTitles[notice.prompt], I1/B4), so a language
+//       switch shows at once and changes neither rev nor updated.
 //   quickAnswer(agent) -> true only for blocked + kind "permission" + a bash/update/write prompt (Spec 03 §7).
 //   noticeKind(agent)  -> "permission" | "question" | "auth" | "error" | "done" | null
 //       (blocked without a known kind counts as "permission", but never gets quick answers).
 //   buildNotices(agents, prev, now) -> Notice[]
 //       One notice per agent that is blocked, error or done (unseen). Order: permission, question, auth,
 //       error, done; within a kind the oldest first (since), then address.
-//       Notice = { id (= address), agent (id), address, project, task, char, kind, title, detail, options,
+//       Notice = { id (= address), agent (id), address, project, task, char, kind, title (null), detail, options,
 //                  prompt (parsePrompt kind), quick, since, created, updated, rev }
 //       since = agent.statusMs; detail of a done notice = agent.last; of an error = the error text.
 //       Updated in place: fields of the previous notice with the same id are kept (also fields the UI added),
-//       created stays, rev counts content changes, updated = time of the last content change.
+//       created stays while the kind stays (a new kind, e.g. a confirmation that became "done" in place, is a new
+//       notice: created = now, so "done" is shown its full DONE_HIDE_MS), rev counts content changes, updated = time
+//       of the last content change.
 //       A notice disappears as soon as its agent no longer needs attention or is gone.
-//       Notices without an agent in prev (e.g. app toasts, agent == null) are kept until their `until` (ms)
-//       has passed and come after the agent notices.
+//       Notices without an agent in prev (messages, agent == null) are kept until their `until` (ms) has passed
+//       and come after the agent notices.
+//   clipMiddle(text, max) -> text of at most max characters: start "…" end (a long command shows both ends, B4)
+//   noticeView(list, { pick, now, max, hideDoneMs }) -> { order, shown, more, top }
+//       order: the list turned so that the notice `pick` (id, chosen with N) comes first (no pick or a pick no longer
+//       in the list: the list as it is); shown: the first `max` of order without done notices older than hideDoneMs
+//       (since `created`; the picked notice is always shown); more: how many of the rest are not shown (hidden done
+//       notices not counted); top: shown[0] or null (the notice the keys work on).
+//   nextPick(list, pick) -> id of the notice after `pick` in the list (N), or null for a list of fewer than two
+//   answerBlock({ notice, agent, now, topSince, seriesStart, pending, failed, repeat }) -> null when the quick answer 1/2 may go
+//       out now, else why not: "no_notice", "repeat" (a held or repeated key), "not_quick" (Spec 03 §7), "no_agent",
+//       "changed" (the agent's prompt is no longer the notice's), "pending" (an answer is on its way), "failed" (the
+//       last answer did not work: only the terminal now), "fresh" (the notice's content is younger than FRESH_MS),
+//       "top_changed" (the top notice changed less than TOP_MS before the key), "series" (the key belongs to a series
+//       of 1/2 presses, each less than SERIES_MS after the one before, that began before the top notice last changed:
+//       quickly repeated 1 never answers the agent that moved up meanwhile; a pause of SERIES_MS starts a new series).
+//   soundKey(kind) -> the theme's sound for a new notice of that kind (Spec 04 §17) or null
 // Pure: no side effects.
 
 import { compareAddress } from "./ids.js";
 
-export const TEXT_DE = {
-  bash: "Bash ausführen?",
-  update: "Datei ändern?",
-  write: "Datei schreiben?",
-  plan: "Plan freigeben?",
-  answer: "Frage",
-};
-
 export const NOTICE_ORDER = ["permission", "question", "auth", "error", "done"];
 export const QUICK_PROMPTS = ["bash", "update", "write"];
+export const VISIBLE_MAX = 4;          // notices in view at once (Spec 04 §4)
+export const DONE_HIDE_MS = 20000;     // "done" leaves the view after 20 s, stays in the list (N)
+export const MESSAGE_MS = 8000;        // a message (notice:<text>) goes after 8 s
+export const FRESH_MS = 600;           // a notice whose content just appeared takes no quick answer yet (B3 ARM_MS)
+export const TOP_MS = 400;             // a key within this time after the top notice changed is dropped
+export const SERIES_MS = 700;          // 1/2 presses closer than this belong to one series (answerBlock "series")
+export const FAIL_MS = 5000;           // still blocked this long after an answer: "did not work" (Spec 03 §7)
+export const REMIND_MS = 120000;       // reminder sound while confirmations are open (Spec 04 §4)
+const SOUNDS = { permission: "notify.permission", auth: "notify.permission", question: "notify.question",
+  error: "notify.error", done: "notify.done" };
 
 const PREFIXES = [
   ["approve Bash: ", "bash"],
@@ -45,8 +66,7 @@ const PREFIXES = [
 ];
 
 function titleOf(text, kind) {
-  const t = text && typeof text[kind] === "string" ? text[kind] : TEXT_DE[kind];
-  return t == null ? null : t;
+  return text && typeof text[kind] === "string" ? text[kind] : null;
 }
 
 // Split "Question? (A · B · C)" into the question and the options (last parenthesised group with "·").
@@ -70,7 +90,7 @@ function splitOptions(body) {
   return { detail: s, options: [] };
 }
 
-export function parsePrompt(report, text = TEXT_DE) {
+export function parsePrompt(report, text = null) {
   let msg = null;
   if (typeof report === "string") msg = report;
   else if (report && typeof report.msg === "string") msg = report.msg;
@@ -141,7 +161,7 @@ export function buildNotices(agents, prev, now) {
       since: typeof a.statusMs === "number" ? a.statusMs : old && typeof old.since === "number" ? old.since : now,
     };
     const changed = !old || contentKey(old) !== contentKey(n);
-    n.created = old && typeof old.created === "number" ? old.created : now;
+    n.created = old && old.kind === kind && typeof old.created === "number" ? old.created : now;
     n.updated = changed || typeof old.updated !== "number" ? now : old.updated;
     n.rev = !old ? 0 : (typeof old.rev === "number" ? old.rev : 0) + (changed ? 1 : 0);
     out.push(Object.assign({}, old || {}, n));
@@ -153,4 +173,58 @@ export function buildNotices(agents, prev, now) {
     return compareAddress(x.address, y.address);
   });
   return out.concat(other);
+}
+
+export function clipMiddle(text, max) {
+  if (text == null) return text;
+  const chars = Array.from(String(text));
+  const n = Math.max(3, Math.floor(Number(max) || 0));
+  if (chars.length <= n) return chars.join("");
+  const tail = Math.floor((n - 1) / 2);
+  const head = n - 1 - tail;
+  return chars.slice(0, head).join("") + "…" + chars.slice(chars.length - tail).join("");
+}
+
+export function noticeView(list, opts) {
+  const o = opts || {};
+  const all = Array.isArray(list) ? list.filter((n) => n && n.id != null) : [];
+  const max = o.max > 0 ? o.max : VISIBLE_MAX;
+  const hide = typeof o.hideDoneMs === "number" ? o.hideDoneMs : DONE_HIDE_MS;
+  const now = typeof o.now === "number" ? o.now : 0;
+  const i = o.pick != null ? all.findIndex((n) => n.id === o.pick) : -1;
+  const order = i > 0 ? all.slice(i).concat(all.slice(0, i)) : all.slice();
+  const visible = order.filter((n, k) => (k === 0 && i >= 0) || !(n.kind === "done" && typeof n.created === "number" && now - n.created >= hide));
+  const shown = visible.slice(0, max);
+  return { order, shown, more: visible.length - shown.length, top: shown[0] || null };
+}
+
+export function nextPick(list, pick) {
+  const all = Array.isArray(list) ? list.filter((n) => n && n.id != null) : [];
+  if (all.length < 2) return null;
+  const i = pick != null ? all.findIndex((n) => n.id === pick) : -1;
+  return all[(Math.max(0, i) + 1) % all.length].id;
+}
+
+export function answerBlock(o) {
+  const n = o && o.notice;
+  if (!n) return "no_notice";
+  if (o.repeat) return "repeat";
+  if (!n.quick) return "not_quick";
+  const a = o.agent;
+  if (!a || a.address !== n.address) return "no_agent";
+  if (!quickAnswer(a)) return "not_quick";
+  const p = parsePrompt(a);
+  if (p.kind !== n.prompt || p.detail !== n.detail) return "changed";
+  if (o.pending) return "pending";
+  if (o.failed) return "failed";
+  const now = typeof o.now === "number" ? o.now : 0;
+  const since = typeof n.updated === "number" ? n.updated : typeof n.created === "number" ? n.created : now;
+  if (now - since < FRESH_MS) return "fresh";
+  if (typeof o.topSince === "number" && now - o.topSince < TOP_MS) return "top_changed";
+  if (typeof o.topSince === "number" && typeof o.seriesStart === "number" && o.topSince > o.seriesStart) return "series";
+  return null;
+}
+
+export function soundKey(kind) {
+  return SOUNDS[kind] || null;
 }

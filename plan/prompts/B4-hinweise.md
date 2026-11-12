@@ -27,6 +27,31 @@ nötigen Einträge.
   `rev`/`updated` sich dabei nicht ändern. `tests/unit/notices.test.mjs` übergibt eine eigene Titeltabelle. Dafür
   gehören dir zusätzlich `mod/castle/src/pure/notices.js` und `tests/unit/notices.test.mjs`.
 
+## Nachtrag des Orchestrators (2026-11-12)
+Stand: B1 (Agenten als Figuren, Fake-Quelle `debug:fake/step/act`, Szenarien in `tests/fixtures/`) und B3
+(Dialogansicht, `host/actions.js`, `terminal.js`) sind in `main`. Lies dazu die Kopfkommentare von
+`systems/agents.js`, `host/actions.js`, `terminal.js` und `ui/dialog.js`.
+1. **Antworten nur über `host/actions.js`** (nie `--force`, Tasten laut `plan/facts/S3.md`), so wie die Dialogansicht.
+2. **Nichts versehentlich bestätigen** (wie B3): Ein gehaltenes oder wiederholtes `1`/`2` sendet nie zweimal
+   (`world.terminal.isRepeat(key)`: die App wiederholt eine gehaltene Taste als Loslassen+Drücken im Abstand von
+   0–1 ms); solange eine Antwort aussteht, geht keine zweite hinaus; ein Hinweis, der gerade erst erschienen ist,
+   nimmt 600 ms lang keine Schnellantwort an (zusätzlich zur 400-ms-Regel beim Wechsel des obersten Hinweises).
+   `3` (Terminal) öffnet erst beim echten Loslassen (`terminal.afterRelease`), damit keine Wiederholung im Programm
+   landet. Je ein Test dafür.
+3. **`Esc` gehört in der Welt dem Pausenmenü** (Spec 04 §1). Der Wegweiser endet bei Ankunft oder mit `R` noch einmal,
+   nicht mit `Esc`. B4 belegt `Esc` nicht.
+4. **Tasten:** `teleport`, `answer1`–`answer3` und `next_notice` stehen schon in `DEFAULT_KEYS` (`input.js`). Neu nur
+   `waypoint: ["r"]` und `mark_read: ["x"]`, sonst nichts in `input.js`: M1 baut gleichzeitig in
+   `/home/deep/herdr-castle/.worktrees/m1` das Tastenmenü und liest die Aktionen aus `DEFAULT_KEYS`.
+5. **Wo Hinweise erscheinen:** in der Welt oben rechts. In der Dialogansicht und über einem Terminal keine Hinweis-Liste,
+   aber Ton und (bei inaktivem Fenster) App-Toast nach Spec 04 §4; die Liste ist danach in der Welt vollständig da.
+   Weicht die Spec davon ab, gilt die Spec; nenne es.
+6. Sichtbare Texte nur in `strings/en.js` und `de.js` unter eigenen Schlüsseln (`notices.*`), damit sich die
+   gleichzeitigen Änderungen von M1 nicht mit deinen überschneiden.
+7. Live-Test mit echter Claude-Sitzung: nur `--model haiku`, in deiner Instanz, mit dem Hook aus `hooks/` über
+   `claude --settings`; eine Bash-Rückfrage mit `1` aus dem Hinweis beantworten, gehaltenes `1` darf nichts doppelt
+   senden; danach beenden. Nichts in Claude Code bestätigen, was der Test nicht ausdrücklich verlangt.
+
 ## Was zu bauen ist
 1. **System `notices`:** baut die Liste im Logik-Takt aus `world.agents` (`buildNotices`), sendet `notice.new`
    und `notice.resolved`, schreibt die Zahl offener Hinweise nach `shared("castle.notices")`.

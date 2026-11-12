@@ -71,6 +71,7 @@ export default class Castle extends View {
     this.terminal = createTerminal(this);
     this.world.terminal = this.terminal;           // B3: for the systems (dialog, terminal) and host/actions.js
     this.world.actions = createActions(this);
+    this.world.teleport = (tile, mapId, dir) => this.player.teleport(tile, mapId, dir);   // B4: G next to a figure
     this.world.dialogFade = null;
     this.assets = null;
     this.engine = null;

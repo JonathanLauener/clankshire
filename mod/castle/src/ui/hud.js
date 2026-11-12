@@ -1,6 +1,7 @@
 // hud.js - the always visible, small HUD (Spec 04 §2) in the screen layer (Spec 02 §4 point 7).
 // A3 draws: top left project, map and clock; bottom right the counters over all projects and the error sign.
-// Later packages add their parts here: weather sign (E1), filter badge (C3), waypoint (B4), key hints (A4).
+// Later packages add their parts here: weather sign (E1), filter badge (C3), key hints (A4). B4: the waypoint's line
+// under the top left plate (ui/waypoint.js waypointBadge: arrow, name, distance in tiles).
 //
 //   counts(agents)          -> { working, waiting, done } (waiting = blocked or error)
 //   projectName(world, strings) -> the text top left: world.json name, space name, key or "no project"
@@ -9,6 +10,7 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { keyName } from "../strings.js";
+import { waypointBadge } from "./waypoint.js";
 
 const EDGE = 4;     // distance from the window edge, drawing pixels
 
@@ -43,7 +45,8 @@ export function hudElements(world, r) {
   const topLeft = v_flex().id("hud-tl").absolute().left(a(EDGE)).top(a(EDGE)).gap(a(1))
     .child(skin.plate(h_flex().gap(a(skin.fontPx)).child(div().child(projectName(world, S)))
       .child(div().child(mapName)).child(div().child(clockText(r.now, S)))));
-  out.push(topLeft);
+  const wp = world.waypoint ? waypointBadge(world, r) : null;
+  out.push(wp ? topLeft.child(wp) : topLeft);
 
   const c = counts(world.agents);
   const br = h_flex().id("hud-br").absolute().right(a(EDGE)).bottom(a(EDGE)).gap(a(skin.fontPx / 2));
