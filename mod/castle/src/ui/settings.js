@@ -26,7 +26,8 @@
 //   Movement  movement mode (free, corner, snap, grid), rest spot (anywhere / nearest tile: free_drift_after_s 0 or
 //             the seconds), drift after / drift time (free_drift_after_s, free_drift_s), sit down after (sit_after_s,
 //             0 = never).
-//   Display   zoom (n: "auto", 2, 3), animations on/off, default theme (client.json "theme": the themes of the
+//   Display   zoom (n: "auto", 2, 3), animations On / Pause when hidden (default) / Off (client.json "animations":
+//             "on", "hidden", false; pure/animclock.js, N1), default theme (client.json "theme": the themes of the
 //             build), own character (client.json "char": the characters of the current theme, default the theme's
 //             player_character), player name (client.json "name", a text field).
 //   Sound     sounds on/off and volume, music on/off and volume (client.json sounds_on, sounds_volume, music_on,
@@ -44,6 +45,7 @@ import {
 import { readKeys, writeChords, hyprBinds } from "../host/keysfile.js";
 import { MODES, DEFAULT_MODE, DRIFT_AFTER_S, DRIFT_S, SIT_AFTER_S } from "../player.js";
 import { keyName } from "../strings.js";
+import { ANIM_MODES, animMode, animValue } from "../pure/animclock.js";
 
 export const PANEL_W = 300;            // drawing pixels
 export const VISIBLE = 10;             // rows of a section shown at once
@@ -441,7 +443,7 @@ const panel = {
     }
     if (view === "display") {
       const n = st.n === 2 || st.n === 3 ? st.n : "auto";
-      const anim = st.animations !== false;
+      const anim = animMode(st);
       const themes = A ? A.themeIds() : [];
       // The saved default theme (Spec 01 §6: client.json "theme", else the content's), not the theme of this run
       // (world.settings.theme may hold debug:set:theme or a free map chosen in the start menu, M2).
@@ -452,7 +454,7 @@ const panel = {
       const charName = (id) => (A ? A.character(id).name || id : id);
       return [
         { id: "n", kind: "choice", value: n, text: () => (n === "auto" ? T.auto : T.factor(n)) },
-        { id: "animations", kind: "choice", value: anim, text: () => onOff(anim) },
+        { id: "animations", kind: "choice", value: anim, text: () => (T.animNames && T.animNames[anim]) || anim },
         { id: "theme", kind: "choice", value: theme, text: () => (A && A.theme(theme) && A.theme(theme).name) || theme },
         { id: "char", kind: "choice", value: char, text: () => (char ? charName(char) : T.themeDefault(charName(pc))) },
         { id: "name", kind: "text", value: st.name || "", text: () => st.name || T.noName },
@@ -489,7 +491,8 @@ const panel = {
     else if (row.id === "drift_s") this.setClient(world, { free_drift_s: step(DRIFT_STEPS, v, dir) });
     else if (row.id === "sit_after") this.setClient(world, { sit_after_s: step(SIT_STEPS, v, dir) });
     else if (row.id === "n") this.setClient(world, { n: step(N_CHOICES, v, dir) });
-    else if (["animations", "sounds_on", "music_on", "notice_reminder", "start_menu"].includes(row.id)) this.setClient(world, { [row.id]: !v });
+    else if (row.id === "animations") this.setClient(world, { animations: animValue(step(ANIM_MODES, v, dir)) });
+    else if (["sounds_on", "music_on", "notice_reminder", "start_menu"].includes(row.id)) this.setClient(world, { [row.id]: !v });
     else if (row.id === "sounds_volume" || row.id === "music_volume") this.setClient(world, { [row.id]: step(VOLUMES, v, dir) });
     else if (row.id === "theme") {
       const ids = A ? A.themeIds() : [];

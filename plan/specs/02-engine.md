@@ -361,6 +361,7 @@ warten).
 | 5 arbeitende Figuren, Spieler steht | unter 10 % eines Kerns |
 | Spieler läuft, 20 Figuren sichtbar | Frame-Zeit unter 4 ms, kein sichtbares Ruckeln |
 | Terminal offen | Animations-Takt aus |
+| Animierte Karte (Requisiten oder Figuren mit mehreren Bildern im Blick) | zeichnet mit ihrem Animations-Takt (bis 8 je Sekunde), auch sichtbar und unfokussiert; verborgen und 30 s ruhig 0 Zeichnungen pro Sekunde (N1) |
 | Start bis Welt sichtbar | unter 1,5 s |
 
 ## §14 Reine Module (`mod/castle/src/pure/`), Schnittstellen

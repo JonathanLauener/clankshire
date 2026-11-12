@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from px import Img  # noqa: E402
 
 LAGER = 'lager'
+LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER}, 'local:sp2': {'map': LAGER}}}
 BUILD = os.path.join(ROOT, 'build')
 FIXTURES = os.path.join(ROOT, 'tests', 'fixtures')
 OUTSIDE = (40, 20)          # lager: a free tile outside every area
@@ -34,7 +35,8 @@ def no_errors(e, d):
 def start(e):
     """A new world on lager, theme lager, no project settings, no sitting, no drift."""
     e.ensure_running()
-    e.write_state('world.json', {'format': 1, 'projects': {}})
+    # N1: lager2 is the theme's start map for new projects; the fake spaces' projects stay on lager (world.json)
+    e.write_state('world.json', LAGER_WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
     return d
@@ -248,8 +250,8 @@ def test_dialog_backgrounds(e):
 
 
 def check_layout(p, where, th=None):
-    """Spec 04 §5 (the user's mockup, 2026-11-11): close-up on the right; the answer panel at the top left, left of
-    the close-up, its title the speaker's name; the input panel at the bottom over the whole width (off the edges),
+    """Spec 04 §5 (the user's mockup, 2026-11-11): close-up on the right; the answer panel at the top left, half the
+    view wide and in front of the close-up where they meet (N1), its title the speaker's name; the input panel at the bottom over the whole width (off the edges),
     title "Reply", the hint "Enter send · Ctrl+Q back" (never Esc); nothing else (no tip, no plate, no key bar); the
     look from the theme's ui.dialog (Spec 01 §12) through N."""
     lay, cu = p['layout'], p['closeup']
@@ -260,8 +262,11 @@ def check_layout(p, where, th=None):
     assert set(lay) >= {'answer', 'input', 'titles', 'hint', 'shadow', 'lift'}, (where, sorted(lay))
     assert not set(lay) & {'tip', 'bubble', 'box', 'column', 'plate'}, (where, 'no speech bubble', sorted(lay))
     assert cu and cu['x'] + cu['rect']['w'] >= W - m and cu['x'] > W / 3, (where, 'close-up on the right', cu['x'], cu['rect'])
-    assert ax == m and ay > m and ax + aw <= cu['x'], (where, 'answer at the top left, left of the close-up', lay['answer'], cu['x'])
-    assert round(W * 0.36) - 1 <= aw <= round(W * 0.5), (where, 'answer 36..50 % wide', aw, W)
+    assert ax == m and ay > m, (where, 'answer at the top left', lay['answer'])
+    # N1 (the mockup): half the view wide; where it reaches the close-up it lies in front of it
+    assert aw == min(round(W * 0.5), W - 2 * m), (where, 'answer 50 % wide', aw, W)
+    fr = lay['front']
+    assert fr.index('answer') > fr.index('closeup'), (where, 'answer in front of the close-up', fr)
     assert (ix, iw, iy + ih) == (m, W - 2 * m, H - m), (where, 'input over the whole width, off the edges', lay['input'], W, H, m)
     assert ay + ah <= iy, (where, 'answer above the input', lay['answer'], lay['input'])
     assert len(p['bubble']['lines']) <= lay['rows'], (where, len(p['bubble']['lines']), lay['rows'])

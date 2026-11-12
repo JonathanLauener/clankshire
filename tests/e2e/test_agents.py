@@ -11,6 +11,7 @@ import threading
 import time
 
 LAGER = 'lager'
+LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER}, 'local:sp2': {'map': LAGER}}}
 ACTS = ['code', 'read', 'plan', 'test', 'research', 'shell', 'delegate', 'rest']
 TASKS = {'t1': 'Sortierbot', 't2': 'Wetterdienst', 't3': 'Kartenleser'}
 FRAME_LIMIT_MS = 4.0
@@ -28,7 +29,8 @@ def no_errors(e, d):
 def start(e):
     """A new world on lager, theme lager, no project settings, no sitting."""
     e.ensure_running()
-    e.write_state('world.json', {'format': 1, 'projects': {}})
+    # N1: lager2 is the theme's start map for new projects; the fake spaces' projects stay on lager (world.json)
+    e.write_state('world.json', LAGER_WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
     return d

@@ -142,6 +142,7 @@ import { DEFAULTS } from "./host/store.js";
 export const WALK_TPS = 4.5;
 export const RUN_TPS = 8;
 export const LEG_KEY = "leg:player";
+const JUMP_WAIT_MS = 100;    // N1: a leg begun at a teleport ends no earlier than the render drawing it, at most this late
 export const SAVE_MS = 400;
 export const TALK_RADIUS = 1.5;      // tiles (Spec 04 §5)
 export const SIT_AFTER_S = 10;       // client.json "sit_after_s" default (G2: sit after about 10 s without input)
@@ -612,9 +613,24 @@ export function createPlayer(view) {
       if (!(extra && extra.keepAnim)) setAnim(p, "walk", now);
       if (this.saveJob) this.saveJob.cancel();
       this.saveJob = null;
-      this.eng.sched.at(LEG_KEY, now + dur, (t) => this.legEnd(t));
+      this.eng.sched.at(LEG_KEY, now + dur, (t) => this.legEndJob(t));
       w.dirty = true;
       return p.leg;
+    },
+
+    /** The leg's end job. N1 (G2 review): a leg begun at a teleport (a key held through a door) that ends before the
+     *  render drawing the teleport (p.jump.frame still null) waits for it, at most JUMP_WAIT_MS after the teleport.
+     *  Otherwise a door whose exit lies right under the spawn (a leg of 1 px into the exit, a few ms long) drew its
+     *  first frame 1 px under the spawn (jumpPos: the undrawn leg's start, else where the figure is), tests/fixtures/
+     *  n1-door-down.json. */
+    legEndJob(now) {
+      const p = this.world.player, leg = p.leg, j = p.jump;
+      if (leg && j && j.why === "teleport" && j.frame == null && j.map === p.mapId && leg.t0 >= j.t0
+        && now < j.t0 + JUMP_WAIT_MS) {
+        this.eng.sched.at(LEG_KEY, Math.min(now + 4, j.t0 + JUMP_WAIT_MS), (t) => this.legEndJob(t));
+        return;
+      }
+      this.legEnd(now);
     },
 
     /** End of a leg (its job, or update() when the clock is past it): stand on its tile, a door is entered, then
@@ -827,7 +843,7 @@ export function createPlayer(view) {
         if (p.leg.stop != null) {                    // pressed again before the stop was drawn: walks on
           p.leg.stop = null;
           const leg = p.leg;
-          this.eng.sched.at(LEG_KEY, leg.t0 + leg.dur, (t) => this.legEnd(t));
+          this.eng.sched.at(LEG_KEY, leg.t0 + leg.dur, (t) => this.legEndJob(t));
         }
         if (p.leg.speed === speed) return;           // the way stays the same
         // Another speed towards the same point: GPUI keeps the duration of a transition whose target stays, so

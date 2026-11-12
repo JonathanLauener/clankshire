@@ -281,7 +281,7 @@ Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home s
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur (`char`), **Standard-Theme (`theme`)**, Sprache (`lang`: `en` Standard, `de`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations`, `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`, Startmenü beim Start (`start_menu`, Standard an), zuletzt gewähltes Projekt (`last_project`) und Theme einer zuletzt gewählten freien Karte (`last_theme`, gilt nur für den Lauf, ist nicht das Standard-Theme) für „Continue“ (M2); zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
+| `client.json` | Spielername, eigene Figur (`char`), **Standard-Theme (`theme`)**, Sprache (`lang`: `en` Standard, `de`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations` (`"on"` immer, `"hidden"` Standard: anhalten nur, wenn das Fenster nicht sichtbar ist und seit 30 s nichts geschah, `false` aus; `true` oder fehlend = `"hidden"`, das frühere `false` bleibt „aus“; Spec 02 §5, N1), `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`, Startmenü beim Start (`start_menu`, Standard an), zuletzt gewähltes Projekt (`last_project`) und Theme einer zuletzt gewählten freien Karte (`last_theme`, gilt nur für den Lauf, ist nicht das Standard-Theme) für „Continue“ (M2); zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
 | `world.json` | je Projekt: Karte, Theme, Bewohner | später über den Dienst (Spec 05) |
 | `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] \| [x, y, dir, px, py] } }`: letzte Position je Karte, `last` = Karte beim Start; in `free` zusätzlich die freie Stelle `px, py` in Zeichenpixeln (`x, y` = Kachel unter dem Fußpunkt) | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |
@@ -441,7 +441,9 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   `maps/lager/make.py` aus der Bibliothek `camp`): alle acht Ortsarten, ein Tor, zwei betretbare Zelte
   (`zelt_kommando` mit `command` und eigenem Dialog-Hintergrund, `zelt_schlaf` mit `bed` ohne), `dialog_bg` draußen,
   Bereich `feuer` um das Lagerfeuer. Karte `lager2` (T2, 64 × 36, erzeugt, 22 Innenräume, Dialog-Hintergründe je
-  Bereich, alle 19 Figuren als `residents` mit `homes`); Standardkarte bleibt `lager`. Schriften, Farben,
+  Bereich, alle 19 Figuren als `residents` mit `homes`). Standardkarte (`map_template`) ist seit N1 (Nutzer,
+  2026-11-12) `lager2`; Tests, die Koordinaten von `lager` brauchen, wählen die Karte ausdrücklich (`positions.json`,
+  für die Bewohner eines Projekts `world.json projects.<key>.map`). Schriften, Farben,
   `extra_name` „Mercenary {n}“/„Söldner {n}“, Tag und Nacht. Dialog-Hintergrund für Orte ohne eigenen und die
   Platzhalter-Figur erbt es vom Basis-Theme. Töne bringt E4 (`sounds`, `music` leer).
 - `content/defaults.json`: Standard-Theme `lager`.

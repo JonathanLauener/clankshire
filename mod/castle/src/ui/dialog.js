@@ -752,9 +752,9 @@ const panel = {
 
   // ---- drawing -----------------------------------------------------------------------------------------------
   /** Sizes of the view in device pixels for this window, background and close-up (cached). Close-up on the right,
-   *  the answer panel at the top left (as wide as the room left of the close-up allows, between 36 % and 50 % of the
-   *  view), the input panel at the bottom over the whole width, all off the edges by `margin` (Spec 04 §5, the
-   *  user's mockup). Text sizes, line, radius, shadow and floating from the theme (dialogStyle) through N. */
+   *  the answer panel at the top left, half as wide as the view (N1: the mockup; where it reaches the close-up it
+   *  lies in front of it, drawn after it), the input panel at the bottom over the whole width, all off the edges by
+   *  `margin` (Spec 04 §5, the user's mockup). Text sizes, line, radius, shadow and floating from the theme (dialogStyle) through N. */
   layout(world, r) {
     const s = this.s;
     const A = this.ctx.assets;
@@ -794,7 +794,7 @@ const panel = {
     const need = margin + minW + gap;
     if (cuX < need) cuX = Math.min(need, W - cuW);
     if (cuX < need) cuX = need;
-    const ansW = fit.closeup ? Math.max(1, Math.min(cuX - gap - margin, maxW)) : Math.min(W - 2 * margin, maxW);
+    const ansW = Math.max(1, Math.min(W - 2 * margin, maxW));    // N1: 50 % of the view, in front of the close-up
     const ansMaxH = Math.max(frame + 2 * lineH, H - margin - inputMaxH - gap - top);
     const inner = ansW - 2 * padX - 2 * line;
     const rows = Math.max(2, Math.floor((ansMaxH - frame) / lineH));
@@ -1220,7 +1220,7 @@ const panel = {
         pad: [L.padX, L.padTop, L.padBottom], border: L.line, radius: L.radius, margin: L.margin, top: L.top,
         title_h: L.titleH, hint_h: L.hintH, shadow: L.shadow, shadow_alpha: L.st.shadowAlpha, fill_alpha: L.st.fillAlpha,
         float: L.float, float_ms: L.st.floatMs, lift: this.liftOf(world, L, now),
-        answer: rect(G.answer), input: rect(G.input), answer_max_h: L.ansMaxH, input_max_h: L.inputMaxH,
+        answer: rect(G.answer), input: rect(G.input), front: ["closeup", "answer", "input"], answer_max_h: L.ansMaxH, input_max_h: L.inputMaxH,
         titles: { answer: b.head || null, input: D.replyTitle }, hint: this.hintText(world, l), more: !!b.more,
         cols: L.width, code_cols: L.codeCols, rows: L.rows, font: L.font, mono: L.mono,
         colors: { panel: L.colors.panel, panel_border: L.colors.panel_border, text: L.colors.text, dim: L.colors.dim,

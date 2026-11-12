@@ -10,7 +10,7 @@
            "gerold", "jun", "kofi", "lars", "rafael"],
   "leader": "edda",
   "player_character": "du",
-  "map_template": "lager",
+  "map_template": "lager2",
   "activity_places": {
     "code": "forge", "read": "table", "plan": "table", "test": "training",
     "research": "lookout", "shell": "supply", "delegate": "command", "rest": "campfire"
