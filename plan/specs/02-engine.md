@@ -18,10 +18,11 @@ mod/castle/
     debug.js           Debug-Befehle, Dump
     strings/           en.js, de.js: alle Texte der Oberfläche; strings.js wählt nach client.json lang (Standard en)
   fonts/               vom Build kopiert
-layouts/castle.json    ein Block mit { "mod": "castle" }, "titlebar": "none" (ohne "toast": 0.1.14 kennt es nicht)
+layouts/castle.json    ein Block mit { "mod": "castle" }, "titlebar": "none" (ohne "toast": Senke nicht eingebaut, Spec 03 §10)
 keys/castle.json       Akkorde (Spec 03 §11), von tools/castle install in <App-Home>/keys.json eingetragen
 ```
-`mod/castle-toast/` (Toast-Senke, Spec 03 §10) entfällt, bis eine App-Version die Wurzel-Option `"toast"` kennt.
+`mod/castle-toast/` (Toast-Senke, Spec 03 §10) entfällt, bis der Nutzer den Einbau beschließt (die Wurzel-Option
+`"toast"` gibt es ab 0.1.15, V1).
 Regeln: `pure/` importiert nur aus `pure/`. `ui/` und `systems/` greifen auf Herdr nur über `host/` zu.
 Niemand außer `host/units.js` rechnet Längen um. Texte stehen nur in `src/strings/<sprache>.js` (Englisch und
 Deutsch, Standard Englisch, Nutzer bei G2); fehlt ein Schlüssel in einer Sprache, gilt Englisch. Texte der Besetzung

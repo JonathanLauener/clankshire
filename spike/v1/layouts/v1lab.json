@@ -1,0 +1,3 @@
+{ "id": "root", "type": "column", "toast": "v1toast",
+  "children": [
+    { "id": "probe", "type": "block", "content": { "mod": "v1probe" } } ] }

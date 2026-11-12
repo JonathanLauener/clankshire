@@ -1,0 +1,777 @@
+{
+ "start": {
+  "fresh_home": true,
+  "out": "dev.sh: g4 running (pid 3855046, workspace 10)",
+  "err": "",
+  "versions": {
+   "herdr-app": "herdr-app 0.1.15",
+   "hc": "hc 0.1.20",
+   "claude": "2.1.316 (Claude Code)",
+   "hyprland": "v0.56.2"
+  },
+  "status": {
+   "zoom": 1.0,
+   "font_size": 14.0,
+   "ui_font_size": 13.0,
+   "space": null,
+   "tab": null,
+   "focused_pane": null,
+   "layout": "main",
+   "agent": null,
+   "floats": {},
+   "overlays": [],
+   "errors": []
+  }
+ },
+ "docs": {
+  "home_files": [
+   "AGENTS.md",
+   "data",
+   "frame",
+   "gpui-kit.d.ts",
+   "herdr-app.sock",
+   "herdr.d.ts",
+   "icons",
+   "installed.json",
+   "keys.json",
+   "layouts",
+   "mods",
+   "settings.json",
+   "shared.json",
+   "themes",
+   "update-notes-media",
+   "update-notes.json",
+   "view.json",
+   "window.json"
+  ],
+  "mods": [
+   "agents",
+   "changes",
+   "confirm",
+   "files",
+   "help",
+   "machine-add",
+   "menu",
+   "new-menu",
+   "pane",
+   "peek",
+   "picker",
+   "prompt",
+   "spaces",
+   "tabs",
+   "terminals-bar",
+   "terminals-pane",
+   "toast",
+   "win98",
+   "workspace-chrome",
+   "workspace-status",
+   "worktree"
+  ],
+  "layouts": [
+   "main.json",
+   "terminals.json",
+   "win98.json",
+   "win98.svg"
+  ],
+  "commands_lines": 740
+ },
+ "install": {
+  "out": "Installiert in /home/deep/herdr-castle/.worktrees/g4/.dev/g4/home (3366 Dateien kopiert, 0 entfernt; Tasten eingetragen)\n",
+  "layouts": [
+   "castle.json",
+   "g4lab.json",
+   "g4plain.json",
+   "main.json",
+   "terminals.json",
+   "win98.json",
+   "win98.svg"
+  ]
+ },
+ "keys": {
+  "sections": [
+   "global",
+   "layout:castle",
+   "mod:castle",
+   "terminal"
+  ],
+  "castle_entries": {
+   "global": {
+    "ctrl-g": {
+     "command": "layout.switch",
+     "args": {
+      "name": "castle"
+     }
+    }
+   },
+   "layout:castle": {
+    "ctrl-space": "castle.focus",
+    "ctrl-shift-x": "castle.close-terminal",
+    "ctrl-q": "castle.close-terminal",
+    "ctrl-shift-w": "castle.close-terminal",
+    "ctrl-g": {
+     "command": "layout.switch",
+     "args": {
+      "name": "main"
+     }
+    }
+   },
+   "mod:castle": {
+    "tab": "castle.tab",
+    "shift-tab": "castle.tab"
+   }
+  },
+  "missing": {
+   "global": [],
+   "layout:castle": [],
+   "mod:castle": []
+  }
+ },
+ "probe": {
+  "layout": "g4lab",
+  "window": {
+   "platform": "linux",
+   "titlebar": "system",
+   "buttons": false,
+   "maximized": true,
+   "fullscreen": false,
+   "active": true
+  },
+  "window_keys": [
+   "active",
+   "buttons",
+   "fullscreen",
+   "maximized",
+   "platform",
+   "titlebar"
+  ],
+  "herdr_exports": [
+   "agents",
+   "appHome",
+   "closeOverlay",
+   "commands",
+   "exec",
+   "feedbackAttachImages",
+   "feedbackClearImages",
+   "feedbackPasteImage",
+   "feedbackPickImages",
+   "feedbackPreview",
+   "focused",
+   "fonts",
+   "hc",
+   "home",
+   "keys",
+   "knownAgents",
+   "layout",
+   "layouts",
+   "machines",
+   "nextCommand",
+   "notify",
+   "openOverlay",
+   "panes",
+   "pickFolder",
+   "placement",
+   "playSound",
+   "presentUpdateNotes",
+   "props",
+   "readTextFile",
+   "run",
+   "sendFeedback",
+   "setAgentOrder",
+   "setShared",
+   "settings",
+   "shared",
+   "spaces",
+   "telemetry",
+   "terminals",
+   "theme",
+   "themes",
+   "updates",
+   "watchFolder",
+   "window",
+   "writeTextFile"
+  ],
+  "base_exports": [
+   "Accordion",
+   "AccordionHeader",
+   "AccordionItem",
+   "AccordionPanel",
+   "AccordionTrigger",
+   "Avatar",
+   "AvatarFallback",
+   "AvatarImage",
+   "Button",
+   "CalendarState",
+   "Checkbox",
+   "Collapsible",
+   "Combobox",
+   "DatePicker",
+   "DockArea",
+   "Editor",
+   "EditorState",
+   "HoverCard",
+   "Input",
+   "InputState",
+   "Link",
+   "NumberInput",
+   "OtpInput",
+   "OtpState",
+   "Pagination",
+   "Popover",
+   "Popup",
+   "Progress",
+   "ProgressIndicator",
+   "ProgressTrack",
+   "Radio",
+   "RadioGroup",
+   "ScrollHandle",
+   "Scrollbar",
+   "Select",
+   "Slider",
+   "SliderIndicator",
+   "SliderState",
+   "SliderThumb",
+   "SliderTrack",
+   "Switch",
+   "Tab",
+   "Table",
+   "TableBody",
+   "TableCaption",
+   "TableCell",
+   "TableHead",
+   "TableHeader",
+   "TableRow",
+   "Tabs",
+   "TextView",
+   "Textarea",
+   "TextareaState",
+   "Toggle",
+   "ToggleGroup",
+   "VirtualListScrollHandle",
+   "dock_area",
+   "dock_content",
+   "h_flex",
+   "h_resizable",
+   "h_virtual_list",
+   "pagination_items",
+   "resizable_panel",
+   "set_theme",
+   "v_flex",
+   "v_resizable",
+   "v_virtual_list"
+  ],
+  "ticks_2s": 16,
+  "renders_2s": 17,
+  "events": []
+ },
+ "toast": {
+  "root_option": {
+   "overlays_after_500ms": [],
+   "new_notices": [
+    {
+     "t": 1794485204942,
+     "props": {
+      "title": "V1 Wurzel-Option",
+      "body": "g4 body",
+      "level": "info",
+      "timeout": 8000,
+      "overlay": "o1",
+      "sink_t": 1794485204942
+     }
+    }
+   ],
+   "notify_to_sink_ms": [
+    9
+   ]
+  },
+  "command_error": {
+   "new_notices": [
+    {
+     "t": 1794485205477,
+     "props": {
+      "title": "space.select failed",
+      "body": "no such space",
+      "level": "error",
+      "overlay": "o2",
+      "sink_t": 1794485205477
+     }
+    }
+   ],
+   "events": [
+    {
+     "t": 1794485204938,
+     "type": "notify",
+     "id": "o1",
+     "level": "info"
+    },
+    {
+     "t": 1794485205476,
+     "type": "run",
+     "name": "space.select",
+     "ok": true
+    }
+   ],
+   "overlays": []
+  },
+  "plain": {
+   "overlays_after_400ms": [
+    "toast"
+   ]
+  },
+  "home_toast_is_shipped": true
+ },
+ "visibility": {
+  "rows": [
+   {
+    "state": "start",
+    "ticks": 16,
+    "renders": 17,
+    "window": {
+     "platform": "linux",
+     "titlebar": "system",
+     "buttons": false,
+     "maximized": true,
+     "fullscreen": false,
+     "active": true
+    },
+    "window_keys": [
+     "active",
+     "buttons",
+     "fullscreen",
+     "maximized",
+     "platform",
+     "titlebar"
+    ],
+    "shown_workspaces": [
+     "10",
+     "5"
+    ],
+    "active_window_is_ours": true
+   },
+   {
+    "state": "hidden (moved to workspace 19, not shown)",
+    "ticks": 16,
+    "renders": 0,
+    "window": {
+     "platform": "linux",
+     "titlebar": "system",
+     "buttons": false,
+     "maximized": true,
+     "fullscreen": false,
+     "active": true
+    },
+    "window_keys": [
+     "active",
+     "buttons",
+     "fullscreen",
+     "maximized",
+     "platform",
+     "titlebar"
+    ],
+    "shown_workspaces": [
+     "10",
+     "5"
+    ],
+    "active_window_is_ours": true,
+    "workspace": "19"
+   },
+   {
+    "state": "back on test workspace",
+    "ticks": 16,
+    "renders": 17,
+    "window": {
+     "platform": "linux",
+     "titlebar": "system",
+     "buttons": false,
+     "maximized": true,
+     "fullscreen": false,
+     "active": true
+    },
+    "window_keys": [
+     "active",
+     "buttons",
+     "fullscreen",
+     "maximized",
+     "platform",
+     "titlebar"
+    ],
+    "shown_workspaces": [
+     "10",
+     "5"
+    ],
+    "active_window_is_ours": true,
+    "workspace": "10"
+   }
+  ],
+  "window_changes": [
+   {
+    "t": 1794485206442,
+    "w": {
+     "platform": "linux",
+     "titlebar": "system",
+     "buttons": false,
+     "maximized": true,
+     "fullscreen": false,
+     "active": true
+    }
+   }
+  ]
+ },
+ "chords": {
+  "active_window_is_ours": true,
+  "ctrl_g": [
+   {
+    "before": "castle",
+    "after": "main"
+   },
+   {
+    "before": "main",
+    "after": "castle"
+   }
+  ]
+ },
+ "hc": {
+  "version": "hc 0.1.20",
+  "ls_keys": [
+   "address",
+   "agent",
+   "cwd",
+   "state",
+   "status",
+   "turn",
+   "where"
+  ],
+  "fake": {
+   "address": "t1",
+   "agent": "s2fake",
+   "state": "live",
+   "status": "idle",
+   "labels": null
+  },
+  "labels_after": {
+   "castle.g4": "ä ✓ x y",
+   "herdr.seen": "0",
+   "herdr.space": "spe9dc20d298f357b29a8f445fff770876",
+   "herdr.tab": "tb9fab0028bfd3d8f96a8d0985265c92f2",
+   "where": "~ / g4fake"
+  },
+  "send_ok": true,
+  "keys_ok": true,
+  "screen_tail": "bash-5.3$ echo g4-send-$((6*7))\ng4-send-42\nbash-5.3$ echo g4k\ng4k\nbash-5.3$\n",
+  "blocked_report": {
+   "status": {
+    "kind": "permission",
+    "msg": "approve Bash: date",
+    "state": "blocked"
+   },
+   "state": "live",
+   "blocked": null,
+   "ask": null,
+   "labels": {
+    "castle.g4": "ä ✓ x y",
+    "herdr.seen": "0",
+    "herdr.space": "spe9dc20d298f357b29a8f445fff770876",
+    "herdr.tab": "tb9fab0028bfd3d8f96a8d0985265c92f2",
+    "where": "~ / g4fake"
+   }
+  },
+  "send_while_blocked": {
+   "rc": 9,
+   "err": "{\"error\":{\"hint\":\"typing would answer its dialog; read its screen first (hc read t1), or --force\",\"kind\":\"blocked\",\"message\":\"t1 is blocked (permission)\"}}"
+  },
+  "after_kill": [
+   "finished"
+  ]
+ },
+ "claude": {
+  "hooks_install": "Eingetragen in: ~/herdr-castle/.worktrees/g4/.dev/g4/claude-settings.json",
+  "tab_new": {
+   "space": "sp641ba0530ff979c001e7948a4c41b24e",
+   "tab": "tb43afe31dece0d3eea3fd2bf94225e1b8",
+   "terminal": "t2"
+  },
+  "mod_keys": [
+   "address",
+   "argv",
+   "cols",
+   "created_ms",
+   "cwd",
+   "die_with_parent",
+   "exit_code",
+   "finished_ms",
+   "identity",
+   "keep",
+   "labels",
+   "name",
+   "notify",
+   "parent",
+   "pid",
+   "program",
+   "reason",
+   "report",
+   "reported",
+   "rm",
+   "rows",
+   "screen",
+   "signal",
+   "state",
+   "status",
+   "status_ms",
+   "template",
+   "title",
+   "turn"
+  ],
+  "trace": [
+   {
+    "s": 0.0,
+    "status": null,
+    "agent": null,
+    "labels": {
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    }
+   },
+   {
+    "s": 0.3,
+    "status": null,
+    "agent": null,
+    "labels": {
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": null,
+     "report": null,
+     "turn": 0,
+     "reported": false,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": null,
+     "labels": {
+      "herdr.seen": "0"
+     }
+    }
+   },
+   {
+    "s": 0.8,
+    "status": {
+     "app": "claude-code",
+     "state": "working"
+    },
+    "agent": null,
+    "labels": {
+     "castle.act": "plan",
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": null,
+     "report": null,
+     "turn": 0,
+     "reported": false,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": "claude",
+     "labels": {
+      "castle.act": "plan",
+      "herdr.seen": "0"
+     }
+    }
+   },
+   {
+    "s": 1.1,
+    "status": {
+     "app": "claude-code",
+     "state": "working"
+    },
+    "agent": null,
+    "labels": {
+     "castle.act": "plan",
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": "working",
+     "report": {
+      "app": "claude-code",
+      "state": "working"
+     },
+     "turn": 0,
+     "reported": true,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": "claude",
+     "labels": {
+      "castle.act": "plan",
+      "herdr.seen": "0"
+     }
+    }
+   },
+   {
+    "s": 2.2,
+    "status": {
+     "app": "claude-code",
+     "msg": "Printing the current date and time",
+     "state": "working"
+    },
+    "agent": null,
+    "labels": {
+     "castle.act": "shell",
+     "castle.tool": "Bash",
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": "working",
+     "report": {
+      "app": "claude-code",
+      "state": "working"
+     },
+     "turn": 0,
+     "reported": true,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": "claude",
+     "labels": {
+      "castle.act": "plan",
+      "herdr.seen": "0"
+     }
+    }
+   },
+   {
+    "s": 2.8,
+    "status": {
+     "app": "claude-code",
+     "msg": "Printing the current date and time",
+     "state": "working"
+    },
+    "agent": null,
+    "labels": {
+     "castle.act": "shell",
+     "castle.tool": "Bash",
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": "working",
+     "report": {
+      "app": "claude-code",
+      "msg": "Printing the current date and time",
+      "state": "working"
+     },
+     "turn": 0,
+     "reported": true,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": "claude",
+     "labels": {
+      "castle.act": "shell",
+      "castle.tool": "Bash",
+      "herdr.seen": "0"
+     }
+    }
+   },
+   {
+    "s": 3.6,
+    "status": {
+     "app": "claude-code",
+     "state": "done"
+    },
+    "agent": null,
+    "labels": {
+     "castle.act": "rest",
+     "castle.last": "Haiku 5.5 is the model I'm running as, and the date command returned Thu Nov 12 2026, 13:09:43 CET. Here is the one word you asked for: **Thursday**",
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": "working",
+     "report": {
+      "app": "claude-code",
+      "msg": "Printing the current date and time",
+      "state": "working"
+     },
+     "turn": 0,
+     "reported": true,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": "claude",
+     "labels": {
+      "castle.act": "shell",
+      "castle.tool": "Bash",
+      "herdr.seen": "0"
+     }
+    }
+   },
+   {
+    "s": 4.2,
+    "status": {
+     "app": "claude-code",
+     "state": "done"
+    },
+    "agent": null,
+    "labels": {
+     "castle.act": "rest",
+     "castle.last": "Haiku 5.5 is the model I'm running as, and the date command returned Thu Nov 12 2026, 13:09:43 CET. Here is the one word you asked for: **Thursday**",
+     "herdr.seen": "0",
+     "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+     "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8"
+    },
+    "mod": {
+     "status": "done",
+     "report": {
+      "app": "claude-code",
+      "state": "done"
+     },
+     "turn": 1,
+     "reported": true,
+     "parent": null,
+     "named": null,
+     "status_ms": null,
+     "fg": "claude",
+     "labels": {
+      "castle.act": "rest",
+      "castle.last": "Haiku 5.5 is the model I'm running as, and the date command returned Thu Nov 12 2026, 13:09:43 CET. Here is the one word you asked for: **Thursday**",
+      "herdr.seen": "0"
+     }
+    }
+   }
+  ],
+  "screen_tail": "e is the one\n  word you asked for:\n\n  Thursday\n\n✻ Sautéed for 3s · done 1:09 PM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                                            Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯ \n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  54.6k / 1.00M                                                     ✓ fertig in 3s\n  ⏸ manual mode on\n",
+  "events": [
+   "{\"ts\":1794485381878,\"terminal\":\"t2\",\"event\":\"prompt\",\"act\":\"plan\",\"tool\":\"\"}",
+   "{\"ts\":1794485383484,\"terminal\":\"t2\",\"event\":\"tool\",\"act\":\"shell\",\"tool\":\"Bash\"}",
+   "{\"ts\":1794485384913,\"terminal\":\"t2\",\"event\":\"stop\",\"act\":\"rest\",\"tool\":\"\"}",
+   "{\"ts\":1794485471413,\"terminal\":\"t2\",\"event\":\"end\",\"act\":\"\",\"tool\":\"\"}"
+  ],
+  "state_files": [
+   "events.jsonl",
+   "history/castle-g4/t2.jsonl",
+   "history/castle-g4/t2.jsonl.n"
+  ],
+  "after_kill": {
+   "state": "finished",
+   "labels": {
+    "herdr.seen": "0",
+    "herdr.space": "sp641ba0530ff979c001e7948a4c41b24e",
+    "herdr.tab": "tb43afe31dece0d3eea3fd2bf94225e1b8",
+    "where": "g4 / g4claude"
+   }
+  }
+ },
+ "stop": {
+  "out": "dev.sh: g4 stopped\ndev.sh: core castle-g4 stopped"
+ }
+}

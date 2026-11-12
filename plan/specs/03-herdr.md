@@ -222,11 +222,13 @@ openOverlay({ kind: "dialog", width: 0.92, height: 0.9, key: "castle-terminal", 
   immer selbst aus `terminals()`.
 
 ## §10 Toasts
-herdr-app 0.1.14 kennt die Layout-Wurzel-Option `"toast"` nicht; ein eigener Ordner `mods/toast` wirkt nur bis zum
-nächsten Start, dann stellt die App ihren Toast wieder her (S2 Nr. 10). Darum gibt es im MVP **keine Toast-Senke**:
+herdr-app 0.1.14 kannte die Layout-Wurzel-Option `"toast"` nicht; ein eigener Ordner `mods/toast` wirkt nur bis zum
+nächsten Start, dann stellt die App ihren Toast wieder her (S2 Nr. 10). 0.1.15 kennt die Option (V1 geprüft: `notify()`
+und App-Toasts erreichen die Senke nach 9 ms mit `{title, body, level, overlay}`, `timeout` und `action` nur wenn
+gesetzt). Bis der Nutzer den Einbau beschließt, gibt es im MVP weiter **keine Toast-Senke**:
 App-Toasts (Befehlsfehler, „<Name> needs you“) erscheinen unten rechts im mitgelieferten Stil. Die Welt zeichnet ihre
 Hinweise selbst oben rechts und baut sie immer aus `terminals()` (§9), nie aus App-Toasts.
-Sobald eine App-Version die Option kennt: `"toast": "castle-toast"` im Layout, Senke nach
+Einbau (ab 0.1.15 möglich): `"toast": "castle-toast"` im Layout, Senke nach
 `spike/s2/mods/s2toast/` (sofort `closeOverlay`, vorher
 `run("castle.notice:" + encodeURIComponent(JSON.stringify(props())))`).
 
