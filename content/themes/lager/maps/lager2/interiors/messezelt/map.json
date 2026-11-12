@@ -1,0 +1,339 @@
+{
+ "format": 1,
+ "id": "messezelt",
+ "name": {
+  "en": "Mess tent",
+  "de": "Messezelt"
+ },
+ "tile": 32,
+ "size": [
+  14,
+  9
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "##############",
+  "#.#...#..#...#",
+  "#...........##",
+  "##..#....#..##",
+  "#...#....#...#",
+  "#........#...#",
+  "##..#....#..##",
+  "##..........##",
+  "#######.######"
+ ],
+ "spawns": {
+  "default": [
+   7,
+   7,
+   "up"
+  ],
+  "tuer": [
+   7,
+   7,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "tische",
+   "kind": "campfire",
+   "name": {
+    "en": "Tables",
+    "de": "Tische"
+   },
+   "sign": [
+    3,
+    5
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      5
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      6,
+      5
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      8,
+      5
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      11,
+      5
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    7,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2",
+   "spawn": "messezelt"
+  }
+ ],
+ "props": [
+  {
+   "id": "table_mugs_1",
+   "image": "props/table_mugs.png",
+   "at_px": [
+    144,
+    126
+   ],
+   "anchor": [
+    22,
+    28
+   ]
+  },
+  {
+   "id": "table_mugs_2",
+   "image": "props/table_mugs.png",
+   "at_px": [
+    304,
+    126
+   ],
+   "anchor": [
+    22,
+    28
+   ]
+  },
+  {
+   "id": "bench_1",
+   "image": "props/bench.png",
+   "at_px": [
+    144,
+    158
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "bench_2",
+   "image": "props/bench.png",
+   "at_px": [
+    304,
+    158
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "table_mugs_3",
+   "image": "props/table_mugs.png",
+   "at_px": [
+    144,
+    222
+   ],
+   "anchor": [
+    22,
+    28
+   ]
+  },
+  {
+   "id": "bench_3",
+   "image": "props/bench.png",
+   "at_px": [
+    304,
+    222
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "table_mugs_4",
+   "image": "props/table_mugs.png",
+   "at_px": [
+    304,
+    190
+   ],
+   "anchor": [
+    22,
+    28
+   ]
+  },
+  {
+   "id": "barrel_1_1",
+   "image": "props/barrel_1.png",
+   "at_px": [
+    400,
+    94
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "barrel_2_1",
+   "image": "props/barrel_2.png",
+   "at_px": [
+    400,
+    126
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "cooking_pot_1",
+   "image": "props/cooking_pot.png",
+   "at_px": [
+    48,
+    126
+   ],
+   "anchor": [
+    14,
+    30
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ff9a40",
+    "dx": 0,
+    "dy": -15
+   }
+  },
+  {
+   "id": "crate_1",
+   "image": "props/crate.png",
+   "at_px": [
+    48,
+    222
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "smoking_rack_1",
+   "image": "props/smoking_rack.png",
+   "at_px": [
+    80,
+    62
+   ],
+   "anchor": [
+    18,
+    32
+   ]
+  },
+  {
+   "id": "spice_shelf_1",
+   "image": "props/spice_shelf.png",
+   "at_px": [
+    208,
+    62
+   ],
+   "anchor": [
+    16,
+    34
+   ]
+  },
+  {
+   "id": "sausage_rack_1",
+   "image": "props/sausage_rack.png",
+   "at_px": [
+    304,
+    62
+   ],
+   "anchor": [
+    16,
+    34
+   ]
+  },
+  {
+   "id": "crate_apples_1",
+   "image": "props/crate_apples.png",
+   "at_px": [
+    400,
+    222
+   ],
+   "anchor": [
+    11,
+    18
+   ]
+  },
+  {
+   "id": "sacks_1",
+   "image": "props/sacks.png",
+   "at_px": [
+    400,
+    254
+   ],
+   "anchor": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "water_barrel_1",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    48,
+    254
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "floor_lantern_1",
+   "image": "props/floor_lantern.png",
+   "at_px": [
+    240,
+    254
+   ],
+   "anchor": [
+    6,
+    14
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -7
+   }
+  }
+ ],
+ "lights": [],
+ "points": {
+  "stroll": [
+   [
+    7,
+    7
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "dialog_bg": "dlg.png"
+}

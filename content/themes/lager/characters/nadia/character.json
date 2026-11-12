@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "id": "nadia",
+  "name": "Nadia",
+  "role": {
+    "en": "Dancer and assassin",
+    "de": "Tänzerin und Assassinin"
+  },
+  "tag_color": "#a8325e",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "You found me. What is it?",
+      "ack": [
+        "Quietly, then. I'm on it.",
+        "I'll slip in and take a look.",
+        "Leave it with me."
+      ]
+    },
+    "de": {
+      "greeting": "Du hast mich gefunden. Was gibt es?",
+      "ack": [
+        "Dann leise. Bin dran.",
+        "Ich schleiche mich hinein und sehe nach.",
+        "Überlass das mir."
+      ]
+    }
+  },
+  "closeup": {
+    "images": {
+      "dialog.idle": "closeup/neutral.png",
+      "dialog.think": "closeup/thinking.png",
+      "dialog.happy": "closeup/happy.png",
+      "dialog.proud": "closeup/proud.png",
+      "dialog.thinking": "closeup/thinking.png",
+      "dialog.focused": "closeup/focused.png",
+      "dialog.curious": "closeup/curious.png",
+      "dialog.flustered": "closeup/flustered.png",
+      "dialog.worried": "closeup/worried.png",
+      "dialog.scared": "closeup/scared.png",
+      "dialog.surprised": "closeup/surprised.png",
+      "dialog.confused": "closeup/confused.png",
+      "dialog.sad": "closeup/sad.png",
+      "dialog.annoyed": "closeup/annoyed.png",
+      "dialog.tired": "closeup/tired.png",
+      "dialog.determined": "closeup/determined.png",
+      "dialog.laughing": "closeup/laughing.png",
+      "dialog.smug": "closeup/smug.png",
+      "dialog.relieved": "closeup/relieved.png",
+      "dialog.excited": "closeup/excited.png",
+      "dialog.sleepy": "closeup/sleepy.png",
+      "dialog.shy": "closeup/shy.png",
+      "dialog.crying": "closeup/crying.png",
+      "dialog.skeptical": "closeup/skeptical.png",
+      "dialog.bored": "closeup/bored.png",
+      "dialog.dizzy": "closeup/dizzy.png",
+      "dialog.apologetic": "closeup/apologetic.png",
+      "dialog.flirty": "closeup/flirty.png"
+    }
+  },
+  "sprite": {
+    "sheet": "sheet.png",
+    "cell": [32, 32],
+    "anchor": [16, 29],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "anims": {
+      "idle": {
+        "row": 0,
+        "col": 1,
+        "frames": 1,
+        "fps": 1
+      },
+      "walk": {
+        "cells": {
+          "down": [[0, 0], [1, 0], [2, 0], [1, 0]],
+          "left": [[0, 1], [1, 1], [2, 1], [1, 1]],
+          "right": [[0, 2], [1, 2], [2, 2], [1, 2]],
+          "up": [[0, 3], [1, 3], [2, 3], [1, 3]]
+        },
+        "fps": 6
+      }
+    }
+  }
+}
