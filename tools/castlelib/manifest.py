@@ -7,7 +7,10 @@ build/themes/<theme>/characters/<id>/…, build/themes/<theme>/maps/<id>/…, bu
 all themes in build/fonts/<name>.<hash>.<ext> (one flat folder, the app loads mods/castle/fonts/ without sub folders).
 
 Same input gives byte-identical output. Unchanged packages are not baked again: a hash over the package files,
-the scales and the baking code decides (kept in build/.cache.json).
+the scales and the baking code decides (kept in build/.cache.json). The check before baking (check.validate, the
+slow part: every picture is decoded) is skipped when the whole content folder and the checking code are byte for
+byte what the last successful build checked (key "valid" in build/.cache.json); `tools/castle validate` always
+checks everything.
 """
 import datetime
 import json
@@ -17,7 +20,7 @@ from px import Img
 
 import bake
 from check import validate
-from formats import Content, dialog_factors, load_closeup, load_sprite
+from formats import DIALOG_SLOTS, Content, closeup_factors, dialog_factors, load_closeup, load_sprite
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_TINT = '#2a3358'
@@ -35,6 +38,16 @@ def code_hash():
     for fn in ('bake.py', 'formats.py', 'manifest.py'):
         with open(os.path.join(HERE, fn), 'rb') as f:
             h.append(f.read())
+    return bake.digest(b'\0'.join(h))
+
+
+def check_hash(content_dir, code):
+    """Hash of everything validate reads: the content folder and the checking code (with the baking code `code`)."""
+    h = [code.encode()]
+    for fn in ('check.py', os.path.join('..', 'px.py')):
+        with open(os.path.join(HERE, fn), 'rb') as f:
+            h.append(f.read())
+    h.append(tree_hash(content_dir).encode())
     return bake.digest(b'\0'.join(h))
 
 
@@ -138,7 +151,7 @@ def bake_picture(pkg, scales, out):
     frames = [sprite.frame('idle', d, i) for i in range(len(a['cells']))]
     cu = {'size': list(sprite.cell), 'source': 'sprite',
           'anims': {'dialog.idle': dict(_timing(a, len(frames)), files=pic_files(out, strip(frames), 'closeup.dialog.idle', sub,
-                                                                                    dialog_factors(sprite.cell[0], sprite.cell[1], scales)))}}
+                                                                                    closeup_factors(sprite.cell[0], sprite.cell[1], scales)))}}
     return {'sprite': {'cell': list(sprite.cell), 'anchor': list(sprite.anchor), 'head_top': bake.head_top(sprite),
                        'cols': cols, 'rows': rows, 'sheets': sheets, 'anims': anims},
             'portrait': {'size': [por.w, por.h], 'files': pfiles}, 'closeup': cu}
@@ -152,15 +165,19 @@ def _timing(a, n):
 
 
 def bake_closeup(pkg, scales, out):
-    """Own close-up: one strip per slot, every slot at the same whole factors."""
-    cu = load_closeup(pkg['data']['closeup'], pkg['dir'], pkg['file'])
+    """Own close-up: one strip per slot the dialog view uses (formats.DIALOG_SLOTS), every slot at the same whole
+    factors (formats.closeup_factors). The other slots stay in the sources and are named under "unbaked"."""
+    cu = load_closeup(pkg['data']['closeup'], pkg['dir'], pkg['file'], slots=DIALOG_SLOTS)
     w, h = cu.cell
-    factors = dialog_factors(w, h, scales)
+    factors = closeup_factors(w, h, scales)
     anims = {}
     for slot, a in sorted(cu.anims.items()):
+        if slot not in DIALOG_SLOTS:
+            continue
         frames = [cu.frame(slot, i) for i in range(a['n'])]
         anims[slot] = dict(_timing(a, a['n']), files=pic_files(out, strip(frames), 'closeup.' + slot, char_sub(pkg), factors))
-    return {'size': [w, h], 'source': 'closeup', 'form': cu.form, 'anims': anims}
+    return {'size': [w, h], 'source': 'closeup', 'form': cu.form, 'anims': anims,
+            'unbaked': sorted(s for s in cu.anims if s not in DIALOG_SLOTS)}
 
 
 def bake_portrait_file(pkg, scales, out):
@@ -292,24 +309,28 @@ def build(content_root, out_dir, scales=(2, 3), force=False, log=None):
     """Bake everything. Returns {'manifest': dict, 'baked': [keys], 'reused': [keys]}. Raises BuildError."""
     log = log or (lambda s: None)
     content = content_root if isinstance(content_root, Content) else Content(content_root)
-    _, issues = validate(content)
-    errors = [i for i in issues if i.level == 'error']
-    if errors:
-        raise BuildError(errors)
-    scales = tuple(scales)
-    out = Out(out_dir)
-    os.makedirs(out_dir, exist_ok=True)
     cache_path = os.path.join(out_dir, '.cache.json')
     ch = code_hash()
-    old = {}
+    c = {}
     if os.path.isfile(cache_path) and not force:
         try:
             with open(cache_path, encoding='utf-8') as f:
                 c = json.load(f)
-            if c.get('code') == ch:
-                old = c.get('entries', {})
         except ValueError:
-            pass
+            c = {}
+    c = c if isinstance(c, dict) else {}
+    valid = check_hash(content.root, ch)
+    if c.get('valid') != valid:
+        _, issues = validate(content)
+        errors = [i for i in issues if i.level == 'error']
+        if errors:
+            raise BuildError(errors)
+    else:
+        log('Prüfung übersprungen: Inhalte und Prüfcode seit dem letzten Build unverändert')
+    scales = tuple(scales)
+    out = Out(out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    old = c.get('entries', {}) if c.get('code') == ch else {}
     entries, baked, reused = {}, [], []
     skey = ','.join(str(n) for n in scales)
 
@@ -451,6 +472,6 @@ def build(content_root, out_dir, scales=(2, 3), force=False, log=None):
     manifest['built'] = _now(prev_built, same)
     out.put('manifest.json', (json.dumps(manifest, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
     out.keep.add('.cache.json')
-    out.put('.cache.json', (json.dumps({'code': ch, 'entries': entries}, indent=1) + '\n').encode('utf-8'))
+    out.put('.cache.json', (json.dumps({'code': ch, 'valid': valid, 'entries': entries}, indent=1) + '\n').encode('utf-8'))
     out.gc()
     return {'manifest': manifest, 'baked': baked, 'reused': reused}

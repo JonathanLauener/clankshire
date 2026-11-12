@@ -137,12 +137,15 @@ test("one factor: within 12.5 % per axis it may stick out, beyond not; without p
   assert.equal(dialogFit({ bg: [901, 100], box: [800, 800], bgFactors: [1, 2] }).k, 1, "too big even at 1: the smallest, cut");
   assert.equal(dialogFit({ bg: [901, 100], box: [800, 800], bgFactors: [1, 2] }).bg.crop, true);
   // the background alone decides; a close-up without a file for that k is reported, not a smaller k for the view
+  // the build writes a 512 x 672 close-up at 1 .. 4 (T3, formats.closeup_factors: it covers 2160 at 4)
+  const f4 = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [3790, 2100], bgFactors: [1, 2, 3, 4], closeupFactors: [1, 2, 3, 4] });
+  assert.deepEqual([f4.k, f4.bg.w, f4.bg.h], [4, 3840, 2160], "4K: the background fills at 4");
+  assert.deepEqual([f4.closeup.k, f4.closeup.baked, f4.mismatch, f4.closeup.w], [4, true, false, 2048], "4K: the close-up at 4 too");
   const f = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [3790, 2100], bgFactors: [1, 2, 3, 4], closeupFactors: [1, 2, 3] });
-  assert.deepEqual([f.k, f.bg.w, f.bg.h], [4, 3840, 2160], "4K: the background fills at 4");
   assert.deepEqual([f.closeup.k, f.closeup.baked, f.mismatch, f.closeup.w], [3, false, true, 1536], "close-up at its largest, flagged");
   const lager = dialogFit({ bg: [320, 180], closeup: [512, 672], box: [1894, 1022], bgFactors: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    closeupFactors: [1, 2, 3] });
-  assert.deepEqual([lager.k, lager.closeup.k, lager.mismatch], [6, 3, true], "a small background at 1080p: k = 6");
+    closeupFactors: [1, 2, 3, 4] });
+  assert.deepEqual([lager.k, lager.closeup.k, lager.mismatch], [6, 4, true], "a small background at 1080p: k = 6");
   const both = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [1894, 1022], bgFactors: [1, 2, 3, 4], closeupFactors: [1, 2, 3] });
   assert.deepEqual([both.k, both.closeup.k, both.closeup.baked, both.mismatch], [2, 2, true, false]);
   const above = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [1894, 1022], bgFactors: [1, 2, 3, 4], closeupFactors: [3, 4] });

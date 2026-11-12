@@ -9,6 +9,7 @@ import helpers
 from helpers import Tmp, grid_sheet, CASTLE, ROOT
 from px import Img
 import bake
+import formats
 import manifest
 
 
@@ -238,6 +239,52 @@ class Build(Tmp):
         self.assertTrue(os.path.isfile(os.path.join(self.out, 'themes/t/sounds/a.wav')))
 
 
+class CloseupSlots(Build):
+    """Package T3: only the slots the dialog view uses are baked (formats.DIALOG_SLOTS), up to closeup_factors."""
+
+    def test_only_used_slots_are_baked(self):
+        self.base()
+        files = {'c/idle.png': Img(10, 12, '#111'), 'c/think.png': Img(10, 12, '#222'), 'c/happy.png': Img(10, 12, '#333'),
+                 'c/sad.png': Img(10, 12, '#444')}
+        self.char('b', closeup={'images': {'dialog.idle': 'c/idle.png', 'dialog.think': 'c/think.png',
+                                           'dialog.happy': 'c/happy.png', 'dialog.sad': 'c/sad.png'}}, files=files)
+        manifest.build(self.content, self.out)
+        cu = self.read()['themes']['t']['characters']['b']['closeup']
+        self.assertEqual(sorted(cu['anims']), ['dialog.idle', 'dialog.think'])
+        self.assertEqual(cu['unbaked'], ['dialog.happy', 'dialog.sad'])
+        self.assertEqual(sorted(cu['anims']['dialog.idle']['files'], key=int), [str(n) for n in range(1, 17)])
+        names = [f for f in tree(self.out) if '/characters/b/' in f]
+        self.assertTrue(names and not [f for f in names if 'happy' in f or 'sad' in f], names)
+        self.assertEqual(len([f for f in names if 'closeup.dialog.think@' in f]), 16)
+
+    def test_check_is_skipped_when_nothing_changed(self):
+        """The slow check runs once; again only when content or checking code changed or the last build failed."""
+        from unittest import mock
+        self.project()
+        calls = []
+        real = manifest.validate
+
+        def counting(content):
+            calls.append(1)
+            return real(content)
+        with mock.patch.object(manifest, 'validate', counting):
+            manifest.build(self.content, self.out)
+            manifest.build(self.content, self.out)
+            self.assertEqual(len(calls), 1)
+            with open(os.path.join(self.content, 'themes', 't', 'characters', 'walker', 'persona.md'), 'a') as f:
+                f.write('more\n')
+            manifest.build(self.content, self.out)
+            self.assertEqual(len(calls), 2)
+            manifest.build(self.content, self.out, force=True)
+            self.assertEqual(len(calls), 3)
+            os.remove(os.path.join(self.content, 'themes', 't', 'characters', 'walker', 'sheet.png'))
+            with self.assertRaises(manifest.BuildError):
+                manifest.build(self.content, self.out)
+            with self.assertRaises(manifest.BuildError):
+                manifest.build(self.content, self.out)
+            self.assertEqual(len(calls), 5)
+
+
 class SingleImageFigure(Tmp):
     def test_one_picture_figure_builds_and_previews(self):
         self.base()
@@ -311,6 +358,12 @@ class Cli(Tmp):
         self.assertEqual({c: lager['characters'][c]['closeup']['source'] for c in ('edda', 'bruno', 'mira', 'till', 'anselm')},
                          {'edda': 'closeup', 'bruno': 'closeup', 'mira': 'closeup', 'till': 'closeup', 'anselm': 'sprite'})
         self.assertEqual(lager['characters']['edda']['closeup']['size'], [512, 672])         # T2: one picture per slot
+        for c in ('edda', 'bruno', 'mira', 'till'):                     # T3: only the slots the view uses, up to 4
+            cu = lager['characters'][c]['closeup']
+            self.assertTrue({'dialog.idle', 'dialog.think'} <= set(cu['anims']) <= set(formats.DIALOG_SLOTS), c)
+            self.assertEqual(len(cu['unbaked']), 26, c)                   # the feelings (dialog.talk: package P2)
+            self.assertFalse(set(cu['unbaked']) & set(formats.DIALOG_SLOTS), c)
+            self.assertEqual(sorted(cu['anims']['dialog.idle']['files'], key=int), ['1', '2', '3', '4'], c)
         self.assertTrue(lager['fonts'] and all(f.startswith('fonts/') for f in lager['fonts']))
 
     def test_preview_character_and_map(self):

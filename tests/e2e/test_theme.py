@@ -71,14 +71,16 @@ def test_theme_dialog_background_per_tile(e):
 
 def test_theme_closeups_and_lines(e):
     """Close-up of every character: one picture per slot (edda, mira, bruno, till: dialog.idle, dialog.think and
-    the 26 reserved feelings, 512 x 672, package T2), else the sprite enlarged (du: its own walk sheet of 32 x 32,
+    the 26 reserved feelings, 512 x 672, package T2; baked are only the slots the view uses, at 1 .. 4, package T3),
+    else the sprite enlarged (du: its own walk sheet of 32 x 32,
     anselm and platzhalter: the placeholder figure). Lines and theme texts follow the language (debug:set:lang)."""
     clean_world(e)
     d, _ = e.fresh(LAGER, client={'format': 1})
     cu = info(d)['closeups']
     for c in ('edda', 'mira', 'bruno', 'till'):
         assert (cu[c]['source'], cu[c]['from'], cu[c]['size']) == ('closeup', LAGER, [512, 672]), cu[c]
-        assert 'dialog.idle' in cu[c]['slots'] and 'dialog.think' in cu[c]['slots'] and len(cu[c]['slots']) == 29, cu[c]['slots']
+        # baked: exactly the slots the view uses (T3), never a feeling
+        assert set(cu[c]['slots']) == {'dialog.idle', 'dialog.talk', 'dialog.think'} and cu[c]['factors'] == 4, cu[c]
     for c, frm, size in (('anselm', BASE, [32, 48]), ('platzhalter', BASE, [32, 48]), ('du', LAGER, [32, 32])):
         assert (cu[c]['source'], cu[c]['from'], cu[c]['size'], cu[c]['slots']) == ('sprite', frm, size, ['dialog.idle']), cu[c]
         assert cu[c]['factors'] >= 3, cu[c]

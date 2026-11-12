@@ -6,6 +6,12 @@ Also enters the chords of keys/castle.json into <home>/keys.json (Spec 03 sectio
 home's keys.json, else the app's default research/herdr-app-0.1.14/keys.json; only the entries of keys/castle.json
 are set, everything else stays; a second install changes nothing (the file is only written when its content
 changes). Not with --real: package C4 builds that with a backup.
+Chords the settings menu changed (package M1) stay: when <home>/data/castle/state/client.json "keys" names a chord
+(focus, close_terminal, classic), install applies the menu's rule (keystext.apply_chords_text, the port of
+pure/keys.js applyChordsText): only castle's chord entries change, every other byte stays. Without chords there the
+result is what it always was (merge_keys + json.dump), except that castle's own chord entries keys/castle.json no
+longer names (an older install, e.g. a chord moved in keys/castle.json) are removed.
+Only new or changed files are copied (size and modification time, the bytes when only the time differs).
 """
 import json
 import os
@@ -13,6 +19,7 @@ import shutil
 import sys
 
 import cli
+import keystext
 from castlelib import ROOT
 from manifest import BuildError, build
 
@@ -40,38 +47,125 @@ def merge_keys(base, chords):
     return out
 
 
+def dump_keys(data):
+    """The text install writes for a keys.json (json.dump, indent 2; the menu writes new entries the same way)."""
+    return json.dumps(data, indent=2, ensure_ascii=False) + '\n'
+
+
+def client_chords(home):
+    """The chords the settings menu saved in <home>/data/castle/state/client.json "keys" (only those that differ
+    from the defaults; each a list of keystrokes), or None when it names none."""
+    try:
+        with open(os.path.join(home, 'data', 'castle', 'state', 'client.json'), encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return None
+    keys = data.get('keys') if isinstance(data, dict) else None
+    if not isinstance(keys, dict):
+        return None
+    out = {k: list(keys[k]) for k in keystext.CHORD_IDS
+           if isinstance(keys.get(k), list) and all(isinstance(x, str) for x in keys[k])}
+    return out or None
+
+
+def without_chords(castle):
+    """keys/castle.json without castle's chord entries (those the menu owns: keystext.own_entry_plain)."""
+    return {sec: {k: v for k, v in entries.items() if not keystext.own_entry_plain(sec, v)} for sec, entries in castle.items()}
+
+
+def merge_keys_keep_foreign(base, castle):
+    """merge_keys, but castle's chord entries (keystext.own_entry_plain) never go on a key a foreign entry of base
+    holds (keys compared as keystext.norm_keystroke spells them): the menu's rule leaves such a key alone, so the
+    merge must not first make it castle's own."""
+    out = {k: dict(v) for k, v in base.items()}
+    for section, entries in castle.items():
+        sec = out.setdefault(section, {})
+        held = {keystext.norm_keystroke(k) for k, v in sec.items() if not keystext.own_entry_plain(section, v)}
+        for key, action in entries.items():
+            if keystext.own_entry_plain(section, action) and keystext.norm_keystroke(key) in held:
+                continue
+            sec[key] = action
+    return out
+
+
+def keys_text(base_text, base, castle, chords):
+    """The keys.json text install writes, then castle's chord entries set by the menu's rule
+    (keystext.apply_chords_text) for the chords of keys/castle.json with the menu's chords from client.json over them.
+    Without menu chords: merge_keys + json.dump as always (base text when nothing is missing); the rule then only
+    removes castle's own chord entries keys/castle.json no longer has (an older install). With menu chords: the base
+    text where nothing but castle's chord entries would change, else the merge without writing castle's chord entries
+    over a foreign entry (merge_keys_keep_foreign; on a file install wrote: the bytes the menu writes)."""
+    merged = merge_keys(base, castle)
+    want = keystext.castle_chords(castle)
+    if not chords:
+        text = base_text if merged == base else dump_keys(merged)
+        try:
+            return keystext.apply_chords_text(text, want)
+        except ValueError:                  # JSON Python reads but the strict parser does not (NaN): as always
+            return text
+    want.update(chords)
+    merged = merge_keys_keep_foreign(base, castle)
+    if merged == base or merge_keys(base, without_chords(castle)) == base:
+        text = base_text
+    else:
+        text = dump_keys(merged)
+    return keystext.apply_chords_text(text, want)
+
+
 def install_keys(home, keys_file=None, default_keys=None):
     """Enters keys/castle.json into <home>/keys.json. Returns 'written', 'unchanged' or 'error: <text>'.
-    A keys.json that cannot be read stays untouched (never overwritten with the defaults)."""
+    A keys.json that cannot be read stays untouched (never overwritten with the defaults). Chords the settings menu
+    saved in client.json are kept (client_chords, keys_text)."""
     keys_file = keys_file or KEYS_FILE
     default_keys = default_keys or DEFAULT_KEYS
     target = os.path.join(home, 'keys.json')
+    exists = os.path.exists(target)
     try:
-        chords = read_keys(keys_file)
-        base_path = target if os.path.exists(target) else default_keys
+        castle = read_keys(keys_file)
+        base_path = target if exists else default_keys
         base = read_keys(base_path)
+        with open(base_path, encoding='utf-8', newline='') as f:
+            base_text = f.read()
+        text = keys_text(base_text, base, castle, client_chords(home))
     except (OSError, ValueError) as e:
         return 'error: %s' % e
-    merged = merge_keys(base, chords)
-    if os.path.exists(target) and merged == base:
+    if exists and text == base_text:
         return 'unchanged'
     os.makedirs(home, exist_ok=True)
     tmp = target + '.castle-tmp'
-    with open(tmp, 'w', encoding='utf-8') as f:
-        json.dump(merged, f, indent=2, ensure_ascii=False)
-        f.write('\n')
+    with open(tmp, 'w', encoding='utf-8', newline='') as f:
+        f.write(text)
     os.replace(tmp, target)
     return 'written'
 
 
 def same_file(a, b):
+    """Whether b already is a copy of a. Same size and modification time: yes without reading (copy() keeps the
+    time). Same size, other time: the bytes decide; when they are equal, b takes a's time (the next check is quick)."""
     try:
-        if os.path.getsize(a) != os.path.getsize(b):
+        sa, sb = os.stat(a), os.stat(b)
+        if sa.st_size != sb.st_size:
             return False
+        if sa.st_mtime_ns == sb.st_mtime_ns:
+            return True
         with open(a, 'rb') as fa, open(b, 'rb') as fb:
-            return fa.read() == fb.read()
+            while True:
+                x, y = fa.read(1 << 20), fb.read(1 << 20)
+                if x != y:
+                    return False
+                if not x:
+                    break
+        os.utime(b, ns=(sb.st_atime_ns, sa.st_mtime_ns))
+        return True
     except OSError:
         return False
+
+
+def copy(a, b):
+    """Copy the bytes and the modification time (same_file compares it)."""
+    shutil.copyfile(a, b)
+    st = os.stat(a)
+    os.utime(b, ns=(st.st_atime_ns, st.st_mtime_ns))
 
 
 def sync_tree(src, dst, keep=(), stats=None):
@@ -95,7 +189,7 @@ def sync_tree(src, dst, keep=(), stats=None):
             elif os.path.islink(d):
                 os.remove(d)
             if not same_file(s, d):
-                shutil.copyfile(s, d)
+                copy(s, d)
                 stats['copied'] += 1
     for name in os.listdir(dst):
         if name in want or name in keep:
@@ -146,7 +240,7 @@ def install(home, build_dir=None, mod_dir=None, layouts_dir=None, log=print, key
             if fn.endswith('.json'):
                 d = os.path.join(home, 'layouts', fn)
                 if not same_file(os.path.join(layouts_dir, fn), d):
-                    shutil.copyfile(os.path.join(layouts_dir, fn), d)
+                    copy(os.path.join(layouts_dir, fn), d)
                     stats['copied'] += 1
     sync_tree(build_dir, os.path.join(home, 'data', 'castle', 'build'), stats=stats)
     fonts = os.path.join(build_dir, 'fonts')
