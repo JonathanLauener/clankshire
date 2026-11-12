@@ -1,0 +1,385 @@
+{
+ "about": "B3 dialog view: one agent per situation. t1 mira working (read), t2 bruno permission Bash, t3 anselm question, t4 till done with a long reply with code, t5 an extra figure with an error; edda (leader) without agent. Timeline: t1 blocked with a plan at 10 s, working again at 20 s. Reactions: keys enter/esc on t2, send on t4 (working, then done with a new reply 3 s later), interrupt on t1.",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1/kartenleser",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "1",
+    "castle.task": "Kartenleser",
+    "castle.char": "mira",
+    "castle.act": "read",
+    "castle.tool": "Read"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Reading the map files"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/kartenleser"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   },
+   "history": [
+    {
+     "ts": 1000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Lies die Kartendateien und sag mir, was fehlt."
+    },
+    {
+     "ts": 2000,
+     "session": "s-1",
+     "role": "agent",
+     "text": "Ich lese die Dateien jetzt."
+    }
+   ]
+  },
+  {
+   "address": "t2",
+   "created_ms": -59000,
+   "cwd": "/home/user/sp1/sortierbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb2",
+    "herdr.seen": "0",
+    "castle.task": "Sortierbot",
+    "castle.char": "bruno"
+   },
+   "status": "blocked",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "blocked",
+    "kind": "permission",
+    "msg": "approve Bash: npm test"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/sortierbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   },
+   "history": [
+    {
+     "ts": 1000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Run the tests."
+    },
+    {
+     "ts": 2000,
+     "session": "s-1",
+     "role": "agent",
+     "text": "Running npm test now."
+    }
+   ]
+  },
+  {
+   "address": "t3",
+   "created_ms": -58000,
+   "cwd": "/home/user/sp1/wetterdienst",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb3",
+    "herdr.seen": "0",
+    "castle.task": "Wetterdienst",
+    "castle.char": "anselm"
+   },
+   "status": "blocked",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "blocked",
+    "kind": "question",
+    "msg": "answer: Welche Farbe magst du? (Rot · Grün · Blau)"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/wetterdienst"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   },
+   "history": [
+    {
+     "ts": 1000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Frag mich nach meiner Lieblingsfarbe."
+    }
+   ]
+  },
+  {
+   "address": "t4",
+   "created_ms": -57000,
+   "cwd": "/home/user/sp1/packer",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb4",
+    "herdr.seen": "1",
+    "castle.task": "Packer",
+    "castle.char": "till"
+   },
+   "status": "done",
+   "reported": true,
+   "turn": 2,
+   "report": {
+    "app": "claude-code",
+    "state": "done"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/packer"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   },
+   "history": [
+    {
+     "ts": 1000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Look at pack.py."
+    },
+    {
+     "ts": 2000,
+     "session": "s-1",
+     "role": "agent",
+     "text": "I read pack.py: it splits groups. Shall I fix it?"
+    },
+    {
+     "ts": 3000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Yes, fix it and explain."
+    },
+    {
+     "ts": 4000,
+     "session": "s-1",
+     "role": "agent",
+     "text": "## Result\n\nI looked at **pack.py** and the tests. Here is what changed and why.\n\n- Step 1: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 2: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 3: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 4: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 5: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 6: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 7: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 8: the packer now keeps the order of the items and never splits a box in the middle of a group.\n\n```python\ndef pack(items):\n    \"\"\"Pack the items into boxes of ten.\"\"\"\n    boxes = []\n    for i in range(0, len(items), 10):\n        boxes.append(items[i:i + 10])\n    return boxes\n\n\nclass Packer:\n    def __init__(self, size=10):\n        self.size = size\n    def run(self, items):\n        return pack(items)\n```\n\nParagraph sentence 1 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 2 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 3 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 4 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 5 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 6 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 7 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 8 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 9 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 10 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 11 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 12 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 13 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 14 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 15 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 16 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 17 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 18 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 19 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 20 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 21 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 22 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 23 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 24 explains a detail of the change, so the reply gets long enough for several pages.\n\nThat is all: run `pytest -q` to check."
+    }
+   ]
+  },
+  {
+   "address": "t5",
+   "created_ms": -56000,
+   "cwd": "/home/user/sp1/laufbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb5",
+    "herdr.seen": "0",
+    "castle.task": "Laufbot"
+   },
+   "status": "error",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "error",
+    "msg": "API Error: overloaded"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/laufbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   },
+   "history": [
+    {
+     "ts": 1000,
+     "session": "s-1",
+     "role": "user",
+     "text": "Start the run."
+    }
+   ]
+  }
+ ],
+ "timeline": [
+  {
+   "at": 10000,
+   "terminal": "t1",
+   "set": {
+    "status": "blocked",
+    "turn": 2,
+    "report": {
+     "app": "claude-code",
+     "state": "blocked",
+     "kind": "permission",
+     "msg": "approve plan"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t1",
+   "set": {
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Writing the plan down"
+    },
+    "labels.castle.act": "plan"
+   }
+  }
+ ],
+ "react": [
+  {
+   "on": "keys:enter",
+   "terminal": "t2",
+   "after": 500,
+   "set": {
+    "status": "working",
+    "labels.castle.act": "test",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Running npm test"
+    }
+   }
+  },
+  {
+   "on": "keys:esc",
+   "terminal": "t2",
+   "set": {
+    "status": "idle",
+    "turn": 2,
+    "report": {
+     "app": "claude-code",
+     "state": "idle"
+    }
+   }
+  },
+  {
+   "on": "send",
+   "terminal": "t4",
+   "after": 200,
+   "set": {
+    "status": "working",
+    "turn": 3,
+    "labels.castle.act": "code",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Editing pack.py"
+    }
+   }
+  },
+  {
+   "on": "send",
+   "terminal": "t4",
+   "after": 3000,
+   "set": {
+    "status": "done",
+    "turn": 4,
+    "report": {
+     "app": "claude-code",
+     "state": "done"
+    },
+    "history": [
+     {
+      "ts": 1000,
+      "session": "s-1",
+      "role": "user",
+      "text": "Look at pack.py."
+     },
+     {
+      "ts": 2000,
+      "session": "s-1",
+      "role": "agent",
+      "text": "I read pack.py: it splits groups. Shall I fix it?"
+     },
+     {
+      "ts": 3000,
+      "session": "s-1",
+      "role": "user",
+      "text": "Yes, fix it and explain."
+     },
+     {
+      "ts": 4000,
+      "session": "s-1",
+      "role": "agent",
+      "text": "## Result\n\nI looked at **pack.py** and the tests. Here is what changed and why.\n\n- Step 1: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 2: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 3: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 4: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 5: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 6: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 7: the packer now keeps the order of the items and never splits a box in the middle of a group.\n- Step 8: the packer now keeps the order of the items and never splits a box in the middle of a group.\n\n```python\ndef pack(items):\n    \"\"\"Pack the items into boxes of ten.\"\"\"\n    boxes = []\n    for i in range(0, len(items), 10):\n        boxes.append(items[i:i + 10])\n    return boxes\n\n\nclass Packer:\n    def __init__(self, size=10):\n        self.size = size\n    def run(self, items):\n        return pack(items)\n```\n\nParagraph sentence 1 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 2 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 3 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 4 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 5 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 6 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 7 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 8 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 9 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 10 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 11 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 12 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 13 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 14 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 15 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 16 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 17 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 18 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 19 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 20 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 21 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 22 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 23 explains a detail of the change, so the reply gets long enough for several pages. Paragraph sentence 24 explains a detail of the change, so the reply gets long enough for several pages.\n\nThat is all: run `pytest -q` to check."
+     },
+     {
+      "ts": 5000,
+      "session": "s-1",
+      "role": "user",
+      "text": "(sent text)"
+     },
+     {
+      "ts": 6000,
+      "session": "s-1",
+      "role": "agent",
+      "text": "Done: the quotes stay as they are, and Umlaute ä ö ü work. Second line of the new reply."
+     }
+    ]
+   }
+  },
+  {
+   "on": "interrupt",
+   "terminal": "t1",
+   "set": {
+    "status": "idle",
+    "turn": 2,
+    "report": {
+     "app": "claude-code",
+     "state": "idle"
+    }
+   }
+  }
+ ]
+}

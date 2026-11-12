@@ -88,8 +88,65 @@ const S = {
     bash: "Run Bash?", update: "Edit file?", write: "Write file?", plan: "Approve plan?", answer: "Question",
   },
 
-  // Terminal bar placeholder (role termbar; package B3 builds the real bar)
-  termbar: (terminal) => `Terminal ${terminal ?? ""}`,
+  // Dialog view (Spec 04 §5, package B3): talking to a character. The theme's texts (names, roles, greetings,
+  // acknowledgements, activity words) come from the theme; these are the view's own words.
+  dialog: {
+    keyNames: { pageup: "PgUp", pagedown: "PgDn", "ctrl-q": "Ctrl+Q", "ctrl-t": "Ctrl+T", "shift-enter": "Shift+Enter" },
+    states: {
+      working: "working", blocked: "waiting for you", done: "done", error: "has a problem", idle: "free",
+      starting: "getting ready", home: "at home",
+    },
+    leader: "Leader",
+    you: "You",
+    page: (i, n) => `${i}/${n}`,
+    working: (word) => `${word}…`,
+    workingPlain: "At work…",
+    starting: (name) => `${name} is getting ready…`,
+    noReply: "No reply yet.",
+    taskHint: "Give a task: write it below and press Enter.",
+    greeting: "Yes?",
+    authTitle: "Login needed",
+    blockedTitle: "Needs a decision",
+    questionChoices: "Choices:",
+    answerInTerminal: "This is answered in the terminal.",
+    errorTitle: "Something went wrong",
+    options: { yes: "Yes", no: "No", terminal: (key) => `Answer in the terminal (${key})`, open: (key) => `Open the terminal (${key})` },
+    menuTitle: "Actions",
+    menu: { terminal: "Open terminal", interrupt: "Interrupt", seen: "Mark as read", dismiss: "Dismiss" },
+    menuEmpty: "No actions here.",
+    confirm: {
+      interrupt: (name) => `Interrupt ${name}?`,
+      dismiss: (name) => `Dismiss ${name}? Its agent ends.`,
+    },
+    sending: "Sending…",
+    sent: "Sent.",
+    failed: (why) => `Did not work: ${why}`,
+    replyTitle: "Reply",
+    more: "▼ more",
+    hint: (send, back) => `${send} send · ${back} back`,
+    hintChoose: (keys, send, back) => `${keys} choose · ${send} confirm · ${back} back`,
+    choiceTyped: "Text in the field: empty it first to choose an option.",
+    errors: {
+      no_source: "no agent source", no_agent: "no agent", empty: "nothing to send",
+      blocked: "the agent waits for a decision", no_space: "No project yet: open a space first.",
+      no_terminal: "no terminal", terminal_failed: "The terminal did not open.", no_answer: "no answer",
+      exit: "the command failed",
+    },
+    stillBlocked: "Still waiting after 5 s: open the terminal.",
+    blockedSend: "Waiting for a decision: choose an option first.",
+    noSpace: "No project yet: open a space first.",
+    terminalFailed: "The terminal did not open.",
+    gone: (name) => `${name} is gone`,
+    waiting: (n) => `${n} waiting`,
+    closeHint: (key) => `${key} closes`,
+    helpTitle: "Keys of the dialog",
+    keys: {
+      send: "Send", newline: "New line", page: "Turn pages, history", choose: "Choose an option", terminal: "Real terminal",
+      menu: "Actions", help: "This help", leave: "Leave",
+    },
+  },
+  // The own shell of a project (key C, Spec 04 §6): the name of its tab
+  ownTent: "My tent",
 };
 
 export default S;

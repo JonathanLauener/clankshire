@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   textOf, tableOf, fillN, linesOf, pickAck, pickTheme, areaAt, dialogBackground, closeupSlot, factorsOf, fitInteger, titleOf,
+  dialogFit, DIALOG_OVERFLOW,
 } from "../../mod/castle/src/pure/theme.js";
 
 const pic = (w, h, ks = [1, 2, 3]) => ({ size: [w, h], files: Object.fromEntries(ks.map((k) => [String(k), `p@${k}x.png`])) });
@@ -103,4 +104,54 @@ test("title picture: the nearest theme's picture wins (own start map before an i
   assert.equal(titleOf(own, maps).source, "dialog", "own dialog background before the own start map");
   const inh = Object.assign({}, k, { title: pic(64, 36), from: { title: "base", "dialog.bg": "base" } });
   assert.equal(titleOf(inh, maps).source, "map", "an inherited title loses against the own start map");
+});
+
+test("one factor for the dialog view (#39): the background decides, the close-up follows, top aligned and cut", () => {
+  const ks = [1, 2, 3, 4];
+  const o = { bg: [960, 540], closeup: [512, 672], bgFactors: ks, closeupFactors: [1, 2, 3] };
+  for (const box of [[1895, 1023], [1920, 1080]]) {
+    const f = dialogFit(Object.assign({ box }, o));
+    assert.equal(f.k, 2, `box ${box}`);
+    assert.equal(f.by, "background");
+    assert.deepEqual([f.bg.w, f.bg.h], [1920, 1080]);
+    assert.deepEqual([f.bg.x, f.bg.y], [Math.floor((box[0] - 1920) / 2), Math.floor((box[1] - 1080) / 2)], "centred");
+    assert.equal(f.bg.crop, box[0] < 1920, "cut when it sticks out");
+    assert.deepEqual([f.closeup.w, f.closeup.h, f.closeup.y], [1024, 1344, 0], "close-up 1024 x 1344, top aligned");
+    assert.deepEqual([f.closeup.clip_h, f.closeup.crop, f.closeup.baked, f.closeup.k, f.mismatch], [box[1], true, true, 2, false],
+      "cut at the bottom");
+  }
+  const narrow = dialogFit(Object.assign({ box: [950, 1023] }, o));
+  assert.deepEqual([narrow.k, narrow.bg.w, narrow.closeup.w, narrow.closeup.h], [1, 960, 512, 672]);
+  assert.equal(narrow.bg.x, -5, "5 px cut on either side");
+  const top = dialogFit(Object.assign({ box: [1895, 1023], top: 12 }, o));
+  assert.deepEqual([top.closeup.y, top.closeup.clip_h], [12, 1011], "a margin above the head");
+});
+
+test("one factor: within 12.5 % per axis it may stick out, beyond not; without picture the close-up decides", () => {
+  assert.equal(DIALOG_OVERFLOW, 0.125);
+  // 320 x 180 at 1895 x 1023: k = 6 gives 1920 x 1080 (1.3 % and 5.6 % too big), k = 7 gives 2240 (18 %)
+  assert.equal(dialogFit({ bg: [320, 180], closeup: [96, 128], box: [1895, 1023], bgFactors: [1, 2, 3, 4, 5, 6, 7, 8],
+    closeupFactors: [1, 2, 3, 4, 5, 6, 7, 8] }).k, 6);
+  // exactly 12.5 % still counts, a pixel more does not
+  assert.equal(dialogFit({ bg: [900, 100], box: [800, 800], bgFactors: [1, 2] }).k, 1);
+  assert.equal(dialogFit({ bg: [901, 100], box: [800, 800], bgFactors: [1, 2] }).k, 1, "too big even at 1: the smallest, cut");
+  assert.equal(dialogFit({ bg: [901, 100], box: [800, 800], bgFactors: [1, 2] }).bg.crop, true);
+  // the background alone decides; a close-up without a file for that k is reported, not a smaller k for the view
+  const f = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [3790, 2100], bgFactors: [1, 2, 3, 4], closeupFactors: [1, 2, 3] });
+  assert.deepEqual([f.k, f.bg.w, f.bg.h], [4, 3840, 2160], "4K: the background fills at 4");
+  assert.deepEqual([f.closeup.k, f.closeup.baked, f.mismatch, f.closeup.w], [3, false, true, 1536], "close-up at its largest, flagged");
+  const lager = dialogFit({ bg: [320, 180], closeup: [512, 672], box: [1894, 1022], bgFactors: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    closeupFactors: [1, 2, 3] });
+  assert.deepEqual([lager.k, lager.closeup.k, lager.mismatch], [6, 3, true], "a small background at 1080p: k = 6");
+  const both = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [1894, 1022], bgFactors: [1, 2, 3, 4], closeupFactors: [1, 2, 3] });
+  assert.deepEqual([both.k, both.closeup.k, both.closeup.baked, both.mismatch], [2, 2, true, false]);
+  const above = dialogFit({ bg: [960, 540], closeup: [512, 672], box: [1894, 1022], bgFactors: [1, 2, 3, 4], closeupFactors: [3, 4] });
+  assert.deepEqual([above.k, above.closeup.k, above.mismatch], [2, 3, true], "nothing below k: the smallest it has");
+  // without a background picture: the close-up fits whole (fitInteger), not even 1: centred crop at 1
+  const nobg = dialogFit({ bg: null, closeup: [512, 672], box: [1895, 1023], closeupFactors: [1, 2, 3] });
+  assert.deepEqual([nobg.k, nobg.by, nobg.bg, nobg.closeup.w], [1, "closeup", null, 512]);
+  const small = dialogFit({ bg: null, closeup: [96, 128], box: [1895, 1023], closeupFactors: [1, 2, 4, 8, 16] });
+  assert.deepEqual([small.k, small.closeup.h], [4, 512]);
+  const none = dialogFit({ bg: null, closeup: null, box: [100, 100] });
+  assert.deepEqual([none.k, none.by, none.closeup], [1, "none", null]);
 });

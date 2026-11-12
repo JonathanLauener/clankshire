@@ -20,6 +20,40 @@ Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht
 - `mod/castle/src/ui/skin.js`, `src/input.js`, `src/systems/agents.js`, `src/host/assets.js` (Funktionen für
   Hintergrund, Nahansicht, Sätze aus T1), `hooks/castle-hook.sh`, `docs/hook.md` (Kopfzeilen, Ereignisse).
 
+## Nachtrag des Nutzers (2026-11-11 abends, zweite Fassung, geht allem anderen vor)
+Der Nutzer hat entschieden: Die Dialogansicht richtet sich nach dem **Mockup**
+`/home/deep/herdr-castle/drafts/dialog-mockup/dialog_mockup.png` (1920 × 1080) und `dialog_float.gif`; alle Maße und
+Farben stehen in `drafts/dialog-mockup/make.py` (nur lesen). Die erste Fassung dieses Nachtrags (Sprechblase) gilt
+nicht mehr. Spec 04 §5 im Arbeitsbaum ist angepasst.
+1. **Nahansicht rechts**, oben ausgerichtet, rechts mit Abstand zum Rand. Skalierung bleibt nach #39: derselbe
+   ganzzahlige Faktor wie der Hintergrund, unten abgeschnitten (Entscheidung des Nutzers; das Mockup streckt auf
+   volle Höhe, das gilt nicht).
+2. **Antwort links oben als schlichtes Terminal-Panel, keine Sprechblase:** Fläche fast schwarz und leicht deckend,
+   2-px-Linie in Textfarbe mit abgerundeten Ecken, **Titel im oberen Rahmen** (Name des Agenten, wie bei
+   Herdr-Panels `╭─ Freya ─╮`), weiße Schrift, dezent „▼ weiter“ unten rechts, wenn es weitere Seiten gibt.
+3. **Eingabe unten über die ganze Breite** (mit Abstand zum Rand), gleicher Panel-Stil, Titel „Antwort“ (Text aus
+   strings: en „Reply“, de „Antwort“), Prompt `❯` in der Akzentfarbe, weißer Block-Cursor, dezente Hinweise in der
+   gedämpften Farbe rechts unten im Panel: „Enter senden · Strg+Q zurück“ (nie Esc; das Mockup irrt dort).
+   Optionen einer Entscheidung stehen in diesem Panel.
+4. **Schrift** JetBrainsMono Nerd Font (auf dem Rechner unter `/usr/share/fonts/TTF/JetBrainsMonoNerdFont-*.ttf`,
+   SIL OFL 1.1). **Harter Pixel-Schatten** schwarz etwa 60 %, um etwa 10 Gerätepixel versetzt, ohne Weichzeichnung.
+   **Sanftes Schweben** der Panels: höchstens 2 Gerätepixel auf und ab, langsam (Periode etwa 2 s), über `.loop`
+   ohne Zeitgeber je Bild; darf Spec 02 §13 (Ruhe) nicht reißen: miss die Zeichnungen je Sekunde.
+5. Sonst nichts: keine Überschrift, keine Namens-/Rollen-/Zustandszeile außerhalb der Panels (der Name steht nur im
+   Rahmentitel), keine Tastenleiste außer dem Hinweis im Eingabe-Panel.
+6. **Stil-neutral bleiben:** Farben, Linienbreite, Eckenradius, Schatten, Schweben und Schrift kommen aus dem Theme
+   (`ui` in theme.json, Spec 01 §11/§12; ergänze die nötigen Schlüssel in Spec 01 §12 und `docs/themes.md`). Für das
+   Theme `lager` gelten die Werte des Mockups (Omarchy-Theme „Griffith Castle“ des Nutzers): Fläche `#0a0b0e`
+   (Deckung etwa 95 %), Linie und Text `#eee8e6`, gedämpft `#6e6466`, Akzent `#d94f57`. Dafür gehören dir zusätzlich:
+   in `content/themes/lager/theme.json` nur der Block `ui`, `content/themes/lager/fonts/` (die JetBrainsMono-Dateien,
+   die du brauchst) und die Schriftzeilen in `content/themes/lager/CREDITS.md`. Alles andere unter `content/` bleibt
+   unverändert.
+7. **Mit den echten Bildern testen:** Die Überschrift „lager: draußen“ steckt im alten Platzhalter-Hintergrund der Karte
+   `lager`. Die echten Bilder (Dialog-Hintergründe 960 × 540 `maps/lager2/dlg_*.png`, `interiors/*/dlg.png`,
+   Nahansichten 512 × 672 mit Alpha für 19 Figuren) liegen nur zum Testen in deinem Arbeitsbaum unter
+   `content/themes/lager/` (Kopie aus Paket T2). Teste auf der Karte `lager2`. Nimm für Bildschirmfotos, die im
+   Bericht genannt werden, eine männliche Figur (z. B. bruno oder gerold).
+
 ## Dir gehören
 `mod/castle/src/ui/dialog.js` (Dialogansicht), `mod/castle/src/ui/termbar.js`, `mod/castle/src/host/actions.js`,
 `mod/castle/src/host/history.js` (neu: Verlauf lesen), `mod/castle/src/terminal.js`, in `mod/castle/src/pure/theme.js`

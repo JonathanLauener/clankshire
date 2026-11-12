@@ -83,17 +83,25 @@ Bewohner ohne Agent und die Anführerin gleich.
 - **Wechsel:** Abblenden über Schwarz (wie bei Türen), dann die Dialogansicht; zurück genauso. Die Welt läuft im
   Logik-Takt weiter, der Spieler steht, die Figur dreht sich zu ihm.
 - **Bild:** Hintergrund des Bereichs, in dem der Spieler steht (Zeltinneres, draußen, am Feuer …; Spec 01 §0).
-  Davor groß **nur der Agent** (Nahansicht der Figur aus dem Theme, sonst ihr Sprite ganzzahlig vergrößert;
-  Hintergrund und Nahansicht im **selben ganzzahligen Faktor**, den der Hintergrund bestimmt, Spec 01 §7, #39), mit
-  Name, Rolle, Zustand und Aufgabe. Animationen der Nahansicht (`dialog.idle`, `dialog.talk`, `dialog.think`) aus
-  dem Theme; ohne sie das Standbild.
-- **Sprechblase** am Agenten: seine **ganze letzte Antwort** (Verlauf aus dem Hook, Spec 03 §5), Markdown als
-  Klartext, Codeblöcke in Festbreitenschrift, **seitenweise** wie in einem Rollenspiel. Während der Agent
-  arbeitet, zeigt sie live die Tätigkeit („liest Dateien …“). Die Blase lässt sich durch den **Verlauf** der
-  laufenden Sitzung zurückblättern (frühere Eingaben und Antworten).
-- **Box** unten über die ganze Breite: Textfeld (`Enter` sendet, `Umschalt+Enter` neue Zeile, auch Umlaute).
+  Davor groß **nur der Agent, rechts**, oben ausgerichtet (Nahansicht der Figur aus dem Theme, sonst ihr Sprite
+  ganzzahlig vergrößert; Hintergrund und Nahansicht im **selben ganzzahligen Faktor**, den der Hintergrund bestimmt,
+  unten abgeschnitten, Spec 01 §7, #39). Animationen der Nahansicht (`dialog.idle`, `dialog.talk`, `dialog.think`)
+  aus dem Theme; ohne sie das Standbild.
+- **Aufgeräumt, nach dem Mockup des Nutzers** (2026-11-11, `drafts/dialog-mockup/`): nur Hintergrund, Nahansicht und
+  zwei Panels. Keine Überschrift, keine Namens-, Rollen-, Zustands- oder Aufgabenzeile, keine Tastenleiste. Beide
+  Panels im Stil eines Terminal-Panels: fast schwarze, leicht deckende Fläche, Linie mit abgerundeten Ecken, **Titel
+  im oberen Rahmen**, harter Pixel-Schatten, Abstand zum Rand, sanftes Schweben (höchstens 2 Gerätepixel). Farben,
+  Linie, Radius, Schatten, Schweben und Schrift aus dem Theme (`ui`, Spec 01 §12).
+- **Antwort-Panel** links oben, Titel = Name des Agenten: seine **ganze letzte Antwort** (Verlauf aus dem Hook,
+  Spec 03 §5), Markdown als Klartext, Codeblöcke in Festbreitenschrift, **seitenweise** wie in einem Rollenspiel
+  („▼ weiter“ unten rechts). Während der Agent arbeitet, zeigt es live die Tätigkeit („liest Dateien …“). Es lässt
+  sich durch den **Verlauf** der laufenden Sitzung zurückblättern (frühere Eingaben und Antworten). Was ein Zustand
+  sagen muss (arbeitet, wartet auf dich), sagt dieses Panel.
+- **Eingabe-Panel** unten über die ganze Breite (mit Abstand zum Rand), Titel „Reply“/„Antwort“: Prompt `❯` in der
+  Akzentfarbe, Textfeld mit Block-Cursor (`Enter` sendet, `Umschalt+Enter` neue Zeile, auch Umlaute), dezenter
+  Hinweis „Enter senden · Strg+Q zurück“.
   Braucht der Agent eine Entscheidung (Bestätigung, Frage mit Optionen, Plan-Freigabe), stehen die Optionen in
-  der Box (Auswahl, dann senden). Frage-Arten, die sich nicht sicher per Taste beantworten lassen (S3), zeigen
+  im Eingabe-Panel (Auswahl, dann senden). Frage-Arten, die sich nicht sicher per Taste beantworten lassen (S3), zeigen
   „Im Terminal antworten“.
 - **Nach dem Senden** bleibt man in der Ansicht: Sofort spricht die Figur einen kurzen Satz aus ihren `lines.ack`
   („Alright, I'll look into that.“), zusätzlich weist die Persona den Agenten an, jede Antwort mit einem kurzen
