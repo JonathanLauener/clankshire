@@ -41,7 +41,7 @@ const S = {
 
   // Pause menu and help (Spec 04 §14, package A4)
   pauseTitle: "Pause",
-  pauseItems: { resume: "Weiter", help: "Hilfe", movement: (name) => `Bewegung: ${name}`, rest: (name) => `Ruheplatz: ${name}` },
+  pauseItems: { resume: "Weiter", help: "Hilfe", classic: "Klassische Ansicht", movement: (name) => `Bewegung: ${name}`, rest: (name) => `Ruheplatz: ${name}` },
   // Movement modes of the player (G2, player.js MODES): name in the pause menu and one line about each
   movementNames: { free: "Frei", corner: "Gleiten", snap: "Springen", grid: "Raster" },
   movementHints: {
@@ -155,6 +155,7 @@ const S = {
       sit_after: "Hinsetzen nach", n: "Vergrößerung", animations: "Animationen", theme: "Standard-Theme",
       char: "Eigene Figur", name: "Spielername", sounds_on: "Töne", sounds_volume: "Lautstärke Töne", music_on: "Musik",
       music_volume: "Lautstärke Musik", notice_reminder: "Erinnerungston", reset_all: "Alle Tasten zurücksetzen",
+      start_menu: "Startmenü beim Start",
     },
     langNames: { en: "English", de: "Deutsch" },
     on: "an",
@@ -247,6 +248,34 @@ const S = {
     noTile: (name) => `Kein freier Platz neben ${name}.`,
     tiles: (n) => (n === 1 ? "1 Kachel" : `${n} Kacheln`),
     door: "Tür",
+  },
+  // Das Startmenü (Paket M2, ui/start.js): beim ersten Start der Welt nach dem App-Start
+  start: {
+    items: { continue: "Fortsetzen", choose: "Projekt / Karte wählen", join: "Sitzung beitreten", settings: "Einstellungen",
+      classic: "Klassische Ansicht" },
+    lockedItem: (label) => `${label} (gesperrt)`,
+    hints: {
+      choose: "Die Projekte dieser Herdr-Sitzung und die Karten aller Themes.",
+      settings: "Tasten, Sprache, Bewegung, Darstellung und Ton.",
+      classic: "Wechselt auf das normale Herdr-Layout; derselbe Akkord führt zurück.",
+    },
+    continueHint: (map, project) => (project ? `Zurück zu ${project}, ${map}, wo du aufgehört hast.` : `Zurück nach ${map}, wo du aufgehört hast.`),
+    joinLocked: "Beitreten über das Netz kommt mit dem Mehrspieler-Teil (F0 bis F2).",
+    chooseTitle: "Projekt / Karte wählen",
+    projectsHead: "Projekte dieser Sitzung",
+    noProjects: "Keine Projekte in dieser Sitzung",
+    mapsHead: "Karten",
+    agents: (n) => (n === 1 ? "1 Agent" : `${n} Agenten`),
+    projectRow: (name, agents, theme, map, isNew) => `${name} · ${agents} · ${theme} / ${map}${isNew ? " · neu" : ""}`,
+    mapRow: (map, theme) => `${map} · ${theme}`,
+    projectHint: "Hinreisen: Theme und Karte dieses Projekts.",
+    newProjectHint: "Noch nicht eingerichtet: erst Theme und Karte wählen.",
+    mapHint: "Diese Karte ohne festes Projekt besuchen.",
+    noChoice: "Hier gibt es nichts zu wählen.",
+    setupTitle: (name) => `Neues Projekt: ${name}`,
+    setupRows: { theme: (name) => `Theme: ${name}`, map: (name) => `Karte: ${name}`, go: "Hier beginnen" },
+    setupHint: "Links und rechts ändern Theme und Karte; die Wahl wird für dieses Projekt gespeichert.",
+    leftRight: "←/→",
   },
 };
 

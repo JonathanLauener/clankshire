@@ -443,7 +443,10 @@ const panel = {
       const n = st.n === 2 || st.n === 3 ? st.n : "auto";
       const anim = st.animations !== false;
       const themes = A ? A.themeIds() : [];
-      const theme = themes.includes(st.theme) ? st.theme : world.themeId || (A && A.manifest.default_theme) || themes[0];
+      // The saved default theme (Spec 01 §6: client.json "theme", else the content's), not the theme of this run
+      // (world.settings.theme may hold debug:set:theme or a free map chosen in the start menu, M2).
+      const saved = (this.ctx.store && this.ctx.store.data["client.json"]) || {};
+      const theme = themes.includes(saved.theme) ? saved.theme : (A && A.manifest.default_theme) || world.themeId || themes[0];
       const char = st.char || null;
       const pc = (world.theme && (world.theme.player_character || world.theme.fallback_character)) || "";
       const charName = (id) => (A ? A.character(id).name || id : id);
@@ -453,6 +456,7 @@ const panel = {
         { id: "theme", kind: "choice", value: theme, text: () => (A && A.theme(theme) && A.theme(theme).name) || theme },
         { id: "char", kind: "choice", value: char, text: () => (char ? charName(char) : T.themeDefault(charName(pc))) },
         { id: "name", kind: "text", value: st.name || "", text: () => st.name || T.noName },
+        { id: "start_menu", kind: "choice", value: st.start_menu !== false, text: () => onOff(st.start_menu !== false) },   // M2
       ];
     }
     if (view === "sound") {
@@ -485,7 +489,7 @@ const panel = {
     else if (row.id === "drift_s") this.setClient(world, { free_drift_s: step(DRIFT_STEPS, v, dir) });
     else if (row.id === "sit_after") this.setClient(world, { sit_after_s: step(SIT_STEPS, v, dir) });
     else if (row.id === "n") this.setClient(world, { n: step(N_CHOICES, v, dir) });
-    else if (["animations", "sounds_on", "music_on", "notice_reminder"].includes(row.id)) this.setClient(world, { [row.id]: !v });
+    else if (["animations", "sounds_on", "music_on", "notice_reminder", "start_menu"].includes(row.id)) this.setClient(world, { [row.id]: !v });
     else if (row.id === "sounds_volume" || row.id === "music_volume") this.setClient(world, { [row.id]: step(VOLUMES, v, dir) });
     else if (row.id === "theme") {
       const ids = A ? A.themeIds() : [];

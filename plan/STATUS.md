@@ -2,7 +2,7 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-12, B1, T2, B3, B4 und M1 abgenommen, G2 wartet auf den Nutzer.
+Letzte Änderung: 2026-11-12, B1, T2, B3, B4, M1 und M2 abgenommen, G2 und G3 warten auf den Nutzer.
 Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
 `Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
@@ -26,7 +26,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | B3 | #13 | abgenommen | | Dialogansicht nach dem Mockup (Nahansicht rechts im Faktor des Hintergrunds, #39; Antwort-Panel links oben, Eingabe-Panel unten; Theme-Schlüssel `ui.dialog`), Terminal aus Welt und Dialog, Hook-Verlauf; Schutz gegen versehentliches Bestätigen; Live-Test mit haiku; 20 Befunde behoben |
 | B4 | #14 | abgenommen | | Hinweise oben rechts (Bestätigung, Frage, Anmeldung, Fehler, fertig, Nachricht), Schnellantworten 1/2 nie doppelt (Wiederholung, ausstehend, 600-ms-Sperre, Serie 700 ms), 3 Terminal beim Loslassen, N, G Teleport (`world.teleport`), R Wegweiser, X gelesen; 7 Befunde behoben; Live-Test mit haiku; Suite 133/133 zweimal |
 | M1 | #30 | abgenommen | | Einstellungsmenü (Pausenmenü → Einstellungen): jede Aktion umbelegbar, Akkorde in `keys.json` der Instanz (nur Akkord-Einträge, Rest Byte für Byte), Menü-Aktionen behalten immer eine Taste, Doppelbelegung mit Tausch, Esc für die Dialogansicht abgewiesen; Sprache, Bewegungsart, Ruheplatz, Vergrößerung, Animationen, eigene Figur, Töne, Erinnerungston; 8 Befunde behoben; Suite 124/124 zweimal |
-| M2 | #31 | offen | | Startmenü (Wunsch aus G2) |
+| M2 | #31 | abgenommen | | Startmenü beim ersten Start der Welt (Continue · Projekt/Karte wählen · Sitzung beitreten gesperrt · Einstellungen · Klassische Ansicht), Takt und Systeme aus bis zur Wahl (0 Zeichnungen/s), Platzierung nach Spec 04 §11 (letzte Position, sonst `tor`, sonst `default`), Schalter `start_menu`; Klassische Ansicht auch im Pausenmenü; 6 Befunde behoben; Suite 147/147 zweimal |
 | G3 | #15 | offen | | |
 | C1 |  | offen | | |
 | C2 |  | offen | | |

@@ -28,12 +28,14 @@ import agents from "./systems/agents.js";
 import dialog, { dialogSystem } from "./ui/dialog.js";
 import { terminalSystem } from "./terminal.js";
 import notices from "./systems/notices.js";
+import start, { startSystem } from "./ui/start.js";
 
 export const SYSTEMS = [
   agents,                // B1: agents as figures, fake source (debug:fake, debug:step)
   dialogSystem,          // B3: E on a figure opens the dialog view, agent.gone closes it, history in the logic tick
   terminalSystem,        // B3: keys C (own shell) and T (nearest agent's terminal), agent.gone closes its terminal
   notices,               // B4: "needs you" notices top right, quick answers 1/2, terminal 3, N, G teleport, R waypoint, X
+  startSystem,           // M2: debug:start:arm (no tick; the start menu itself is the panel below and main.js)
 ];
 
 export const PANELS = [
@@ -41,4 +43,5 @@ export const PANELS = [
   help,                  // A4: F1 / H (Spec 04 §14)
   settings,              // M1: from the pause menu (Spec 04 §14): keys, language, movement, display, sound
   dialog,                // B3: the dialog view (Spec 04 §5)
+  start,                 // M2: the start menu at the first start of the world (main.js view.start opens it)
 ];
