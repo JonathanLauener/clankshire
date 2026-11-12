@@ -147,6 +147,24 @@ const S = {
   },
   // The own shell of a project (key C, Spec 04 §6): the name of its tab
   ownTent: "My tent",
+  // The "needs you" notices at the top right (Spec 04 §4, package B4); the prompt titles are noticeTitles above.
+  notices: {
+    needs: (name) => `${name} needs you`,
+    done: (name) => `${name} is done`,
+    problem: (name) => `${name} has a problem`,
+    message: "Message",
+    auth: "Login needed",
+    more: (n) => `+ ${n} more`,
+    keys: { yes: "Yes", no: "No", terminal: "Terminal", go: "Go", way: "Show way", read: "Read", next: "Next", dismiss: "Dismiss" },
+    sent: "Sent…",
+    stillBlocked: "Did not work: open the terminal.",
+    failed: (why) => `Did not work: ${why}`,
+    travel: (name, project) => `${name} is in ${project}: travel comes later.`,
+    noFigure: (name) => `${name} is not in this world.`,
+    noTile: (name) => `No free spot next to ${name}.`,
+    tiles: (n) => (n === 1 ? "1 tile" : `${n} tiles`),
+    door: "door",
+  },
 };
 
 export default S;

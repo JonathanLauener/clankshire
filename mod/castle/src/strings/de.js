@@ -145,6 +145,24 @@ const S = {
   },
   // Eigene Shell eines Projekts (Taste C, Spec 04 §6): Name ihres Tabs
   ownTent: "Eigenes Zelt",
+  // Die Hinweise „braucht dich“ oben rechts (Spec 04 §4, Paket B4); die Titel der Rückfragen stehen in noticeTitles.
+  notices: {
+    needs: (name) => `${name} braucht dich`,
+    done: (name) => `${name} ist fertig`,
+    problem: (name) => `${name} hat ein Problem`,
+    message: "Meldung",
+    auth: "Anmeldung nötig",
+    more: (n) => `+ ${n} weitere`,
+    keys: { yes: "Ja", no: "Nein", terminal: "Terminal", go: "hin", way: "Weg zeigen", read: "gelesen", next: "nächster", dismiss: "weg" },
+    sent: "gesendet …",
+    stillBlocked: "Hat nicht geklappt: Terminal öffnen.",
+    failed: (why) => `Hat nicht geklappt: ${why}`,
+    travel: (name, project) => `${name} ist in ${project}: Reisen kommt später.`,
+    noFigure: (name) => `${name} ist nicht in dieser Welt.`,
+    noTile: (name) => `Kein freier Platz neben ${name}.`,
+    tiles: (n) => (n === 1 ? "1 Kachel" : `${n} Kacheln`),
+    door: "Tür",
+  },
 };
 
 export default S;
