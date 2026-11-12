@@ -471,7 +471,7 @@ def load_closeup(spec, char_dir, where, slots=None):
 # ----------------------------------------------------------------------------- theme.json: merge and file fields
 THEME_PARTS = ('name', 'cast', 'leader', 'fallback_character', 'player_character', 'map_template', 'activity_places',
                'activity_words', 'extra_name', 'lines', 'ui', 'dialog.bg', 'dialog.box', 'dialog.bubble', 'title',
-               'sounds', 'music', 'daynight', 'weather')
+               'sounds', 'music', 'daynight', 'weather', 'view')
 
 
 def merge(base, over):

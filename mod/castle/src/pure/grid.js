@@ -1,8 +1,20 @@
 // grid.js - walkability grid and path finding in TILE coordinates (Spec 02 §6, §14).
 //
-//   makeGrid(rows)                              -> { w, h, free(x, y) }
-//       rows: collision lines from map.json, "." = walkable, any other character = blocked.
-//       Outside the grid is blocked. Rows may differ in length (missing cells are blocked).
+//   makeGrid(rows, k = 1, tile = 2 * k)         -> { w, h, free(x, y), k, cw, ch, cellFree(cx, cy), ... }
+//       rows: collision lines from map.json, "." = walkable, any other character = blocked. One character is one
+//       collision CELL; k = cells per tile side (map.json collision_px: k = tile / collision_px, Spec 01 §4; 1 =
+//       one cell per tile). Outside the rows is blocked; rows may differ in length (missing cells are blocked).
+//       cw x ch: the cell grid (widest row x number of rows), cellFree(cx, cy) a cell. w x h = ceil(cw / k) x
+//       ceil(ch / k): the TILE grid used by path finding, spots, the grid modes and the figures. Rule (W1): a tile
+//       is free when the foot box (freemove.footBox(tile)) of a figure on that tile's anchor (motion.tileCenter,
+//       bottom centre) overlaps no blocked cell by more than a hair (tileBoxCells). With k = 1 the box lies inside
+//       its tile, so a tile is free exactly when its character is "." (tests/unit/grid_fine.test.mjs checks this
+//       over every map in content/). tile: the tile size in drawing pixels (state.js passes the map's).
+//   tileBoxCells(k, tile)                       -> [cx0, cx1, cy0, cy1] the cells (relative to the tile's first
+//       cell, inclusive) the foot box on the tile's anchor overlaps by more than a hair
+//   collisionK(map)                             -> k of a map (manifest or map.json): tile / collision_px, 1 without
+//       collision_px or for a value that does not divide the tile (validate reports that)
+//   gridOf(map)                                 -> makeGrid(map.collision, collisionK(map), map.tile)
 //   findPath(grid, from, to)                    -> [[x,y], ...] including start and goal, or null.
 //       A*, four directions. Always a shortest path; among shortest paths the one with the fewest turns
 //       (fewer straight pieces = fewer transitions). Deterministic. The start may be blocked (a figure can
@@ -15,6 +27,7 @@
 //
 // Helpers: DIRS, DIR_NAMES, tileKey([x,y]) -> "x,y", step([x,y], dir), dirToward(a, b).
 // Pure: no imports outside pure/, no side effects.
+import { footBox, EPS } from "./freemove.js";
 
 export const DIR_NAMES = ["down", "left", "right", "up"];
 export const DIRS = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
@@ -42,32 +55,58 @@ function isTile(t) {
   return Array.isArray(t) && t.length >= 2 && Number.isInteger(t[0]) && Number.isInteger(t[1]);
 }
 
-export function makeGrid(rows) {
+export function tileBoxCells(k, tile) {
+  const c = tile / k, fb = footBox(tile);
+  const ax = Math.floor(tile / 2), ay = tile - 1;           // the anchor inside its tile (motion.tileCenter)
+  const x0 = ax - fb.hw, x1 = ax + fb.hw, y0 = ay + 1 - fb.bh, y1 = ay + 1;
+  return [Math.floor((x0 + EPS) / c), Math.ceil((x1 - EPS) / c) - 1, Math.floor((y0 + EPS) / c), Math.ceil((y1 - EPS) / c) - 1];
+}
+
+export function collisionK(map) {
+  const t = map && map.tile, cp = map && map.collision_px;
+  if (!Number.isInteger(t) || t < 1 || !Number.isInteger(cp) || cp < 1 || t % cp) return 1;
+  return t / cp;
+}
+
+export function gridOf(map) {
+  return makeGrid((map && map.collision) || [], collisionK(map), map && map.tile > 0 ? map.tile : undefined);
+}
+
+export function makeGrid(rows, k = 1, tile = 2 * k) {
+  if (!Number.isInteger(k) || k < 1) k = 1;
   const list = Array.isArray(rows) ? rows : [];
-  const h = list.length;
-  let w = 0;
-  for (let y = 0; y < h; y++) {
+  const ch = list.length;
+  let cw = 0;
+  for (let y = 0; y < ch; y++) {
     const r = list[y];
     const len = r == null ? 0 : r.length || 0;
-    if (len > w) w = len;
+    if (len > cw) cw = len;
   }
-  const cells = new Uint8Array(w * h);
-  for (let y = 0; y < h; y++) {
+  const fine = new Uint8Array(cw * ch);
+  for (let y = 0; y < ch; y++) {
     const r = list[y];
     if (r == null) continue;
     for (let x = 0; x < r.length; x++) {
       const c = r[x];
-      if (c === "." || c === true) cells[y * w + x] = 1;
+      if (c === "." || c === true) fine[y * cw + x] = 1;
     }
   }
-  return {
-    w,
-    h,
-    cells,
-    free(x, y) {
-      return x >= 0 && y >= 0 && x < w && y < h && cells[y * w + x] === 1;
-    },
-  };
+  const cellFree = (cx, cy) => cx >= 0 && cy >= 0 && cx < cw && cy < ch && fine[cy * cw + cx] === 1;
+  // The tile grid: the foot box on each tile's anchor against the cells.
+  const w = Math.ceil(cw / k), h = Math.ceil(ch / k);
+  const [bx0, bx1, by0, by1] = tileBoxCells(k, tile);
+  const cells = new Uint8Array(w * h);
+  for (let ty = 0; ty < h; ty++) {
+    for (let tx = 0; tx < w; tx++) {
+      let ok = 1;
+      for (let cy = ty * k + by0; ok && cy <= ty * k + by1; cy++) {
+        for (let cx = tx * k + bx0; cx <= tx * k + bx1; cx++) if (!cellFree(cx, cy)) { ok = 0; break; }
+      }
+      cells[ty * w + tx] = ok;
+    }
+  }
+  const free = (x, y) => x >= 0 && y >= 0 && x < w && y < h && cells[y * w + x] === 1;
+  return { w, h, cells, free, k, cw, ch, fine, cellFree };
 }
 
 function inside(grid, x, y) {

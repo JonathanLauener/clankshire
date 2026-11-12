@@ -7,7 +7,7 @@ from px import Img
 
 import bake
 from formats import load_closeup, resolve_slot
-from manifest import DEFAULT_TINT, map_lights
+from manifest import DEFAULT_TINT, collision_lines, map_lights
 
 BG = '#4a6b4f'
 LABEL = '#f4f1e4'
@@ -108,11 +108,14 @@ def map_picture(view, key, night=False, figures=False, collision=False, scale=1,
     if front is not None:
         img.blit(front, 0, 0)
     if collision:
-        mark = Img(t, t, (255, 40, 40, 110))
-        for y, row in enumerate(d['collision'] if isinstance(d['collision'], list) else []):
+        # one mark per blocked collision cell (collision_px drawing pixels, W1; without it one per tile)
+        cp = d.get('collision_px') or t
+        cp = cp if isinstance(cp, int) and cp >= 1 and t % cp == 0 else t
+        mark = Img(cp, cp, (255, 40, 40, 110))
+        for y, row in enumerate(collision_lines(pkg)):
             for x, ch in enumerate(row):
                 if ch != '.':
-                    img.blit(mark, x * t, y * t)
+                    img.blit(mark, x * cp, y * cp)
     if areas:
         for a in d.get('areas') or []:
             x, y, w, h = a['rect']

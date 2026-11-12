@@ -1,7 +1,8 @@
 // state.js - the World object (Spec 02 §3) and its figures. Only the main view changes it (systems through ctx).
 //
 //   createWorld()                    -> world (empty; main.js fills it after the manifest is loaded)
-//   setMap(world, assets, mapId)     -> true if the map exists; sets world.mapId/world.map (+ grid, cached)
+//   setMap(world, assets, mapId)     -> true if the map exists; sets world.mapId/world.map (+ grid, cached; the
+//                                       grid has the cells of collision_px, pure/grid.js gridOf)
 //   mapOf(world, assets, mapId)      -> map entry with `id` and `grid` (cached), or null. Loads any map of the
 //                                       manifest, not only the shown one: through assets.map, or without assets
 //                                       from world.manifest. Figures of every map use the grid and tile size of
@@ -16,7 +17,7 @@
 //   setAnim(fig, slot, now)          -> changes the slot; `since` restarts only on a real change
 //   placePlayer(world, tile, dir, mapId)
 // Positions are drawing pixels of the anchor point (motion.tileCenter: bottom centre of the tile).
-import { makeGrid } from "./pure/grid.js";
+import { gridOf } from "./pure/grid.js";
 import { tileCenter, tileAt, posAt } from "./pure/motion.js";
 
 export function createWorld() {
@@ -55,7 +56,7 @@ export function mapOf(world, assets, mapId) {
   if (world.maps[mapId]) return world.maps[mapId];
   const m = assets ? assets.map(mapId) : manifestMap(world, mapId);
   if (!m) return null;
-  m.grid = makeGrid(m.collision || []);
+  m.grid = gridOf(m);                // tile grid plus the cells of collision_px (Spec 01 §4)
   world.maps[mapId] = m;
   return m;
 }

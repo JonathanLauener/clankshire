@@ -37,10 +37,15 @@ Deutsch, Standard Englisch, Nutzer bei G2); fehlt ein Schlüssel in einer Sprach
   `data/castle/`, PNG-Breite durch `window.viewport_size().width`. Ersatz: Wert in `client.json`. Neu ermitteln
   bei `on_size_change`. `zoom` aus `settings().zoom` in **jedem** Render lesen: `on_size_change` liefert logische
   Pixel ohne Zoom und meldet sich bei einer Zoom-Änderung nicht.
-- N automatisch: größte ganze Zahl, bei der noch mindestens 24 Kacheln in die Fensterbreite passen und für die
-  der Build Dateien hat. Überschreibbar in `client.json` (`"n": 2`).
+- N automatisch: größte ganze Zahl, bei der noch mindestens `min_tiles` Kacheln in die Fensterbreite passen und für
+  die der Build Dateien hat (keine: die kleinste gebaute). `min_tiles` kommt aus dem Theme, das die Welt zeigt
+  (`theme.json` `view.min_tiles`, Spec 01 §5, erbt über `extends`; `pure/theme.js` `minTilesOf`), Standard 24.
+  Überschreibbar in `client.json` (`"n": 2`) und im Einstellungsmenü; die Überschreibung geht vor (`host/units.js`
+  `chooseN`).
 - Jede Größe und Position in der Welt geht durch `a()`. Oberfläche und Schrift ebenfalls: Schriftgröße
-  `a(font_px)`.
+  `a(font_px)`. Ausnahme: die Schriftgrößen der Dialogansicht (`ui.dialog` `text_px`, `title_px`, `hint_px`) sind
+  logische Pixel, Skript-Länge = Wert, also Gerätepixel = Wert × displayScale × zoom, unabhängig von N (Spec 01 §12,
+  W1).
 
 ## §3 Weltzustand
 Ein Objekt `World`, nur von der Hauptansicht geändert:
@@ -102,11 +107,30 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
   System wird nach drei Fehlern abgeschaltet. Die Welt bleibt bedienbar.
 
 ## §6 Bewegung
-- Gitter aus `collision`. Geschwindigkeit in Kacheln pro Sekunde: Spieler 4,5 (mit Umschalt 8), Figuren 3 (auf dem
+- Gitter aus `collision` (`pure/grid.js`, W1): `collision` beschreibt Kollisions**zellen** von `collision_px`
+  Zeichenpixeln (Spec 01 §4), k = `tile / collision_px` Zellen je Kachelseite (ohne den Schlüssel k = 1: eine Zelle
+  je Kachel). Daraus entsteht das **Kachelgitter** für Wegsuche, Plätze, Ausweichplätze, die Raster-Arten und die
+  Figuren: Eine Kachel ist frei, wenn der Fußkasten (`freemove.footBox(tile)`: halbe Breite `max(1, ⌊tile/4⌋)`, Höhe
+  `⌊tile/2⌋ + 1`) einer Figur auf ihrem Ankerpunkt (unten Mitte, §3) keine gesperrte Zelle um mehr als ein Haar
+  überlappt. Bei k = 1 liegt der Kasten ganz in seiner Kachel: frei genau dann, wenn ihr Zeichen `.` ist (wie vor W1,
+  geprüft über alle Karten in `content/`). Die freie Bewegung (`free`) stößt mit dem Fußkasten an Zellen, nicht an
+  Kacheln: Wandkontakt, Gleiten, Ecken-Korrektur, Ruhepunkt und Hingleiten rechnen an Zellkanten wie sonst an
+  Kachelkanten. Kachelbezogen bleiben nächster Ankerpunkt, Fußkachel, Portale, `settleTarget`, `driftTarget` und die
+  Ankerlinien der Ecken-Korrektur. Ob vor einer Ankerlinie eine Lücke ist, entscheidet bei k > 1 die Zellebene: Der
+  Kasten muss quer auf die Linie gleiten können und von dort durch den ganzen Zellstreifen kommen, der ihn jetzt
+  aufhält (ein dünner Zaun in den Randzellen einer freien Kachel ist keine Lücke; eine Lücke in einem Zaun in der
+  eigenen Kachelzeile schon). Beim Wechsel in eine Raster-Art (`settleRoute`) endet die Figur nie auf einer gesperrten
+  Kachel und geht nie durch eine gesperrte Zelle: erst der nächste freie Anker der neun um den nächsten, den der Kasten
+  gerade erreicht (bei k = 1 immer der nächste); sonst ein Weg aus geraden Stücken über ein Punktgitter (Breitensuche
+  bis 6 Kacheln weit); gibt es keinen, bleibt sie stehen. Bei k > 1 kann der Fußpunkt in einer Kachel stehen, die fürs
+  Gitter gesperrt ist (ein kleines Ding darin), und der nächste Anker einer freien Stelle kann gesperrt sein;
+  `blocked_entered` im Dump meldet dann nur einen Fußkasten auf einer gesperrten Zelle (in den Raster-Arten zusätzlich
+  nur auf einer gesperrten Kachel; Review W1).
+  Geschwindigkeit in Kacheln pro Sekunde: Spieler 4,5 (mit Umschalt 8), Figuren 3 (auf dem
   Weg zum Nutzer oder zum Auftrag 4,5). Figuren laufen immer auf dem Gitter, vier Richtungen.
 - **Bewegungsarten des Spielers** (G2, zum Ausprobieren; `client.json movement`, Pausenmenü „Bewegung“,
   `debug:set:movement:<art>`): `free` (Standard: kein Gitter beim Laufen und in Ruhe, nur die Kollision ist
-  kachelbasiert: Diagonale aus zwei Tasten mit normierter Geschwindigkeit, Kollision mit einem kleinen Fußkasten,
+  zellbasiert (bei k = 1 kachelbasiert): Diagonale aus zwei Tasten mit normierter Geschwindigkeit, Kollision mit einem kleinen Fußkasten,
   Gleiten an Wänden; Logik in `pure/freemove.js`; Ruheplatz siehe unten), `corner` (Abbiegen sofort, diagonal auf
   die neue Zeile/Spalte gleiten), `snap` (Abbiegen sofort, Sprung auf die nächste Kachelmitte), `grid` (die Regeln
   unten: rechtwinklig an der nächsten Kachelmitte). In `free`, `corner`, `snap` wirkt Umschalt sofort, in `grid` an
@@ -371,7 +395,8 @@ warten).
 ## §14 Reine Module (`mod/castle/src/pure/`), Schnittstellen
 ```js
 // grid.js
-makeGrid(rows)                                   // -> { w, h, free(x, y) }
+makeGrid(rows, k = 1, tile = 2 * k)              // -> { w, h, free(x, y), k, cw, ch, cellFree(cx, cy) } (§6, W1)
+gridOf(map)                                      // makeGrid(map.collision, tile / collision_px, map.tile)
 findPath(grid, from, to)                         // -> [[x,y],…] inkl. Start und Ziel, oder null. A*, 4 Richtungen
 nearestFree(grid, at, taken, maxRadius = 6)      // taken: Set "x,y" -> [x,y] oder null
 runLength(grid, from, dir, max = 99)             // freie Kacheln in Richtung dir

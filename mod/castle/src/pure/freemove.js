@@ -1,18 +1,24 @@
-// freemove.js - free movement against the tile grid (G2 rework: movement mode "free", player.js).
+// freemove.js - free movement against the collision grid (G2 rework: movement mode "free", player.js).
 // Third G2 user test: "I do not want tile based movement only tile based collision": walking and resting are free,
-// only the collision is per tile (restPoint: where a figure let go stands; driftTarget: the optional slow drift).
+// only the collision is per cell (restPoint: where a figure let go stands; driftTarget: the optional slow drift).
 //
 // The figure is a point (its anchor, Spec 02 §3: bottom centre of a tile when it stands on one) with a small foot
-// box. Positions are drawing pixels; the grid comes from map collision (pure/grid.js makeGrid). A tile is blocked
-// for the box when the box overlaps it by more than EPS (touching is allowed), so a figure can stand flush against
-// a wall and slide along it.
+// box. Positions are drawing pixels; the grid comes from map collision (pure/grid.js makeGrid). The box collides
+// with collision CELLS (W1, fine collision: a cell is tile / grid.k drawing pixels, map.json collision_px; with
+// k = 1 a cell is a tile, the behaviour before W1). A cell is blocked for the box when the box overlaps it by more
+// than EPS (touching is allowed), so a figure can stand flush against a wall or a small thing and slide along it.
+// The parts about tiles stay on the tile grid (grid.free: the foot box rule of grid.js): the nearest anchor, the
+// foot tile, portals, settleTarget, driftTarget and the anchor lines of nudge. Below, "tile" in boxFree, cast and
+// opening means a cell.
 //
 //   footBox(tile)                          -> { hw, bh }  half width and height of the foot box, from the tile size
-//       (width tile/2, height a little over tile/2: then the tile of the nearest anchor and the tile under the
-//       foot point are always free, see the head of player.js)
+//       (width tile/2, height a little over tile/2: with k = 1 the tile of the nearest anchor and the tile under the
+//       foot point are then always free, see the head of player.js; with k > 1 not always, a small thing in a tile
+//       blocks the tile but not every place in it)
 //   boxAt(p, fb)                           -> [x0, y0, x1, y1]  the box around anchor p: x p-hw .. p+hw,
 //                                             y p+1-bh .. p+1 (the feet stand on the last pixel row of a tile)
-//   boxFree(grid, tile, box)               -> no blocked tile overlapped by more than EPS
+//   boxFree(grid, tile, box)               -> no blocked cell overlapped by more than EPS
+//   cellSize(grid, tile)                   -> { c, k, free }  cell size in drawing pixels, cells per tile, cellFree
 //   unit(v)                                -> v / |v| (or [0, 0])
 //   nearestTile(tile, p)                   -> [x, y] tile of the nearest anchor (round of the tile index)
 //   cast(grid, tile, fb, p, d, max)        -> { dist, hitX, hitY }  how far the box can move from p along the
@@ -29,9 +35,17 @@
 //       gap): slide onto that line first (corner correction, the figure does not hang on the edge of a gap); 0 if
 //       that does not help. The two lines differ in the upper half of a tile (the anchor sits at its bottom): a
 //       figure resting there faces the tile beside its foot tile (E's "door in front", G2 review), so that line
-//       counts too. The box spans at most two lines across, so at most one of them is free ahead.
-//   settleTarget(grid, tile, fb, p)        -> [x, y] the free tile whose anchor is nearest to p and that the box
-//       reaches in a straight line (the tile of the nearest anchor always does)
+//       counts too. The box spans at most two lines across, so at most one of them is free ahead. With k > 1 the
+//       gap is decided at cell level (review of W1): a line counts when the box slides onto it freely and from there
+//       gets through the whole cell strip that stops it now (a thin fence in a tile's outer cells, a gap inside the
+//       own tile row); grid.free is not asked.
+//   settleRoute(grid, tile, fb, p)         -> { tile, path } | null  the way onto a free anchor (a change to a grid
+//       mode): the free tile of the nine round the nearest anchor whose anchor is nearest to p and that the box
+//       reaches in a straight line (path []; with k = 1 the tile of the nearest anchor always does); with k > 1
+//       maybe none (a small thing between): then a way of straight pieces p -> path[0] -> ... -> anchor, found by a
+//       breadth-first search over a lattice of points within SETTLE_RADIUS tiles (latticeRoute); null if there is no
+//       such way (the figure stays). Never a blocked tile, never through a blocked cell (review of W1).
+//   settleTarget(grid, tile, fb, p)        -> [x, y] | null  the tile of settleRoute
 //   footTile(tile, p)                      -> [x, y] the tile under the foot point: floor(p / tile) (motion.tileAt;
 //       doors and gates trigger there, the dump's player.tile in free mode)
 //   restCandidates(p, dir, further)        -> whole-pixel points round p in the order they are tried: per axis
@@ -74,14 +88,20 @@ export function boxAt(p, fb) {
   return [p[0] - fb.hw, p[1] + 1 - fb.bh, p[0] + fb.hw, p[1] + 1];
 }
 
-/** Tile indices overlapped by more than EPS on one axis: [first, last] (last < first: none). */
+/** Cell indices overlapped by more than EPS on one axis: [first, last] (last < first: none). */
 function span(a0, a1, tile) {
   return [Math.floor((a0 + EPS) / tile), Math.ceil((a1 - EPS) / tile) - 1];
 }
 
+export function cellSize(grid, tile) {
+  const k = grid && Number.isInteger(grid.k) && grid.k > 1 && typeof grid.cellFree === "function" ? grid.k : 1;
+  return { c: tile / k, k, free: k > 1 ? grid.cellFree : (x, y) => grid.free(x, y) };
+}
+
 export function boxFree(grid, tile, b) {
-  const [c0, c1] = span(b[0], b[2], tile), [r0, r1] = span(b[1], b[3], tile);
-  for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) if (!grid.free(x, y)) return false;
+  const { c, free } = cellSize(grid, tile);
+  const [c0, c1] = span(b[0], b[2], c), [r0, r1] = span(b[1], b[3], c);
+  for (let y = r0; y <= r1; y++) for (let x = c0; x <= c1; x++) if (!free(x, y)) return false;
   return true;
 }
 
@@ -98,10 +118,11 @@ function sgn(v) {
   return v > 0 ? 1 : v < 0 ? -1 : 0;
 }
 
-export function cast(grid, tile, fb, p, d, max = Infinity) {
+export function cast(grid, T, fb, p, d, max = Infinity) {
   const dx = d[0], dy = d[1];
   const b = boxAt(p, fb);
-  if (!boxFree(grid, tile, b)) return { dist: 0, hitX: dx !== 0, hitY: dy !== 0 };
+  if (!boxFree(grid, T, b)) return { dist: 0, hitX: dx !== 0, hitY: dy !== 0 };
+  const { c: tile, free } = cellSize(grid, T);           // from here on a "tile" is a cell
   if (!dx && !dy) return { dist: 0, hitX: false, hitY: false };
   // Next boundary per axis that the leading edge reaches (index of the grid line).
   let kx = dx > 0 ? Math.ceil(b[2] / tile - EPS) : dx < 0 ? Math.floor(b[0] / tile + EPS) : 0;
@@ -124,8 +145,8 @@ export function cast(grid, tile, fb, p, d, max = Infinity) {
     if (crossY) { r0 = Math.min(r0, ny); r1 = Math.max(r1, ny); }    // entered at the same moment: the corner tile
     if (crossX) { c0 = Math.min(c0, nx); c1 = Math.max(c1, nx); }
     let hitX = false, hitY = false;
-    if (crossX) for (let y = r0; y <= r1 && !hitX; y++) if (!grid.free(nx, y)) hitX = true;
-    if (crossY) for (let x = c0; x <= c1 && !hitY; x++) if (!grid.free(x, ny)) hitY = true;
+    if (crossX) for (let y = r0; y <= r1 && !hitX; y++) if (!free(nx, y)) hitX = true;
+    if (crossY) for (let x = c0; x <= c1 && !hitY; x++) if (!free(x, ny)) hitY = true;
     if (hitX || hitY) return { dist: s, hitX, hitY };
     if (crossX) kx += sgn(dx);
     if (crossY) ky += sgn(dy);
@@ -152,10 +173,11 @@ export function footCross(tile, p, d, max, isPortal) {
   return null;
 }
 
-export function opening(grid, tile, fb, p, slide, side, max) {
+export function opening(grid, T, fb, p, slide, side, max) {
   const a = slide[0] ? 0 : 1, sa = sgn(slide[a]);      // the axis of the slide
   const b = 1 - a, sb = sgn(side[b]);                  // the side the figure wants to go to
   if (!sa || !sb) return Infinity;
+  const { c: tile, free: cellFree } = cellSize(grid, T);   // a "tile" here is a cell
   const box = boxAt(p, fb);
   const free = (s) => {
     const q = box.slice();
@@ -169,12 +191,12 @@ export function opening(grid, tile, fb, p, slide, side, max) {
     const [i0, i1] = span(q[a], q[a + 2], tile);
     for (let i = i0; i <= i1; i++) {
       const t = a === 0 ? [i, k] : [k, i];
-      if (!grid.free(t[0], t[1])) return false;
+      if (!cellFree(t[0], t[1])) return false;
     }
     return true;
   };
   if (free(AFTER)) return Math.min(AFTER, max);
-  // The strip only gets free where the trailing edge leaves a tile.
+  // The strip only gets free where the trailing edge leaves a cell.
   const trail = sa > 0 ? box[a] : box[a + 2];
   let m = sa > 0 ? Math.floor(trail / tile + EPS) + 1 : Math.ceil(trail / tile - EPS) - 1;
   for (let g = 0; g < GUARD; g++) {
@@ -189,11 +211,13 @@ export function opening(grid, tile, fb, p, slide, side, max) {
 export function nudge(grid, tile, fb, p, d) {
   const a = d[0] ? 0 : 1, s = sgn(d[a]), b = 1 - a;
   if (!s || d[b]) return 0;
-  const box = boxAt(p, fb);
-  // The tile index (on axis a) of the strip the box would enter.
-  const k = s > 0 ? Math.ceil(box[a + 2] / tile - EPS) : Math.floor(box[a] / tile + EPS) - 1;
+  const cs = cellSize(grid, tile);
   const n = nearestTile(tile, p), f = footTile(tile, p);
-  for (const line of n[b] === f[b] ? [n[b]] : [n[b], f[b]]) {
+  const lines = n[b] === f[b] ? [n[b]] : [n[b], f[b]];
+  if (cs.k > 1) return nudgeFine(grid, tile, fb, p, d, a, b, n, lines, cs.c);
+  const box = boxAt(p, fb);
+  const k = s > 0 ? Math.ceil(box[a + 2] / tile - EPS) : Math.floor(box[a] / tile + EPS) - 1;   // the tile ahead
+  for (const line of lines) {
     const own = b === 1 ? [n[0], line] : [line, n[1]];
     const ahead = a === 0 ? [k, line] : [line, k];
     if (!grid.free(ahead[0], ahead[1]) || !grid.free(own[0], own[1])) continue;
@@ -205,19 +229,116 @@ export function nudge(grid, tile, fb, p, d) {
   return 0;
 }
 
-export function settleTarget(grid, tile, fb, p) {
+/** nudge with fine collision (k > 1): whether there is a gap is decided at cell level, not from grid.free (whose foot
+ *  box rule does not see a thin wall in a tile's outer cells, and whose "tile ahead" may be the own tile; review of
+ *  W1). An anchor line counts when the box can slide onto it and, from there, the box gets through the whole cell
+ *  strip that stops it now (a forward cast of one cell). */
+function nudgeFine(grid, tile, fb, p, d, a, b, n, lines, c) {
+  for (const line of lines) {
+    const own = b === 1 ? [n[0], line] : [line, n[1]];
+    const off = tileCenter(tile, own)[b] - p[b];
+    if (Math.abs(off) <= MIN_MOVE) continue;
+    const dir = b === 0 ? [sgn(off), 0] : [0, sgn(off)];
+    if (cast(grid, tile, fb, p, dir, Math.abs(off)).dist < Math.abs(off) - EPS) continue;
+    const q = [p[0], p[1]];
+    q[b] += off;
+    if (cast(grid, tile, fb, q, d, c).dist >= c - EPS) return off;
+  }
+  return 0;
+}
+
+const AROUND = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+
+/** Whether the box gets from p to q in a straight line. */
+function reaches(grid, tile, fb, p, q) {
+  const dist = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  if (dist <= EPS) return true;
+  return cast(grid, tile, fb, p, unit([q[0] - p[0], q[1] - p[1]]), dist).dist >= dist - EPS;
+}
+
+export function settleRoute(grid, tile, fb, p) {
   const n = nearestTile(tile, p);
+  // 1. the nearest free anchor of the nine round the nearest one that the box reaches in a straight line
   let best = null;
-  for (const [ox, oy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+  for (const [ox, oy] of AROUND) {
     const t = [n[0] + ox, n[1] + oy];
     if (!grid.free(t[0], t[1])) continue;
     const c = tileCenter(tile, t);
     const dist = Math.hypot(c[0] - p[0], c[1] - p[1]);
     if (best && dist >= best.dist - EPS) continue;
-    if (dist > EPS && cast(grid, tile, fb, p, unit([c[0] - p[0], c[1] - p[1]]), dist).dist < dist - EPS) continue;
+    if (!reaches(grid, tile, fb, p, c)) continue;
     best = { t, dist };
   }
-  return best ? best.t : n;
+  if (best) return { tile: best.t, path: [] };
+  // 2. (only with k > 1) none: a way of straight pieces over a lattice of points round p (review of W1)
+  return latticeRoute(grid, tile, fb, p, SETTLE_RADIUS);
+}
+
+const SETTLE_RADIUS = 6;           // tiles: how far settleRoute's lattice search looks
+
+/** Breadth-first search over lattice points (step g: half a cell when that keeps every anchor on the lattice, else
+ *  one drawing pixel; x = i·g, y + 1 = j·g like an anchor) within `radius` tiles of p: from p onto one of the four
+ *  lattice points round it, then four ways between neighbours, every piece a straight way the box can go (cast);
+ *  the goal is the anchor of a free tile. -> { tile, path } (path: the points between p and the anchor, a straight
+ *  run merged into one piece) or null. */
+function latticeRoute(grid, tile, fb, p, radius) {
+  const { c } = cellSize(grid, tile);
+  const half = Math.floor(tile / 2);
+  let g = c % 2 === 0 ? c / 2 : c;
+  if (!Number.isInteger(g) || g < 1 || half % g || tile % g) g = 1;
+  const R = radius * tile;
+  const i0 = Math.ceil((p[0] - R) / g), i1 = Math.floor((p[0] + R) / g);
+  const j0 = Math.ceil((p[1] + 1 - R) / g), j1 = Math.floor((p[1] + 1 + R) / g);
+  const W = i1 - i0 + 1, H = j1 - j0 + 1;
+  if (W < 1 || H < 1) return null;
+  const at = (n) => [(i0 + (n % W)) * g, (j0 + Math.floor(n / W)) * g - 1];
+  const goal = (q) => {
+    if ((q[0] - half) % tile || (q[1] + 1) % tile) return null;
+    const t = [(q[0] - half) / tile, (q[1] + 1) / tile - 1];
+    return grid.free(t[0], t[1]) ? t : null;
+  };
+  const parent = new Int32Array(W * H).fill(-2);           // -2 unseen, -1 reached from p
+  const queue = [];
+  for (const i of [Math.floor(p[0] / g), Math.ceil(p[0] / g)]) {
+    for (const j of [Math.floor((p[1] + 1) / g), Math.ceil((p[1] + 1) / g)]) {
+      if (i < i0 || i > i1 || j < j0 || j > j1) continue;
+      const n = (j - j0) * W + (i - i0);
+      if (parent[n] !== -2 || !reaches(grid, tile, fb, p, at(n))) continue;
+      parent[n] = -1;
+      queue.push(n);
+    }
+  }
+  for (let h = 0; h < queue.length; h++) {
+    const n = queue[h], q = at(n);
+    const t = goal(q);
+    if (t) {
+      const pts = [];
+      for (let m = parent[n]; m >= 0; m = parent[m]) pts.unshift(at(m));
+      const pc = [p, ...pts, q];
+      const path = [];
+      for (let k = 1; k < pc.length - 1; k++) {
+        const u = pc[k - 1], v = pc[k], w = pc[k + 1];
+        const cross = (v[0] - u[0]) * (w[1] - v[1]) - (v[1] - u[1]) * (w[0] - v[0]);
+        if (Math.abs(cross) > EPS) path.push(v);        // on one line with its neighbours: one piece
+      }
+      return { tile: t, path };
+    }
+    const x = n % W, y = Math.floor(n / W);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const m = ny * W + nx;
+      if (parent[m] !== -2 || !reaches(grid, tile, fb, q, at(m))) continue;
+      parent[m] = n;
+      queue.push(m);
+    }
+  }
+  return null;
+}
+
+export function settleTarget(grid, tile, fb, p) {
+  const r = settleRoute(grid, tile, fb, p);
+  return r ? r.tile : null;
 }
 
 export function footTile(tile, p) {

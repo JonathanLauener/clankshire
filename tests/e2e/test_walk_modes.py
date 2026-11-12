@@ -55,18 +55,20 @@ def anchor(T, t):
 
 
 def free(e, map_id, t):
-    r = mp(e, map_id)['collision']
+    r = e.tile_rows(mp(e, map_id))                    # tile grid from the collision cells (W1)
     x, y = t
     return 0 <= y < len(r) and 0 <= x < len(r[y]) and r[y][x] == '.'
 
 
 def box_free(e, map_id, pos, fb):
-    """The foot box (player.js / pure/freemove.js) overlaps no blocked tile by more than a hair."""
-    T = tile_size(e, map_id)
+    """The foot box (player.js / pure/freemove.js) overlaps no blocked collision cell by more than a hair (a cell is a
+    tile unless the map has collision_px, W1)."""
+    m = mp(e, map_id)
+    C, r = m.get('collision_px') or tile_size(e, map_id), m['collision']
     x0, y0, x1, y1 = pos[0] - fb['hw'], pos[1] + 1 - fb['bh'], pos[0] + fb['hw'], pos[1] + 1
-    for ty in range(int(math.floor((y0 + 1e-6) / T)), int(math.ceil((y1 - 1e-6) / T))):
-        for tx in range(int(math.floor((x0 + 1e-6) / T)), int(math.ceil((x1 - 1e-6) / T))):
-            if not free(e, map_id, (tx, ty)):
+    for cy in range(int(math.floor((y0 + 1e-6) / C)), int(math.ceil((y1 - 1e-6) / C))):
+        for cx in range(int(math.floor((x0 + 1e-6) / C)), int(math.ceil((x1 - 1e-6) / C))):
+            if not (0 <= cy < len(r) and 0 <= cx < len(r[cy]) and r[cy][cx] == '.'):
                 return False
     return True
 

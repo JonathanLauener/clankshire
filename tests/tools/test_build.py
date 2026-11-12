@@ -334,9 +334,10 @@ class Cli(Tmp):
         self.assertEqual(sorted(m['themes']), ['lager', 'platzhalter'])
         base, lager = m['themes']['platzhalter'], m['themes']['lager']
         self.assertEqual(sorted(base['characters']), ['platzhalter'])
-        self.assertEqual(sorted(base['maps']), ['testfeld', 'testfeld/haus'])
+        self.assertEqual(sorted(base['maps']), ['testfeld', 'testfeld/haus', 'testfeld/kollision'])   # W1: test room
         self.assertEqual(sorted(m for m in lager['maps'] if not m.startswith('lager2/')),
-                         ['lager', 'lager/zelt_kommando', 'lager/zelt_schlaf', 'lager2', 'testfeld', 'testfeld/haus'])
+                         ['lager', 'lager/zelt_kommando', 'lager/zelt_schlaf', 'lager2', 'testfeld', 'testfeld/haus',
+                          'testfeld/kollision'])
         self.assertEqual(len([m for m in lager['maps'] if m.startswith('lager2/')]), 22)     # T2: interiors of lager2
         self.assertEqual((lager['maps']['testfeld']['from'], lager['maps']['lager']['from']), ('platzhalter', 'lager'))
         self.assertEqual(lager['maps']['testfeld'], dict(base['maps']['testfeld']))       # inherited: the same bake
