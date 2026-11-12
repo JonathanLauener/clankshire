@@ -43,6 +43,10 @@ ihre Persönlichkeit als angehängten System-Prompt.
 6. **Verdrahten:** Dialog „Auftrag geben“ öffnet das Menü mit vorgewählter Figur; Dialog „Befehle“ öffnet das
    Menü; „Mit ihr sprechen“ öffnet das Terminal der Anführerin und startet sie vorher, falls sie nicht läuft.
 
+7. **„Folge mir“ (Wunsch des Nutzers, PLAN §13):** Eintrag „Follow me / Folge mir“ im Aktionsmenü der Dialogansicht; die
+   Figur folgt dem Spieler mit Abstand, auch über Karten und Innenräume, und arbeitet weiter; „Stop following / Nicht
+   mehr folgen“ schickt sie zurück. Mehrere Figuren möglich; Zustand im Dump (`follow`).
+
 ## Abnahme
 - `python3 -m unittest discover -s tests/tools -p 'test_dispatch*'` grün (mit Schein-`hc`): erzeugter Befehl für
   jede Option, `next` nach der Zuteilungsregel, Aufgabe mit Anführungszeichen und Zeilenumbruch bleibt heil,
