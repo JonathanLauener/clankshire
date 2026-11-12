@@ -227,9 +227,9 @@ class MenuRule(unittest.TestCase):
         b['layout:castle']['ctrl-w'] = 'app.user'
         b['global']['f8'] = 'castle.focus'
         b['mod:other'] = {'ctrl-y': 'other.go'}
-        compact = ('{"global": {"ctrl-shift-t": "tab.new", "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}},\n'
+        compact = ('{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}},\n'
                    ' "layout:castle": {"ctrl-space": "castle.focus", "ctrl-q": "castle.close-terminal", "ctrl-shift-w": '
-                   '"castle.close-terminal", "ctrl-shift-x": "castle.close-terminal", "ctrl-g": {"command": "layout.switch", '
+                   '"castle.close-terminal", "ctrl-shift-x": "castle.close-terminal", "ctrl-escape": {"command": "layout.switch", '
                    '"args": {"name": "main"}}},\n "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n'
                    ' "x": {"n": 1.50, "e": 1E3, "s": "ä\\u00e9\\n"}}\n')
         with open(DEFAULT_KEYS, encoding='utf-8', newline='') as f:
@@ -369,28 +369,29 @@ class InstallKeepsChords(Tmp):
                 self.assertEqual(cmd_install.install_keys(self.home), 'unchanged', (base, c))
 
     def test_chord_moved_in_keys_castle_json(self):
-        """keys/castle.json moves a chord (K1: classic view ctrl-g -> ctrl-escape): install takes the old castle chord
-        entries out instead of keeping them next to the new ones; without menu chords."""
-        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        """keys/castle.json moves a chord (K1: classic view ctrl-g -> ctrl-escape): an update install takes the old
+        castle chord entries out instead of keeping them next to the new ones; without menu chords."""
         castle = load(KEYS)
-        castle['global'] = {'ctrl-escape': castle['global'].pop('ctrl-g')}
-        castle['layout:castle']['ctrl-escape'] = castle['layout:castle'].pop('ctrl-g')
-        kf = os.path.join(self.tmp, 'castle.json')
+        self.assertEqual(keystext.castle_chords(castle)['classic'], ['ctrl-escape'])
+        old = json.loads(json.dumps(castle))                       # the file as it was before K1
+        old['global'] = {'ctrl-g': old['global'].pop('ctrl-escape')}
+        old['layout:castle']['ctrl-g'] = old['layout:castle'].pop('ctrl-escape')
+        kf = os.path.join(self.tmp, 'castle-old.json')
         with open(kf, 'w', encoding='utf-8') as f:
-            json.dump(castle, f)
+            json.dump(old, f)
         self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'written')
+        self.assertEqual(load(self.path)['layout:castle']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')    # update to the current keys/castle.json
         got = load(self.path)
         self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
         self.assertEqual(got['layout:castle']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
         self.assertNotIn('ctrl-g', got['layout:castle'])
         self.assertEqual(got['global'].get('ctrl-g'), load(DEFAULT_KEYS)['global'].get('ctrl-g'))
-        self.assertEqual(keystext.castle_chords(castle)['classic'], ['ctrl-escape'])
-        self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'unchanged')
-        # a fresh home with that file: exactly merge_keys + json.dump (nothing stale to take out)
+        self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
+        # a fresh home: exactly merge_keys + json.dump (nothing stale to take out)
         os.remove(self.path)
-        self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'written')
-        self.assertEqual(raw(self.path).decode('utf-8'), installed_text(castle=castle))
-
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        self.assertEqual(raw(self.path).decode('utf-8'), installed_text())
 
 class SyncIsQuick(Tmp):
     """Package T3: install copies only new or changed files (size and time, the bytes when only the time differs)."""
