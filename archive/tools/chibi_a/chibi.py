@@ -16,7 +16,7 @@ import importlib.util
 import os
 import sys
 
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 from px import Img, col, shade, mix  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """v2_scene.py <attempt a|b|c> <out.png>: drop the chibi cast onto the own-art terrain demo (2x), no y-sorting."""
-import sys, importlib
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
-sys.path.insert(0, f'/home/deep/herdr-castle/tools/chibi_{sys.argv[1]}')
+import os, sys, importlib
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser(f'~/herdr-castle/tools/chibi_{sys.argv[1]}'))
 from px import Img
 ch = importlib.import_module('chibi')
-big = Img.load('/home/deep/herdr-castle/drafts/v2/camp_own/terrain-demo.png')
+big = Img.load(os.path.expanduser('~/herdr-castle/drafts/v2/camp_own/terrain-demo.png'))
 bg = Img(big.w // 2, big.h // 2)
 bg.p = [big.p[(y * 2) * big.w + x * 2] for y in range(bg.h) for x in range(bg.w)]
 # (key, anim, direction, frame, feet x, feet y) in art px

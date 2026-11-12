@@ -76,7 +76,7 @@
   "commands_lines": 740
  },
  "install": {
-  "out": "Installiert in /home/deep/herdr-castle/.worktrees/g4/.dev/g4/home (3366 Dateien kopiert, 0 entfernt; Tasten eingetragen)\n",
+  "out": "Installiert in /home/user/herdr-castle/.worktrees/g4/.dev/g4/home (3366 Dateien kopiert, 0 entfernt; Tasten eingetragen)\n",
   "layouts": [
    "castle.json",
    "g4lab.json",

@@ -9,7 +9,7 @@
    "terminal": "t1z",
    "shown": null,
    "agent": null,
-   "cwd": "/home/deep/herdr-castle/spike/s2"
+   "cwd": "/home/user/herdr-castle/spike/s2"
   },
   "escape_and_ctrl_shift_y_in_cat_v": [
    "bash-5.3$ cat -v",

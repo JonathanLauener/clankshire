@@ -1,9 +1,9 @@
 {
-  "session_id": "596aa794-b576-4800-b017-0a3f3752439f",
-  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-a/596aa794-b576-4800-b017-0a3f3752439f.jsonl",
-  "cwd": "/home/deep/herdr-castle/spike/s3/work/a",
-  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-a/596aa794-b576-4800-b017-0a3f3752439f/scratchpad",
-  "prompt_id": "81169bea-2e4d-4a22-9941-c06092f68c69",
+  "session_id": "00000000-0000-4000-8000-000000000009",
+  "transcript_path": "/home/user/.claude/projects/-home-user-herdr-castle-spike-s3-work-a/00000000-0000-4000-8000-000000000009.jsonl",
+  "cwd": "/home/user/herdr-castle/spike/s3/work/a",
+  "scratchpad_dir": "/tmp/claude-1000/-home-user-herdr-castle-spike-s3-work-a/00000000-0000-4000-8000-000000000009/scratchpad",
+  "prompt_id": "00000000-0000-4000-8000-000000000010",
   "permission_mode": "auto",
   "effort": {
     "level": "medium"

@@ -9,13 +9,13 @@
 import os
 import sys
 
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from px import Img, sheet, text  # noqa: E402
 import chibi  # noqa: E402
 import maps  # noqa: E402
 
-OUT = os.environ.get('CHIBI_PREVIEW', '/tmp/claude-1000/-home-deep/742f36a2-c71d-4e40-a1b9-0fedebbc0098/scratchpad')
+OUT = os.environ.get('CHIBI_PREVIEW', '/tmp/claude-1000/-home-user/00000000-0000-4000-8000-000000000001/scratchpad')
 BG = '#4a6b4f'
 
 

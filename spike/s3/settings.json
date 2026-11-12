@@ -1,8 +1,8 @@
 {
   "env": {
-    "CASTLE_STATE": "/home/deep/herdr-castle/spike/s3/state",
-    "CASTLE_RUN": "/home/deep/herdr-castle/spike/s3/state/run",
-    "CASTLE_HOOK_DUMP": "/home/deep/herdr-castle/spike/s3/hook-inputs/raw"
+    "CASTLE_STATE": "/home/user/herdr-castle/spike/s3/state",
+    "CASTLE_RUN": "/home/user/herdr-castle/spike/s3/state/run",
+    "CASTLE_HOOK_DUMP": "/home/user/herdr-castle/spike/s3/hook-inputs/raw"
   },
   "hooks": {
     "PreToolUse": [
@@ -11,7 +11,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -52,7 +52,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -62,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -72,7 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }
@@ -82,7 +82,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/deep/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
           }
         ]
       }

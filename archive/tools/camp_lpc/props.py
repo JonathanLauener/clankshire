@@ -1,6 +1,6 @@
 """camp_lpc.props: a mercenary-camp prop library cut from openly licensed LPC-style tile sheets.
 
-    import sys; sys.path.insert(0, '/home/deep/herdr-castle/tools/camp_lpc')
+    import os, sys; sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools/camp_lpc'))
     from props import PROPS, Ground            # PROPS: dict[str, px.Prop]
 
 Every prop is cut (never redrawn) from a sheet in assets/tiles/<pack>/; SOURCES[name] names the pack, and
@@ -11,7 +11,7 @@ Sheets are only ever read as images.
 import os
 import sys
 
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import px  # noqa: E402
 import cutlib  # noqa: E402
