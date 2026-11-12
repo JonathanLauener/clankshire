@@ -45,15 +45,16 @@ tools/castle install --real
 
    | Section | Key | Action |
    |---|---|---|
-   | `global` | `ctrl-g` | switch to the world (layout `castle`) |
-   | `layout:castle` | `ctrl-g` | back to the classic layout `main` |
+   | `global` | `ctrl-escape` | switch to the world (layout `castle`) |
+   | `layout:castle` | `ctrl-escape` | back to the classic layout `main` |
    | `layout:castle` | `ctrl-space` | give the keyboard back to the map |
    | `layout:castle` | `ctrl-q`, `ctrl-shift-w`, `ctrl-shift-x` | close the terminal over the map (the last two replace closing a tab or pane inside the world, so an agent is never closed by accident) |
    | `mod:castle` | `tab`, `shift-tab` | kept inside the map so Tab does not take its focus |
 
    Without them, open the world with `herdr-app do layout.switch '{"name":"castle"}'`. The settings menu of the world
-   can change the chords later; it edits only these entries. Because `ctrl-g` sits in `global`, terminal programs
-   no longer get it in any view (Claude Code uses it to edit the prompt in an editor).
+   can change the chords later; it edits only these entries. `ctrl-escape` sits in `global` and acts in every view;
+   no terminal program needs it (`ctrl-g` stays with Claude Code's "edit prompt in editor"). If an older install put
+   `ctrl-g` entries for `layout.switch` into your `keys.json`, remove them.
 4. Check everything with `HERDR_APP_HOME=~/.config/herdr-app tools/castle doctor`. Without `HERDR_APP_HOME`,
    `doctor` checks the development instance under `.dev/` instead of your real installation. It compares
    `herdr-app --version` with the version recorded in `plan/FACTS.md` and only reads files.
@@ -105,7 +106,7 @@ Then remove the entries of `keys/castle.json` from `~/.config/herdr-app/keys.jso
 
 | Symptom | Fix |
 |---|---|
-| `ctrl-g` does nothing | check that the chords are in `~/.config/herdr-app/keys.json`; `herdr-app do layout.switch '{"name":"castle"}'` must work in any case |
+| `Ctrl+Esc` does nothing | check that the chords are in `~/.config/herdr-app/keys.json`; `herdr-app do layout.switch '{"name":"castle"}'` must work in any case |
 | black window or no map | the build is missing or old: `tools/castle build` and `tools/castle install --real`; `herdr-app status` lists mod errors |
 | art is blurry or the wrong size | the display scale was not detected (non-Hyprland desktop): set it in `~/.config/herdr-app/data/castle/state/client.json`, e.g. `{ "format": 1, "scale": 1.25, "scale_via": "client" }` (keep any other keys already in the file) |
 | keys stop moving the character | press `ctrl-space` |

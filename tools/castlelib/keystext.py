@@ -69,7 +69,7 @@ def _default_chords():
         with open(os.path.join(ROOT, 'keys', 'castle.json'), encoding='utf-8') as f:
             return castle_chords(json.load(f))
     except (OSError, ValueError):
-        return {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-g']}
+        return {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-escape']}
 
 
 # ---- JSON with key order and positions ------------------------------------------------------------------------

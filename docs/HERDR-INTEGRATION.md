@@ -238,16 +238,17 @@ Nothing is ever confirmed automatically.
 
 | Section | Key | Action |
 |---|---|---|
-| `global` | `ctrl-g` | switch to the `castle` layout (the world) |
-| `layout:castle` | `ctrl-g` | back to the `main` layout |
+| `global` | `ctrl-escape` | switch to the `castle` layout (the world) |
+| `layout:castle` | `ctrl-escape` | back to the `main` layout |
 | `layout:castle` | `ctrl-space` | emergency: keyboard back to the map |
 | `layout:castle` | `ctrl-q`, `ctrl-shift-w`, `ctrl-shift-x` | close the terminal dialog (the last two replace tab/pane close inside the world, so an agent is never killed by accident) |
 | `mod:castle` | `tab`, `shift-tab` | swallowed so Tab does not steal the map's focus |
 
 Single-letter keys (WASD, E, H, …) are handled inside the mod and only act while the map has focus. The settings
 menu changes the chords in `keys.json` (only these entries) and copies them into `client.json` [code] `src/host/keysfile.js`.
-Side effect: because `ctrl-g` is bound in `global`, it no longer reaches terminal programs in any view, the
-classic one included (Claude Code uses it for "edit prompt in editor").
+`ctrl-escape` is bound in `global`, so it acts in every view; it was chosen because no terminal program needs it
+(until K1 the chord was `ctrl-g`, which took Claude Code's "edit prompt in editor" away). `tools/castle install`
+removes castle chords that are no longer in `keys/castle.json`.
 
 ## 9. Driving the mod from outside (commands and debug dump)
 

@@ -79,13 +79,13 @@ tools/castle install --real   # kopiert Mod, Layout und build/ nach ~/.config/he
 
 | Akkord | Wirkung |
 |---|---|
-| `Strg+G` | zwischen Welt und klassischer Herdr-Ansicht wechseln |
+| `Strg+Esc` | zwischen Welt und klassischer Herdr-Ansicht wechseln |
 | `Strg+Leertaste` | die Tastatur zurück an die Karte |
 | `Strg+Q` | das Terminal über der Karte schließen |
 
-Ohne die Akkorde öffnet `herdr-app do layout.switch '{"name":"castle"}'` die Welt. Sind die Akkorde in der
-`keys.json`, erreicht `Strg+G` in keiner Ansicht mehr Terminal-Programme, auch nicht in der klassischen, weil der
-Eintrag in `global` die Taste nimmt (Claude Code bearbeitet damit die Eingabe im Editor).
+Ohne die Akkorde öffnet `herdr-app do layout.switch '{"name":"castle"}'` die Welt. Die Akkorde sind so gewählt,
+dass Terminal-Programme ihre Tasten behalten: `Strg+Esc` steht in `global` und wirkt in jeder Ansicht, aber kein
+Terminal-Programm braucht es (`Strg+G` bleibt bei Claude Codes „Eingabe im Editor bearbeiten“).
 
 `tools/castle doctor` prüft Werkzeuge, App-Version (gegen die in `plan/FACTS.md` festgehaltene Version), Inhalte und
 eine Installation. Ohne Angabe ist das die Entwicklungs-Instanz unter `.dev/`; die echte Installation prüft
@@ -123,17 +123,23 @@ Herdr andockt: [docs/HERDR-INTEGRATION.md](docs/HERDR-INTEGRATION.md) (Englisch)
 | `E` oder `Enter` | Figur ansprechen, Türen, Schilder und Tore benutzen |
 | `T` | Terminal der nächsten Figur |
 | `C` | eigene Shell öffnen |
-| `1` / `2` / `3` | aktuellen Hinweis beantworten (erste Option, zweite Option, Terminal öffnen) |
+| `1` / `2` / `3` oder `Z` / `U` / `I` | aktuellen Hinweis beantworten (erste Option, zweite Option, Terminal öffnen) |
 | `N` | durch die Hinweise blättern |
 | `G` | zum dringendsten Hinweis springen |
 | `R` | den Weg zum Hinweis zeigen |
 | `X` | Hinweis als gelesen markieren |
-| `H` oder `F1` | Hilfe |
+| `-` oder `/` | Schnellsuche |
+| `H` | Hilfe |
 | `Esc` | zurück, Pausenmenü (Einstellungen, Hilfe, klassische Ansicht) |
 
-In der Dialogansicht: `Enter` sendet, `Shift+Enter` beginnt eine neue Zeile, `Bild↑` / `Bild↓` blättern Seiten und
-Verlauf, `Tab` öffnet die Aktionen, `Strg+T` das echte Terminal, `F1` zeigt die Tasten, `Strg+Q` verlässt sie. `Esc`
-tut dort bewusst nichts, damit es nie versehentlich beim Agenten landet.
+In der Dialogansicht: `Enter` sendet, `Shift+Enter` oder `Alt+Enter` beginnt eine neue Zeile, `Strg+R` / `Strg+F`
+blättern Seiten und Verlauf, `↑` / `↓` oder `Strg+W` / `Strg+S` wählen eine Option, `Tab` öffnet die Aktionen,
+`Strg+T` das echte Terminal, `Strg+G` zeigt die Tasten, `Strg+Q` verlässt sie. `Esc` tut dort bewusst nichts, damit
+es nie versehentlich beim Agenten landet.
+
+Die Standardtasten sind für eine geteilte Tastatur mit den Händen in Grundstellung gewählt: keine F-Tasten, kein
+Bild↑/↓, Strg nur mit Tasten der linken Hand, und keine kollidiert mit Herdr, Hyprland oder Claude Code (das
+Einstellungsmenü warnt, wenn eine selbst gewählte Taste das tut).
 
 Alle Tasten lassen sich im Einstellungsmenü ändern (`Esc`, dann Einstellungen). Einzelne Tasten wirken nur, solange
 die Karte die Tastatur hat; `Strg+Leertaste` holt sie zurück.
