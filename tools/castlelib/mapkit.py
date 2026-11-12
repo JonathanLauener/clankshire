@@ -4,6 +4,7 @@ their footprints and writes map.json, ground.png, front.png and props/*.png (Spe
     kit = MapKit(60, 34, PROPS)
     kit.put('forge_shed', 10, 9)           # tile of the anchor; even footprint widths sit on the tile border
     kit.block(0, 0, 60, 1)                 # extra blocked tiles
+    kit.block_px(300, 200, 12, 12)         # with collision_px: blocked cells under a rectangle in drawing pixels
     kit.write(folder, ground_img, front_img, id='lager', name='Söldnerlager', ...)
 """
 import json
@@ -13,19 +14,36 @@ from px import Img
 
 
 class MapKit:
-    def __init__(self, w, h, props, tile):
+    def __init__(self, w, h, props, tile, collision_px=None):
+        """collision_px (W1, Spec 01 section 4): drawing pixels per collision cell (divides tile); None: one cell per
+        tile, no key in map.json. block() and the footprints of props always work in tiles."""
+        if collision_px is not None and (collision_px < 1 or tile % collision_px):
+            raise ValueError('collision_px %r does not divide tile %r' % (collision_px, tile))
         self.w, self.h, self.tile, self.lib = w, h, tile, props
-        self.blocked = [[False] * w for _ in range(h)]
+        self.cpx = collision_px
+        self.k = tile // collision_px if collision_px else 1
+        self.blocked = [[False] * (w * self.k) for _ in range(h * self.k)]
         self.placed = []          # dicts as in map.json "props"
         self.used = {}            # prop name -> Prop
         self.count = {}
 
     # -- collision
     def block(self, x, y, w=1, h=1, value=True):
+        k = self.k
+        self.block_cells(x * k, y * k, w * k, h * k, value)
+
+    def block_cells(self, x, y, w=1, h=1, value=True):
         for yy in range(y, y + h):
             for xx in range(x, x + w):
-                if 0 <= xx < self.w and 0 <= yy < self.h:
+                if 0 <= xx < self.w * self.k and 0 <= yy < self.h * self.k:
                     self.blocked[yy][xx] = value
+
+    def block_px(self, x, y, w, h, value=True):
+        """Every collision cell that the rectangle (drawing pixels) overlaps."""
+        c = self.tile // self.k
+        x0, y0 = x // c, y // c
+        x1, y1 = -(-(x + w) // c), -(-(y + h) // c)
+        self.block_cells(x0, y0, x1 - x0, y1 - y0, value)
 
     def clear(self, x, y, w=1, h=1):
         self.block(x, y, w, h, False)
@@ -91,6 +109,8 @@ class MapKit:
                 self.strip(p).save(os.path.join(folder, 'props', name + '.png'))
         data = {'format': 1, 'id': fields.pop('id'), 'name': fields.pop('name'), 'tile': self.tile, 'size': [self.w, self.h],
                 'layers': layers, 'collision': self.lines()}
+        if self.cpx:
+            data['collision_px'] = self.cpx
         data.update(fields)
         data['props'] = self.placed
         with open(os.path.join(folder, 'map.json'), 'w', encoding='utf-8') as f:

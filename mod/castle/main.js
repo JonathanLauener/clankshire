@@ -35,7 +35,8 @@ import { View, div } from "gpui-kit";
 import { props, nextCommand, run, layout, exec, notify as appNotify, window as appWindow } from "herdr";
 import S, { setLang } from "./src/strings.js";
 import { SYSTEMS, PANELS } from "./src/registry.js";
-import { makeUnits, chooseN, detectScale, readZoom, deviceSize, MIN_TILES } from "./src/host/units.js";
+import { makeUnits, chooseN, detectScale, readZoom, deviceSize } from "./src/host/units.js";
+import { minTilesOf } from "./src/pure/theme.js";
 import { loadManifest, makeAssets } from "./src/host/assets.js";
 import { makeStore } from "./src/host/store.js";
 import { createWorld, setMap } from "./src/state.js";
@@ -562,7 +563,7 @@ export default class Castle extends View {
     w.now = now;
     const dev = deviceSize(this.size, this.scale);
     const scales = this.assets.scales.filter((n) => w.map.chunks && w.map.chunks[String(n)]);
-    const N = chooseN(dev[0], scales, w.map.tile, MIN_TILES, w.settings.n);
+    const N = chooseN(dev[0], scales, w.map.tile, minTilesOf(w.theme), w.settings.n);   // theme view.min_tiles
     this.N = N;
     this.units.set(readZoom(), this.scale, N);
     const viewArt = [this.units.devToArt(dev[0]), this.units.devToArt(dev[1])];

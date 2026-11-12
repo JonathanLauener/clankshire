@@ -58,7 +58,7 @@ def index(T, p, axis):
 
 
 def free(e, map_id, t):
-    r = e.manifest()['maps'][map_id]['collision']
+    r = e.tile_rows(e.manifest()['maps'][map_id])        # tile grid from the collision cells (W1)
     x, y = t
     return 0 <= y < len(r) and 0 <= x < len(r[y]) and r[y][x] == '.'
 

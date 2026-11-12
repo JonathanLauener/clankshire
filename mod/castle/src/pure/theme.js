@@ -43,6 +43,9 @@
 //                            theme's title picture, its dialog background and the start map's dialog_bg the one from
 //                            the nearest theme of the chain (own before inherited); within one theme in that order;
 //                            without any picture the colour ui.colors.backdrop
+//   MIN_TILES = 24, MIN_TILES_FLOOR = 8
+//   minTilesOf(theme)     -> theme.json view.min_tiles (own or inherited, Spec 01 §5): how many tiles must fit across the
+//                            window at least (host/units.js chooseN); a whole number >= 8, else MIN_TILES
 export const LANGS = ["en", "de"];
 export const DEFAULT_LANG = "en";
 
@@ -224,4 +227,12 @@ export function titleOf(theme, maps) {
   let best = found[0];
   for (const c of found) if (rank(c.from) < rank(best.from)) best = c;
   return { kind: "image", pic: best.pic, source: best.source, from: best.from };
+}
+
+export const MIN_TILES = 24;
+export const MIN_TILES_FLOOR = 8;
+
+export function minTilesOf(theme) {
+  const v = theme && isObj(theme.view) ? theme.view.min_tiles : undefined;
+  return Number.isInteger(v) && v >= MIN_TILES_FLOOR ? v : MIN_TILES;
 }

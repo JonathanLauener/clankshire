@@ -161,7 +161,7 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
 ```json
 {
   "format": 1, "id": "lager", "name": { "en": "Mercenary camp", "de": "Söldnerlager" },
-  "tile": 32, "size": [60, 34],
+  "tile": 32, "size": [60, 34], "collision_px": 32,
   "layers": { "ground": "ground.png", "front": "front.png", "night_ground": null, "night_front": null },
   "collision": ["############", "#..........#", "…"],
   "spawns": { "default": [30, 20, "down"], "tor": [2, 17, "right"] },
@@ -191,8 +191,17 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   (durchsichtig bis auf Dächer, Baumkronen, Zeltfronten) über ihnen. Beide sind fertig gemalte Bilder: Wie sie
   entstehen (von Hand, per Skript, per Editor), ist dem Format gleich.
 - `night_*`: eigene Nachtbilder. Fehlen sie, erzeugt der Build sie aus den Tagbildern (§7).
-- `collision`: Zeilen aus Zeichen, eine pro Kachelzeile. `.` ist begehbar, alles andere gesperrt. Alternativ ein
-  Dateiname: PNG mit 1 Pixel pro Kachel, Deckkraft ab 128 = gesperrt.
+- `collision`: Zeilen aus Zeichen, eine pro Zeile von Kollisionszellen. `.` ist begehbar, alles andere gesperrt.
+  Alternativ ein Dateiname: PNG mit 1 Pixel pro Zelle, Deckkraft ab 128 = gesperrt.
+- `collision_px` (W1, G3: „the hitboxes of some items are way too big“; optional): Zeichenpixel je Kollisionszelle,
+  ganze Zahl ≥ 1, die `tile` teilt. Fehlt er, gilt `tile` (eine Zelle je Kachel, das Verhalten vor W1; alle älteren
+  Karten bleiben gültig). Mit k = `tile / collision_px` hat `collision` `size[1]·k` Zeilen zu je `size[0]·k` Zeichen
+  (PNG: `size[0]·k × size[1]·k` Pixel). Beispiel: `tile` 32, `collision_px` 8: ein Fass von 20 × 24 zp sperrt 3 × 3
+  Zellen statt einer ganzen Kachel. Die Figur des Spielers stößt in `free` an Zellen; Wegsuche, Spawns, Plätze,
+  Portale und Figuren bleiben auf Kacheln: Eine Kachel ist begehbar, wenn der Fußkasten einer Figur auf ihrem
+  Ankerpunkt keine gesperrte Zelle berührt (Spec 02 §6, dieselbe Regel in `validate`, `tools/castlelib/collision.py`).
+  Erzeugen: `mapkit.MapKit(…, collision_px=8)` mit `block` (Kacheln) und `block_px` (Rechteck in zp);
+  ansehen: `castle preview map <id> --collision` (eine Marke je gesperrter Zelle).
 - `places`: Orte mit `kind` (Ortsart). `spots` sind Arbeitsplätze, je einer pro Figur, mit Blickrichtung `face`
   und optional `anim` (sonst `work.<kind>`). Ortsarten der Engine: `forge`, `table`, `training`, `lookout`,
   `supply`, `command`, `campfire`, `bed`. Themen dürfen eigene hinzufügen. `sign`: Kachel für das Ortsschild.
@@ -244,6 +253,7 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   "daynight": { "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
                 "night_tint": "#2a3358", "dusk_tint": "#a2603c" },
   "weather": { "kinds": ["clear", "rain", "fog", "snow"] },
+  "view": { "min_tiles": 19 },
   "spritemaker": "retro", "proplib": "camp"
 }
 ```
@@ -275,6 +285,13 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
 - Töne: Schlüssel siehe Spec 04 §17 (MP3 mono 44,1 kHz, unter 2 s). Fehlende Schlüssel bleiben stumm, `null` schaltet
   einen geerbten Ton ab. Musik: Wiedergabelisten `day`, `night` (Pfade relativ zum Theme), `volume` 0 bis 1.
 - `spritemaker`, `proplib`: Erzeuger-Skripte des Themes (§11), für Werkzeuge, nicht für die Engine.
+- `view.min_tiles` (W1, G3-Spieltest 2026-11-12): wie nah der Laufblick kommt. So viele Kacheln müssen mindestens in die
+  Fensterbreite passen; die Engine nimmt die größte gebaute Stufe N, bei der das noch gilt (Spec 02 §2). Ganze Zahl
+  ab 8, Standard 24, erbt über `extends` (Objekt, mischt Schlüssel für Schlüssel). Kleiner = näher (größere Figuren).
+  Es zählt das Theme, das die Welt zeigt (auch auf geerbten Karten). `client.json` `"n"` und das Einstellungsmenü gehen
+  vor. `lager` setzt 19: das Fenster des Nutzers ist 1895 Gerätepixel breit (Kachel 32 zp), 1895 / (32 · 3) = 19,7,
+  also N = 3; mit 20 bliebe es bei N = 2. `validate` meldet einen Wert unter 8 oder keine ganze Zahl als Fehler,
+  unbekannte Schlüssel in `view` als Warnung; der Build trägt `view` ins Manifest (§7, Theme-Eintrag).
 
 ## §6 Zustandsdateien (keine Quellen, vom Mod geschrieben)
 Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home schreiben. Geschrieben wird über
@@ -336,7 +353,7 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
       "id": "lager", "name": { "en": "…", "de": "…" }, "extends": "platzhalter", "chain": ["lager", "platzhalter"],
       "cast": [], "leader": "edda", "fallback_character": "platzhalter", "player_character": "du",
       "map_template": "lager", "activity_places": {}, "activity_words": {}, "extra_name": {}, "lines": {}, "ui": {},
-      "daynight": {}, "weather": {},
+      "daynight": {}, "weather": {}, "view": { "min_tiles": 19 },
       "dialog": { "bg": { "size": [320, 180], "files": { "1": "themes/platzhalter/dialog/bg@1x.e8b180f4.png", "2": "…" } },
                   "box": null, "bubble": null },
       "title": null, "sounds": {}, "music": {}, "fonts": ["fonts/…"],
@@ -352,7 +369,7 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
           "closeup": { "size": [96, 128], "source": "closeup", "form": "images", "from": "lager",
                        "anims": { "dialog.idle": { "frames": 1, "fps": 1, "loop": true, "files": { "1": "…", "2": "…" } } },
                        "unbaked": ["dialog.happy", "…"] } } },
-      "maps": { "lager": { "name": {}, "from": "lager", "tile": 32, "size": [60, 34], "collision": ["…"],
+      "maps": { "lager": { "name": {}, "from": "lager", "tile": 32, "size": [60, 34], "collision": ["…"], "collision_px": 32,
           "spawns": {}, "places": [], "portals": [], "points": {}, "residents": [], "homes": {}, "lights": [],
           "chunks": { "2": { "ground": [ { "file": "…", "x": 0, "y": 0, "w": 512, "h": 512 } ],
                              "front": [], "night_ground": [], "night_front": [] } },
@@ -368,7 +385,8 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
   der aus einem anderen Theme kommt (`"ui.colors.dim": "platzhalter"`). Jede Datei, die das Manifest nennt, liegt nach
   jedem Build in `build/`, auch wenn Teile aus dem Cache kommen. Texte stehen wie in den
   Quellen (Text oder je Sprache); der Mod wählt die Sprache. `anims` enthält nur vorhandene Slots; die Ersatzkette
-  (§3) wendet der Mod an. `head_top` ist die oberste deckende Pixelzeile des ersten `idle`-Bildes (für Schild und
+  (§3) wendet der Mod an. `collision` steht immer als Zeilen (ein PNG wird umgesetzt), `collision_px` immer
+  (ohne den Schlüssel in `map.json`: `tile`). `head_top` ist die oberste deckende Pixelzeile des ersten `idle`-Bildes (für Schild und
   Blase). `x, y, w, h` der Kacheln sind Zeichenpixel. Eine Figur ohne eigenes Sprite trägt das Sprite der
   Platzhalter-Figur des Themes (`fallback: true`, `sprite_from`) und deren Nahansicht-Ersatz.
 - **Laden im Mod** (`host/assets.js`): `useTheme(id)` stellt um; `map`, `character`, `lines`, `ack`, `extraName`,
@@ -419,9 +437,12 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   `en` Pflicht; `closeup` lesbar, alle Bilder gleich groß, Zellen im Bild, `dialog.idle` vorhanden, unbekannte
   Slots Warnung; Sprite: Sheet vorhanden, jede genannte Zelle liegt im Bild, `anchor` in der Zelle, `idle`
   vorhanden, `use` ohne Kreis. Warnung (kein Fehler) für fehlende Slots und für das alte `greeting`.
-- Karte: Bildgrößen = `size × tile`; `collision` hat `size[1]` Zeilen mit je `size[0]` Zeichen; jeder Spawn,
-  Arbeitsplatz, Stammplatz und Spazierpunkt ist begehbar; jeder Arbeitsplatz ist von `spawns.default` aus
-  erreichbar; Portale zeigen auf vorhandene Karten (auch geerbte) und Spawns; jeder Innenraum hat ein Portal zurück;
+- Karte: Bildgrößen = `size × tile`; `collision_px` (wenn da) ist eine ganze Zahl ≥ 1, die `tile` teilt;
+  `collision` hat `size[1]·k` Zeilen mit je `size[0]·k` Zeichen (k = `tile / collision_px`, ohne den Schlüssel 1);
+  jeder Spawn, Arbeitsplatz, Stammplatz, Spazierpunkt und jedes Portal ist begehbar und jeder Arbeitsplatz von
+  `spawns.default` aus erreichbar, beides auf dem Kachelgitter, das die Engine aus den Zellen ableitet (Fußkasten
+  auf dem Ankerpunkt, Spec 02 §6); Warnung bei k > 1, wenn zwischen zwei benachbarten freien Kacheln gesperrte Zellen
+  im Weg des Fußkastens liegen (eine dünne Wand nahe der Kachelgrenze: Figuren auf dem Gitter liefen hindurch); Portale zeigen auf vorhandene Karten (auch geerbte) und Spawns; jeder Innenraum hat ein Portal zurück;
   Bewohner existieren als Figuren des Themes; `dialog_bg` lesbar; `areas` mit eindeutiger `id`, `rect` innerhalb
   der Karte und lesbarem `dialog_bg`; `lights[]` mit `at` und `radius` > 0, `props[].light` mit `radius` > 0, `dx`/`dy`
   Zahlen, `color` eine Farbe; `props[].at_px` ist [x, y].
@@ -485,9 +506,9 @@ Schlüssel für Schlüssel mit dem Eltern-Theme (§1). Ohne ihn sehen die Panels
 | Schlüssel | Bedeutung | Ersatz |
 |---|---|---|
 | `font` | Familienname der Schrift der Panels wie in der Datei (in `fonts/` eines Themes der Kette) | `ui.font` |
-| `text_px` | Textgröße in Zeichenpixeln | `ui.font_px` |
-| `title_px` | Titel im oberen Rahmen (fett) | `ui.font_px` |
-| `hint_px` | Hinweise: „▼ weiter“, Zustand der letzten Aktion, „Enter senden · Strg+Q zurück“ | `ui.font_px` |
+| `text_px` | Textgröße in logischen Pixeln (wie eine Terminal-Schrift, unabhängig von N) | `ui.font_px` in Zeichenpixeln × N |
+| `title_px` | Titel im oberen Rahmen (fett), logische Pixel | `ui.font_px` in Zeichenpixeln × N |
+| `hint_px` | Hinweise: „▼ weiter“, Zustand der letzten Aktion, „Enter senden · Strg+Q zurück“; logische Pixel | `ui.font_px` in Zeichenpixeln × N |
 | `line_px` | Breite der Linie, 0 = keine | `ui.border_px` |
 | `radius_px` | Eckenradius | 0 |
 | `fill_alpha` | Deckung der Fläche, 0 bis 1 | 1 |
@@ -496,9 +517,18 @@ Schlüssel für Schlüssel mit dem Eltern-Theme (§1). Ohne ihn sehen die Panels
 | `float_px` | sanftes Schweben: höchste Auslenkung nach oben, 0 = keines | 0 |
 | `float_ms` | Dauer eines Auf und Ab in ms (ab 100) | 2000 |
 | `colors` | `#rrggbb` über `ui.colors`: `panel` (Fläche, Titelplatte), `panel_border` (Linie), `text`, `dim`, `accent` (Prompt `❯`, Auswahl), `shadow` | `ui.colors`, `shadow` Schwarz |
-- **Längen** sind Zeichenpixel wie überall in der Oberfläche (Spec 02 §2: `a(n)` = n × N Gerätepixel, ganzzahlig
-  gerundet). Bei 1080p (N = 2) ergeben die Werte oben das Mockup: Text 28, Linie 2, Radius 8, Schatten 10 und Schweben
-  2 Gerätepixel.
+- **Schriftgrößen** (`text_px`, `title_px`, `hint_px`) sind logische Pixel wie eine Terminal-Schrift (W1, G3-Spieltest
+  2026-11-12: „the text in the dialog view is way too big“): Gerätepixel = Wert × Anzeige-Skalierung × App-Zoom, die
+  Skript-Länge ist also der Wert selbst; nicht gerundet, unabhängig von N. Was am Text hängt, folgt aus der Textgröße:
+  Zeilenhöhe, Innenabstände, Spalten und Zeilen der Seiten des Antwort-Panels, Breite des Prompts. Bei Skalierung
+  1,25 ergeben 14 / 11 / 10 also 17,5 / 13,75 / 12,5 Gerätepixel (vorher × N: 28 / 22 / 20 bei N = 2).
+  Fehlt ein Schlüssel (oder der ganze Block), gilt `ui.font_px` in seiner eigenen Einheit, also Zeichenpixel × N wie die
+  Pixelschrift von Hinweisen, Namensschildern und Menüs (`platzhalter`, `font_px` 8: 16 Gerätepixel bei N = 2, 24 bei
+  N = 3); so sehen die Panels ohne `ui.dialog` aus wie die übrige Oberfläche (Review W1).
+- **Übrige Längen** (`line_px`, `radius_px`, `shadow_px`, `float_px`, der Rand der Panels) sind Zeichenpixel wie überall
+  in der Oberfläche (Spec 02 §2: `a(n)` = n × N Gerätepixel, ganzzahlig gerundet): bei N = 2 Linie 2, Radius 8,
+  Schatten 10 und Schweben 2 Gerätepixel. Der Dump zeigt `layout.font_scale` (Skalierung × Zoom) und die Größen in
+  Gerätepixeln (`ts`, `title_size`, `hint_size`).
 - **Schweben** in ganzen Gerätepixeln: Auslenkung `round(float_px·N · (1 − cos 2πt/float_ms) / 2)`, über den
   gemeinsamen Animations-Takt (Spec 02 §5, ein Neuzeichnen je Pixelschritt, 2 · float_px · N je Periode), nicht über
   `.loop` (ein `.loop` zeichnet das Fenster in jedem Bild neu und risse die Ruhe, Spec 02 §13). Der Schatten bleibt

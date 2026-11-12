@@ -96,6 +96,14 @@ Tageszeiten.
 | `dialog` | `bg` (Ersatz-Hintergrund), `box`, `bubble` (Rahmen) | Dialogansicht |
 | `title` | Titelbild | Startmenü |
 | `sounds`, `music`, `daynight`, `weather` | unten | Töne, Musik, Tageszeiten, Wetter |
+| `view` | `{ "min_tiles": 24 }`: so viele Kacheln passen mindestens in die Fensterbreite (ganze Zahl ab 8, Standard 24) | wie nah der Laufblick kommt |
+
+**Blick (`view.min_tiles`):** Die Engine vergrößert die Welt in ganzen Stufen N (1 Bildpixel = N × N Gerätepixel) und
+nimmt die größte gebaute Stufe, bei der noch `min_tiles` Kacheln nebeneinander ins Fenster passen. Kleiner = näher:
+kleine Figuren (z. B. 32 × 32) brauchen einen kleineren Wert. Rechnung: Fensterbreite in Gerätepixeln / (Kachel × N)
+≥ `min_tiles`. Beispiel `lager` (Kachel 32, Fenster 1895 Gerätepixel): `"view": { "min_tiles": 19 }` ergibt N = 3
+(19,7 Kacheln); mit 20 bliebe N = 2. Erbt über `extends`; wer selbst N wählt (`client.json` `"n"`, Einstellungsmenü),
+geht vor.
 
 Tätigkeiten der Engine (fest): `code`, `read`, `plan`, `test`, `research`, `shell`, `delegate`, `rest`. Ortsarten der
 Engine: `forge`, `table`, `training`, `lookout`, `supply`, `command`, `campfire`, `bed`; eigene sind erlaubt (dann
@@ -296,8 +304,10 @@ Ein Theme mit eigener Startkarte und deren `dialog_bg` zeigt also dieses Bild, n
 `ui.font_px`: Entwurfsgröße der Pixelschrift (Schriftgrößen sind Vielfache davon), `ui.border_px`: Randbreite.
 
 **Dialogansicht (`ui.dialog`, optional, Spec 01 §12):** die beiden Panels im Stil eines Terminal-Panels (Titel im
-oberen Rahmen wie `╭─ Freya ─╮`). Längen in Zeichenpixeln: Sie wachsen mit der Vergrößerung N wie die übrige
-Oberfläche (bei 1080p ist N = 2, `"line_px": 1` ist dort eine Linie von 2 Gerätepixeln).
+oberen Rahmen wie `╭─ Freya ─╮`). Schriftgrößen (`text_px`, `title_px`, `hint_px`) in logischen Pixeln wie eine
+Terminal-Schrift: Sie hängen nicht an N, nur an Anzeige-Skalierung und App-Zoom (`14` bei Skalierung 1,25 sind 17,5
+Gerätepixel, bei N = 2 wie bei N = 3). Die übrigen Längen in Zeichenpixeln: Sie wachsen mit der Vergrößerung N wie die
+übrige Oberfläche (bei N = 2 ist `"line_px": 1` eine Linie von 2 Gerätepixeln).
 ```json
 "ui": { "dialog": {
   "font": "JetBrainsMono Nerd Font", "text_px": 14, "title_px": 11, "hint_px": 10,
@@ -308,7 +318,7 @@ Oberfläche (bei 1080p ist N = 2, `"line_px": 1` ist dort eine Linie von 2 Gerä
 | Schlüssel | wofür | ohne Angabe |
 |---|---|---|
 | `font` | Schrift der Panels (Datei in `fonts/`; eine Festbreitenschrift passt am besten) | `ui.font` |
-| `text_px`, `title_px`, `hint_px` | Textgröße, Titel im Rahmen, Hinweise („▼ weiter“, „Enter senden · Strg+Q zurück“) | `ui.font_px` |
+| `text_px`, `title_px`, `hint_px` | Textgröße, Titel im Rahmen, Hinweise („▼ weiter“, „Enter senden · Strg+Q zurück“), logische Pixel | `ui.font_px` in Zeichenpixeln × N, so groß wie die übrige Oberfläche |
 | `line_px` | Breite der Linie (0: keine) | `ui.border_px` |
 | `radius_px` | Eckenradius | 0 |
 | `fill_alpha` | Deckung der Fläche (0 bis 1) | 1 |

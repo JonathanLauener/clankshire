@@ -12,6 +12,7 @@ import wave
 from collections import deque
 
 import px
+from collision import cells_per_tile, thin_walls, tile_rows
 from formats import (ACTIVITIES, ASSET_EXT, CHAINS, ContentError, DIALOG_SLOTS, DIRECTIONS, EMOTIONS, ID_RE, LANGS,
                      MAX_CELL, Content, DEFAULT_LANG, is_known_closeup_slot, is_known_slot, load_closeup, load_image,
                      load_sprite, slot_chain, theme_files)
@@ -382,7 +383,8 @@ class Checker:
             return False
         if not self.walkable(grid, p[0], p[1]):
             self.err(where, field, 'Kachel [%d, %d] ist nicht begehbar (außerhalb oder gesperrt)' % (p[0], p[1]),
-                     'eine Kachel mit "." in collision wählen')
+                     'eine Kachel wählen, auf deren Ankerpunkt der Fußkasten keine gesperrte Zelle von collision '
+                     'berührt (collision_px)' if getattr(self, 'fine', False) else 'eine Kachel mit "." in collision wählen')
             return False
         return True
 
@@ -417,17 +419,34 @@ class Checker:
                 self.err(where, 'layers.' + lname, 'Bild ist %dx%d, erwartet %dx%d (size x tile)' % (im.w, im.h, size[0] * tile, size[1] * tile),
                          'Bild auf genau %dx%d Pixel bringen oder size/tile anpassen' % (size[0] * tile, size[1] * tile))
         grid = self.collision(pkg)
-        if grid is not None and size:
-            if len(grid) != size[1]:
-                self.err(where, 'collision', '%d Zeilen, erwartet %d (size[1])' % (len(grid), size[1]))
+        # collision_px (W1, Spec 01 section 4): drawing pixels per collision cell, divides tile; k cells per tile side
+        k = cells_per_tile(tile, d.get('collision_px')) if tile else 1
+        if 'collision_px' in d and (d['collision_px'] is None or k is None):    # null is no value either
+            self.err(where, 'collision_px', 'muss eine ganze Zahl ab 1 sein, die tile (%r) teilt, ist %r' % (tile, d['collision_px']),
+                     'weglassen (eine Zelle je Kachel) oder einen Teiler von tile eintragen (bei tile 32 zum Beispiel 8)')
+        self.fine = bool(k and k > 1)
+        if grid is not None and size and k:
+            rows, cols = size[1] * k, size[0] * k
+            why = ('size[1]', 'size[0]') if k == 1 else ('size[1] × tile / collision_px', 'size[0] × tile / collision_px')
+            if len(grid) != rows:
+                self.err(where, 'collision', '%d Zeilen, erwartet %d (%s)' % (len(grid), rows, why[0]))
             for y, row in enumerate(grid):
-                if len(row) != size[0]:
-                    self.err(where, 'collision', 'Zeile %d hat %d Zeichen, erwartet %d (size[0])' % (y, len(row), size[0]))
+                if len(row) != cols:
+                    self.err(where, 'collision', 'Zeile %d hat %d Zeichen, erwartet %d (%s)' % (y, len(row), cols, why[1]))
                     break
         spawns = d.get('spawns') if isinstance(d.get('spawns'), dict) else {}
         if 'spawns' in d and 'default' not in spawns:
             self.err(where, 'spawns.default', 'Pflichtfeld fehlt', '"default": [x, y, "down"] auf einer begehbaren Kachel eintragen')
-        usable = grid is not None and size is not None and len(grid) == size[1] and all(len(r) == size[0] for r in grid)
+        usable = grid is not None and size is not None and bool(k) and len(grid) == size[1] * k \
+            and all(len(r) == size[0] * k for r in grid)
+        if usable:
+            walls = thin_walls(grid, k, tile) if k > 1 else []
+            if walls:
+                self.warn(where, 'collision', '%d Paar(e) benachbarter freier Kacheln mit gesperrten Zellen zwischen den '
+                          'Ankerpunkten, Figuren auf dem Kachelgitter liefen hindurch: %s' % (len(walls), ', '.join(
+                              '%r-%r' % (list(a), list(b)) for a, b in walls[:5]) + (' …' if len(walls) > 5 else '')),
+                          'die Zellen zwischen den beiden Kacheln freimachen oder eine der Kacheln sperren')
+            grid = tile_rows(grid, k, tile)        # the tile grid with the engine's foot box rule (collision.py)
         reach = set()
         if usable:
             for name, sp in spawns.items():
@@ -880,6 +899,18 @@ class Checker:
         for k in ('font_px', 'border_px'):
             if k in ui and not (isinstance(ui[k], int) and not isinstance(ui[k], bool) and ui[k] >= (1 if k == 'font_px' else 0)):
                 e('ui.' + k, 'muss eine ganze Zahl sein (font_px ab 1, border_px ab 0)')
+        # view (Spec 01 §5): how close the walking view comes (min_tiles: tiles across the window at least)
+        vw = d.get('view')
+        if vw is not None and not isinstance(vw, dict):
+            e('view', 'erwartet {"min_tiles": 24}')
+        elif isinstance(vw, dict):
+            for k in vw:
+                if k != 'min_tiles':
+                    w('view.' + k, 'unbekannter Schlüssel', 'bekannt: min_tiles')
+            mt = vw.get('min_tiles')
+            if 'min_tiles' in vw and not (isinstance(mt, int) and not isinstance(mt, bool) and mt >= 8):
+                e('view.min_tiles', 'muss eine ganze Zahl ab 8 sein, ist %r' % (mt,),
+                  'so viele Kacheln müssen mindestens in die Fensterbreite passen (Standard 24; kleiner = näherer Blick)')
         families = None
         for k in ('font', 'title_font'):
             fam = ui.get(k)

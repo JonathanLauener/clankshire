@@ -35,6 +35,7 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
                                 sees it: "maps" and "characters" of that theme (own and inherited, package T1), default
                                 the content's default theme (what the mod shows with a client.json without "theme")
     e.manifest_raw()            the whole build/manifest.json (every theme under "themes")
+    e.tile_rows(mp)             tile grid ("."/"#" rows) of a manifest map, derived from collision_px cells (W1)
     e.installed_manifest_path() manifest.json of the copy in the instance
     e.window_active(), e.focus_window(), e.guard()   real keys only while the test window is active
     e.key(key)                  one real key press: wtype if the window is active, else
@@ -53,6 +54,9 @@ import subprocess
 import sys
 import time
 import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from castlelib import collision as _collision  # noqa: E402  (tile grid from fine cells, W1)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEV = os.path.join(ROOT, 'tools', 'dev.sh')
@@ -252,6 +256,14 @@ class E2E:
             with open(os.path.join(BUILD, 'manifest.json')) as f:
                 self._manifest = json.load(f)
         return self._manifest
+
+    @staticmethod
+    def tile_rows(mp):
+        """The tile grid of a manifest map as rows of "." / "#", the way the engine derives it from its collision
+        cells (collision_px, Spec 01 section 4; W1): the raw rows when a cell is a tile."""
+        tile = mp['tile']
+        k = tile // (mp.get('collision_px') or tile)
+        return list(mp['collision']) if k == 1 else _collision.tile_rows(mp['collision'], k, tile)
 
     def manifest(self, theme=None):
         m = self.manifest_raw()

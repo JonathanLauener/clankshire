@@ -8,8 +8,9 @@
 //     u.devToArt(n) device pixels -> drawing pixels (n / N)
 //   deviceSize(size, scale) -> [w, h] device pixels of a size from on_size_change (logical, without zoom)
 //   chooseN(deviceWidth, available, tile, minTiles, override)
-//       largest N in `available` that still shows at least `minTiles` tiles across the window;
-//       `override` (client.json "n") wins when the build has files for it.
+//       largest N in `available` that still shows at least `minTiles` tiles across the window (none: the smallest);
+//       `override` (client.json "n", the settings menu) wins when the build has files for it. minTiles comes from
+//       the theme (theme.json view.min_tiles, pure/theme.js minTilesOf; default MIN_TILES = 24).
 //   detectScale(client) -> { scale, how }   hyprctl (this window's monitor), else screenshot width /
 //       viewport width, else client.json "scale", else 1. client.json "scale_via": "shot" or "client" skips
 //       the earlier ways (to test the fallbacks).
@@ -18,8 +19,9 @@
 // device pixels = size * scale.
 import { exec, settings, appHome } from "herdr";
 import * as fs from "fs/promises";
+import { MIN_TILES } from "../pure/theme.js";
 
-export const MIN_TILES = 24;
+export { MIN_TILES };
 
 export function makeUnits() {
   const u = { zoom: 1, scale: 1, N: 1 };
@@ -50,7 +52,8 @@ export function chooseN(deviceWidth, available, tile, minTiles = MIN_TILES, over
   if (!have.length) return 1;
   const want = Number(override);
   if (want >= 1 && have.includes(want)) return want;
-  const ok = have.filter((n) => deviceWidth / (tile * n) >= minTiles);
+  const min = Number(minTiles) > 0 ? Number(minTiles) : MIN_TILES;
+  const ok = have.filter((n) => deviceWidth / (tile * n) >= min);
   return ok.length ? ok[ok.length - 1] : have[0];
 }
 

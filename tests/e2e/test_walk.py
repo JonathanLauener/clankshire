@@ -18,7 +18,7 @@ RUN_TPS = 8
 
 # ---- helpers -------------------------------------------------------------------------------------
 def rows(e, map_id):
-    return e.manifest()['maps'][map_id]['collision']
+    return e.tile_rows(e.manifest()['maps'][map_id])          # tile grid from the collision cells (W1)
 
 
 def free(e, map_id, t):
@@ -551,8 +551,11 @@ def test_camera_edges(e):
     e.castle('key:up:d')
     resting(e)
     camera_settled(e)
-    # A map smaller than the window stands in the middle.
-    start(e, 'testfeld', (10, 4))
+    # A map smaller than the window stands in the middle. N = 2 (client "n"): with lager's view.min_tiles (W1) a
+    # 1080p window gets N = 3, and testfeld (20 x 12 tiles) is no longer smaller than that view.
+    e.fresh('testfeld', client=dict(GRID, n=2))
+    e.castle('debug:tp:10,4')
+    resting(e)
     d = camera_settled(e)
     mp = e.manifest()['maps']['testfeld']
     # Per axis: the window may share its workspace with another one (tiled to half the width), then testfeld is

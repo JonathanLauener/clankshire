@@ -11,6 +11,7 @@
   "leader": "edda",
   "player_character": "du",
   "map_template": "lager2",
+  "view": { "min_tiles": 19 },
   "activity_places": {
     "code": "forge", "read": "table", "plan": "table", "test": "training",
     "research": "lookout", "shell": "supply", "delegate": "command", "rest": "campfire"

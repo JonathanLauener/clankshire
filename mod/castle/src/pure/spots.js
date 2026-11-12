@@ -3,7 +3,8 @@
 //   pickSpot(map, kind, taken, from) -> { place, spot, at, face, map, kind, anim }
 //   homeSpot(map, taken, from)       -> same shape with kind "home", or null without a home tile
 //
-// map:   a map from the manifest (places, homes, spawns, collision, optional `grid` from makeGrid, optional `id`),
+// map:   a map from the manifest (places, homes, spawns, collision, collision_px, tile, optional `grid` from makeGrid,
+//        optional `id`; without `grid` the tile grid of grid.gridOf),
 //        or an array of the project's maps (main map first, then interiors; each with `id`).
 // kind:  wanted place kind (theme.activity_places[activity]).
 // taken: reserved tiles of OTHER figures (spots, waiting places, tiles of standing figures): anything with
@@ -22,7 +23,7 @@
 //      (from.home or map.homes[charId]), then spawns.default (free tile next to it if reserved).
 // Pure: no side effects.
 
-import { makeGrid, nearestFree, dirToward } from "./grid.js";
+import { gridOf as makeMapGrid, nearestFree, dirToward } from "./grid.js";
 
 export function spotKey(at, mapId) {
   const k = at[0] + "," + at[1];
@@ -38,7 +39,7 @@ function idOf(m) {
 }
 
 function gridOf(m) {
-  return m.grid && typeof m.grid.free === "function" ? m.grid : makeGrid(m.collision);
+  return m.grid && typeof m.grid.free === "function" ? m.grid : makeMapGrid(m);
 }
 
 function view(taken, mapId, avoid) {

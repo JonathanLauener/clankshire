@@ -132,7 +132,7 @@
 import { exec, readTextFile } from "herdr";
 import { DIRS } from "./pure/grid.js";
 import { tileCenter, tileAt, posAt, legDir } from "./pure/motion.js";
-import { footBox, boxAt, boxFree, plan as freePlan, settleTarget, restPoint, driftTarget, footCross, footTile, unit,
+import { footBox, boxAt, boxFree, plan as freePlan, settleRoute, restPoint, driftTarget, footCross, footTile, unit,
   PORTAL_EPS } from "./pure/freemove.js";
 import { sampleMotion, motionEnd, STAND_MS } from "./ui/figure.js";
 import { resolveAnim } from "./pure/anim.js";
@@ -649,7 +649,7 @@ export function createPlayer(view) {
         // now, then the usual decision (a door is entered at the end of that leg, never here).
         const v = leg.via;
         p.tile = this.nearest(p.pos);
-        const speed = view.input && view.input.running() ? RUN_TPS : WALK_TPS;
+        const speed = v.speed || (view.input && view.input.running() ? RUN_TPS : WALK_TPS);   // settleTo: its speed
         this.why = "via";
         this.startLegPx(now, p.pos, v.to, v.tile, speed, v.extra);
         this.update(why);
@@ -1124,12 +1124,21 @@ export function createPlayer(view) {
     },
 
     /** A short leg onto the nearest free tile anchor (a change to a grid mode). Entering a portal tile on the way
-     *  ends it there like walking does. Exactly there: stand. */
+     *  ends it there like walking does. Exactly there: stand. With fine collision (W1) the anchor may only be
+     *  reachable by a way of straight pieces (settleRoute's path: each leg carries the next as leg.via); no way at
+     *  all: the figure stays where it is (never onto a blocked tile, never through a blocked cell; review of W1). */
     settleTo(now, pos, speed) {
       const w = this.world, p = w.player;
       const grid = this.grid();
       const T = this.tile();
-      const tile = grid ? settleTarget(grid, T, footBox(T), pos) : this.nearest(pos);
+      const route = grid ? settleRoute(grid, T, footBox(T), pos) : { tile: this.nearest(pos), path: [] };
+      if (!route) {
+        if (p.leg) this.endHere(now, pos);
+        p.pos = [pos[0], pos[1]];
+        this.rest(now);
+        return;
+      }
+      const tile = route.tile;
       const to = tileCenter(T, tile);
       if (same(to, pos)) {
         if (p.leg) this.endHere(now, to);
@@ -1138,17 +1147,35 @@ export function createPlayer(view) {
         this.rest(now);
         return;
       }
-      const dist = Math.hypot(to[0] - pos[0], to[1] - pos[1]);
-      const d = unit([to[0] - pos[0], to[1] - pos[1]]);
       const mapId = w.mapId;
-      const pc = view.portals ? footCross(T, pos, d, dist, (t) => !!view.portals.at(mapId, t)) : null;
-      if (pc && pc.dist + PORTAL_EPS < dist) {
-        const s = pc.dist + PORTAL_EPS;
-        this.startLegPx(now, pos, [pos[0] + d[0] * s, pos[1] + d[1] * s], null, speed,
-          { free: { kind: "settle", end: "portal", portal: pc.tile, dir: d }, face: p.dir });
-        return;
+      const isPortal = view.portals ? (t) => !!view.portals.at(mapId, t) : null;
+      // one straight piece from a to b: its leg extra, or a shorter leg into a portal tile on the way
+      const piece = (a, b, last) => {
+        const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const d = unit([b[0] - a[0], b[1] - a[1]]);
+        const pc = isPortal ? footCross(T, a, d, dist, isPortal) : null;
+        if (pc && pc.dist + PORTAL_EPS < dist) {
+          const s = pc.dist + PORTAL_EPS;
+          return { to: [a[0] + d[0] * s, a[1] + d[1] * s], tile: null, portal: true,
+            extra: { free: { kind: "settle", end: "portal", portal: pc.tile, dir: d }, face: p.dir } };
+        }
+        return { to: [b[0], b[1]], tile: last ? tile : null, portal: false,
+          extra: { free: { kind: "settle", end: last ? "settle" : "via", portal: null, dir: d }, face: p.dir } };
+      };
+      // the pieces pos -> path... -> anchor; a piece that enters a portal tile is the last one; each later piece
+      // rides on the one before as leg.via (legEnd starts it)
+      const pts = [pos, ...route.path.filter((q) => !same(q, pos) && !same(q, to)), to];
+      const pieces = [];
+      for (let i = 1; i < pts.length; i++) {
+        const pc = piece(pts[i - 1], pts[i], i === pts.length - 1);
+        pieces.push(pc);
+        if (pc.portal) break;
       }
-      this.startLegPx(now, pos, to, tile, speed, { free: { kind: "settle", end: "settle", portal: null, dir: d }, face: p.dir });
+      for (let i = pieces.length - 1; i > 0; i--) {
+        const nx = pieces[i];
+        pieces[i - 1].extra.via = { to: nx.to, tile: nx.tile || this.nearest(nx.to), extra: nx.extra, speed };
+      }
+      this.startLegPx(now, pos, pieces[0].to, pieces[0].tile, speed, pieces[0].extra);
     },
 
     rest(now) {
@@ -1242,8 +1269,19 @@ export function createPlayer(view) {
         steps.push([last, cur]);
       }
       const dir = p.leg ? legDir(p.leg) || p.dir : p.dir;
-      for (const [from, t] of steps) {
-        if (grid && !grid.free(t[0], t[1])) {
+      // Fine collision (W1, grid.k > 1): a tile with a small thing in it is blocked for anchors but the foot point
+      // may enter it (free mode), and the nearest anchor of a free position may be such a tile (a grid mode right
+      // after the change, a settle leg); what counts is the foot box where the figure is now (review of W1). In a
+      // grid mode the tile must be blocked as well (walking between two free anchors may brush a thin thing).
+      const fine = grid && grid.k > 1;
+      const T = this.tile();
+      const boxBad = fine && !boxFree(grid, T, boxAt(posOf(p, now), footBox(T)));
+      const free = this.mode() === "free";
+      for (let i = 0; i < steps.length; i++) {
+        const [from, t] = steps[i];
+        const bad = !fine ? !grid || !grid.free(t[0], t[1])
+          : boxBad && i === steps.length - 1 && (free || !grid.free(t[0], t[1]));
+        if (grid && bad) {
           this.blocked.push({ map: p.mapId, tile: t, t: now });
           if (this.blocked.length > KEEP_BLOCKED) this.blocked.shift();
         }
