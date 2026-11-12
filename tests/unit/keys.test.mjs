@@ -50,13 +50,14 @@ test("the action list comes from the tables, an added action shows up", () => {
   for (const id of Object.keys(WORLD)) assert.ok(ids.includes(id), id);
   for (const id of Object.keys(DIALOG_KEYS)) assert.ok(ids.includes(id), id);
   assert.deepEqual(list.filter((a) => a.scope === "chord").map((a) => a.id), ["focus", "close_terminal", "classic"]);
-  const more = actionList(Object.assign({}, WORLD, { waypoint: ["r"], mark_read: ["x"] }), DIALOG_KEYS, CHORDS);
-  const w = more.find((a) => a.id === "waypoint");
-  assert.deepEqual(w, { id: "waypoint", scope: "world", defaults: ["r"] });
+  // Two actions a later package might add (names DEFAULT_KEYS does not have yet).
+  const more = actionList(Object.assign({}, WORLD, { later_one: ["r"], later_two: ["x"] }), DIALOG_KEYS, CHORDS);
+  const w = more.find((a) => a.id === "later_one");
+  assert.deepEqual(w, { id: "later_one", scope: "world", defaults: ["r"] });
   assert.equal(more.length, list.length + 2);
-  const keys = currentKeys(more, { up: ["I"], waypoint: "y", nope: ["z"] });
+  const keys = currentKeys(more, { up: ["I"], later_one: "y", nope: ["z"] });
   assert.deepEqual(keys.up, ["i"]);
-  assert.deepEqual(keys.waypoint, ["y"]);
+  assert.deepEqual(keys.later_one, ["y"]);
   assert.deepEqual(keys.down, WORLD.down);
   assert.equal(keys.nope, undefined);
 });
