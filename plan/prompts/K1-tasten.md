@@ -11,7 +11,7 @@ keep my hands in the default position, so thumbs on the thumb rows and fingers o
 Du wählst neue Standardtasten für Welt, Dialogansicht und Akkorde, die (1) mit den Händen in Grundstellung bequem
 sind und (2) mit nichts kollidieren, und setzt sie um.
 
-## Die Tastatur (aus der Vial-Ausgabe `.dev/keyboard.vil`, im Haupt-Arbeitsbaum `/home/deep/herdr-castle/.dev/`)
+## Die Tastatur (aus der Vial-Ausgabe `.dev/keyboard.vil`, im Haupt-Arbeitsbaum `~/herdr-castle/.dev/`)
 Physisch, je Hälfte von außen nach innen; Tastencodes sind US-Positionen, das Betriebssystem macht daraus QWERTZ
 (KC_Y tippt „z“, KC_Z tippt „y“, KC_SCOLON „ö“, KC_QUOTE „ä“, KC_LBRACKET „ü“, KC_SLASH „-“, „/“ ist Umschalt+7).
 - **Ebene 0 links:** oben `Tab Q W E R T [LT2]`, Grundreihe `↓ A S D F G [LAlt]`, unten `LGui Z(y) X C V B`,
