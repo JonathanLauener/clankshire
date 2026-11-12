@@ -24,15 +24,19 @@ DEFAULT_FPS = 8
 
 LANGS = ('en', 'de')            # languages of the texts of a theme; English is the default and the substitute
 DEFAULT_LANG = 'en'
-# Close-up slots (Spec 04 section 5): the engine asks for these three; the emotion slots are reserved names
-# (dialog.<emotion>, the set of the image generator, assets-with-tools.md) that may come with later packages.
+# Close-up slots (Spec 04 section 5, Spec 01 section 12): the engine asks for these three, and only these are baked
+# (the one list of what the dialog view uses: ui/dialog.js slotOf). The emotion slots are reserved names
+# (dialog.<emotion>, the set of the image generator, assets-with-tools.md): validate checks their pictures, the build
+# leaves them out and names them under "unbaked" of the close-up, so a later package can switch them on here.
 DIALOG_SLOTS = ('dialog.idle', 'dialog.talk', 'dialog.think')
 EMOTIONS = ('happy', 'proud', 'thinking', 'focused', 'curious', 'flustered', 'worried', 'scared', 'surprised',
             'confused', 'sad', 'annoyed', 'tired', 'determined', 'laughing', 'smug', 'relieved', 'excited', 'sleepy',
             'shy', 'crying', 'skeptical', 'bored', 'dizzy', 'apologetic', 'flirty')
 # Pictures of the dialog view (backgrounds, close-ups, title, frames) are fitted by whole factors (centred, never
 # distorted). The build writes every factor from 1 up to the one that fills this screen (device pixels), at least
-# the largest world step and at most DIALOG_MAX_FACTOR.
+# the largest world step and at most DIALOG_MAX_FACTOR. A close-up is drawn at the factor of the background, top
+# aligned and cut at the bottom, so it goes up to the factor at which it covers the screen's height (512 x 672: 4,
+# 2048 x 2688 on 3840 x 2160) and never wider than the screen (closeup_factors).
 DIALOG_MAX_DEVICE = (3840, 2160)
 DIALOG_MAX_FACTOR = 16
 ACTIVITIES = ('code', 'read', 'plan', 'test', 'research', 'shell', 'delegate', 'rest')   # Spec 01 section 5
@@ -352,6 +356,15 @@ def dialog_factors(w, h, scales=(2, 3)):
     return list(range(1, min(k, DIALOG_MAX_FACTOR) + 1))
 
 
+def closeup_factors(w, h, scales=(2, 3)):
+    """Whole factors a close-up is written at: 1 .. K, K = the smallest factor at which it covers the height of
+    DIALOG_MAX_DEVICE (the view cuts it at the bottom), not wider than DIALOG_MAX_DEVICE, at least the largest world
+    step, at most DIALOG_MAX_FACTOR."""
+    k = min(-(-DIALOG_MAX_DEVICE[1] // max(1, h)), DIALOG_MAX_DEVICE[0] // max(1, w))
+    k = max(k, max(scales) if scales else 1, 1)
+    return list(range(1, min(k, DIALOG_MAX_FACTOR) + 1))
+
+
 def load_image(folder, rel, where, field):
     """px.Img of folder/rel or ContentError naming the field."""
     if not isinstance(rel, str) or not rel:
@@ -384,10 +397,12 @@ class Closeup:
         return self._source(slot, i)
 
 
-def load_closeup(spec, char_dir, where):
+def load_closeup(spec, char_dir, where, slots=None):
     """`closeup` of a character.json: a file name (still picture = dialog.idle), a raster like a sprite
     ({"sheet", "cell", "anims": {"dialog.idle": {"row": 0, "frames": 2}}}), or one picture or list of pictures per
-    slot ({"images": {"dialog.idle": "closeup/neutral.png", "dialog.talk": ["t0.png", "t1.png"]}})."""
+    slot ({"images": {"dialog.idle": "closeup/neutral.png", "dialog.talk": ["t0.png", "t1.png"]}}).
+    slots: in the form "images" only the pictures of these slots are read (the build; anims still names every
+    slot); None reads and checks all of them (validate)."""
     if isinstance(spec, str):
         img = load_image(char_dir, spec, where, 'closeup')
         return Closeup([img.w, img.h], {'dialog.idle': {'n': 1, 'fps': 1, 'loop': True}}, lambda s, i: img, 'still')
@@ -433,6 +448,9 @@ def load_closeup(spec, char_dir, where):
                 raise ContentError(where, f, 'erwartet einen Dateinamen, eine Liste von Dateinamen oder { "files": [...], "fps": n }')
             lst = []
             for k, rel in enumerate(files):
+                if slots is not None and slot not in slots:
+                    lst.append(None)
+                    continue
                 im = load_image(char_dir, rel, where, f if len(files) == 1 else '%s[%d]' % (f, k))
                 if size is None:
                     size = (im.w, im.h)

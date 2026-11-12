@@ -1,4 +1,5 @@
-"""castle install enters the chords of keys/castle.json into <home>/keys.json (Spec 03 section 11, package A4)."""
+"""castle install enters the chords of keys/castle.json into <home>/keys.json (Spec 03 section 11, package A4) and
+keeps the chords the settings menu changed (package T3: the menu's rule, pure/keys.js applyChordsText, run by node)."""
 import contextlib
 import io
 import json
@@ -11,6 +12,7 @@ import helpers  # noqa: F401  (puts tools/ and tools/castlelib/ on sys.path)
 from helpers import ROOT, Tmp, write
 
 import cmd_install
+import keystext
 
 KEYS = os.path.join(ROOT, 'keys', 'castle.json')
 SPIKE_KEYS = os.path.join(ROOT, 'spike', 's2', 'keys.castle.json')
@@ -167,6 +169,249 @@ class InstallKeys(Tmp):
         got = load(os.path.join(home, 'keys.json'))
         self.assertEqual(got['mod:castle']['tab'], 'castle.tab')
         self.assertEqual(got['layout:castle']['ctrl-space'], 'castle.focus')
+
+
+NODE_APPLY = """
+import { readFileSync } from "node:fs";
+import { applyChordsText } from %s;
+const cases = JSON.parse(readFileSync(0, "utf8"));
+const out = cases.map(([text, chords]) => { try { return applyChordsText(text, chords); } catch (e) { return { error: String(e.message) }; } });
+process.stdout.write(JSON.stringify(out));
+"""
+
+
+def menu(cases):
+    """What the settings menu writes (pure/keys.js applyChordsText in node) for each [text, chords]."""
+    import subprocess
+    url = 'file://' + os.path.join(ROOT, 'mod', 'castle', 'src', 'pure', 'keys.js')
+    r = subprocess.run(['node', '--input-type=module', '-e', NODE_APPLY % json.dumps(url)],
+                       input=json.dumps(cases), capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        raise AssertionError(r.stderr)
+    return json.loads(r.stdout)
+
+
+def py_apply(text, chords):
+    try:
+        return keystext.apply_chords_text(text, chords)
+    except ValueError as e:
+        return {'error': str(e)}
+
+
+def installed_text(base=None, castle=None):
+    base = load(DEFAULT_KEYS) if base is None else base
+    return cmd_install.dump_keys(cmd_install.merge_keys(base, load(KEYS) if castle is None else castle))
+
+
+MOVES = [
+    keystext.CHORDS,
+    {'close_terminal': ['ctrl-w']},
+    {'close_terminal': ['ctrl-w'], 'focus': ['ctrl-space'], 'classic': ['ctrl-b']},
+    {'close_terminal': [], 'focus': ['ctrl-space', 'alt-f']},
+    {'classic': []},
+    {'classic': ['Ctrl-Shift-T'], 'close_terminal': ['control-W']},
+    {'focus': ['super-return'], 'close_terminal': ['ctrl-q', 'alt-q'], 'classic': ['ctrl-g', 'ctrl-b']},
+    {'focus': [], 'close_terminal': [], 'classic': []},
+]
+
+
+class MenuRule(unittest.TestCase):
+    """keystext is the port of the menu's rule: for the same text and chords both give the same bytes."""
+
+    def texts(self):
+        inst = installed_text()
+        b = load(KEYS)
+        b = cmd_install.merge_keys(load(DEFAULT_KEYS), b)
+        b['layout:castle']['f9'] = 'app.help'
+        b['layout:castle']['ctrl-w'] = 'app.user'
+        b['global']['f8'] = 'castle.focus'
+        b['mod:other'] = {'ctrl-y': 'other.go'}
+        compact = ('{"global": {"ctrl-shift-t": "tab.new", "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}},\n'
+                   ' "layout:castle": {"ctrl-space": "castle.focus", "ctrl-q": "castle.close-terminal", "ctrl-shift-w": '
+                   '"castle.close-terminal", "ctrl-shift-x": "castle.close-terminal", "ctrl-g": {"command": "layout.switch", '
+                   '"args": {"name": "main"}}},\n "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n'
+                   ' "x": {"n": 1.50, "e": 1E3, "s": "ä\\u00e9\\n"}}\n')
+        with open(DEFAULT_KEYS, encoding='utf-8', newline='') as f:
+            default = f.read()
+        return [inst, cmd_install.dump_keys(b), compact, default, '{}', '{}\n', '{"global": {}}',
+                '{\n  "global": {\n    "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}\n  }\n}\n',
+                '{"layout:castle": {"ctrl-q": "castle.close-terminal", "ctrl-q": "castle.close-terminal", "f1": "x"}}',
+                '{"layout:castle": "nope", "global": {"ctrl-g": "app.palette"}}', '[1, 2]', '{"global": {']
+
+    def test_same_bytes_as_the_menu(self):
+        cases = [[t, c] for t in self.texts() for c in MOVES]
+        want = menu(cases)
+        for (t, c), w in zip(cases, want):
+            got = py_apply(t, c)
+            if isinstance(w, dict):
+                self.assertIsInstance(got, dict, (t, c))
+            else:
+                self.assertEqual(got, w, 'text %r chords %r' % (t[:60], c))
+
+    def test_menu_then_menu_again_from_python(self):
+        """Python applied to the menu's own result changes nothing (both are the same rule)."""
+        inst = installed_text()
+        for c in MOVES:
+            once = menu([[inst, c]])[0]
+            self.assertEqual(py_apply(once, c), once, c)
+
+
+class InstallKeepsChords(Tmp):
+    """Package T3: a chord changed in the settings menu survives `tools/castle install` (client.json "keys")."""
+
+    def setUp(self):
+        super().setUp()
+        self.home = os.path.join(self.tmp, 'home')
+        self.path = os.path.join(self.home, 'keys.json')
+
+    def client(self, keys):
+        os.makedirs(os.path.join(self.home, 'data', 'castle', 'state'), exist_ok=True)
+        d = {'format': 1, 'lang': 'en'}
+        if keys is not None:
+            d['keys'] = keys
+        with open(os.path.join(self.home, 'data', 'castle', 'state', 'client.json'), 'w', encoding='utf-8') as f:
+            json.dump(d, f)
+
+    def test_without_chords_the_bytes_of_before(self):
+        """No chords in client.json (none, other actions only, a broken file): merge_keys + json.dump as always."""
+        for keys in (None, {'up': ['w'], 'menu': ['m']}, {'focus': 'ctrl-x'}):
+            if os.path.exists(self.path):
+                os.remove(self.path)
+            self.client(keys)
+            self.assertEqual(cmd_install.install_keys(self.home), 'written')
+            self.assertEqual(raw(self.path), installed_text().encode('utf-8'), keys)
+            self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
+        write(os.path.join(self.home, 'data', 'castle', 'state', 'client.json'), '{ broken')
+        os.remove(self.path)
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        self.assertEqual(raw(self.path), installed_text().encode('utf-8'))
+
+    def test_menu_change_survives_install(self):
+        """Install, the menu moves chords (node), install again: the file stays byte for byte as the menu wrote it."""
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        for c in MOVES[1:]:
+            with open(self.path, encoding='utf-8', newline='') as f:
+                before = f.read()
+            changed = menu([[before, c]])[0]
+            write(self.path, changed)
+            self.client({k: v for k, v in c.items()})
+            st = os.stat(self.path).st_mtime_ns
+            self.assertEqual(cmd_install.install_keys(self.home), 'unchanged', c)
+            self.assertEqual(raw(self.path).decode('utf-8'), changed, c)
+            self.assertEqual(os.stat(self.path).st_mtime_ns, st)
+        # the menu resets the chords: client.json names none, install leaves the menu's file as it is
+        with open(self.path, encoding='utf-8', newline='') as f:
+            reset = menu([[f.read(), keystext.CHORDS]])[0]
+        write(self.path, reset)
+        self.client({})
+        self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
+        self.assertEqual(raw(self.path).decode('utf-8'), reset)
+
+    def test_fresh_home_with_chords(self):
+        """No keys.json yet, client.json names chords: what install writes and the menu then applies."""
+        for c in MOVES[1:]:
+            if os.path.exists(self.path):
+                os.remove(self.path)
+            self.client(c)
+            self.assertEqual(cmd_install.install_keys(self.home), 'written')
+            self.assertEqual(raw(self.path).decode('utf-8'), menu([[installed_text(), c]])[0], c)
+            self.assertEqual(cmd_install.install_keys(self.home), 'unchanged', c)
+
+    def test_foreign_file_keeps_its_bytes(self):
+        """A hand-written keys.json with every castle entry: only the moved chord changes, formatting stays."""
+        os.makedirs(self.home, exist_ok=True)
+        text = MenuRule.texts(self)[2]
+        write(self.path, text)
+        self.client({'close_terminal': ['ctrl-w']})
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        self.assertEqual(raw(self.path).decode('utf-8'), text.replace('"ctrl-q": "castle.close-terminal"',
+                                                                     '"ctrl-w": "castle.close-terminal"'))
+        self.assertEqual(raw(self.path).decode('utf-8'), menu([[text, {'close_terminal': ['ctrl-w']}]])[0])
+
+    def test_missing_castle_entry_is_added_and_chord_kept(self):
+        """A file without mod:castle (a castle entry the menu does not own): install adds it and keeps ctrl-w."""
+        b = json.loads(menu([[installed_text(), {'close_terminal': ['ctrl-w']}]])[0])
+        del b['mod:castle']
+        os.makedirs(self.home, exist_ok=True)
+        write(self.path, cmd_install.dump_keys(b))
+        self.client({'close_terminal': ['ctrl-w']})
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        got = load(self.path)
+        self.assertEqual(got['mod:castle'], {'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
+        self.assertEqual(got['layout:castle'].get('ctrl-w'), 'castle.close-terminal')
+        self.assertNotIn('ctrl-q', got['layout:castle'])
+        self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
+
+    def test_foreign_entry_on_a_chord_key_stays(self):
+        """A keys.json without castle's entries whose own entries hold castle's chord keys (global ctrl-g, ctrl-q in
+        layout:castle): with menu chords install never writes over them, like the menu (review finding)."""
+        base = {'global': {'ctrl-g': 'pane.zoom'}, 'terminal': {'ctrl-b': 'pane.split'}}
+        base_text = cmd_install.dump_keys(base)
+        os.makedirs(self.home, exist_ok=True)
+        write(self.path, base_text)
+        self.client({'classic': ['ctrl-escape']})
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        full = dict(keystext.CHORDS, classic=['ctrl-escape'])
+        self.assertEqual(raw(self.path).decode('utf-8'), menu([[base_text, full]])[0])
+        self.assertEqual(load(self.path)['global']['ctrl-g'], 'pane.zoom')
+        self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
+        for base in ({'global': {'Ctrl-G': 'pane.zoom'}},
+                     {'global': {'ctrl-g': 'pane.zoom'}, 'layout:castle': {'ctrl-q': 'app.quit', 'f1': 'x'}}):
+            for c in MOVES[1:]:
+                write(self.path, cmd_install.dump_keys(base))
+                self.client(c)
+                self.assertEqual(cmd_install.install_keys(self.home), 'written', (base, c))
+                got = load(self.path)
+                for sec, entries in base.items():
+                    for k, v in entries.items():
+                        self.assertEqual(got[sec].get(k), v, (base, c, sec, k))
+                self.assertEqual(cmd_install.install_keys(self.home), 'unchanged', (base, c))
+
+    def test_chord_moved_in_keys_castle_json(self):
+        """keys/castle.json moves a chord (K1: classic view ctrl-g -> ctrl-escape): install takes the old castle chord
+        entries out instead of keeping them next to the new ones; without menu chords."""
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')
+        castle = load(KEYS)
+        castle['global'] = {'ctrl-escape': castle['global'].pop('ctrl-g')}
+        castle['layout:castle']['ctrl-escape'] = castle['layout:castle'].pop('ctrl-g')
+        kf = os.path.join(self.tmp, 'castle.json')
+        with open(kf, 'w', encoding='utf-8') as f:
+            json.dump(castle, f)
+        self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'written')
+        got = load(self.path)
+        self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
+        self.assertEqual(got['layout:castle']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertNotIn('ctrl-g', got['layout:castle'])
+        self.assertEqual(got['global'].get('ctrl-g'), load(DEFAULT_KEYS)['global'].get('ctrl-g'))
+        self.assertEqual(keystext.castle_chords(castle)['classic'], ['ctrl-escape'])
+        self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'unchanged')
+        # a fresh home with that file: exactly merge_keys + json.dump (nothing stale to take out)
+        os.remove(self.path)
+        self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'written')
+        self.assertEqual(raw(self.path).decode('utf-8'), installed_text(castle=castle))
+
+
+class SyncIsQuick(Tmp):
+    """Package T3: install copies only new or changed files (size and time, the bytes when only the time differs)."""
+
+    def test_unchanged_files_are_not_read_again(self):
+        src, dst = os.path.join(self.tmp, 's'), os.path.join(self.tmp, 'd')
+        os.makedirs(os.path.join(src, 'a'))
+        for i in range(5):
+            write(os.path.join(src, 'a', 'f%d.txt' % i), 'x' * i)
+        write(os.path.join(src, 'g.txt'), 'g')
+        self.assertEqual(cmd_install.sync_tree(src, dst), {'copied': 6, 'deleted': 0})
+        self.assertEqual(cmd_install.sync_tree(src, dst), {'copied': 0, 'deleted': 0})
+        with mock.patch('builtins.open', side_effect=AssertionError('read')):
+            self.assertEqual(cmd_install.sync_tree(src, dst), {'copied': 0, 'deleted': 0})
+        # same size, new bytes, other time: copied; same bytes, other time: only the time is taken over
+        write(os.path.join(src, 'g.txt'), 'h')
+        os.utime(os.path.join(dst, 'a', 'f3.txt'), ns=(0, 10 ** 9))
+        self.assertEqual(cmd_install.sync_tree(src, dst), {'copied': 1, 'deleted': 0})
+        self.assertEqual(raw(os.path.join(dst, 'g.txt')), b'h')
+        self.assertEqual(os.stat(os.path.join(dst, 'a', 'f3.txt')).st_mtime_ns, os.stat(os.path.join(src, 'a', 'f3.txt')).st_mtime_ns)
+        os.remove(os.path.join(src, 'a', 'f0.txt'))
+        self.assertEqual(cmd_install.sync_tree(src, dst), {'copied': 0, 'deleted': 1})
 
 
 if __name__ == '__main__':

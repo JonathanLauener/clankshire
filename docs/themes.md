@@ -199,15 +199,16 @@ Ein Bild oder eine Bildliste je Slot (alle gleich groß), passend für Bildsätz
 | `dialog.idle` | wartet (Pflicht in jeder Nahansicht; das neutrale Bild) | – |
 | `dialog.talk` | die Blase zeigt einen neuen Satz (Bestätigung, neue Antwort) | `dialog.idle` |
 | `dialog.think` | der Agent arbeitet | `dialog.idle` |
-| `dialog.<gefühl>` | vorgemerkt (`happy`, `proud`, `thinking`, `scared` …, Liste in Spec 01 §3), die Engine fragt noch nicht danach | `dialog.idle` |
+| `dialog.<gefühl>` | vorgemerkt (`happy`, `proud`, `thinking`, `scared` …, Liste in Spec 01 §3), die Engine fragt noch nicht danach; `validate` prüft die Bilder, der Build backt sie nicht (im Manifest unter `unbaked`) | `dialog.idle` |
 
 Ohne `closeup` zeigt die Dialogansicht die `idle`-Bilder des Sprites im selben Faktor (bei einem Hintergrund von
-320 × 180 auf 1080p also sechsfach). Große Nahansichten (z. B. 512 × 672) sind erlaubt; der Build schreibt jedes Bild
-für die Faktoren 1 bis K (heute K: der größte Faktor, mit dem das Bild ganz in 3840 × 2160 passt, mindestens 3,
-höchstens 16), große Bildsätze machen `build/` entsprechend größer. Den Faktor bestimmt allein der Hintergrund. Fehlt
-der Nahansicht die Datei für diesen Faktor (eine Nahansicht von 512 × 672 hat nur 1 bis 3, ein Hintergrund von
-960 × 540 auf 4K braucht 4, einer von 320 × 180 auf 1080p schon 6), zeigt die Ansicht sie im größten Faktor darunter
-und meldet den Widerspruch (Dump `k_mismatch`): Nahansicht und Hintergrund gehören darum in **dieselbe Pixeldichte**.
+320 × 180 auf 1080p also sechsfach). Große Nahansichten (z. B. 512 × 672) sind erlaubt. Der Build backt nur die Slots,
+die die Ansicht benutzt (`dialog.idle`, `dialog.talk`, `dialog.think`), jeden für die Faktoren 1 bis K: K ist der
+kleinste Faktor, mit dem die Nahansicht die Höhe von 3840 × 2160 deckt (unten wird sie ohnehin abgeschnitten), nie
+breiter als 3840, mindestens 3, höchstens 16; bei 512 × 672 also 1 bis 4 (2048 × 2688). Den Faktor bestimmt allein
+der Hintergrund. Fehlt der Nahansicht die Datei für diesen Faktor (ein Hintergrund von 960 × 540 auf 4K braucht 4 und
+bekommt ihn, einer von 320 × 180 auf 1080p braucht schon 6), zeigt die Ansicht sie im größten Faktor darunter und
+meldet den Widerspruch (Dump `k_mismatch`): Nahansicht und Hintergrund gehören darum in **dieselbe Pixeldichte**.
 
 ### Karte: `maps/<mid>/map.json`
 Wo im Spiel: die begehbare Welt eines Projekts; Innenräume betritt man über Türen.

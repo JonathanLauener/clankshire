@@ -299,7 +299,9 @@ def test_lager2_figures(e):
         assert (got['source'], got['from'], got['size']) == (want['source'], want['from'], want['size']), (c, got, want)
         assert sorted(got['slots']) == sorted(want['anims']), (c, got['slots'])
         if want['source'] == 'closeup':
-            assert want['size'] == [512, 672] and len(want['anims']) == 29 and 'dialog.idle' in want['anims'], (c, want['size'])
+            # T3: baked are only the slots the view uses, the 26 feelings stay unbaked
+            assert want['size'] == [512, 672] and set(want['anims']) == {'dialog.idle', 'dialog.talk', 'dialog.think'} \
+                and len(want['unbaked']) == 26, (c, want['size'], sorted(want['anims']))
         else:
             assert (got['source'], got['size']) == ('sprite', [32, 32]), (c, got)
     assert lines['edda']['greeting'] == 'Speak. Time is running.', lines['edda']

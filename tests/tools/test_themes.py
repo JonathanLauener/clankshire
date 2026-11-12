@@ -442,6 +442,16 @@ class DialogParts(Tmp):
         self.assertEqual(formats.dialog_factors(4000, 3000), [1, 2, 3])               # at least the world steps
         self.assertEqual(formats.dialog_factors(4000, 3000, (4,)), [1, 2, 3, 4])
 
+    def test_closeup_factors(self):
+        """A close-up up to the factor at which it covers 2160 (cut at the bottom), never wider than 3840 (T3)."""
+        self.assertEqual(formats.closeup_factors(512, 672), [1, 2, 3, 4])            # 4 x 672 = 2688 >= 2160
+        self.assertEqual(formats.closeup_factors(96, 128), list(range(1, 17)))        # 17 capped at 16
+        self.assertEqual(formats.closeup_factors(32, 48), list(range(1, 17)))
+        self.assertEqual(formats.closeup_factors(540, 1080), [1, 2, 3])               # 2 covers, at least the steps
+        self.assertEqual(formats.closeup_factors(2000, 200), [1, 2, 3])               # wider than the screen at 2
+        self.assertEqual(formats.closeup_factors(960, 216, (2,)), [1, 2, 3, 4])       # 10 covers, 4 x 960 = 3840 fits
+        self.assertEqual(formats.DIALOG_SLOTS, ('dialog.idle', 'dialog.talk', 'dialog.think'))
+
 
 def wav(path, seconds, channels=1, rate=44100):
     os.makedirs(os.path.dirname(path), exist_ok=True)
