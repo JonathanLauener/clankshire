@@ -158,3 +158,78 @@ test("rule 3: the name of the extra figures comes from the theme (extra_name per
   assert.equal(fn.extras.t7.name, "#3");
   assert.equal(assignCharacters(agents, RES, "platzhalter").extras.t6.name, "Agent 1", "default without options");
 });
+
+// ---- B1 rework 1: castle.char of ended terminals is reserved (Spec 03 §4 rule 2) ------------------------------
+// The flow of the review: t1 and t2 were agents (t1 bruno, t2 mira); t1 went back to its shell (ended, castle.char
+// bruno stays at the terminal). A new agent t5 does not get bruno; t1 starts claude again and gets bruno back by rule
+// 1; no label is written again. Only when no other resident is free does the reserved one go out.
+test("rule 2: the castle.char of an ended terminal is reserved: a new agent gets another resident", () => {
+  const opts = Object.assign({}, OPTS, { reserved: { "shared:sp1": ["bruno"] } });
+  let r = assignCharacters([A(2, { char: "mira" }), A(5)], RES, opts);
+  assert.equal(r.byAgent.t5, "anselm", "bruno is reserved for the ended t1, mira is taken: anselm");
+  assert.deepEqual(r.write, [{ address: "t5", char: "anselm" }]);
+  // t1 starts claude again in its shell: an agent with castle.char bruno again (rule 1), nothing is written.
+  r = assignCharacters([A(1, { char: "bruno" }), A(2, { char: "mira" }), A(5, { char: "anselm" })], RES, OPTS);
+  assert.deepEqual(r.byAddress, { t1: "bruno", t2: "mira", t5: "anselm" });
+  assert.deepEqual(r.write, [], "no label is rewritten");
+  // Reserved as a list for every project, or as a function: the same.
+  assert.equal(assignCharacters([A(2, { char: "mira" }), A(5)], RES, Object.assign({}, OPTS, { reserved: ["bruno"] })).byAgent.t5, "anselm");
+  assert.equal(assignCharacters([A(2, { char: "mira" }), A(5)], RES, Object.assign({}, OPTS, { reserved: () => ["bruno"] })).byAgent.t5, "anselm");
+  // Another project's reservation does not count here.
+  assert.equal(assignCharacters([A(5)], RES, Object.assign({}, OPTS, { reserved: { "shared:sp2": ["bruno"] } })).byAgent.t5, "bruno");
+});
+
+// The flow of the review as the rework prescribes it: t1 and t2 both ended with castle.char bruno (two orphan labels),
+// t3 works as anselm. A new agent t5 does not get bruno; t2 starts claude again and gets bruno back; no label is
+// rewritten. Spec 03 §4 rule 2: when t1 starts as well afterwards, rule 1 holds as written (the lower number keeps
+// bruno, t2 becomes unlabelled and gets the next free resident).
+test("rule 2: two ended terminals with bruno, a new agent t5 does not get it, t2 starts again and gets it back", () => {
+  const P = "shared:sp1";
+  let r = assignCharacters([A(3, { char: "anselm" }), A(5)], RES, Object.assign({}, OPTS, { reserved: { [P]: ["bruno", "bruno"] } }));
+  assert.notEqual(r.byAgent.t5, "bruno", "bruno is reserved for the ended t1 and t2");
+  assert.deepEqual(r.byAddress, { t3: "anselm", t5: "mira" });
+  assert.deepEqual(r.write, [{ address: "t5", char: "mira" }], "only the new agent gets a label");
+  // t2 starts claude again (an agent with castle.char bruno), t1 is still ended with bruno.
+  r = assignCharacters([A(2, { char: "bruno" }), A(3, { char: "anselm" }), A(5, { char: "mira" })], RES,
+    Object.assign({}, OPTS, { reserved: { [P]: ["bruno"] } }));
+  assert.deepEqual(r.byAddress, { t2: "bruno", t3: "anselm", t5: "mira" }, "t2 gets bruno back");
+  assert.deepEqual(r.write, [], "no label is rewritten");
+  assert.deepEqual(r.extras, {});
+  // Another new agent t6 meanwhile: bruno is held by t2, the reservation of t1 changes nothing: till.
+  r = assignCharacters([A(2, { char: "bruno" }), A(3, { char: "anselm" }), A(5, { char: "mira" }), A(6)], RES,
+    Object.assign({}, OPTS, { reserved: { [P]: ["bruno"] } }));
+  assert.equal(r.byAgent.t6, "till");
+  assert.deepEqual(r.write, [{ address: "t6", char: "till" }]);
+  // Then t1 starts again as well: rule 1 as written (Spec 03 §4) - t1 keeps bruno, t2 gets the next free resident.
+  r = assignCharacters([A(1, { char: "bruno" }), A(2, { char: "bruno" }), A(3, { char: "anselm" }), A(5, { char: "mira" })],
+    RES, OPTS);
+  assert.deepEqual(r.byAddress, { t1: "bruno", t2: "till", t3: "anselm", t5: "mira" });
+  assert.deepEqual(r.write, [{ address: "t2", char: "till" }]);
+});
+
+test("rule 2: a reserved resident goes out only when no other resident is free; then rule 1 as written", () => {
+  const opts = Object.assign({}, OPTS, { reserved: { "shared:sp1": ["bruno"] } });
+  // t2 mira; t5 and t6 get anselm and till; the last one (t7) finds only the reserved bruno free (edda is the leader).
+  let r = assignCharacters([A(2, { char: "mira" }), A(5), A(6), A(7)], RES, opts);
+  assert.deepEqual([r.byAgent.t5, r.byAgent.t6, r.byAgent.t7], ["anselm", "till", "bruno"], "the reserved one last");
+  assert.deepEqual(r.write, [{ address: "t5", char: "anselm" }, { address: "t6", char: "till" }, { address: "t7", char: "bruno" }]);
+  // t1 comes back with bruno: the lower terminal number keeps it (rule 1), t7 is treated as unlabelled -> extra.
+  r = assignCharacters([A(1, { char: "bruno" }), A(2, { char: "mira" }), A(5, { char: "anselm" }), A(6, { char: "till" }),
+    A(7, { char: "bruno" })], RES, OPTS);
+  assert.equal(r.byAgent.t1, "bruno");
+  assert.equal(r.byAgent.t7, "extra-t7");
+  assert.deepEqual(r.write, [], "no label is rewritten (the extra figure gets none)");
+});
+
+test("rule 2: a reserved leader: the orchestrator takes another free resident first, the leader only as the last one", () => {
+  const opts = Object.assign({}, OPTS, { reserved: { "shared:sp1": ["edda"] } });
+  let r = assignCharacters([A(3, { role: "orchestrator" })], RES, opts);
+  assert.equal(r.byAgent.t3, "bruno", "edda is reserved for the ended orchestrator");
+  r = assignCharacters([A(1, { char: "bruno" }), A(2, { char: "mira" }), A(4, { char: "anselm" }), A(5, { char: "till" }),
+    A(3, { role: "orchestrator" })], RES, opts);
+  assert.equal(r.byAgent.t3, "edda", "no other resident free: the reserved leader");
+  // Deterministic: any input order gives the same result.
+  const list = [A(2, { char: "mira" }), A(5), A(6), A(7, { role: "orchestrator" }), A(8)];
+  const want = assignCharacters(list, RES, opts);
+  for (let s = 1; s <= 5; s++) assert.deepEqual(assignCharacters(shuffle(list, s), RES, opts), want);
+});

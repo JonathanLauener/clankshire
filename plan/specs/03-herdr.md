@@ -82,6 +82,14 @@ Schreiben aus dem Mod: `hc(["label", address, "castle.char=mira"])`. Label-Werte
 2. Unbeschriftete Agenten eines Projekts, nach Erstellzeit sortiert, bekommen der Reihe nach den nächsten freien
    Bewohner der Projektkarte (`residents` aus `world.json`, sonst aus der Karte). Die Anführerin (`theme.leader`)
    wird nur an Agenten mit `castle.role=orchestrator` vergeben.
+   Ein Bewohner, dessen Name als `castle.char` an einem beendeten Terminal desselben Projekts steht (Agent zur Shell
+   zurückgekehrt, §2), ist **reserviert**: Regel 2 vergibt ihn erst, wenn kein anderer Bewohner frei ist (B1
+   Nacharbeit 1). So bekommt eine Shell, in der der Nutzer wieder `claude` startet, ihre Figur zurück; ein
+   arbeitender Agent verliert seine Figur nur, wenn die Bewohner ausgegangen waren (dann gilt Regel 1 wie
+   geschrieben). Tragen mehrere beendete Terminals denselben Namen (das entsteht, wenn ein reservierter Bewohner
+   ausgegeben wurde, sonst nur von außen: Labels von Hand, eine Fassung vor dieser Regel), bekommt ihn das erste, das
+   wieder startet; startet danach eines mit kleinerer Terminal-Nummer, gilt auch hier Regel 1 wie geschrieben.
+   Die Regel hängt nur an Labels, die alle Clients sehen, und ist darum auf allen gleich.
 3. Sind alle Bewohner vergeben: Figur `theme.fallback_character` mit Namen aus `extra_name` des Themes je Sprache (T1; im Theme `lager` „Mercenary 1“/„Söldner 1“ …, Standard „Agent 1“) und so weiter
    (Kennung `extra-<terminal-id>`), kein Label.
 4. Der Mod schreibt die Zuteilung aus 2 als Label. Weil alle Clients dieselbe Regel anwenden, kommen sie zum
@@ -255,3 +263,22 @@ ausgeführt, sondern in `world.fakeLog` aufgezeichnet (im Dump unter `fake_log`)
 Szenario eine Zustandsänderung auslösen: `{ "on": "keys:enter", "terminal": "t1", "set": { "status": "working" } }`.
 Pflicht-Szenarien: `basic` (drei Agenten, alle Tätigkeiten nacheinander), `blocked` (Bestätigung, Frage,
 Anmeldung, Fehler), `done`, `crowd` (zwölf Agenten, mehr als Bewohner), `two-projects`.
+
+Ergänzungen aus B1 (Umsetzung `src/host/fake.js`, `src/host/herdr.js`, `src/systems/agents.js`):
+- **Fundort:** `debug:fake:<name>` liest zuerst `<appHome>/data/castle/fixtures/<name>.json`, dann
+  `tests/fixtures/<name>.json` (eine Entwicklungs-Instanz liegt in `<repo>/.dev/<INST>/home`); ein Name mit `/` ist
+  ein Pfad. Weitere Szenarien: `empty` (kein Space, kein Terminal: keine Figur), `residents` (ein Space ohne Agenten:
+  die Bewohner stehen zu Hause; zwei Besucher kommen und gehen), `interior` (eine Figur geht ins Zelt und wieder
+  hinaus).
+- **Befehle:** `debug:fake:<name>:paused` (die Fake-Uhr läuft nur mit `debug:step`), `debug:fake:pause` und
+  `debug:fake:play` (anhalten, weiterlaufen), `debug:act:<verb>:<terminal>[:<arg>…]` (eine `hc`-Aktion über die
+  Fake-Quelle, wie spätere Pakete sie senden: aufgezeichnet, Reaktionen greifen; Teile per `encodeURIComponent`).
+  Solange ein Szenario lädt, warten `debug:step`, `debug:act` und `debug:fake:pause|play` und laufen danach der Reihe
+  nach. Falsche Eingaben landen in `errors` und im Dump (`cmd_error`), nie als Fehler des Systems.
+- **Zeitleiste:** außer `set` auch `{ "at": ms, "add": <terminal> }` (Terminal kommt hinzu), `{ "at": ms, "terminal":
+  "t1", "remove": true }` (Terminal verschwindet) und `{ "at": ms, "focused": {…} }` (Fokus wechselt). `set` setzt
+  `labels.<key>` einzeln (leer oder `null` entfernt), jeden anderen Pfad über seine Punkte.
+- **Reaktionen:** `on` passt auf das Verb, das Verb mit allen Argumenten oder das Verb mit einem Argument;
+  `terminal` begrenzt auf das handelnde Terminal; `set`, `add` oder `remove`; `after: <ms>` wirkt so viele Fake-ms
+  später. `label` und `kill` ändern den Fake-Zustand wie der Core, `send` an ein blockiertes Terminal ohne `--force`
+  endet mit Exit 9 wie `hc`.

@@ -1,12 +1,20 @@
 // model.js - raw Herdr snapshot -> Agent records (Spec 03 §2, Spec 02 §14).
 //
 //   normalizeAgents({ terminals, spaces, client, now, prev }) -> Agent[]
+//   endedTerminals({ terminals, spaces, client, now }) -> [{ address, project, char }]   the terminals the rule
+//       "beendet" takes out (running, herdr.space, castle.char of a former agent, no agent any more): their castle.char
+//       is reserved for them (Spec 03 §4 rule 2, pure/assign.js `reserved`), sorted by address
 //
 // terminals: terminals() (or the fake source), spaces: spaces(), client: client.json (for shared_core),
 // now: ms, prev: the Agent[] returned by the previous call (or null on the first call).
 //
 // An agent is a terminal that runs (state "live" or no state field), carries labels["herdr.space"] and has
 // status != null or the label castle.char. Plain shells are not agents.
+// Ended (Spec 03 §2, rule "beendet", B1): a terminal from tab.new lives on as a shell after Claude ends and keeps its
+// castle.* labels (spike/s3/dumps/exited-to-shell.json). So a terminal with status == null and foreground.name !=
+// "claude" is no agent once turn > 0 or it is older than EXIT_GRACE_MS (now - created_ms; covers the time before the
+// wrapper starts claude). Without now or created_ms only the turn counts. Claude started again in that shell makes it
+// an agent again (with the same castle.char).
 // Agent = { id, address, machine, project, spaceName, tab, tabName, char, role, task, activity, status, kind,
 //           msg, progress, last, starting, turn, statusMs, parent, cwd, program, created }
 //   id/parent/tab: without machine prefix. address: full ("burg/t7").
@@ -24,6 +32,7 @@
 import { splitAddress, stripMachine, projectKey, compareAddress } from "./ids.js";
 
 export const ACTIVITIES = ["code", "read", "plan", "test", "research", "shell", "delegate", "rest"];
+export const EXIT_GRACE_MS = 15000;
 const KINDS = ["permission", "question", "auth"];
 
 function str(v) {
@@ -61,12 +70,37 @@ export function agentStatus(t) {
   return turn > 0 ? "done" : "idle";
 }
 
-export function isAgentTerminal(t) {
+export function isAgentTerminal(t, now) {
   if (!t || typeof t !== "object") return false;
   if (t.state != null && t.state !== "live") return false;
   const labels = t.labels || {};
   if (!str(labels["herdr.space"])) return false;
-  return t.status != null || !!str(labels["castle.char"]);
+  if (t.status != null) return true;
+  if (!str(labels["castle.char"])) return false;
+  if (t.foreground && t.foreground.name === "claude") return true;
+  // Rule "beendet": back to the shell after Claude ended.
+  if (typeof t.turn === "number" && t.turn > 0) return false;
+  if (typeof now === "number" && typeof t.created_ms === "number" && now - t.created_ms > EXIT_GRACE_MS) return false;
+  return true;
+}
+
+export function endedTerminals(input) {
+  const o = input || {};
+  const terminals = Array.isArray(o.terminals) ? o.terminals : [];
+  const out = [];
+  for (const t of terminals) {
+    if (!t || typeof t !== "object" || (t.state != null && t.state !== "live")) continue;
+    const labels = t.labels || {};
+    const spaceId = str(labels["herdr.space"]);
+    const char = str(labels["castle.char"]);
+    if (!spaceId || !char || isAgentTerminal(t, o.now)) continue;
+    const address = String(t.address);
+    const split = splitAddress(address);
+    const space = findSpace(o.spaces, spaceId, split.machine);
+    out.push({ address, project: projectKey(space || { id: spaceId, machine: split.machine }, o.client), char });
+  }
+  out.sort((a, b) => compareAddress(a.address, b.address));
+  return out;
 }
 
 export function normalizeAgents(input) {
@@ -79,7 +113,7 @@ export function normalizeAgents(input) {
 
   const out = [];
   for (const t of terminals) {
-    if (!isAgentTerminal(t)) continue;
+    if (!isAgentTerminal(t, now)) continue;
     const labels = t.labels || {};
     const address = String(t.address);
     const split = splitAddress(address);

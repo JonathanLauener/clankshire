@@ -3,6 +3,7 @@
 // Later packages add their parts here: weather sign (E1), filter badge (C3), waypoint (B4), key hints (A4).
 //
 //   counts(agents)          -> { working, waiting, done } (waiting = blocked or error)
+//   projectName(world, strings) -> the text top left: world.json name, space name, key or "no project"
 //   hudElements(world, r)   -> [elements] (absolute, over the world)
 //   clockText(now, strings) -> "HH:MM" (the logic tick redraws when it changes)
 import { div } from "gpui-kit";
@@ -25,10 +26,12 @@ export function clockText(now, strings) {
   return strings.clock(new Date(now));
 }
 
-function projectName(world, strings) {
+// The name from world.json, else the name of the project's space (world.projectName, systems/agents.js, B1), else
+// the key itself.
+export function projectName(world, strings) {
   const key = world.projectKey;
   const p = key && world.worldFile && world.worldFile.projects ? world.worldFile.projects[key] : null;
-  return (p && p.name) || key || strings.noProject;
+  return (p && p.name) || (key != null && world.projectName) || key || strings.noProject;
 }
 
 export function hudElements(world, r) {

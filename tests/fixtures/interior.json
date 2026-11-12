@@ -1,0 +1,156 @@
+{
+ "about": "B1 rework 1 (review b1v1): three agents rest; at 10 s they delegate (two command places outside, the third walks into the command tent), at 40 s they code (the one inside walks out of the tent and west along row 29 to the forge); at 50 s two more come: t4 gets till, t5 an extra figure that walks in from the gate. The test of new elements: a figure through a door, a figure mid-leg when the player changes the map, a new figure.",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Bote 1",
+    "castle.act": "rest"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "x"
+   },
+   "created_ms": -59000
+  },
+  {
+   "address": "t2",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb2",
+    "herdr.seen": "0",
+    "castle.task": "Bote 2",
+    "castle.act": "rest"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "x"
+   },
+   "created_ms": -58000
+  },
+  {
+   "address": "t3",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb3",
+    "herdr.seen": "0",
+    "castle.task": "Bote 3",
+    "castle.act": "rest"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "x"
+   },
+   "created_ms": -57000
+  }
+ ],
+ "timeline": [
+  {
+   "at": 10000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "delegate"
+   }
+  },
+  {
+   "at": 10000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "delegate"
+   }
+  },
+  {
+   "at": 10000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "delegate"
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t1",
+   "set": {
+    "labels.castle.act": "code"
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t2",
+   "set": {
+    "labels.castle.act": "code"
+   }
+  },
+  {
+   "at": 40000,
+   "terminal": "t3",
+   "set": {
+    "labels.castle.act": "code"
+   }
+  },
+  {
+   "at": 50000,
+   "add": {
+    "address": "t4",
+    "labels": {
+     "herdr.space": "sp1",
+     "herdr.tab": "tb4",
+     "herdr.seen": "0",
+     "castle.task": "Bote 4",
+     "castle.act": "code"
+    },
+    "status": "working",
+    "reported": true,
+    "turn": 0,
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "x"
+    }
+   }
+  },
+  {
+   "at": 50000,
+   "add": {
+    "address": "t5",
+    "labels": {
+     "herdr.space": "sp1",
+     "herdr.tab": "tb5",
+     "herdr.seen": "0",
+     "castle.task": "Bote 5",
+     "castle.act": "code"
+    },
+    "status": "working",
+    "reported": true,
+    "turn": 0,
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "x"
+    }
+   }
+  }
+ ]
+}

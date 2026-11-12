@@ -1,0 +1,66 @@
+{
+ "about": "B1 rework 1: one space without agents: its five residents stand at home (Spec 03 §4). Two visitors come at 10 s (t1 code, t2 read) and go at 20 s: bruno and mira walk out and back home.",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [],
+ "timeline": [
+  {
+   "at": 10000,
+   "add": {
+    "address": "t1",
+    "labels": {
+     "herdr.space": "sp1",
+     "herdr.tab": "tb1",
+     "herdr.seen": "0",
+     "castle.task": "Besuch 1",
+     "castle.act": "code"
+    },
+    "status": "working",
+    "reported": true,
+    "turn": 0,
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "x"
+    }
+   }
+  },
+  {
+   "at": 10000,
+   "add": {
+    "address": "t2",
+    "labels": {
+     "herdr.space": "sp1",
+     "herdr.tab": "tb2",
+     "herdr.seen": "0",
+     "castle.task": "Besuch 2",
+     "castle.act": "read"
+    },
+    "status": "working",
+    "reported": true,
+    "turn": 0,
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "x"
+    }
+   }
+  },
+  {
+   "at": 20000,
+   "terminal": "t1",
+   "remove": true
+  },
+  {
+   "at": 20000,
+   "terminal": "t2",
+   "remove": true
+  }
+ ]
+}

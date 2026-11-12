@@ -8,12 +8,16 @@
 //   5. overWorld layers of the systems
 //   6. tag layer: name tags and bubbles in world coordinates
 //   7. screen layer outside the world (built by main.js): HUD, hud layers of the systems, panel, debug
-// Only chunks and figures that meet the visible rectangle (plus one tile) are drawn. During a camera move the
-// rectangle is the union of every view of the segment (camera span: start, standing place, target), so nothing pops
-// in at the edge.
+// Only chunks that meet the visible rectangle (plus one tile) are drawn. During a camera move the rectangle is the
+// union of every view of the segment (camera span: start, standing place, target), so nothing pops in at the edge.
+// Every figure of the current map is drawn, visible or not: GPUI takes the first value of a new element at once, so
+// a figure whose element appeared only when its leg came into view stood at once at the leg's end (B1 found it);
+// with an element from the start it walks in from where it is drawn. An element that is new all the same (the player
+// changed the map, a new figure, a door step onto this map) starts where its figure is now and walks the rest of its
+// leg from the next render on (ui/figure.js figureMotion, B1 rework 1).
 //
 //   viewRect(world, r)              -> { x0, y0, x1, y1 } in drawing pixels (camera span, plus one tile)
-//   drawnFigures(world, rect, now)  -> figures of the current map that meet the rectangle (player excluded)
+//   drawnFigures(world)             -> every figure of the current map (player excluded)
 //   worldLayer(world, r, overWorld) -> { el, depth: [[id, y], ...] } (depth = drawn order, for the dump)
 import { div, image } from "gpui-kit";
 import { byDepth } from "../pure/sort.js";
@@ -39,21 +43,9 @@ function meets(rect, x0, y0, x1, y1) {
   return x1 >= rect.x0 && x0 <= rect.x1 && y1 >= rect.y0 && y0 <= rect.y1;
 }
 
-function figureBox(fig, now) {
-  // The way still to go: from the current position to the end of the leg (a figure crossing the edge stays).
-  const p = posOf(fig, now);
-  const t = fig.leg ? fig.leg.to : p;
-  return [Math.min(p[0], t[0]), Math.min(p[1], t[1]), Math.max(p[0], t[0]), Math.max(p[1], t[1])];
-}
-
-export function drawnFigures(world, rect, now) {
+export function drawnFigures(world) {
   const out = [];
-  const margin = ((world.map && world.map.tile) || 1) * 2;
-  for (const fig of world.figures.values()) {
-    if (fig.mapId !== world.mapId) continue;
-    const b = figureBox(fig, now);
-    if (meets(rect, b[0] - margin, b[1] - margin, b[2] + margin, b[3] + margin)) out.push(fig);
-  }
+  for (const fig of world.figures.values()) if (fig.mapId === world.mapId) out.push(fig);
   return out;
 }
 
@@ -89,7 +81,7 @@ export function worldLayer(world, r, overWorld) {
     if (!meets(rect, x0, y0, x0 + s[0], y0 + s[1])) continue;
     items.push({ id: `prop-${p.id}`, y: p.at_px[1], prop: p });
   }
-  const figs = drawnFigures(world, rect, now);
+  const figs = drawnFigures(world);
   for (const f of figs) items.push({ id: `fig-${f.id}`, y: posOf(f, now)[1], fig: f });
   const pl = world.player;
   const showPlayer = pl.mapId === world.mapId && pl.charId;
