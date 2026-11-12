@@ -1,5 +1,5 @@
 // start.js - the start menu (package M2; Spec 04 §11, §14; G2: "Continue · Choose project / map · Join a friend's
-// session · Settings"). Shown at the first start of the world after the app started (not when Ctrl+G comes back to
+// session · Settings"). Shown at the first start of the world after the app started (not when the classic chord comes back to
 // the world: a module flag remembers that this app run already had its start; module code runs once per source
 // version and is shared by every copy of the mod, research/herdr-app-0.1.14/AGENTS.md), unless client.json
 // "start_menu" is false (switch in the settings, Display).

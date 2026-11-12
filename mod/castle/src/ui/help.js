@@ -1,6 +1,6 @@
 // help.js - the help panel (Spec 04 §14), simple version of package A4: the key list from the current key map
 // (input.js keeps it in world.keys, client.json "keys" overrides it) and the number of errors with the last ones.
-// F1 or H opens it (everywhere but over a text field), Esc closes it.
+// H opens it (everywhere but over a text field; the help key as mapped), Esc closes it.
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { keyName } from "../strings.js";
@@ -12,9 +12,10 @@ const ORDER = ["walk", "run", "interact", "terminal", "teleport", "answer", "nex
 const GROUPS = { walk: ["up", "left", "down", "right"], answer: ["answer1", "answer2", "answer3"] };
 const SHOW_ERRORS = 3;
 
-/** [[label, "W A S D / ↑ ← ↓ →"], …] from world.keys. */
+/** [[label, "W A S D or ↑ ← ↓ →"], …] from world.keys. Not " / " between the keys: "/" is a key (search). */
 export function keyRows(world, S) {
   const keys = world.keys || {};
+  const or = (S && S.helpKeysOr) || " / ";
   const rows = [];
   for (const id of ORDER) {
     const label = S.actions && S.actions[id];
@@ -28,9 +29,9 @@ export function keyRows(world, S) {
         const one = lists.map((l) => (l[i] ? keyName(l[i], S) : null)).filter(Boolean);
         if (one.length) alts.push(one.join(" "));
       }
-      text = alts.join(" / ");
+      text = alts.join(or);
     } else {
-      text = (keys[id] || []).map((k) => keyName(k, S)).join(" / ");
+      text = (keys[id] || []).map((k) => keyName(k, S)).join(or);
     }
     if (text) rows.push([label, text]);
   }
@@ -44,7 +45,7 @@ export default {
   },
   key(e) {
     if (e.action === "back") return false;    // the engine closes the panel
-    if (e.action === "help" && !e.held) this.ctx.closePanel();   // F1 / H again: closed
+    if (e.action === "help" && !e.held) this.ctx.closePanel();   // the help key again: closed
     return true;
   },
   render(world, r) {
@@ -68,6 +69,6 @@ export default {
   },
   dump(world) {
     const S = this.ctx.strings, rows = keyRows(world, S);
-    return { rows: rows.length, title: S.helpTitle, labels: rows.map(([l]) => l) };
+    return { rows: rows.length, title: S.helpTitle, labels: rows.map(([l]) => l), keys: rows.map(([, k]) => k) };
   },
 };

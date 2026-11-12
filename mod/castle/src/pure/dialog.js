@@ -106,17 +106,22 @@ export function menuItems(agent) {
 }
 
 // ---- keys of the dialog view (Spec 04 §5; the user checks them, M1 makes them editable in a menu) ----------------
-// Keystrokes as GPUI writes them ("ctrl-t", "shift-enter", "pageup"). Ctrl+Q (leave) and Tab (menu) are chords of
-// keys.json and the map's own Tab binding (castle.close-terminal, castle.tab): they reach the dialog as commands.
+// Keystrokes as GPUI writes them ("ctrl-t", "shift-enter"). Ctrl+Q (leave) and Tab (menu) are chords of keys.json
+// and the map's own Tab binding (castle.close-terminal, castle.tab): they reach the dialog as commands.
+// K1 (the user's split keyboard: Ctrl is the right outer thumb, so Ctrl goes with keys of the left hand; no F-keys,
+// no PgUp/PgDn; Up on a layer): pages on Ctrl+R / Ctrl+F (index finger, up and down), options also on Ctrl+W /
+// Ctrl+S (like walking), help on Ctrl+G; a new line also on Alt+Enter (left index finger on the left Alt, right
+// thumb on Enter: Shift+Enter needs the right thumb on two keys at once). None of them is a key of the text field
+// (pure/keys.js TEXT_KEYS) or bound by Herdr.
 export const KEYS = {
   dialog_send: ["enter"],
-  dialog_newline: ["shift-enter"],
-  dialog_page_up: ["pageup"],
-  dialog_page_down: ["pagedown"],
-  dialog_up: ["up"],
-  dialog_down: ["down"],
+  dialog_newline: ["shift-enter", "alt-enter"],
+  dialog_page_up: ["ctrl-r"],
+  dialog_page_down: ["ctrl-f"],
+  dialog_up: ["up", "ctrl-w"],
+  dialog_down: ["down", "ctrl-s"],
   dialog_terminal: ["ctrl-t"],
-  dialog_help: ["f1"],
+  dialog_help: ["ctrl-g"],
   dialog_menu: ["tab"],
 };
 

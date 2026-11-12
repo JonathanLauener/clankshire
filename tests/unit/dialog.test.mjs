@@ -53,10 +53,14 @@ test("keys of the dialog view: defaults, client.json overrides by action, Esc is
   const m = keymap(null);
   assert.equal(actionOf(m, "enter"), "dialog_send");
   assert.equal(actionOf(m, "shift-enter"), "dialog_newline");
-  assert.equal(actionOf(m, "PageUp".toLowerCase()), "dialog_page_up");
+  assert.equal(actionOf(m, "alt-enter"), "dialog_newline");   // K1: Shift and Enter are both under the right thumb
+  assert.equal(actionOf(m, "ctrl-r"), "dialog_page_up");
+  assert.equal(actionOf(m, "ctrl-f"), "dialog_page_down");
+  assert.equal(actionOf(m, "ctrl-w"), "dialog_up");
+  assert.equal(actionOf(m, "pageup"), null, "no PgUp on the user's keyboard (K1)");
   assert.equal(actionOf(m, "ctrl-t"), "dialog_terminal");
   assert.equal(actionOf(m, "tab"), "dialog_menu");
-  assert.equal(actionOf(m, "f1"), "dialog_help");
+  assert.equal(actionOf(m, "ctrl-g"), "dialog_help");
   assert.equal(actionOf(m, "escape"), null);
   assert.equal(actionOf(m, "a"), null, "letters go into the text field");
   const o = keymap({ dialog_terminal: "ctrl-y", walk: ["x"], dialog_help: ["F2", 3] });

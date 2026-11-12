@@ -11,26 +11,49 @@ aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 | Ansprechen, Tür, Schild, Tor | `E` oder `Enter` | Welt |
 | Terminal der nächsten Figur direkt | `T` | Welt, Listen (in der Dialogansicht eine eigene Taste, §5) |
 | Zum dringendsten Hinweis teleportieren | `G` | Welt |
-| Hinweis beantworten | `1`, `2`, `3` | Welt, wenn ein Hinweis Antworten anbietet |
+| Hinweis beantworten | `1`, `2`, `3` oder `Z`, `U`, `I` | Welt, wenn ein Hinweis Antworten anbietet |
 | Hinweise durchgehen | `N` | Welt |
 | Übersichtskarte | `M` | Welt |
 | Filter | `F` | Welt, Übersichtskarte |
-| Schnellsuche | `/` | Welt |
+| Schnellsuche | `-` oder `/` | Welt |
 | Befehle (Agent losschicken) | `O` | Welt |
 | Projekte | `P` | Welt |
 | Chronik (Stufen, Statistik) | `K` | Welt |
 | Eigenes Terminal (Shell im Projektordner) | `C` | Welt |
-| Hilfe | `F1` oder `H` | überall (in der Dialogansicht nur `F1`: Buchstaben gehen ins Textfeld) |
+| Hilfe | `H` | überall (in der Dialogansicht `Strg+G`: Buchstaben gehen ins Textfeld, §5) |
 | Pausenmenü, zurück in Menüs der Welt | `Esc` | nur in der Welt und ihren Menüs; nie in der Dialogansicht, nie über einem Terminal (doppeltes `Esc` unterbricht Claude Code) |
 | Dialogansicht verlassen | `Strg+Q` | Dialogansicht |
-| Senden, neue Zeile | `Enter`, `Umschalt+Enter` | Dialogansicht |
+| Senden, neue Zeile | `Enter`, `Umschalt+Enter` oder `Alt+Enter` | Dialogansicht |
 | Auswahl | Pfeile oder `W S`, `Enter` | Panels |
 | Terminal schließen | `Strg+Q` (auch `Strg+Umschalt+W`/`X`) | Welt, Terminal |
-| Klassische Ansicht ↔ Welt | `Strg+G` | überall |
+| Klassische Ansicht ↔ Welt | `Strg+Esc` | überall |
 | Notfall: Tastatur auf die Karte | `Strg+Leertaste` | Welt, Terminal |
-Akkorde laut Spec 03 §11. `Tab` hat keine Aktion: Es ist auf `castle.tab` gebunden, nur damit es der Karte nicht
+Akkorde laut Spec 03 §11 (Taste der klassischen Ansicht seit K1 `Strg+Esc`). `Tab` hat keine Aktion: Es ist auf `castle.tab` gebunden, nur damit es der Karte nicht
 die Tastatur nimmt (Spec 02 §10). Einzelne Buchstaben wirken nur, wenn die Karte den Fokus hat, nie in Terminals
 oder Textfeldern.
+
+**Standardtasten für die geteilte Tastatur des Nutzers (K1, 2026-11-12).** Vial-Tastatur, Betriebssystem-Layout
+Deutsch QWERTZ; rechte Daumenreihe von innen nach außen Umschalt, Enter, Strg; linke Daumen Leertaste und Esc; linkes
+Alt ist die innere Taste der linken Grundreihe (Zeigefinger), rechtes Alt ist AltGr. Ziffern nur auf Ebene 1; Pfeile
+auf Ebene 2 (H J K L), dazu `↓` auf Ebene 0 links außen in der Grundreihe (kleiner Finger); keine F-Tasten, kein
+Bild↑/↓, kein Pos1/Ende. Regeln: Hände in Grundstellung; Strg nur mit Tasten der linken Hand, Alt nur mit Tasten der
+rechten; nie Strg+Umschalt mit einer Taste der rechten Hand; keine F-Taste, kein Bild↑/↓; jede Aktion hat eine Taste
+ohne Ebenenwechsel und eine, die nicht zwei Tasten unter demselben Daumen braucht; keine Standardtaste kollidiert mit Claude Code oder der
+Shell im Terminal (für Akkorde), dem Textfeld der Dialogansicht, Herdrs `keys.json`, Hyprland oder fcitx5
+(`pure/keys.js` `TERMINAL_KEYS`, `TEXT_KEYS`; Prüfung `tests/unit/k1_keys.test.mjs`). Die Warnungen im
+Einstellungsmenü bleiben immer sichtbar; mit den Standardtasten zeigt keine eine Warnung.
+
+| Aktion | alt | neu | Finger | Grund |
+|---|---|---|---|---|
+| Klassische Ansicht ↔ Welt (Akkord, `global` und `layout:castle`) | `Strg+G` | `Strg+Esc` | rechter äußerer + linker mittlerer Daumen | `Strg+G` öffnet in Claude Code den Prompt im Editor; der globale Akkord nahm ihm die Taste in der klassischen Ansicht. `Strg+Esc` braucht kein Programm im Terminal, Herdr und Hyprland belegen es nicht |
+| Hinweis beantworten 1 / 2 / 3 | `1` / `2` / `3` | `1` / `2` / `3`, dazu `Z` / `U` / `I` | Ebene 1 bzw. rechte obere Reihe (Zeige-, Zeige-, Mittelfinger) | Ziffern brauchen Ebene 1. Die Ziffern bleiben (dieselbe Zahl wie in Claude Codes Abfrage). Die Hinweiszeile unter einem Hinweis nennt die erste Taste (die Ziffer), die Hilfe (`H`) beide. Nicht H J K L: dort liegen die Pfeile der Ebene 2, ein Abrutschen von der Ebenentaste darf nie „Ja“ senden |
+| Schnellsuche | `/` | `-`, dazu `/` | rechter kleiner Finger, untere Reihe | `/` ist auf QWERTZ Umschalt+7 und 7 liegt auf Ebene 1; `-` liegt dort, wo US `/` liegt |
+| Hilfe (Welt, Menüs) | `F1`, `H` | `H` | rechter Zeigefinger | keine F-Tasten |
+| Hilfe (Dialogansicht) | `F1` | `Strg+G` | rechter Daumen + linker Zeigefinger | keine F-Tasten; `Strg+G` ist mit dem neuen Akkord frei |
+| Seite zurück / weiter (Dialogansicht) | `Bild↑` / `Bild↓` | `Strg+R` / `Strg+F` | rechter Daumen + linker Zeigefinger (oben / Grundreihe) | kein Bild↑/↓ auf dieser Tastatur; kein Tastenkürzel des Textfelds |
+| Option hoch / runter (Dialogansicht) | `↑` / `↓` | `↑` / `↓`, dazu `Strg+W` / `Strg+S` | rechter Daumen + linker Ring-/Mittelfinger | `↑` braucht Ebene 2 (`↓` liegt auch links außen auf Ebene 0); W/S wie beim Laufen |
+| Neue Zeile (Dialogansicht) | `Umschalt+Enter` | `Umschalt+Enter`, dazu `Alt+Enter` | linker Zeigefinger (linkes Alt) + rechter Daumen | Umschalt und Enter liegen beide unter dem rechten Daumen (ein Daumen auf zwei Tasten); `Alt+Enter` verteilt es auf beide Hände; Herdr und Hyprland belegen es nicht, mit echten Tasten im Textfeld geprüft (`tests/e2e/test_k1_keys.py`) |
+| unverändert gut | | `W A S D` (+ Pfeile), Umschalt, `E`/`Enter`, `T`, `G`, `N`, `R`, `X`, `M`, `F`, `O`, `P`, `K`, `C`, `Esc`; Dialog `Enter`, `Strg+T`, `Tab`; Akkorde `Strg+Leertaste`, `Strg+Q` | | eine Taste ohne Ebene oder Daumen + linke Hand. `Strg+Umschalt+W`/`X` bleiben als feste Schutzeinträge (sie ersetzen Herdrs Tab-/Pane-Schließen), drückt der Nutzer nicht |
 
 ## §2 HUD (immer sichtbar, klein)
 - Oben links: Projektname, Kartenname, Uhrzeit, Wetterzeichen.
@@ -110,8 +133,12 @@ Bewohner ohne Agent und die Anführerin gleich.
   und geht los (Start nach Spec 03 §9).
 - **Weitere Aktionen:** echtes Terminal öffnen (§6; nach dem Schließen zurück in die Dialogansicht), Unterbrechen
   (mit Rückfrage), Gelesen, Entlassen (mit Rückfrage). Ihre Tasten legt der Nutzer vor B3 fest (offen).
-- **Tasten:** `Strg+Q` verlässt die Ansicht. `Esc` wirkt hier nie. Das Textfeld hat die Tastatur
-  (Panel-`focusTarget`, Spec 02 §9/§10).
+- **Tasten:** `Strg+Q` verlässt die Ansicht. `Esc` wirkt hier nie. `Enter` senden, `Umschalt+Enter` oder `Alt+Enter` neue Zeile,
+  `Strg+R`/`Strg+F` Seite zurück/weiter, `↑`/`↓` oder `Strg+W`/`Strg+S` Optionen, `Strg+T` echtes Terminal,
+  `Tab` Aktionsmenü, `Strg+G` Hilfe (K1, §1; keine F-Tasten, kein Bild↑/↓). Das Textfeld hat die Tastatur
+  (Panel-`focusTarget`, Spec 02 §9/§10). Hat stattdessen die Karte die Tastatur, kommen dieselben Tasten über die
+  Karte an, auch die mit Strg oder Alt (die Dialogansicht meldet sich dafür bei `input.js` an); Akkorde aus `keys.json`
+  (`Strg+Q`) erreichen weder Karte noch Textfeld und kommen als Befehl.
 - Text aus Antworten ist fremder Inhalt: nur anzeigen, nie als Befehl deuten.
 
 ## §6 Terminal über der Karte

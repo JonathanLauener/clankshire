@@ -1,13 +1,13 @@
 {
   "global": {
-    "ctrl-g": { "command": "layout.switch", "args": { "name": "castle" } }
+    "ctrl-escape": { "command": "layout.switch", "args": { "name": "castle" } }
   },
   "layout:castle": {
     "ctrl-space": "castle.focus",
     "ctrl-q": "castle.close-terminal",
     "ctrl-shift-w": "castle.close-terminal",
     "ctrl-shift-x": "castle.close-terminal",
-    "ctrl-g": { "command": "layout.switch", "args": { "name": "main" } }
+    "ctrl-escape": { "command": "layout.switch", "args": { "name": "main" } }
   },
   "mod:castle": {
     "tab": "castle.tab",

@@ -233,18 +233,19 @@ Einbau (ab 0.1.15 möglich): `"toast": "castle-toast"` im Layout, Senke nach
 `run("castle.notice:" + encodeURIComponent(JSON.stringify(props())))`).
 
 ## §11 Tasten in `keys.json`
-Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Festgelegt vom Nutzer bei G2 (`keys/castle.json`;
+Nur Akkorde, nie einzelne Buchstaben außerhalb von `mod:castle`. Festgelegt vom Nutzer bei G2, Wechsel-Akkord seit K1
+(2026-11-12, vom Nutzer bestätigt) `ctrl-escape` statt `ctrl-g` (`keys/castle.json`;
 der Vorschlag aus S2 steht in `spike/s2/keys.castle.json`):
 | Abschnitt | Taste | Aktion | Zweck |
 |---|---|---|---|
 | `layout:castle` | `ctrl-space` | `castle.focus` | Tastatur auf die Karte (Notfall); schließt ein offenes Terminal |
 | `layout:castle` | `ctrl-q` | `castle.close-terminal` | Terminal schließen |
 | `layout:castle` | `ctrl-shift-w`, `ctrl-shift-x` | `castle.close-terminal` | Schutz: ersetzt in der Welt `tab.close`/`pane.close`, damit kein Agent versehentlich beendet wird |
-| `layout:castle` | `ctrl-g` | `{"command":"layout.switch","args":{"name":"main"}}` | Welt → klassische Ansicht (`close()` der Karte schließt ein offenes Terminal) |
-| `global` | `ctrl-g` | `{"command":"layout.switch","args":{"name":"castle"}}` | jede andere Ansicht → Welt |
+| `layout:castle` | `ctrl-escape` | `{"command":"layout.switch","args":{"name":"main"}}` | Welt → klassische Ansicht (`close()` der Karte schließt ein offenes Terminal) |
+| `global` | `ctrl-escape` | `{"command":"layout.switch","args":{"name":"castle"}}` | jede andere Ansicht → Welt |
 | `mod:castle` | `tab`, `shift-tab` | `castle.tab` | Tab nimmt der Karte nicht die Tastatur (Spec 02 §10) |
-Folgen: `ctrl-g` erreicht in Herdr kein Programm im Terminal mehr (Claude Code öffnet damit sonst den Prompt im
-Editor). `ctrl-space` ist die Standard-Umschalttaste von fcitx5; ob die echte Taste die App erreicht, prüft der
+Folgen: `ctrl-escape` erreicht in Herdr kein Programm im Terminal mehr; keines braucht es (`ctrl-g`, bis K1 der
+Akkord, öffnet in Claude Code den Prompt im Editor und bleibt dort). `ctrl-space` ist die Standard-Umschalttaste von fcitx5; ob die echte Taste die App erreicht, prüft der
 Nutzer (`wtype` geht an fcitx5 vorbei). „Terminal schließen“ steht in `layout:castle`, nicht in `global`. `F1` wird
 nicht gebunden (Hilfe, Spec 04 §1). Nie `ctrl-shift-u` (fcitx5). Umbelegen im Menü: Paket M1.
 `tools/castle install --home <h>` trägt `keys/castle.json` in `<h>/keys.json` ein (nicht bei `--real`);

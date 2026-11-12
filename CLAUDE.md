@@ -23,7 +23,8 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
   jeder sichtbare Text steht in `mod/castle/src/strings/en.js` und `de.js`. Code, Bezeichner, Kommentare,
   Commit-Texte: Englisch.
 - **Abhängigkeiten.** Python 3 nur mit Standardbibliothek plus `tools/px.py`. JavaScript ohne npm-Pakete.
-  Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`.
+  Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`,
+  `curl` (Nutzer, 2026-11-12).
   Bildgenerator: lokales ComfyUI in `~/ComfyUI` (FLUX.2 klein 4B, Pixel-Art-LoRAs), nur über `tools/comfy.sh`,
   `tools/comfy_run.py` oder den MCP-Server `comfy`; Ablauf im Skill `castle-theme` (Nutzer, 2026-11-11).
 - **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh` und `~/ComfyUI` über

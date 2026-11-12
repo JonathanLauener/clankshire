@@ -32,6 +32,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | P2 | #53 | abgenommen | | Personas der 13 überarbeiteten lager-Figuren nach der Durchsicht des Nutzers (offen sexuell, Henrike und Lars unverändert), `dialog.talk` für alle 19 Figuren, Sitzen für `du`; Suite 147/147 |
 | N1 | #49 | abgenommen | | Nacharbeit G2: neue Projekte starten auf `lager2` (`map_template`); Antwort-Panel der Dialogansicht 50 % breit vor der Nahansicht; Animations-Takt läuft auch unfokussiert und hält nur, wenn das Fenster verborgen und 30 s ruhig ist (Einstellung An / Pause, wenn verborgen / Aus, `pure/animclock.js`); Sprung um 1 px nach Teleport behoben; 8 Befunde, 6 behoben, Specs 02 §5 und 04 §14 nachgezogen |
 | T3 | #50 | abgenommen | | Bau nur der benutzten Nahansicht-Slots (`dialog.idle`, `dialog.talk`, `dialog.think`; der Rest wird geprüft und unter `unbaked` gelistet), Faktoren der Nahansicht bis 4 (deckt 4K); `build/` 242 MB → 76 MB, frischer Bau 3 min → 1,5 min, unveränderter Bau 0,2 s; `install` übernimmt Akkorde aus dem Menü (gleiche Regel wie `applyChordsText`, fremde Einträge bleiben), zweites install 48 s → 0,2 s; Werkzeug-Tests 7,5 → 4,6 min; 3 Befunde behoben |
+| K1 | #54 | abgenommen | | Standardtasten für die geteilte Tastatur des Nutzers (Grundstellung, Strg nur links, keine F- und Bild-Tasten): Akkord Welt ↔ klassisch `Strg+Esc` statt `Strg+G`; Antworten auch `Z`/`U`/`I`; Suche `-`; Hilfe `H`, im Dialog `Strg+G`; Seiten `Strg+R`/`Strg+F`; Optionen auch `Strg+W`/`Strg+S`; neue Zeile auch `Alt+Enter`; keine Standardtaste kollidiert (Unit-Test), Warnungen im Menü immer sichtbar (neue Art „Textfeld“); README, Doku, FACTS, Spec 03 §11 nachgezogen; 7 Befunde, 5 behoben; Suite 153/153 zweimal |
 | G3 | #15 | offen | | |
 | C1 |  | offen | | |
 | C2 |  | offen | | |
@@ -62,6 +63,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | Vorgehen | 2026-11-10 | wie im Plan, mit Unteragenten |
 | Modell | 2026-11-10 | jede Aufgabe mit Opus 5.5 |
 | Akkorde, Menüs (G2) | 2026-11-10 | `ctrl-space`/`ctrl-q`/`ctrl-g`; Tastenmenü und Startmenü (mit Beitreten) nach B4, vor G3 |
+| Standardtasten (K1) | 2026-11-12 | `Strg+Esc` ersetzt `Strg+G`; Tabelle aus Spec 04 §1 ganz übernommen; `curl` erlaubt; Git-Historie erst beim Öffentlichschalten entscheiden |
 
 ## Wünsche und Mängel aus den Gates
 | Gate | Wunsch oder Mangel (Nutzer, 2026-11-10) | Umgang |

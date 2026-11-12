@@ -24,7 +24,8 @@
 //                        never reaches the dialog view)
 //   assign(list, keys, id, slot, ks, swap) -> new { id: [keys] } with ks at slot of id (slot = length: added);
 //                        swap: the other action gets the key id had at that slot (or loses ks)
-//   warnings(scope, ks, binds, hypr) -> [{ kind: "claude" | "herdr" | "hypr", action? }]
+//   TEXT_KEYS            keys the dialog view's text field edits with: a dialog key or chord on one of them warns
+//   warnings(scope, ks, binds, hypr) -> [{ kind: "claude" | "input" | "herdr" | "hypr", action? }]
 //   parseJson(text)      -> ordered JSON tree ({ t: "obj", e: [[key, node]] }, { t: "arr", a: [] }, { t: "str", v },
 //                        { t: "raw", v: "<number or literal as written>" }); throws on bad JSON
 //   toPlain(node), fromPlain(value)
@@ -48,13 +49,27 @@ const MOD_ALIAS = {
 };
 const KEY_ALIAS = { esc: "escape", return: "enter", " ": "space", del: "delete", pgup: "pageup", pgdn: "pagedown" };
 
-export const CHORDS = { focus: ["ctrl-space"], close_terminal: ["ctrl-q"], classic: ["ctrl-g"] };
+// K1 (2026-11-12): classic is Ctrl+Esc (right outer thumb + left thumb, nothing in the terminal needs it); Ctrl+G
+// was Claude Code's "open the prompt in the editor" and reached it from the global section.
+export const CHORDS = { focus: ["ctrl-space"], close_terminal: ["ctrl-q"], classic: ["ctrl-escape"] };
 export const GUARD = ["ctrl-shift-w", "ctrl-shift-x"];
 export const TAB = ["tab", "shift-tab"];
-// Claude Code needs these in the terminal (Spec 04 §1, M1 order), the shell the others (research/herdr-app-0.1.14
-// AGENTS.md "Plain ctrl+letters go to the program unless bound").
-export const TERMINAL_KEYS = ["escape", "ctrl-c", "ctrl-d", "ctrl-r", "ctrl-o", "ctrl-t", "ctrl-g", "shift-tab",
-  "ctrl-l", "ctrl-w", "ctrl-a", "ctrl-e", "ctrl-u", "ctrl-k", "ctrl-z", "ctrl-["];
+// Programs in a terminal need these: Claude Code (code.claude.com/docs/en/interactive-mode, keyboard shortcuts, read
+// 2026-11-12: general controls, text editing, multiline input, the Ctrl+X prefix) and the shell's readline (the
+// emacs keys; research/herdr-app-0.1.14 AGENTS.md "Plain ctrl+letters go to the program unless bound"). A chord on
+// one of them (global and layout:castle reach a terminal: keys.json takes the key before the program) warns.
+// Not in the list, so free for chords: ctrl-space, ctrl-q, ctrl-escape (K1).
+export const TERMINAL_KEYS = ["escape", "ctrl-[", "shift-tab", "shift-enter", "ctrl-enter", "ctrl-j",
+  "ctrl-a", "ctrl-b", "ctrl-c", "ctrl-d", "ctrl-e", "ctrl-f", "ctrl-g", "ctrl-h", "ctrl-k", "ctrl-l", "ctrl-n",
+  "ctrl-o", "ctrl-p", "ctrl-r", "ctrl-s", "ctrl-t", "ctrl-u", "ctrl-v", "ctrl-w", "ctrl-x", "ctrl-y", "ctrl-z",
+  "ctrl-_", "ctrl-shift--", "alt-b", "alt-d", "alt-f", "alt-m", "alt-o", "alt-p", "alt-t", "alt-v", "alt-y"];
+// The text field of the dialog view (gpui-base Input) edits with these: a dialog key or a chord on one of them takes
+// it from the field. Editing keys of a text field on Linux ("secondary" = Ctrl); gpui-component's source is not in
+// research/src, so the list is the usual one, not read from its key table (K1). Enter, Shift+Enter, Up and Down are
+// the dialog view's own on purpose (send, new line, options) and not listed.
+export const TEXT_KEYS = ["left", "right", "home", "end", "backspace", "delete", "shift-left", "shift-right",
+  "shift-home", "shift-end", "ctrl-left", "ctrl-right", "ctrl-backspace", "ctrl-delete", "ctrl-home", "ctrl-end",
+  "ctrl-a", "ctrl-e", "ctrl-c", "ctrl-x", "ctrl-v", "ctrl-z", "ctrl-shift-z", "ctrl-y"];
 const CASTLE_SECTIONS = ["global", "layout:castle", "mod:castle"];
 const BIND_SECTIONS = ["global", "terminal", "layout:castle", "mod:castle"];
 const SWITCH_TO = { global: "castle", "layout:castle": "main" };
@@ -181,6 +196,7 @@ export function assign(list, keys, id, slot, ks, swap) {
 export function warnings(scope, ks, binds, hypr) {
   const out = [];
   if (scope === "chord" && TERMINAL_KEYS.indexOf(ks) >= 0) out.push({ kind: "claude" });
+  if ((scope === "chord" || scope === "dialog") && TEXT_KEYS.indexOf(ks) >= 0) out.push({ kind: "input" });
   const b = binds && binds[ks];
   if (b && b.length) out.push({ kind: "herdr", action: b[0].action, section: b[0].section });
   if (hypr && hypr.indexOf(ks) >= 0) out.push({ kind: "hypr" });
