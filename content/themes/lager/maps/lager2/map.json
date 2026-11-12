@@ -1,0 +1,4189 @@
+{
+ "format": 1,
+ "id": "lager2",
+ "name": {
+  "en": "Mercenary camp in the forest",
+  "de": "Söldnerlager im Wald"
+ },
+ "tile": 32,
+ "size": [
+  64,
+  36
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": "front.png",
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "################################################################",
+  "#########################.#.####################################",
+  "########################..#########################..#......####",
+  "######..##.#.........###.###..........############..#.#..#...###",
+  "########..#.#..#..##.##...#.....#..#.#.#...#...###......#....###",
+  "###..#..##...#..#..##...#...#######......#...##..........#...###",
+  "###........#...........####...#####.....##########.#..####...###",
+  "###..#.#..#..####.#..#.####.#.#####.....###########...#####...##",
+  "###.#...##..#...##..#..######......#.#.###########..#.####...#.#",
+  "###...........#..#....######......#.#..############.........##.#",
+  "###..#.##.#....#..##..######..###..##.################...##....#",
+  "#####...##..###.#..#..######......####..#############..#####.###",
+  "#####.......#.......#..######..........#.############..######.##",
+  "#####..#########........######.....################.#.....######",
+  "#####.##########.#.####...#..........#############..........####",
+  "#####..###########..#.#...............###########.#...##.##.####",
+  "#####...#...#.#####.#.....####...#####.########....#.#.#.#.#####",
+  "####..........#####.#.....####...#####.#...####.#.....#.....####",
+  "####....#####..####.......####..######...#......#.........#.####",
+  "######..######..........#......#.......#######.##.#.#..#.#######",
+  "####......###..##..##.#................#######.###.........#####",
+  "####..##.###...######....#....#.##..#..#######..#####.##########",
+  "#####..#.....#########..#........##....#######.#####..###..#####",
+  "#######.#.....#########............#.#.########.####......######",
+  "########...#.#.#########.#####..#######.#############..#########",
+  "########.....#####...##..####...########.#######.###############",
+  "######.........##..#....#####...########..#######..#.....#.#####",
+  "#####......#.#....###########...#########..#####...........#####",
+  "#####.#..#.#..#...###########....#########.#####.##.##.....#####",
+  "#####...####......###########.....########..###..#.#....##.#####",
+  "#####..####.#.#..#############.....###########...###############",
+  "#######.#.......##############.....###...###......###......#####",
+  "##########......########..####..........#...###.################",
+  "##########.#.##....#####.#.###.....###...###....################",
+  "##########.#######.......#........####..#...####################",
+  "###############################...##############################"
+ ],
+ "spawns": {
+  "default": [
+   27,
+   21,
+   "down"
+  ],
+  "tor": [
+   32,
+   33,
+   "up"
+  ],
+  "zelt_edda": [
+   7,
+   6,
+   "down"
+  ],
+  "zelt_mira": [
+   18,
+   9,
+   "down"
+  ],
+  "zelt_selma": [
+   15,
+   12,
+   "down"
+  ],
+  "zelt_runa": [
+   10,
+   12,
+   "down"
+  ],
+  "zelt_kaja": [
+   5,
+   9,
+   "down"
+  ],
+  "zelt_ilse": [
+   18,
+   6,
+   "down"
+  ],
+  "zelt_nadia": [
+   21,
+   9,
+   "down"
+  ],
+  "zelt_freya": [
+   10,
+   6,
+   "down"
+  ],
+  "zelt_liv": [
+   13,
+   9,
+   "down"
+  ],
+  "zelt_ottilie": [
+   5,
+   12,
+   "down"
+  ],
+  "zelt_henrike": [
+   15,
+   6,
+   "down"
+  ],
+  "zelt_mei": [
+   15,
+   9,
+   "down"
+  ],
+  "zelt_bruno": [
+   4,
+   6,
+   "down"
+  ],
+  "zelt_till": [
+   18,
+   12,
+   "down"
+  ],
+  "zelt_gerold": [
+   12,
+   6,
+   "down"
+  ],
+  "zelt_kofi": [
+   7,
+   9,
+   "down"
+  ],
+  "zelt_lars": [
+   10,
+   9,
+   "down"
+  ],
+  "zelt_rafael": [
+   7,
+   12,
+   "down"
+  ],
+  "zelt_jun": [
+   21,
+   6,
+   "down"
+  ],
+  "kommandozelt": [
+   32,
+   9,
+   "down"
+  ],
+  "schmiede": [
+   8,
+   20,
+   "left"
+  ],
+  "messezelt": [
+   35,
+   20,
+   "down"
+  ]
+ },
+ "places": [
+  {
+   "id": "schmiede",
+   "kind": "forge",
+   "name": {
+    "en": "Forge",
+    "de": "Schmiede"
+   },
+   "sign": [
+    9,
+    23
+   ],
+   "spots": [
+    {
+     "at": [
+      6,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      9,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      11,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      13,
+      20
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "kartentisch",
+   "kind": "table",
+   "name": {
+    "en": "Map table",
+    "de": "Kartentisch"
+   },
+   "sign": [
+    31,
+    12
+   ],
+   "spots": [
+    {
+     "at": [
+      30,
+      11
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      31,
+      11
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      32,
+      11
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      33,
+      11
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      29,
+      11
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      33,
+      10
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "kommando",
+   "kind": "command",
+   "name": {
+    "en": "Command tent",
+    "de": "Kommandozelt"
+   },
+   "sign": [
+    33,
+    8
+   ],
+   "spots": [
+    {
+     "at": [
+      31,
+      8
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      33,
+      8
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "ausguck",
+   "kind": "lookout",
+   "name": {
+    "en": "Lookout",
+    "de": "Ausguck"
+   },
+   "sign": [
+    53,
+    9
+   ],
+   "spots": [
+    {
+     "at": [
+      54,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      56,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      52,
+      9
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "uebungsplatz",
+   "kind": "training",
+   "name": {
+    "en": "Training ground",
+    "de": "Übungsplatz"
+   },
+   "sign": [
+    54,
+    20
+   ],
+   "spots": [
+    {
+     "at": [
+      51,
+      17
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      53,
+      17
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      55,
+      17
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      56,
+      15
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      52,
+      20
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      57,
+      18
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "vorratslager",
+   "kind": "supply",
+   "name": {
+    "en": "Supplies",
+    "de": "Vorratslager"
+   },
+   "sign": [
+    11,
+    30
+   ],
+   "spots": [
+    {
+     "at": [
+      9,
+      31
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      10,
+      28
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      6,
+      29
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      14,
+      29
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "lagerfeuer",
+   "kind": "campfire",
+   "name": {
+    "en": "Bonfire",
+    "de": "Höhenfeuer"
+   },
+   "sign": [
+    27,
+    21
+   ],
+   "spots": [
+    {
+     "at": [
+      23,
+      18
+     ],
+     "face": "right"
+    },
+    {
+     "at": [
+      30,
+      19
+     ],
+     "face": "left"
+    },
+    {
+     "at": [
+      24,
+      21
+     ],
+     "face": "right"
+    },
+    {
+     "at": [
+      29,
+      20
+     ],
+     "face": "left"
+    },
+    {
+     "at": [
+      26,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      28,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      27,
+      22
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      23,
+      17
+     ],
+     "face": "right"
+    },
+    {
+     "at": [
+      31,
+      17
+     ],
+     "face": "left"
+    },
+    {
+     "at": [
+      26,
+      23
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "schlafzelte",
+   "kind": "bed",
+   "name": {
+    "en": "Sleeping tents",
+    "de": "Schlafzelte"
+   },
+   "sign": [
+    11,
+    10
+   ],
+   "spots": [
+    {
+     "at": [
+      7,
+      6
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      18,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      15,
+      12
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      10,
+      12
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      5,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      18,
+      6
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      21,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      10,
+      6
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      13,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      5,
+      12
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      15,
+      6
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      15,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      4,
+      6
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      18,
+      12
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      12,
+      6
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      7,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      10,
+      9
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      7,
+      12
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      21,
+      6
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    32,
+    35
+   ],
+   "kind": "gate"
+  },
+  {
+   "at": [
+    7,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_edda",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    18,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_mira",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    15,
+    11
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_selma",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    10,
+    11
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_runa",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    5,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_kaja",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    18,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_ilse",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    21,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_nadia",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    10,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_freya",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    13,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_liv",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    5,
+    11
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_ottilie",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    15,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_henrike",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    15,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_mei",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    4,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_bruno",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    18,
+    11
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_till",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    12,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_gerold",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    7,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_kofi",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    10,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_lars",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    7,
+    11
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_rafael",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    21,
+    5
+   ],
+   "kind": "door",
+   "to": "lager2/zelt_jun",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    32,
+    8
+   ],
+   "kind": "door",
+   "to": "lager2/kommandozelt",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    9,
+    20
+   ],
+   "kind": "door",
+   "to": "lager2/schmiede",
+   "spawn": "tuer"
+  },
+  {
+   "at": [
+    35,
+    19
+   ],
+   "kind": "door",
+   "to": "lager2/messezelt",
+   "spawn": "tuer"
+  }
+ ],
+ "props": [
+  {
+   "id": "hollow_oak_1",
+   "image": "props/hollow_oak.png",
+   "at_px": [
+    848,
+    62
+   ],
+   "anchor": [
+    36,
+    86
+   ]
+  },
+  {
+   "id": "rocks_1_1",
+   "image": "props/rocks_1.png",
+   "at_px": [
+    1711,
+    94
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "drying_rack_1",
+   "image": "props/drying_rack.png",
+   "at_px": [
+    174,
+    126
+   ],
+   "anchor": [
+    20,
+    34
+   ]
+  },
+  {
+   "id": "crate_1",
+   "image": "props/crate.png",
+   "at_px": [
+    267,
+    126
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "wash_tub_1",
+   "image": "props/wash_tub.png",
+   "at_px": [
+    310,
+    126
+   ],
+   "anchor": [
+    13,
+    16
+   ]
+  },
+  {
+   "id": "bench_1",
+   "image": "props/bench.png",
+   "at_px": [
+    363,
+    126
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "dog_sitting_1",
+   "image": "props/dog_sitting.png",
+   "at_px": [
+    398,
+    126
+   ],
+   "anchor": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "rocks_2_1",
+   "image": "props/rocks_2.png",
+   "at_px": [
+    1682,
+    126
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "small_fire_1",
+   "image": "props/small_fire.png",
+   "at_px": [
+    1743,
+    126
+   ],
+   "anchor": [
+    12,
+    22
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ff9a40",
+    "dx": 0,
+    "dy": -11
+   }
+  },
+  {
+   "id": "rocks_2_2",
+   "image": "props/rocks_2.png",
+   "at_px": [
+    1835,
+    126
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "drying_rack_2",
+   "image": "props/drying_rack.png",
+   "at_px": [
+    181,
+    158
+   ],
+   "anchor": [
+    20,
+    34
+   ]
+  },
+  {
+   "id": "bedroll_1",
+   "image": "props/bedroll.png",
+   "at_px": [
+    207,
+    158
+   ],
+   "anchor": [
+    14,
+    12
+   ]
+  },
+  {
+   "id": "bedroll_2",
+   "image": "props/bedroll.png",
+   "at_px": [
+    335,
+    158
+   ],
+   "anchor": [
+    14,
+    12
+   ]
+  },
+  {
+   "id": "stool_1",
+   "image": "props/stool.png",
+   "at_px": [
+    395,
+    158
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "water_barrel_1",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    624,
+    158
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "stool_2",
+   "image": "props/stool.png",
+   "at_px": [
+    1035,
+    158
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "spear_stack_1",
+   "image": "props/spear_stack.png",
+   "at_px": [
+    1129,
+    158
+   ],
+   "anchor": [
+    13,
+    38
+   ]
+  },
+  {
+   "id": "spear_stack_2",
+   "image": "props/spear_stack.png",
+   "at_px": [
+    1203,
+    158
+   ],
+   "anchor": [
+    13,
+    38
+   ]
+  },
+  {
+   "id": "firewood_1",
+   "image": "props/firewood.png",
+   "at_px": [
+    1812,
+    158
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "raven_1_1",
+   "image": "props/raven_1.png",
+   "at_px": [
+    1913,
+    158
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "sleep_tent_bruno_1",
+   "image": "props/sleep_tent_bruno.png",
+   "at_px": [
+    154,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_edda_1",
+   "image": "props/sleep_tent_edda.png",
+   "at_px": [
+    243,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_freya_1",
+   "image": "props/sleep_tent_freya.png",
+   "at_px": [
+    335,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_gerold_1",
+   "image": "props/sleep_tent_gerold.png",
+   "at_px": [
+    408,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_henrike_1",
+   "image": "props/sleep_tent_henrike.png",
+   "at_px": [
+    500,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_ilse_1",
+   "image": "props/sleep_tent_ilse.png",
+   "at_px": [
+    603,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_jun_1",
+   "image": "props/sleep_tent_jun.png",
+   "at_px": [
+    685,
+    190
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "captured_banner_1",
+   "image": "props/captured_banner.png",
+   "at_px": [
+    944,
+    190
+   ],
+   "anchor": [
+    14,
+    54
+   ]
+  },
+  {
+   "id": "crate_2",
+   "image": "props/crate.png",
+   "at_px": [
+    174,
+    190
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "trunk_1",
+   "image": "props/trunk.png",
+   "at_px": [
+    919,
+    190
+   ],
+   "anchor": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": "bedroll_3",
+   "image": "props/bedroll.png",
+   "at_px": [
+    1840,
+    190
+   ],
+   "anchor": [
+    14,
+    12
+   ]
+  },
+  {
+   "id": "raven_2_1",
+   "image": "props/raven_2.png",
+   "at_px": [
+    1909,
+    190
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "chicken_1_1",
+   "image": "props/chicken_1.png",
+   "at_px": [
+    528,
+    222
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "helmet_post_1",
+   "image": "props/helmet_post.png",
+   "at_px": [
+    1648,
+    222
+   ],
+   "anchor": [
+    8,
+    30
+   ]
+  },
+  {
+   "id": "chicken_2_1",
+   "image": "props/chicken_2.png",
+   "at_px": [
+    305,
+    222
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "bucket_1",
+   "image": "props/bucket.png",
+   "at_px": [
+    370,
+    222
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "chicken_1_2",
+   "image": "props/chicken_1.png",
+   "at_px": [
+    519,
+    222
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "command_tent_1",
+   "image": "props/command_tent.png",
+   "at_px": [
+    1056,
+    254
+   ],
+   "anchor": [
+    80,
+    126
+   ]
+  },
+  {
+   "id": "rocks_2_3",
+   "image": "props/rocks_2.png",
+   "at_px": [
+    1872,
+    254
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "chicken_1_3",
+   "image": "props/chicken_1.png",
+   "at_px": [
+    425,
+    254
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "laundry_line_1",
+   "image": "props/laundry_line.png",
+   "at_px": [
+    462,
+    254
+   ],
+   "anchor": [
+    32,
+    38
+   ]
+  },
+  {
+   "id": "small_fire_2",
+   "image": "props/small_fire.png",
+   "at_px": [
+    520,
+    254
+   ],
+   "anchor": [
+    12,
+    22
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ff9a40",
+    "dx": 0,
+    "dy": -11
+   }
+  },
+  {
+   "id": "bucket_2",
+   "image": "props/bucket.png",
+   "at_px": [
+    691,
+    254
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "barrel_1_1",
+   "image": "props/barrel_1.png",
+   "at_px": [
+    904,
+    254
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "sword_in_ground_1",
+   "image": "props/sword_in_ground.png",
+   "at_px": [
+    1617,
+    254
+   ],
+   "anchor": [
+    7,
+    26
+   ]
+  },
+  {
+   "id": "sleep_tent_kaja_1",
+   "image": "props/sleep_tent_kaja.png",
+   "at_px": [
+    163,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_kofi_1",
+   "image": "props/sleep_tent_kofi.png",
+   "at_px": [
+    249,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_lars_1",
+   "image": "props/sleep_tent_lars.png",
+   "at_px": [
+    333,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_liv_1",
+   "image": "props/sleep_tent_liv.png",
+   "at_px": [
+    423,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_mei_1",
+   "image": "props/sleep_tent_mei.png",
+   "at_px": [
+    511,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_mira_1",
+   "image": "props/sleep_tent_mira.png",
+   "at_px": [
+    587,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_nadia_1",
+   "image": "props/sleep_tent_nadia.png",
+   "at_px": [
+    686,
+    286
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "camp_banner_1_1",
+   "image": "props/camp_banner_1.png",
+   "at_px": [
+    912,
+    286
+   ],
+   "anchor": [
+    10,
+    54
+   ]
+  },
+  {
+   "id": "camp_banner_2_1",
+   "image": "props/camp_banner_2.png",
+   "at_px": [
+    1200,
+    286
+   ],
+   "anchor": [
+    10,
+    54
+   ]
+  },
+  {
+   "id": "watchtower_ruin_1",
+   "image": "props/watchtower_ruin.png",
+   "at_px": [
+    1776,
+    286
+   ],
+   "anchor": [
+    64,
+    174
+   ]
+  },
+  {
+   "id": "rocks_1_2",
+   "image": "props/rocks_1.png",
+   "at_px": [
+    1680,
+    286
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "stool_3",
+   "image": "props/stool.png",
+   "at_px": [
+    438,
+    286
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "wash_tub_2",
+   "image": "props/wash_tub.png",
+   "at_px": [
+    689,
+    286
+   ],
+   "anchor": [
+    13,
+    16
+   ]
+  },
+  {
+   "id": "captured_banner_2",
+   "image": "props/captured_banner.png",
+   "at_px": [
+    881,
+    286
+   ],
+   "anchor": [
+    14,
+    54
+   ]
+  },
+  {
+   "id": "crate_3",
+   "image": "props/crate.png",
+   "at_px": [
+    1131,
+    286
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "dog_lying_1",
+   "image": "props/dog_lying.png",
+   "at_px": [
+    304,
+    318
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "coin_chest_1",
+   "image": "props/coin_chest.png",
+   "at_px": [
+    1168,
+    318
+   ],
+   "anchor": [
+    14,
+    22
+   ]
+  },
+  {
+   "id": "raven_1_2",
+   "image": "props/raven_1.png",
+   "at_px": [
+    1840,
+    318
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "bucket_3",
+   "image": "props/bucket.png",
+   "at_px": [
+    457,
+    318
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "firewood_4",
+   "image": "props/firewood.png",
+   "at_px": [
+    562,
+    318
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "water_barrel_2",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    715,
+    318
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "spear_stack_3",
+   "image": "props/spear_stack.png",
+   "at_px": [
+    874,
+    318
+   ],
+   "anchor": [
+    13,
+    38
+   ]
+  },
+  {
+   "id": "crate_4",
+   "image": "props/crate.png",
+   "at_px": [
+    1102,
+    318
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "raven_2_2",
+   "image": "props/raven_2.png",
+   "at_px": [
+    1719,
+    318
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "map_table_1",
+   "image": "props/map_table.png",
+   "at_px": [
+    1024,
+    350
+   ],
+   "anchor": [
+    48,
+    78
+   ]
+  },
+  {
+   "id": "torch_post_1_1",
+   "image": "props/torch_post_1.png",
+   "at_px": [
+    976,
+    350
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "torch_post_2_1",
+   "image": "props/torch_post_2.png",
+   "at_px": [
+    1136,
+    350
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "bedroll_5",
+   "image": "props/bedroll.png",
+   "at_px": [
+    270,
+    350
+   ],
+   "anchor": [
+    14,
+    12
+   ]
+  },
+  {
+   "id": "chicken_2_2",
+   "image": "props/chicken_2.png",
+   "at_px": [
+    436,
+    350
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "chicken_1_4",
+   "image": "props/chicken_1.png",
+   "at_px": [
+    460,
+    350
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "bench_2",
+   "image": "props/bench.png",
+   "at_px": [
+    627,
+    350
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "bench_3",
+   "image": "props/bench.png",
+   "at_px": [
+    725,
+    350
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "trunk_2",
+   "image": "props/trunk.png",
+   "at_px": [
+    1161,
+    350
+   ],
+   "anchor": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": "sleep_tent_ottilie_1",
+   "image": "props/sleep_tent_ottilie.png",
+   "at_px": [
+    164,
+    382
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_rafael_1",
+   "image": "props/sleep_tent_rafael.png",
+   "at_px": [
+    251,
+    382
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_runa_1",
+   "image": "props/sleep_tent_runa.png",
+   "at_px": [
+    330,
+    382
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_selma_1",
+   "image": "props/sleep_tent_selma.png",
+   "at_px": [
+    504,
+    382
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "sleep_tent_till_1",
+   "image": "props/sleep_tent_till.png",
+   "at_px": [
+    600,
+    382
+   ],
+   "anchor": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": "well_1",
+   "image": "props/well.png",
+   "at_px": [
+    419,
+    382
+   ],
+   "anchor": [
+    20,
+    46
+   ]
+  },
+  {
+   "id": "laundry_line_3",
+   "image": "props/laundry_line.png",
+   "at_px": [
+    419,
+    382
+   ],
+   "anchor": [
+    32,
+    38
+   ]
+  },
+  {
+   "id": "bucket_4",
+   "image": "props/bucket.png",
+   "at_px": [
+    476,
+    382
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "rune_circle_1",
+   "image": "props/rune_circle.png",
+   "at_px": [
+    1968,
+    382
+   ],
+   "anchor": [
+    48,
+    70
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#9fe8ff",
+    "dx": 0,
+    "dy": -35
+   }
+  },
+  {
+   "id": "barrel_2_2",
+   "image": "props/barrel_2.png",
+   "at_px": [
+    528,
+    382
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "torch_post_1_2",
+   "image": "props/torch_post_1.png",
+   "at_px": [
+    980,
+    403
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "knight_statue_1",
+   "image": "props/knight_statue.png",
+   "at_px": [
+    1264,
+    414
+   ],
+   "anchor": [
+    20,
+    62
+   ]
+  },
+  {
+   "id": "firewood_5",
+   "image": "props/firewood.png",
+   "at_px": [
+    392,
+    414
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "cat_1",
+   "image": "props/cat.png",
+   "at_px": [
+    468,
+    414
+   ],
+   "anchor": [
+    7,
+    10
+   ]
+  },
+  {
+   "id": "cat_2",
+   "image": "props/cat.png",
+   "at_px": [
+    524,
+    414
+   ],
+   "anchor": [
+    7,
+    10
+   ]
+  },
+  {
+   "id": "bow_rack_1",
+   "image": "props/bow_rack.png",
+   "at_px": [
+    1620,
+    446
+   ],
+   "anchor": [
+    16,
+    30
+   ]
+  },
+  {
+   "id": "water_barrel_3",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    1677,
+    446
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "water_barrel_4",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    1877,
+    446
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "fairy_tree_1",
+   "image": "props/fairy_tree.png",
+   "at_px": [
+    560,
+    478
+   ],
+   "anchor": [
+    32,
+    86
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -40
+   }
+  },
+  {
+   "id": "stool_4",
+   "image": "props/stool.png",
+   "at_px": [
+    844,
+    478
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "crate_weapons_1",
+   "image": "props/crate_weapons.png",
+   "at_px": [
+    1580,
+    478
+   ],
+   "anchor": [
+    13,
+    20
+   ]
+  },
+  {
+   "id": "camp_banner_1_2",
+   "image": "props/camp_banner_1.png",
+   "at_px": [
+    720,
+    510
+   ],
+   "anchor": [
+    10,
+    54
+   ]
+  },
+  {
+   "id": "archery_target_1_1",
+   "image": "props/archery_target_1.png",
+   "at_px": [
+    1840,
+    510
+   ],
+   "anchor": [
+    14,
+    30
+   ]
+  },
+  {
+   "id": "raven_2_3",
+   "image": "props/raven_2.png",
+   "at_px": [
+    1070,
+    510
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "stool_5",
+   "image": "props/stool.png",
+   "at_px": [
+    1618,
+    510
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "broken_shields_1",
+   "image": "props/broken_shields.png",
+   "at_px": [
+    1739,
+    510
+   ],
+   "anchor": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "armor_pile_1",
+   "image": "props/armor_pile.png",
+   "at_px": [
+    1770,
+    510
+   ],
+   "anchor": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "armor_pile_2",
+   "image": "props/armor_pile.png",
+   "at_px": [
+    1877,
+    510
+   ],
+   "anchor": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "training_dummy_1_1",
+   "image": "props/training_dummy_1.png",
+   "at_px": [
+    1648,
+    542
+   ],
+   "anchor": [
+    12,
+    34
+   ]
+  },
+  {
+   "id": "training_dummy_2_1",
+   "image": "props/training_dummy_2.png",
+   "at_px": [
+    1712,
+    542
+   ],
+   "anchor": [
+    12,
+    34
+   ]
+  },
+  {
+   "id": "training_dummy_3_1",
+   "image": "props/training_dummy_3.png",
+   "at_px": [
+    1776,
+    542
+   ],
+   "anchor": [
+    12,
+    34
+   ]
+  },
+  {
+   "id": "armor_pile_3",
+   "image": "props/armor_pile.png",
+   "at_px": [
+    274,
+    542
+   ],
+   "anchor": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "armor_pile_4",
+   "image": "props/armor_pile.png",
+   "at_px": [
+    396,
+    542
+   ],
+   "anchor": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "dog_lying_2",
+   "image": "props/dog_lying.png",
+   "at_px": [
+    1616,
+    542
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "water_barrel_5",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    1846,
+    542
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "bow_rack_2",
+   "image": "props/bow_rack.png",
+   "at_px": [
+    1910,
+    542
+   ],
+   "anchor": [
+    16,
+    30
+   ]
+  },
+  {
+   "id": "sword_in_ground_2",
+   "image": "props/sword_in_ground.png",
+   "at_px": [
+    469,
+    574
+   ],
+   "anchor": [
+    7,
+    26
+   ]
+  },
+  {
+   "id": "dog_lying_3",
+   "image": "props/dog_lying.png",
+   "at_px": [
+    1644,
+    574
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "stool_6",
+   "image": "props/stool.png",
+   "at_px": [
+    1736,
+    574
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "dog_lying_4",
+   "image": "props/dog_lying.png",
+   "at_px": [
+    1845,
+    574
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "bonfire_1",
+   "image": "props/bonfire.png",
+   "at_px": [
+    880,
+    606
+   ],
+   "anchor": [
+    80,
+    174
+   ],
+   "light": {
+    "radius": 9,
+    "color": "#ff9a40",
+    "dx": 0,
+    "dy": -40
+   }
+  },
+  {
+   "id": "mess_tent_1",
+   "image": "props/mess_tent.png",
+   "at_px": [
+    1136,
+    606
+   ],
+   "anchor": [
+    88,
+    118
+   ]
+  },
+  {
+   "id": "lantern_post_1",
+   "image": "props/lantern_post.png",
+   "at_px": [
+    1040,
+    606
+   ],
+   "anchor": [
+    8,
+    42
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -21
+   }
+  },
+  {
+   "id": "archery_target_2_1",
+   "image": "props/archery_target_2.png",
+   "at_px": [
+    1872,
+    606
+   ],
+   "anchor": [
+    14,
+    30
+   ]
+  },
+  {
+   "id": "bucket_5",
+   "image": "props/bucket.png",
+   "at_px": [
+    406,
+    606
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "dog_sitting_2",
+   "image": "props/dog_sitting.png",
+   "at_px": [
+    710,
+    606
+   ],
+   "anchor": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "bridge_1",
+   "image": "props/bridge.png",
+   "at_px": [
+    1459,
+    612
+   ],
+   "anchor": [
+    80,
+    62
+   ]
+  },
+  {
+   "id": "log_seat_1_1",
+   "image": "props/log_seat_1.png",
+   "at_px": [
+    768,
+    622
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "log_seat_2_1",
+   "image": "props/log_seat_2.png",
+   "at_px": [
+    1008,
+    622
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "forge_shed_1",
+   "image": "props/forge_shed.png",
+   "at_px": [
+    304,
+    638
+   ],
+   "anchor": [
+    64,
+    102
+   ]
+  },
+  {
+   "id": "workbench_1",
+   "image": "props/workbench.png",
+   "at_px": [
+    432,
+    638
+   ],
+   "anchor": [
+    24,
+    30
+   ]
+  },
+  {
+   "id": "coal_sacks_1",
+   "image": "props/coal_sacks.png",
+   "at_px": [
+    176,
+    638
+   ],
+   "anchor": [
+    14,
+    22
+   ]
+  },
+  {
+   "id": "sandbag_1",
+   "image": "props/sandbag.png",
+   "at_px": [
+    1680,
+    638
+   ],
+   "anchor": [
+    12,
+    34
+   ]
+  },
+  {
+   "id": "weapon_rack_2_1",
+   "image": "props/weapon_rack_2.png",
+   "at_px": [
+    1776,
+    638
+   ],
+   "anchor": [
+    20,
+    34
+   ]
+  },
+  {
+   "id": "armor_stand_1",
+   "image": "props/armor_stand.png",
+   "at_px": [
+    1840,
+    638
+   ],
+   "anchor": [
+    12,
+    34
+   ]
+  },
+  {
+   "id": "broken_shields_2",
+   "image": "props/broken_shields.png",
+   "at_px": [
+    1616,
+    638
+   ],
+   "anchor": [
+    14,
+    14
+   ]
+  },
+  {
+   "id": "bucket_6",
+   "image": "props/bucket.png",
+   "at_px": [
+    143,
+    638
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "raven_2_4",
+   "image": "props/raven_2.png",
+   "at_px": [
+    1111,
+    638
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "crate_weapons_2",
+   "image": "props/crate_weapons.png",
+   "at_px": [
+    1876,
+    638
+   ],
+   "anchor": [
+    13,
+    20
+   ]
+  },
+  {
+   "id": "bench_4",
+   "image": "props/bench.png",
+   "at_px": [
+    1897,
+    638
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "bucket_7",
+   "image": "props/bucket.png",
+   "at_px": [
+    342,
+    670
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "tool_rack_1",
+   "image": "props/tool_rack.png",
+   "at_px": [
+    363,
+    670
+   ],
+   "anchor": [
+    18,
+    32
+   ]
+  },
+  {
+   "id": "tool_rack_2",
+   "image": "props/tool_rack.png",
+   "at_px": [
+    393,
+    670
+   ],
+   "anchor": [
+    18,
+    32
+   ]
+  },
+  {
+   "id": "bench_5",
+   "image": "props/bench.png",
+   "at_px": [
+    724,
+    670
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "dog_sitting_3",
+   "image": "props/dog_sitting.png",
+   "at_px": [
+    1103,
+    670
+   ],
+   "anchor": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "dog_sitting_4",
+   "image": "props/dog_sitting.png",
+   "at_px": [
+    1138,
+    670
+   ],
+   "anchor": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "dog_sitting_5",
+   "image": "props/dog_sitting.png",
+   "at_px": [
+    1193,
+    670
+   ],
+   "anchor": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "log_seat_3_1",
+   "image": "props/log_seat_3.png",
+   "at_px": [
+    816,
+    689
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "log_seat_1_2",
+   "image": "props/log_seat_1.png",
+   "at_px": [
+    960,
+    689
+   ],
+   "anchor": [
+    20,
+    18
+   ]
+  },
+  {
+   "id": "forge_1",
+   "image": "props/forge.png",
+   "at_px": [
+    208,
+    702
+   ],
+   "anchor": [
+    24,
+    46
+   ],
+   "light": {
+    "radius": 4,
+    "color": "#ff9a40",
+    "dx": 0,
+    "dy": -23
+   }
+  },
+  {
+   "id": "anvil_1",
+   "image": "props/anvil.png",
+   "at_px": [
+    304,
+    702
+   ],
+   "anchor": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "grindstone_1",
+   "image": "props/grindstone.png",
+   "at_px": [
+    368,
+    702
+   ],
+   "anchor": [
+    14,
+    26
+   ]
+  },
+  {
+   "id": "barrel_1_2",
+   "image": "props/barrel_1.png",
+   "at_px": [
+    1040,
+    702
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "stool_7",
+   "image": "props/stool.png",
+   "at_px": [
+    331,
+    702
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "table_mugs_1",
+   "image": "props/table_mugs.png",
+   "at_px": [
+    1067,
+    702
+   ],
+   "anchor": [
+    22,
+    28
+   ]
+  },
+  {
+   "id": "barrel_2_3",
+   "image": "props/barrel_2.png",
+   "at_px": [
+    1163,
+    702
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "cat_3",
+   "image": "props/cat.png",
+   "at_px": [
+    835,
+    708
+   ],
+   "anchor": [
+    7,
+    10
+   ]
+  },
+  {
+   "id": "woodpile_1",
+   "image": "props/woodpile.png",
+   "at_px": [
+    432,
+    734
+   ],
+   "anchor": [
+    20,
+    26
+   ]
+  },
+  {
+   "id": "weapon_rack_1_1",
+   "image": "props/weapon_rack_1.png",
+   "at_px": [
+    240,
+    734
+   ],
+   "anchor": [
+    20,
+    34
+   ]
+  },
+  {
+   "id": "dice_table_1",
+   "image": "props/dice_table.png",
+   "at_px": [
+    784,
+    734
+   ],
+   "anchor": [
+    20,
+    26
+   ]
+  },
+  {
+   "id": "barrel_2_4",
+   "image": "props/barrel_2.png",
+   "at_px": [
+    1072,
+    734
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "grave_1",
+   "image": "props/grave.png",
+   "at_px": [
+    1520,
+    734
+   ],
+   "anchor": [
+    20,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "chicken_3_1",
+   "image": "props/chicken_3.png",
+   "at_px": [
+    721,
+    734
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "crate_apples_1",
+   "image": "props/crate_apples.png",
+   "at_px": [
+    1111,
+    734
+   ],
+   "anchor": [
+    11,
+    18
+   ]
+  },
+  {
+   "id": "beehives_1",
+   "image": "props/beehives.png",
+   "at_px": [
+    1872,
+    766
+   ],
+   "anchor": [
+    24,
+    30
+   ]
+  },
+  {
+   "id": "firewood_6",
+   "image": "props/firewood.png",
+   "at_px": [
+    1140,
+    766
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "torch_post_1_3",
+   "image": "props/torch_post_1.png",
+   "at_px": [
+    944,
+    798
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "fairy_ring_1",
+   "image": "props/fairy_ring.png",
+   "at_px": [
+    432,
+    798
+   ],
+   "anchor": [
+    32,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#9fe8ff",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "torch_post_2_2",
+   "image": "props/torch_post_2.png",
+   "at_px": [
+    1072,
+    830
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "fence_h_1",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1590,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_2",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1628,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_3",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1667,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_4",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1705,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_5",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1744,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_6",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1782,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_7",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1820,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_8",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1859,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_9",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1897,
+    830
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "torch_post_1_4",
+   "image": "props/torch_post_1.png",
+   "at_px": [
+    911,
+    837
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "fence_v_1",
+   "image": "props/fence_v.png",
+   "at_px": [
+    1913,
+    862
+   ],
+   "anchor": [
+    8,
+    46
+   ]
+  },
+  {
+   "id": "hay_bale_1",
+   "image": "props/hay_bale.png",
+   "at_px": [
+    1557,
+    862
+   ],
+   "anchor": [
+    14,
+    20
+   ]
+  },
+  {
+   "id": "bucket_8",
+   "image": "props/bucket.png",
+   "at_px": [
+    1645,
+    862
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "saddle_stand_1",
+   "image": "props/saddle_stand.png",
+   "at_px": [
+    1842,
+    862
+   ],
+   "anchor": [
+    13,
+    22
+   ]
+  },
+  {
+   "id": "fence_v_2",
+   "image": "props/fence_v.png",
+   "at_px": [
+    1913,
+    894
+   ],
+   "anchor": [
+    8,
+    46
+   ]
+  },
+  {
+   "id": "wheelbarrow_1",
+   "image": "props/wheelbarrow.png",
+   "at_px": [
+    371,
+    894
+   ],
+   "anchor": [
+    15,
+    20
+   ]
+  },
+  {
+   "id": "crate_5",
+   "image": "props/crate.png",
+   "at_px": [
+    426,
+    894
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "crate_stack_1_1",
+   "image": "props/crate_stack_1.png",
+   "at_px": [
+    208,
+    926
+   ],
+   "anchor": [
+    16,
+    30
+   ]
+  },
+  {
+   "id": "crate_stack_2_1",
+   "image": "props/crate_stack_2.png",
+   "at_px": [
+    464,
+    926
+   ],
+   "anchor": [
+    16,
+    30
+   ]
+  },
+  {
+   "id": "ledger_desk_1",
+   "image": "props/ledger_desk.png",
+   "at_px": [
+    368,
+    926
+   ],
+   "anchor": [
+    16,
+    26
+   ]
+  },
+  {
+   "id": "fence_v_3",
+   "image": "props/fence_v.png",
+   "at_px": [
+    1913,
+    926
+   ],
+   "anchor": [
+    8,
+    46
+   ]
+  },
+  {
+   "id": "horse_1",
+   "image": "props/horse.png",
+   "at_px": [
+    1712,
+    926
+   ],
+   "anchor": [
+    24,
+    38
+   ]
+  },
+  {
+   "id": "trough_1",
+   "image": "props/trough.png",
+   "at_px": [
+    1600,
+    926
+   ],
+   "anchor": [
+    24,
+    22
+   ]
+  },
+  {
+   "id": "barrel_2_5",
+   "image": "props/barrel_2.png",
+   "at_px": [
+    297,
+    926
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "chicken_3_2",
+   "image": "props/chicken_3.png",
+   "at_px": [
+    1647,
+    926
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "chicken_2_3",
+   "image": "props/chicken_2.png",
+   "at_px": [
+    1866,
+    926
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "torch_post_2_3",
+   "image": "props/torch_post_2.png",
+   "at_px": [
+    1105,
+    942
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "wagon_1",
+   "image": "props/wagon.png",
+   "at_px": [
+    304,
+    958
+   ],
+   "anchor": [
+    48,
+    62
+   ]
+  },
+  {
+   "id": "fence_v_4",
+   "image": "props/fence_v.png",
+   "at_px": [
+    1913,
+    958
+   ],
+   "anchor": [
+    8,
+    46
+   ]
+  },
+  {
+   "id": "horse_black_1",
+   "image": "props/horse_black.png",
+   "at_px": [
+    1808,
+    958
+   ],
+   "anchor": [
+    24,
+    38
+   ]
+  },
+  {
+   "id": "pig_1",
+   "image": "props/pig.png",
+   "at_px": [
+    245,
+    958
+   ],
+   "anchor": [
+    12,
+    16
+   ]
+  },
+  {
+   "id": "crate_apples_2",
+   "image": "props/crate_apples.png",
+   "at_px": [
+    369,
+    958
+   ],
+   "anchor": [
+    11,
+    18
+   ]
+  },
+  {
+   "id": "water_barrel_6",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    1584,
+    958
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "hay_bale_2",
+   "image": "props/hay_bale.png",
+   "at_px": [
+    1642,
+    958
+   ],
+   "anchor": [
+    14,
+    20
+   ]
+  },
+  {
+   "id": "crate_6",
+   "image": "props/crate.png",
+   "at_px": [
+    240,
+    990
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "barrel_1_3",
+   "image": "props/barrel_1.png",
+   "at_px": [
+    400,
+    990
+   ],
+   "anchor": [
+    10,
+    22
+   ]
+  },
+  {
+   "id": "sacks_1",
+   "image": "props/sacks.png",
+   "at_px": [
+    464,
+    990
+   ],
+   "anchor": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "fence_h_10",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1590,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_11",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1628,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_12",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1667,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_13",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1705,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_14",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1744,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_15",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1782,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_16",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1820,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_17",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1859,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "fence_h_18",
+   "image": "props/fence_h.png",
+   "at_px": [
+    1897,
+    990
+   ],
+   "anchor": [
+    32,
+    26
+   ]
+  },
+  {
+   "id": "chicken_2_4",
+   "image": "props/chicken_2.png",
+   "at_px": [
+    1744,
+    990
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "chicken_3_3",
+   "image": "props/chicken_3.png",
+   "at_px": [
+    1648,
+    990
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "cart_1",
+   "image": "props/cart.png",
+   "at_px": [
+    271,
+    990
+   ],
+   "anchor": [
+    32,
+    46
+   ]
+  },
+  {
+   "id": "tool_rack_3",
+   "image": "props/tool_rack.png",
+   "at_px": [
+    310,
+    990
+   ],
+   "anchor": [
+    18,
+    32
+   ]
+  },
+  {
+   "id": "firewood_7",
+   "image": "props/firewood.png",
+   "at_px": [
+    335,
+    990
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "firewood_8",
+   "image": "props/firewood.png",
+   "at_px": [
+    214,
+    1022
+   ],
+   "anchor": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "crate_7",
+   "image": "props/crate.png",
+   "at_px": [
+    279,
+    1022
+   ],
+   "anchor": [
+    10,
+    18
+   ]
+  },
+  {
+   "id": "saddle_stand_2",
+   "image": "props/saddle_stand.png",
+   "at_px": [
+    1617,
+    1022
+   ],
+   "anchor": [
+    13,
+    22
+   ]
+  },
+  {
+   "id": "water_barrel_7",
+   "image": "props/water_barrel.png",
+   "at_px": [
+    1642,
+    1022
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "wheelbarrow_2",
+   "image": "props/wheelbarrow.png",
+   "at_px": [
+    1680,
+    1022
+   ],
+   "anchor": [
+    15,
+    20
+   ]
+  },
+  {
+   "id": "chicken_2_5",
+   "image": "props/chicken_2.png",
+   "at_px": [
+    1779,
+    1022
+   ],
+   "anchor": [
+    6,
+    10
+   ]
+  },
+  {
+   "id": "hermit_hut_1",
+   "image": "props/hermit_hut.png",
+   "at_px": [
+    368,
+    1086
+   ],
+   "anchor": [
+    40,
+    78
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -39
+   }
+  },
+  {
+   "id": "overturned_cart_1",
+   "image": "props/overturned_cart.png",
+   "at_px": [
+    816,
+    1086
+   ],
+   "anchor": [
+    32,
+    42
+   ]
+  },
+  {
+   "id": "torch_post_1_5",
+   "image": "props/torch_post_1.png",
+   "at_px": [
+    948,
+    1110
+   ],
+   "anchor": [
+    6,
+    38
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -19
+   }
+  },
+  {
+   "id": "pond_1",
+   "image": "props/pond.png",
+   "at_px": [
+    1296,
+    1118
+   ],
+   "anchor": [
+    48,
+    62
+   ]
+  }
+ ],
+ "lights": [],
+ "points": {
+  "stroll": [
+   [
+    13,
+    8
+   ],
+   [
+    32,
+    8
+   ],
+   [
+    55,
+    5
+   ],
+   [
+    9,
+    20
+   ],
+   [
+    30,
+    19
+   ],
+   [
+    10,
+    28
+   ],
+   [
+    12,
+    23
+   ],
+   [
+    25,
+    1
+   ],
+   [
+    38,
+    11
+   ],
+   [
+    60,
+    10
+   ],
+   [
+    39,
+    33
+   ],
+   [
+    10,
+    32
+   ],
+   [
+    24,
+    32
+   ],
+   [
+    16,
+    13
+   ],
+   [
+    57,
+    22
+   ],
+   [
+    46,
+    21
+   ]
+  ]
+ },
+ "residents": [
+  "edda",
+  "mira",
+  "selma",
+  "runa",
+  "kaja",
+  "ilse",
+  "nadia",
+  "freya",
+  "liv",
+  "ottilie",
+  "henrike",
+  "mei",
+  "bruno",
+  "till",
+  "gerold",
+  "kofi",
+  "lars",
+  "rafael",
+  "jun"
+ ],
+ "homes": {
+  "edda": [
+   32,
+   9
+  ],
+  "mira": [
+   18,
+   9
+  ],
+  "selma": [
+   15,
+   12
+  ],
+  "runa": [
+   10,
+   12
+  ],
+  "kaja": [
+   5,
+   9
+  ],
+  "ilse": [
+   18,
+   6
+  ],
+  "nadia": [
+   21,
+   9
+  ],
+  "freya": [
+   10,
+   6
+  ],
+  "liv": [
+   13,
+   9
+  ],
+  "ottilie": [
+   5,
+   12
+  ],
+  "henrike": [
+   15,
+   6
+  ],
+  "mei": [
+   15,
+   9
+  ],
+  "bruno": [
+   4,
+   6
+  ],
+  "till": [
+   18,
+   12
+  ],
+  "gerold": [
+   12,
+   6
+  ],
+  "kofi": [
+   7,
+   9
+  ],
+  "lars": [
+   10,
+   9
+  ],
+  "rafael": [
+   7,
+   12
+  ],
+  "jun": [
+   21,
+   6
+  ]
+ },
+ "dialog_bg": "dlg_wald.png",
+ "areas": [
+  {
+   "id": "feenring",
+   "name": {
+    "en": "Fairy ring",
+    "de": "Feenring"
+   },
+   "rect": [
+    11,
+    22,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_feenring.png"
+  },
+  {
+   "id": "hohlbaum",
+   "name": {
+    "en": "Hollow oak",
+    "de": "Hohler Baum"
+   },
+   "rect": [
+    24,
+    0,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_hohlbaum.png"
+  },
+  {
+   "id": "statue",
+   "name": {
+    "en": "Knight statue",
+    "de": "Ritterstatue"
+   },
+   "rect": [
+    37,
+    10,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_statue.png"
+  },
+  {
+   "id": "steinkreis",
+   "name": {
+    "en": "Stone circle",
+    "de": "Steinkreis"
+   },
+   "rect": [
+    59,
+    9,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_steinkreis.png"
+  },
+  {
+   "id": "weiher",
+   "name": {
+    "en": "Pond",
+    "de": "Weiher"
+   },
+   "rect": [
+    38,
+    32,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_weiher.png"
+  },
+  {
+   "id": "einsiedler",
+   "name": {
+    "en": "Hermit's hut",
+    "de": "Einsiedlerhütte"
+   },
+   "rect": [
+    9,
+    31,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_einsiedler.png"
+  },
+  {
+   "id": "karren",
+   "name": {
+    "en": "Abandoned cart",
+    "de": "Verlassener Karren"
+   },
+   "rect": [
+    23,
+    31,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_karren.png"
+  },
+  {
+   "id": "feenhaus",
+   "name": {
+    "en": "Fairy tree",
+    "de": "Feenbaum"
+   },
+   "rect": [
+    15,
+    12,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_feenhaus.png"
+  },
+  {
+   "id": "imker",
+   "name": {
+    "en": "Beehives",
+    "de": "Bienenstöcke"
+   },
+   "rect": [
+    56,
+    21,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_imker.png"
+  },
+  {
+   "id": "grab",
+   "name": {
+    "en": "Mercenary's grave",
+    "de": "Söldnergrab"
+   },
+   "rect": [
+    45,
+    20,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_grab.png"
+  },
+  {
+   "id": "steg",
+   "name": {
+    "en": "On the bridge",
+    "de": "Auf dem Steg"
+   },
+   "rect": [
+    42,
+    17,
+    6,
+    3
+   ],
+   "dialog_bg": "dlg_steg.png"
+  },
+  {
+   "id": "traenke",
+   "name": {
+    "en": "At the trough",
+    "de": "An der Tränke"
+   },
+   "rect": [
+    48,
+    26,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_traenke.png"
+  },
+  {
+   "id": "turm",
+   "name": {
+    "en": "At the tower",
+    "de": "Am Turm"
+   },
+   "rect": [
+    51,
+    8,
+    7,
+    3
+   ],
+   "dialog_bg": "dlg_turm.png"
+  },
+  {
+   "id": "zeltdorf",
+   "name": {
+    "en": "Tent village",
+    "de": "Zeltdorf"
+   },
+   "rect": [
+    3,
+    3,
+    20,
+    10
+   ],
+   "dialog_bg": "dlg_zeltdorf.png"
+  },
+  {
+   "id": "kommando",
+   "name": {
+    "en": "Command",
+    "de": "Kommando"
+   },
+   "rect": [
+    27,
+    3,
+    12,
+    8
+   ],
+   "dialog_bg": "dlg_kommando.png"
+  },
+  {
+   "id": "ruine",
+   "name": {
+    "en": "Tower ruin",
+    "de": "Wachturm-Ruine"
+   },
+   "rect": [
+    50,
+    2,
+    11,
+    8
+   ],
+   "dialog_bg": "dlg_ruine.png"
+  },
+  {
+   "id": "schmiede",
+   "name": {
+    "en": "Forge",
+    "de": "Schmiede"
+   },
+   "rect": [
+    4,
+    16,
+    11,
+    7
+   ],
+   "dialog_bg": "dlg_schmiede.png"
+  },
+  {
+   "id": "zentrum",
+   "name": {
+    "en": "At the bonfire",
+    "de": "Am Höhenfeuer"
+   },
+   "rect": [
+    21,
+    14,
+    18,
+    10
+   ],
+   "dialog_bg": "dlg_feuer.png"
+  },
+  {
+   "id": "uebung",
+   "name": {
+    "en": "Training ground",
+    "de": "Übungsplatz"
+   },
+   "rect": [
+    49,
+    13,
+    11,
+    8
+   ],
+   "dialog_bg": "dlg_uebung.png"
+  },
+  {
+   "id": "vorrat",
+   "name": {
+    "en": "Supplies",
+    "de": "Vorratslager"
+   },
+   "rect": [
+    5,
+    26,
+    11,
+    6
+   ],
+   "dialog_bg": "dlg_vorrat.png"
+  },
+  {
+   "id": "koppel",
+   "name": {
+    "en": "Paddock",
+    "de": "Koppel"
+   },
+   "rect": [
+    48,
+    25,
+    12,
+    7
+   ],
+   "dialog_bg": "dlg_koppel.png"
+  }
+ ]
+}

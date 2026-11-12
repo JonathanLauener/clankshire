@@ -1,0 +1,247 @@
+{
+ "format": 1,
+ "id": "kommandozelt",
+ "name": {
+  "en": "Command tent",
+  "de": "Kommandozelt"
+ },
+ "tile": 32,
+ "size": [
+  12,
+  8
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": null,
+  "night_ground": null,
+  "night_front": null
+ },
+ "collision": [
+  "############",
+  "#...#.#.#..#",
+  "#.#.......##",
+  "#....###...#",
+  "##.......###",
+  "#..#......##",
+  "##........##",
+  "######.#####"
+ ],
+ "spawns": {
+  "default": [
+   6,
+   6,
+   "up"
+  ],
+  "tuer": [
+   6,
+   6,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "kommandotisch",
+   "kind": "command",
+   "name": {
+    "en": "Command table",
+    "de": "Kommandotisch"
+   },
+   "sign": [
+    5,
+    4
+   ],
+   "spots": [
+    {
+     "at": [
+      5,
+      4
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      6,
+      4
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      7,
+      4
+     ],
+     "face": "up"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    6,
+    7
+   ],
+   "kind": "door",
+   "to": "lager2",
+   "spawn": "kommandozelt"
+  }
+ ],
+ "props": [
+  {
+   "id": "map_table_1",
+   "image": "props/map_table.png",
+   "at_px": [
+    208,
+    126
+   ],
+   "anchor": [
+    48,
+    78
+   ]
+  },
+  {
+   "id": "trunk_1",
+   "image": "props/trunk.png",
+   "at_px": [
+    80,
+    94
+   ],
+   "anchor": [
+    13,
+    18
+   ]
+  },
+  {
+   "id": "weapon_rack_1_1",
+   "image": "props/weapon_rack_1.png",
+   "at_px": [
+    336,
+    94
+   ],
+   "anchor": [
+    20,
+    34
+   ]
+  },
+  {
+   "id": "camp_banner_1_1",
+   "image": "props/camp_banner_1.png",
+   "at_px": [
+    144,
+    62
+   ],
+   "anchor": [
+    10,
+    54
+   ]
+  },
+  {
+   "id": "camp_banner_2_1",
+   "image": "props/camp_banner_2.png",
+   "at_px": [
+    272,
+    62
+   ],
+   "anchor": [
+    10,
+    54
+   ]
+  },
+  {
+   "id": "armor_stand_1",
+   "image": "props/armor_stand.png",
+   "at_px": [
+    48,
+    158
+   ],
+   "anchor": [
+    12,
+    34
+   ]
+  },
+  {
+   "id": "coin_chest_1",
+   "image": "props/coin_chest.png",
+   "at_px": [
+    304,
+    158
+   ],
+   "anchor": [
+    14,
+    22
+   ]
+  },
+  {
+   "id": "captured_banner_1",
+   "image": "props/captured_banner.png",
+   "at_px": [
+    208,
+    62
+   ],
+   "anchor": [
+    14,
+    54
+   ]
+  },
+  {
+   "id": "lantern_post_1",
+   "image": "props/lantern_post.png",
+   "at_px": [
+    48,
+    222
+   ],
+   "anchor": [
+    8,
+    42
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -21
+   }
+  },
+  {
+   "id": "floor_lantern_1",
+   "image": "props/floor_lantern.png",
+   "at_px": [
+    336,
+    222
+   ],
+   "anchor": [
+    6,
+    14
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ffc070",
+    "dx": 0,
+    "dy": -7
+   }
+  },
+  {
+   "id": "folding_map_table_1",
+   "image": "props/folding_map_table.png",
+   "at_px": [
+    112,
+    190
+   ],
+   "anchor": [
+    20,
+    28
+   ]
+  }
+ ],
+ "lights": [],
+ "points": {
+  "stroll": [
+   [
+    6,
+    6
+   ]
+  ]
+ },
+ "residents": [],
+ "homes": {},
+ "dialog_bg": "dlg.png"
+}

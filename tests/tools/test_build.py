@@ -288,7 +288,9 @@ class Cli(Tmp):
         base, lager = m['themes']['platzhalter'], m['themes']['lager']
         self.assertEqual(sorted(base['characters']), ['platzhalter'])
         self.assertEqual(sorted(base['maps']), ['testfeld', 'testfeld/haus'])
-        self.assertEqual(sorted(lager['maps']), ['lager', 'lager/zelt_kommando', 'lager/zelt_schlaf', 'testfeld', 'testfeld/haus'])
+        self.assertEqual(sorted(m for m in lager['maps'] if not m.startswith('lager2/')),
+                         ['lager', 'lager/zelt_kommando', 'lager/zelt_schlaf', 'lager2', 'testfeld', 'testfeld/haus'])
+        self.assertEqual(len([m for m in lager['maps'] if m.startswith('lager2/')]), 22)     # T2: interiors of lager2
         self.assertEqual((lager['maps']['testfeld']['from'], lager['maps']['lager']['from']), ('platzhalter', 'lager'))
         self.assertEqual(lager['maps']['testfeld'], dict(base['maps']['testfeld']))       # inherited: the same bake
         mp = lager['maps']['lager']
@@ -297,14 +299,18 @@ class Cli(Tmp):
         self.assertEqual(kinds, {'forge', 'table', 'training', 'lookout', 'supply', 'command', 'campfire', 'bed'})
         self.assertEqual(sorted(base['maps']['testfeld']['size']), [12, 20])
         self.assertEqual((lager['leader'], lager['chain']), ('edda', ['lager', 'platzhalter']))
-        self.assertEqual(lager['characters']['edda']['sprite'], base['characters']['platzhalter']['sprite'])
-        self.assertEqual(sorted(lager['characters']), ['anselm', 'bruno', 'du', 'edda', 'mira', 'platzhalter', 'till'])
+        self.assertEqual(lager['characters']['anselm']['sprite'], base['characters']['platzhalter']['sprite'])
+        self.assertEqual(lager['characters']['edda']['sprite']['cell'], [32, 32])            # T2: own walk sheet
+        self.assertEqual(sorted(lager['characters']), ['anselm', 'bruno', 'du', 'edda', 'freya', 'gerold', 'henrike', 'ilse',
+                                                       'jun', 'kaja', 'kofi', 'lars', 'liv', 'mei', 'mira', 'nadia',
+                                                       'ottilie', 'platzhalter', 'rafael', 'runa', 'selma', 'till'])
         self.assertEqual(lager['from']['dialog.bg'], 'platzhalter')
         self.assertEqual([a['id'] for a in mp['areas']], ['feuer'])
         self.assertTrue(mp['dialog_bg'] and lager['maps']['lager/zelt_kommando']['dialog_bg'])
         self.assertIsNone(lager['maps']['lager/zelt_schlaf']['dialog_bg'])
-        self.assertEqual({c: lager['characters'][c]['closeup']['source'] for c in ('edda', 'bruno', 'mira', 'till')},
-                         {'edda': 'closeup', 'bruno': 'closeup', 'mira': 'closeup', 'till': 'sprite'})
+        self.assertEqual({c: lager['characters'][c]['closeup']['source'] for c in ('edda', 'bruno', 'mira', 'till', 'anselm')},
+                         {'edda': 'closeup', 'bruno': 'closeup', 'mira': 'closeup', 'till': 'closeup', 'anselm': 'sprite'})
+        self.assertEqual(lager['characters']['edda']['closeup']['size'], [512, 672])         # T2: one picture per slot
         self.assertTrue(lager['fonts'] and all(f.startswith('fonts/') for f in lager['fonts']))
 
     def test_preview_character_and_map(self):
