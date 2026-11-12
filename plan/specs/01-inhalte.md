@@ -434,7 +434,8 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   aus dem vergrößerten Sprite). Seit T2 (2026-11-12) erzeugte Bilder der Bildgenerator-Sitzung (Herkunft in
   `CREDITS.md`): 19 Figuren (`edda freya henrike ilse kaja liv mei mira nadia ottilie runa selma bruno till gerold jun
   kofi lars rafael`) mit eigenem Laufblatt (Zellen 32 × 32) und Nahansicht in der Form „ein Bild je Slot“ (512 × 672:
-  `dialog.idle`, `dialog.think` und die 26 vorgemerkten Gefühle aus §7); `du` mit eigenem Laufblatt (32 × 32), ohne
+  `dialog.idle`, `dialog.think`, seit P2 `dialog.talk` (Mund offen und `neutral.png` im Wechsel, 6 Bilder/s) und die 26
+  vorgemerkten Gefühle aus §7); `du` mit eigenem Laufblatt (32 × 32, seit P2 mit Slot `sit` in Zeile 4), ohne
   Nahansicht. Standbild und Raster kommen in echten Inhalten nicht mehr vor; beide Formen prüfen die Werkzeug- und
   Unit-Tests (`tests/tools/test_themes.py`, `tests/unit/theme.test.mjs`). Karte `lager` (60 × 34 Kacheln,
   `maps/lager/make.py` aus der Bibliothek `camp`): alle acht Ortsarten, ein Tor, zwei betretbare Zelte

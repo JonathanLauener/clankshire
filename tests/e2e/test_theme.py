@@ -78,7 +78,7 @@ def test_theme_closeups_and_lines(e):
     cu = info(d)['closeups']
     for c in ('edda', 'mira', 'bruno', 'till'):
         assert (cu[c]['source'], cu[c]['from'], cu[c]['size']) == ('closeup', LAGER, [512, 672]), cu[c]
-        assert 'dialog.idle' in cu[c]['slots'] and 'dialog.think' in cu[c]['slots'] and len(cu[c]['slots']) == 28, cu[c]['slots']
+        assert 'dialog.idle' in cu[c]['slots'] and 'dialog.think' in cu[c]['slots'] and len(cu[c]['slots']) == 29, cu[c]['slots']
     for c, frm, size in (('anselm', BASE, [32, 48]), ('platzhalter', BASE, [32, 48]), ('du', LAGER, [32, 32])):
         assert (cu[c]['source'], cu[c]['from'], cu[c]['size'], cu[c]['slots']) == ('sprite', frm, size, ['dialog.idle']), cu[c]
         assert cu[c]['factors'] >= 3, cu[c]

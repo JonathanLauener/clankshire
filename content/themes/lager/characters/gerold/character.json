@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Seen worse. What is it?",
+      "greeting": "Back in my day we fixed bugs with a hammer. Speaking of hammers, did you see Freya's legs today?",
       "ack": [
-        "Right. I'll see to it.",
-        "Done this before. I'm on it.",
-        "Steady now, I'll take it on."
+        "On it. Why dark mode? Light attracts bugs. Mei attracts me.",
+        "Done, kid. Runa bent over for her shield earlier. Nearly dropped my mug.",
+        "Easy. I'm old, not blind. Selma in that apron? Phew."
       ]
     },
     "de": {
-      "greeting": "Schon Schlimmeres gesehen. Was gibt es?",
+      "greeting": "Früher haben wir Bugs mit dem Hammer repariert. Apropos Hammer, hast du heute Freyas Beine gesehen?",
       "ack": [
-        "Gut. Ich kümmere mich darum.",
-        "Kenne ich. Bin dran.",
-        "Ruhig Blut, ich nehme es mir vor."
+        "Bin dran. Warum Dunkelmodus? Licht zieht Bugs an. Mei zieht mich an.",
+        "Wird gemacht. Runa hat sich vorhin gebückt, mir fiel fast der Becher runter.",
+        "Kein Ding. Ich bin alt, nicht blind. Selma in der Schürze? Hui."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

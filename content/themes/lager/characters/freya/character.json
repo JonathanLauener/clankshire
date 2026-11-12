@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Quiet. What are we tracking?",
+      "greeting": "Took you long enough. Not that I missed you. Or thought about you at night. Idiot.",
       "ack": [
-        "Got the scent. I'm on it.",
-        "I'll follow the trail.",
-        "Leave it to me, I'm on the hunt."
+        "Fine. But only because I like it when you watch me work. I mean... shut up.",
+        "Hmph. On it. Don't stare at my ass while I do it. ...Or do, whatever.",
+        "You could've asked sooner. I was getting all worked up waiting."
       ]
     },
     "de": {
-      "greeting": "Leise. Welche Spur verfolgen wir?",
+      "greeting": "Hat ja lange gedauert. Nicht, dass ich dich vermisst hätte. Oder nachts an dich gedacht. Idiot.",
       "ack": [
-        "Ich hab die Fährte. Bin dran.",
-        "Ich folge der Spur.",
-        "Überlass das mir, ich gehe auf die Pirsch."
+        "Na gut. Nur weil ich's mag, wenn du mir zuschaust. Ich meine … Klappe.",
+        "Pff. Bin dran. Starr mir dabei nicht auf den Hintern. … Oder doch, mir egal.",
+        "Hättest ruhig früher fragen können. Ich war vom Warten schon ganz heiß."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

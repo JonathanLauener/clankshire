@@ -292,7 +292,7 @@ def test_lager2_figures(e):
         assert (got['source'], got['from'], got['size']) == (want['source'], want['from'], want['size']), (c, got, want)
         assert sorted(got['slots']) == sorted(want['anims']), (c, got['slots'])
         if want['source'] == 'closeup':
-            assert want['size'] == [512, 672] and len(want['anims']) == 28 and 'dialog.idle' in want['anims'], (c, want['size'])
+            assert want['size'] == [512, 672] and len(want['anims']) == 29 and 'dialog.idle' in want['anims'], (c, want['size'])
         else:
             assert (got['source'], got['size']) == ('sprite', [32, 32]), (c, got)
     assert lines['edda']['greeting'] == 'Speak. Time is running.', lines['edda']

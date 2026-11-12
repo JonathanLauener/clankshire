@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Hurt, or just curious?",
+      "greeting": "Oh! H-hello. Do you need a potion? Or... me? On my knees? I mean... ingredients!",
       "ack": [
-        "Let me mix something up.",
-        "I'll measure it carefully.",
-        "One moment, I'm on it."
+        "I'll stir it slowly. Deep. Until you can't take any more. The potion! Starting!",
+        "I'm very good with my hands. And my mouth. With p-potions! I meant potions.",
+        "On it. I had the filthiest dream about you last night. Did I say that out loud?"
       ]
     },
     "de": {
-      "greeting": "Verletzt oder nur neugierig?",
+      "greeting": "Oh! H-hallo. Brauchst du einen Trank? Oder … mich? Auf den Knien? Ich meine … Zutaten!",
       "ack": [
-        "Ich mische etwas zusammen.",
-        "Ich messe es sorgfältig ab.",
-        "Einen Moment, ich bin dran."
+        "Ich rühr langsam. Tief. Bis du nicht mehr kannst. Den Trank! Ich fang an!",
+        "Ich bin geschickt mit den Händen. Und dem Mund. Mit T-Tränken! Tränke!",
+        "Ich hatte heute Nacht den schmutzigsten Traum von dir. Hab ich das laut gesagt?"
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

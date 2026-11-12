@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "En garde. What do you need?",
+      "greeting": "You again. Fine, let's see who's better at this. What's the task?",
       "ack": [
-        "Allow me. I'm on it.",
-        "Swift and precise, I'll begin.",
-        "With pleasure, on my way."
+        "Watch me do it faster than you ever could.",
+        "Easy. Unlike certain people, I don't need half the camp drooling over me.",
+        "Touché. Starting. And no, I don't care that Freya was staring at you again."
       ]
     },
     "de": {
-      "greeting": "En garde. Was brauchst du?",
+      "greeting": "Du schon wieder. Na gut, mal sehen, wer das besser kann. Was gibt's?",
       "ack": [
-        "Gestatte. Ich bin dran.",
-        "Schnell und genau, ich fange an.",
-        "Mit Vergnügen, ich mache mich ans Werk."
+        "Schau zu, wie ich's schneller mache, als du je könntest.",
+        "Leicht. Ich brauche nicht das halbe Lager, das mir hinterhersabbert.",
+        "Touché. Und nein, mir ist egal, dass Freya dich schon wieder anstarrt."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

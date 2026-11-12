@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Into the arena. What's the fight?",
+      "greeting": "YEAH BUDDY! What are we lifting today?",
       "ack": [
-        "Let's go. I'm on it.",
-        "I'll take it on.",
-        "Ready. Starting now."
+        "LIGHT WEIGHT! On it!",
+        "That's just a warm-up set, buddy!",
+        "Stack the plates, I'm going in!"
       ]
     },
     "de": {
-      "greeting": "Ab in die Arena. Worum geht der Kampf?",
+      "greeting": "YEAH BUDDY! Was stemmen wir heute?",
       "ack": [
-        "Los geht's. Bin dran.",
-        "Ich nehme es auf.",
-        "Bereit. Ich fange an."
+        "LIGHT WEIGHT! Bin dran!",
+        "Nur ein Aufwärmsatz, Kumpel!",
+        "Scheiben drauf, ich leg los!"
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",
