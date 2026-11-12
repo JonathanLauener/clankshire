@@ -14,6 +14,7 @@ import subprocess
 import time
 
 LAGER = 'lager'
+LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER}, 'local:sp2': {'map': LAGER}}}
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIXTURES = os.path.join(ROOT, 'tests', 'fixtures')
 FRESH = 0.7                 # pure/notices.js FRESH_MS (600 ms) plus the dump's way
@@ -34,7 +35,8 @@ def start(e):
             break
         e.do('overlay.close')
         time.sleep(0.3)
-    e.write_state('world.json', {'format': 1, 'projects': {}})
+    # N1: lager2 is the theme's start map for new projects; the fake spaces' projects stay on lager (world.json)
+    e.write_state('world.json', LAGER_WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
     e.castle('debug:tp:40,20')

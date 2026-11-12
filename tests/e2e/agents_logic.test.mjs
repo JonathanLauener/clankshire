@@ -202,7 +202,16 @@ test("herdr.js: real snapshot, hc through the app; with the fake source hc is re
 });
 
 // ---- the system in a simulated world ---------------------------------------------------------------
-function makeSim({ theme = "lager", map = "lager", settings = {}, worldFile = {} } = {}) {
+// N1: lager2 is the theme's map_template (Karte neuer Projekte); these tests pin every project of their spaces to the
+// map lager through world.json (Spec 01 §6 projects.<key>.map), whose residents and places they know.
+const LAGER_KEYS = ["sp1", "sp2", "spA", "spB", "spC", "spX"].map((id) => `local:${id}`);
+function lagerWorld(extra = {}) {
+  const projects = {};
+  for (const k of LAGER_KEYS) projects[k] = Object.assign({ map: "lager" }, extra[k] || {});
+  return { projects };
+}
+
+function makeSim({ theme = "lager", map = "lager", settings = {}, worldFile = lagerWorld() } = {}) {
   let NOW = 2_000_000_000_000;
   Date.now = () => NOW;
   const A = makeAssets(MANIFEST);
@@ -898,7 +907,7 @@ test("the chosen project changes when it has no agents left and another one has;
   STUB.terminals = [];
   sim.advance(1000);
   assert.equal(sim.world.projectKey, "local:spA", "no agents anywhere: the project stays while its space exists");
-  sim.world.worldFile = { projects: { "local:spA": { name: "Mein Teich" } } };
+  sim.world.worldFile = lagerWorld({ "local:spA": { name: "Mein Teich" } });
   assert.equal(projectName(sim.world, S), "Mein Teich", "world.json names it");
   STUB.spaces = [];
   sim.advance(1000);

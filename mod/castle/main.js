@@ -8,9 +8,14 @@
 // - units: display scale from hyprctl, N from the window width, zoom read in every render (host/units.js)
 // - drawing: ui/world.js in the order of Spec 02 §4, screen layer (HUD, system layers, panel) on top
 // - clocks (Spec 02 §5): no timer per frame; movement = native transitions; one shared animation timer
-//   (125 ms) that notifies only when a shown frame changes and stops when nothing animates, the window is
-//   inactive, the mode is "terminal" or animations are off; a logic tick (500 ms) for the systems; one-shot
-//   jobs (end of a leg) in one scheduler timer (engine.js)
+//   (125 ms) that notifies only when a shown frame changes and stops when nothing animates, the mode is
+//   "terminal", animations are off (client.json "animations", pure/animclock.js) or, in the default mode "hidden"
+//   (N1, user 2026-11-12: "Pause only if not visible on screen + idle"), the window is not on screen and idle
+//   for 30 s (no input, no command but dumps, no agent or notice event); visible and unfocused it keeps
+//   running. The app tells no visibility (window(): active, maximized, fullscreen only); on Hyprland hyprctl
+//   tells whether a monitor shows the window's workspace (probeVisible, once a second while it matters); without
+//   that answer the window counts as visible. A logic tick (500 ms) for the systems; one-shot jobs (end of a
+//   leg) in one scheduler timer (engine.js)
 // - commands from outside: nextCommand(), handled in order; debug channel and dump in debug.js
 // Hook points for later packages: SYSTEMS/PANELS in registry.js (systems and panels reach the engine through
 // ctx: events, panels, jobs, focus; keys through engine.key), command verbs for notices (B4) below. B3: terminal.js
@@ -27,7 +32,7 @@
 // reaches the systems), debug:step / debug:act held until the choice; the choice starts the world as after an app
 // start.
 import { View, div } from "gpui-kit";
-import { props, nextCommand, run, layout, notify as appNotify, window as appWindow } from "herdr";
+import { props, nextCommand, run, layout, exec, notify as appNotify, window as appWindow } from "herdr";
 import S, { setLang } from "./src/strings.js";
 import { SYSTEMS, PANELS } from "./src/registry.js";
 import { makeUnits, chooseN, detectScale, readZoom, deviceSize, MIN_TILES } from "./src/host/units.js";
@@ -50,10 +55,12 @@ import { createActions } from "./src/host/actions.js";
 import { fadeElement as dialogFade } from "./src/ui/dialog.js";
 import { initTermbar, renderTermbar, closeTermbar } from "./src/ui/termbar.js";
 import { createStart } from "./src/ui/start.js";
+import { animMode, animPause, needsProbe } from "./src/pure/animclock.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
 const LOGIC_MS = 500;      // logic tick (Spec 02 §5)
+const PROBE_MS = 1000;     // visibility probe while it matters (N1)
 // Verbs of Spec 02 §10 that A3 receives but other packages handle: notice (B4). close-terminal/termbar are
 // terminal.js (B3); focus/tab/key/closed are input.js (A4). "hello" is for the terminal bars only.
 const LATER = new Set(["notice"]);
@@ -99,6 +106,9 @@ export default class Castle extends View {
     this.readyMs = null;
     this.bootError = null;
     this.animTask = null;
+    this.lastActivity = Date.now();   // N1: last input, command (but dumps) or agent/notice event
+    this.seenInput = null;
+    this.vis = { visible: null, how: null, at: 0, busy: false, probes: 0, pid: null };
     this.logicOn = true;
     this.cam = null;
     this.drawn = [];
@@ -227,6 +237,7 @@ export default class Castle extends View {
     if (!this.start.active()) this.themes.sync();   // debug:set:theme, a project's own theme (themes.js); M2: not
     if (this.engine) {                              // before the start menu's choice
       this.start.sync();                       // M2: the settings opened from the start menu closed: back to it
+      this.noteEvents();                       // N1: agent and notice events wake the animation timer
       this.engine.flush();
       this.terminal.sync();                    // world.mode follows the terminal overlay and the panel (B3)
       if (this.start.holdsTimers()) this.disarmJobs();
@@ -236,8 +247,12 @@ export default class Castle extends View {
     if (w.dirty) {
       w.dirty = false;
       cx.notify();
-    } else if (this.ready && !this.animTask && this.animAllowed() && this.animKey(Date.now()).any) {
-      cx.notify();     // e.g. the window became active again: the render restarts the animation timer
+    }
+    // An input, an agent change or the window shown again lifts the pause (N1): the timer starts here at once, not
+    // only with the next render, because a window no monitor shows gets no render (G4, .dev/coord.md 13:15).
+    if (this.ready && !this.animTask && this.animAllowed() && this.animKey(Date.now()).any) {
+      this.syncAnim(cx, true);
+      cx.notify();
     }
   }
 
@@ -283,6 +298,7 @@ export default class Castle extends View {
     }
     const now = Date.now();
     this.world.now = now;
+    this.checkVisible(cx, now);
     this.engine.tick(now);
     this.player.tick(now);
     if (this.ready && clockText(now, S) !== this.hudMinute) this.world.dirty = true;
@@ -316,9 +332,80 @@ export default class Castle extends View {
   }
 
   // ---- animation timer -----------------------------------------------------------------------
+  /** Inputs of the pause rule (pure/animclock.js): mode, window active, visibility, idle time. */
+  animState(now) {
+    const p = this.player;
+    if (p && p.lastInput != null && p.lastInput !== this.seenInput) {   // keys (player.activity, input.js)
+      this.seenInput = p.lastInput;
+      this.lastActivity = Math.max(this.lastActivity, p.lastInput);
+    }
+    let active = null;
+    try {
+      active = appWindow()?.active ?? null;
+    } catch {}
+    return { mode: animMode(this.world.settings), active, visible: this.vis.visible, quietMs: now - this.lastActivity };
+  }
+
   animAllowed() {
-    return this.world.settings.animations !== false && appWindow()?.active !== false
-      && this.world.mode !== "terminal" && this.logicOn;
+    if (this.world.mode === "terminal" || !this.logicOn) return false;
+    return animPause(this.animState(Date.now())) === null;
+  }
+
+  /** Agent and notice events in the engine's queue count as activity (N1). */
+  noteEvents() {
+    const q = this.engine ? this.engine.queue : null;
+    if (q && q.some((e) => e && typeof e.type === "string" && (e.type.startsWith("agent.") || e.type.startsWith("notice.")))) {
+      this.lastActivity = Date.now();
+    }
+  }
+
+  /** Logic tick: asks the platform whether the window is on screen while the pause rule needs it (mode "hidden",
+   *  idle; also when active: Hyprland keeps a window moved to an unseen workspace active, G4), at most once per
+   *  PROBE_MS; otherwise forgets the last answer. */
+  checkVisible(cx, now) {
+    const v = this.vis;
+    if (!needsProbe(this.animState(now))) {
+      v.visible = null;
+      return;
+    }
+    if (v.busy || now - v.at < PROBE_MS) return;
+    v.busy = true;
+    v.at = now;
+    cx.spawn(async (cx) => {
+      const r = await this.probeVisible();
+      v.busy = false;
+      v.probes++;
+      const was = v.visible;
+      v.visible = r.visible;
+      v.how = r.how;
+      if (was !== v.visible) this.settle(cx);   // shown again: the timer restarts at once (settle)
+    });
+  }
+
+  /** Whether a monitor shows this window (Hyprland: hyprctl clients/monitors, the window found by the app's pid as
+   *  in host/units.js). -> { visible: true | false | null, how }; null when there is no answer (other platforms). */
+  async probeVisible() {
+    try {
+      if (this.vis.pid == null) this.vis.pid = (await exec("sh", ["-c", "echo $PPID"])).stdout.trim();
+      const clients = JSON.parse((await exec("hyprctl", ["clients", "-j"])).stdout);
+      const me = clients.find((c) => String(c.pid) === this.vis.pid);
+      if (!me || !me.workspace) return { visible: null, how: "hyprctl:no-window" };
+      if (me.mapped === false || me.hidden === true) return { visible: false, how: "hyprctl:unmapped" };
+      const mons = JSON.parse((await exec("hyprctl", ["monitors", "-j"])).stdout);
+      const ws = me.workspace.id;
+      const shown = mons.some((m) => m && !m.disabled && m.dpmsStatus !== false
+        && ((m.activeWorkspace && m.activeWorkspace.id === ws) || (m.specialWorkspace && m.specialWorkspace.id === ws)));
+      return { visible: shown, how: "hyprctl" };
+    } catch {
+      return { visible: null, how: "none" };
+    }
+  }
+
+  /** Dump field anim_clock (N1). */
+  animDump(now) {
+    const st = this.animState(now);
+    return { mode: st.mode, active: st.active, visible: this.vis.visible, how: this.vis.how, probes: this.vis.probes,
+      quiet_ms: Math.max(0, st.quietMs), paused: animPause(st), running: !!this.animTask };
   }
 
   /** Frames of everything drawn that animates: a key that changes when a shown frame changes. */
@@ -395,6 +482,7 @@ export default class Castle extends View {
     if (this.portals) d.portal = this.portals.dump();
     if (this.themes) d.theme_info = this.themes.dump();
     if (this.start) d.start = this.start.dump();                          // M2
+    d.anim_clock = this.animDump(Date.now());                             // N1
     return d;
   }
 
@@ -407,6 +495,7 @@ export default class Castle extends View {
       return;
     }
     if (verb === "hello") return;                   // for the terminal bars (Spec 02 §11)
+    this.lastActivity = Date.now();                 // N1: every command but dumps counts as input
     await this.booting;
     if (!this.engine) throw new Error(`not started: ${this.bootError}`);
     if (this.terminal.command(verb, rest, cx)) return;      // close-terminal, termbar (B3)

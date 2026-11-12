@@ -223,7 +223,8 @@ def test_start_project(e):
         assert p['hint'] == texts()['en']['newProject'], p['hint']     # the hint shown in this view (not the main one)
         tap(e, 'enter')
         p = start_panel(e.dump())
-        assert p['view'] == 'setup' and p['setup']['theme'] == 'lager' and p['setup']['map'] == 'lager', p.get('setup')
+        # N1: the theme's start map (map_template) is lager2
+        assert p['view'] == 'setup' and p['setup']['theme'] == 'lager' and p['setup']['map'] == 'lager2', p.get('setup')
         assert p['setup']['row'] == 'go', p['setup']
         assert p['hint'] == texts()['en']['setup'], p['hint']
         tap(e, 'up')
@@ -270,9 +271,12 @@ def test_start_project(e):
         choose_row(e, 'project:local:sp2')
         tap(e, 'enter')                              # no entry: setup with the defaults
         p = start_panel(e.dump())
-        assert p['view'] == 'setup' and p['setup']['theme'] == 'lager' and p['setup']['map'] == 'lager', p.get('setup')
+        assert p['view'] == 'setup' and p['setup']['theme'] == 'lager' and p['setup']['map'] == 'lager2', p.get('setup')
         tap(e, 'up')                                 # map row
         tap(e, 'right')
+        p = start_panel(e.dump())
+        assert p['setup']['map'] not in ('lager2', None), p['setup']       # another map of the theme
+        tap(e, 'left')
         p = start_panel(e.dump())
         assert p['setup']['map'] == 'lager2', p['setup']
         tap(e, 'down')

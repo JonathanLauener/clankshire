@@ -1,0 +1,35 @@
+{
+  "about": "N1 (G2 rework): a door entered walking down whose exit in the interior lies right under the spawn. Holding the key walks on from the spawn straight into the exit (a leg of 1 drawing pixel in movement mode free). Maps in the form of the manifest (Spec 01 §7: tile, size, collision, spawns, portals), loaded by tests/e2e/n1_logic.test.mjs.",
+  "maps": {
+    "aussen": {
+      "tile": 32, "size": [11, 10],
+      "collision": [
+        "###########",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "#...#.#...#",
+        "#...###...#",
+        "#.........#",
+        "#.........#",
+        "###########"
+      ],
+      "spawns": { "default": [5, 2, "down"], "haus_aus": [5, 4, "up"] },
+      "portals": [{ "at": [5, 5], "kind": "door", "to": "aussen/haus", "spawn": "tuer" }]
+    },
+    "aussen/haus": {
+      "tile": 32, "size": [8, 6],
+      "collision": [
+        "########",
+        "#......#",
+        "#......#",
+        "#......#",
+        "#......#",
+        "####.###"
+      ],
+      "spawns": { "default": [4, 4, "up"], "tuer": [4, 4, "up"] },
+      "portals": [{ "at": [4, 5], "kind": "door", "to": "aussen", "spawn": "haus_aus" }]
+    }
+  }
+}

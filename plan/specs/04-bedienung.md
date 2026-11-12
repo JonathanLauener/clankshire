@@ -172,7 +172,7 @@ Ton, kurzer Jubel der Figur. Die Stufe steht klein neben dem Namen im Schild.
 ## §14 Einstellungen, Pause, Hilfe
 - `Esc` in der Welt öffnet das Pausenmenü: Weiter · Bewegung (Art wechseln, Spec 02 §6) · Einstellungen · Hilfe ·
   Klassische Ansicht.
-- Einstellungen: Spielername, eigene Figur, Vergrößerung (automatisch, 2, 3), Animationen an/aus,
+- Einstellungen: Spielername, eigene Figur, Vergrößerung (automatisch, 2, 3), Animationen (An, Pause wenn verborgen, Aus),
   Tag/Nacht an/aus, Wetter (echt, zufällig, aus) mit Ort, Eigenleben an/aus, Töne und Musik mit Lautstärke,
   Erinnerungston, Tastenbelegung, Filter-Vorlagen. Gespeichert in `client.json`, wirkt sofort.
 - Hilfe: Tastenübersicht, Zeichenerklärung, Versionsangaben, Fehlerliste.
