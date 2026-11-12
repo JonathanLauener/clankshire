@@ -71,7 +71,8 @@ const S = {
   actions: {
     walk: "Walk", run: "Run (hold)", interact: "Talk, use doors, signs, gates",
     terminal: "Nearest character's terminal", teleport: "Jump to the most urgent notice", answer: "Answer a notice",
-    next_notice: "Cycle through notices", overview: "Overview map", filter: "Filter", search: "Quick search",
+    next_notice: "Cycle through notices", waypoint: "Show the way to the notice", mark_read: "Mark notice as read",
+    overview: "Overview map", filter: "Filter", search: "Quick search",
     commands: "Commands", projects: "Projects", chronicle: "Chronicle", shell: "Open a shell", help: "Help",
     back: "Back / pause menu",
   },

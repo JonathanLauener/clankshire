@@ -69,7 +69,8 @@ const S = {
   actions: {
     walk: "Laufen", run: "Rennen (halten)", interact: "Ansprechen, Tür, Schild, Tor",
     terminal: "Terminal der nächsten Figur", teleport: "Zum dringendsten Hinweis", answer: "Hinweis beantworten",
-    next_notice: "Hinweise durchgehen", overview: "Übersichtskarte", filter: "Filter", search: "Schnellsuche",
+    next_notice: "Hinweise durchgehen", waypoint: "Weg zum Hinweis zeigen", mark_read: "Hinweis als gelesen markieren",
+    overview: "Übersichtskarte", filter: "Filter", search: "Schnellsuche",
     commands: "Befehle", projects: "Projekte", chronicle: "Chronik", shell: "Eigenes Terminal", help: "Hilfe",
     back: "Zurück, Pausenmenü",
   },
