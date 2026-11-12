@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "The runes are listening. Ask.",
+      "greeting": "Greetings, human. I have studied your customs. What do you require?",
       "ack": [
-        "I'll read the signs.",
-        "Let me consult the runes.",
-        "Give me a moment to look deeper."
+        "Understood. I will penetrate your code deeply until it drips. Proceeding.",
+        "Pair programming. I would like to pair with you naked. Anyway, starting.",
+        "Humans moan when pleased. Please moan when the tests pass. Beginning."
       ]
     },
     "de": {
-      "greeting": "Die Runen hören zu. Frag.",
+      "greeting": "Sei gegrüßt, Mensch. Ich habe eure Bräuche studiert. Was brauchst du?",
       "ack": [
-        "Ich lese die Zeichen.",
-        "Ich befrage die Runen.",
-        "Einen Moment, ich schaue genauer hin."
+        "Verstanden. Ich dringe tief in deinen Code ein, bis er trieft. Beginne.",
+        "Pair Programming. Ich würde mich gern nackt mit dir paaren. Ich fange an.",
+        "Menschen stöhnen, wenn es ihnen gefällt. Stöhn bitte, wenn die Tests grün sind."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

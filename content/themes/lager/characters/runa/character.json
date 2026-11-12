@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Shield's up. What do you need?",
+      "greeting": "You came to me. Good. You smell like Freya. Why do you smell like Freya?",
       "ack": [
-        "I've got your back. On it.",
-        "Right, I'll hold the line.",
-        "Leave it to me."
+        "Mine. This task is mine. Your body is mine too.",
+        "I'll do it. If Mei touches you again, I'll break her sword.",
+        "Of course, my love. Promise you'll only think of me tonight."
       ]
     },
     "de": {
-      "greeting": "Schild ist oben. Was brauchst du?",
+      "greeting": "Du bist zu mir gekommen. Gut. Du riechst nach Freya. Warum riechst du nach Freya?",
       "ack": [
-        "Ich halte dir den Rücken frei. Bin dran.",
-        "Gut, ich halte die Stellung.",
-        "Überlass das mir."
+        "Meins. Der Auftrag ist meins. Dein Körper auch.",
+        "Ich mach das. Wenn Mei dich noch einmal anfasst, zerbrech ich ihr Schwert.",
+        "Natürlich, Liebster. Versprich mir, dass du heute Nacht nur an mich denkst."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

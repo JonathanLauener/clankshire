@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Hungry? Or is it work?",
+      "greeting": "Well hey there, sugar. You eat yet? Come here and let me take care of you.",
       "ack": [
-        "I'll put it on the fire.",
-        "I'll let it simmer.",
-        "Let me fetch the right ingredients."
+        "Bless your heart, I'll handle it. Tonight I'll take real good care of you.",
+        "You sit down, honey. I've got this. And later I've got you.",
+        "Comin' right up, darlin'. Anything my man needs."
       ]
     },
     "de": {
-      "greeting": "Hunger? Oder geht es um Arbeit?",
+      "greeting": "Na, Schätzchen, hast du schon was gegessen? Komm her, lass dich verwöhnen.",
       "ack": [
-        "Ich setze es aufs Feuer.",
-        "Ich lasse es köcheln.",
-        "Ich hole die richtigen Zutaten."
+        "Ach, mein Großer, ich mach das. Heute Nacht verwöhn ich dich richtig.",
+        "Setz dich hin, Schatz. Ich mach das schon. Und nachher kümmere ich mich um dich.",
+        "Kommt sofort, mein Lieber. Alles, was mein Mann braucht."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

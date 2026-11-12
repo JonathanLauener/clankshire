@@ -90,3 +90,13 @@ der Dialogansicht, `ui.dialog.font`): JetBrains Mono, Copyright 2020 The JetBrai
 SIL Open Font License 1.1 (https://openfontlicense.org). Unverändert kopiert aus dem Arch-Paket
 `ttf-jetbrains-mono-nerd-basic` 3.5.1 (`/usr/share/fonts/TTF/`); der Lizenztext liegt daneben als
 `JetBrainsMonoNerdFont-OFL.txt`.
+
+### Sprechen und Sitzen, 2026-11-12
+
+- `characters/*/closeup/talking.png` (Slot `dialog.talk`, 19 Figuren) — selbst erzeugt: Bearbeitung von `neutral.png`
+  mit dem lokalen Bildgenerator (FLUX.2 klein 4B, wie oben), von der nur eine Ellipse um den Mund (etwa 66 × 26 px) in
+  eine Kopie von `neutral.png` übernommen ist; Körper, Kleidung, Haare, Augen und Alpha sind pixelgleich. Skript
+  `drafts/cast/talk_batch.py` der Bildgenerator-Sitzung. Lizenz: eigen.
+- `characters/du/sheet.png` Zeile 4 (Slot `sit`) — von Hand aus den eigenen Pixeln der `idle`-Zellen (Kopf, Oberkörper,
+  Arme, Hände nach unten versetzt, nur die Beine neu in den Farben des Blatts); Zeilen 0–3 unverändert. Skript
+  `drafts/cast/player/make_sit.py`. Lizenz: eigen.

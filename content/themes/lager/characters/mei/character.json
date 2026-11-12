@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Speak clearly. I'm listening.",
+      "greeting": "There you are. I've already decided what we're doing. And what I'll do with you afterwards.",
       "ack": [
-        "Understood. One clean cut at a time.",
-        "I'll take it step by step.",
-        "On it."
+        "Good. We do it my way. You love it when I'm on top.",
+        "Already decided. Don't pout, darling, being told what to do turns you on.",
+        "Argue all you want. Later I'll pin you down and you'll thank me."
       ]
     },
     "de": {
-      "greeting": "Sprich klar. Ich höre.",
+      "greeting": "Da bist du ja. Was wir machen, hab ich schon entschieden. Und was ich danach mit dir mache, auch.",
       "ack": [
-        "Verstanden. Ein sauberer Schnitt nach dem anderen.",
-        "Ich gehe es Schritt für Schritt an.",
-        "Bin dran."
+        "Gut. Wir machen es auf meine Art. Du magst es doch, wenn ich oben bin.",
+        "Schon entschieden. Schmoll nicht, es macht dich doch an, wenn ich bestimme.",
+        "Widersprich ruhig. Nachher drück ich dich aufs Bett, und du bedankst dich."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",

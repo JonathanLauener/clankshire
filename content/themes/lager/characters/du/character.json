@@ -22,6 +22,7 @@
       "up"
     ],
     "anims": {
+      "sit": { "cells": { "down": [[0, 4]], "left": [[1, 4]], "right": [[2, 4]], "up": [[3, 4]] }, "fps": 1 },
       "idle": {
         "row": 0,
         "col": 1,

@@ -10,25 +10,26 @@
   "persona": "persona.md",
   "lines": {
     "en": {
-      "greeting": "Gold or glory, what's the job?",
+      "greeting": "Finally, a job for the best blade in camp. Best in bed too, but that's another job.",
       "ack": [
-        "Deal. I'm on it.",
-        "Fair enough, I'll get to work.",
-        "Count me in."
+        "Too easy. Watch and learn, I'm good with anything I get my hands on.",
+        "Done before your coffee's cold. I last a lot longer elsewhere.",
+        "Leave it to the pro. You can thank me in my tent later."
       ]
     },
     "de": {
-      "greeting": "Gold oder Ruhm, was ist der Auftrag?",
+      "greeting": "Endlich ein Auftrag für die beste Klinge im Lager. Die Beste im Bett bin ich auch, aber das ist ein anderer Auftrag.",
       "ack": [
-        "Abgemacht. Bin dran.",
-        "Klingt fair, ich mache mich an die Arbeit.",
-        "Ich bin dabei."
+        "Viel zu leicht. Ich kann mit allem umgehen, was ich in die Finger kriege.",
+        "Erledigt, bevor dein Kaffee kalt ist. Woanders halt ich viel länger durch.",
+        "Überlass das dem Profi. Bedanken kannst du dich nachher in meinem Zelt."
       ]
     }
   },
   "closeup": {
     "images": {
       "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": { "files": ["closeup/talking.png", "closeup/neutral.png"], "fps": 6, "loop": true },
       "dialog.think": "closeup/thinking.png",
       "dialog.happy": "closeup/happy.png",
       "dialog.proud": "closeup/proud.png",
