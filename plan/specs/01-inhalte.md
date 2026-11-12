@@ -428,15 +428,21 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   schlichte Farbflächen, per Skript: je ein Ort jeder Art, ein Innenraum `haus`, ein Tor), neutrale Farben,
   Dialog-Hintergrund `dialog/bg.png` (`placeholders.py`), Sätze (`lines`) und Tätigkeitswörter auf Englisch und
   Deutsch, `extra_name` „Agent {n}“.
-- **`content/themes/lager`** (`extends: platzhalter`): Figuren `edda|bruno|mira|anselm|till|du` ohne `sprite`, mit
-  verschiedenen `tag_color`, Rollen und `persona.md` nach der Vorlage unten; die fünf aus `cast` mit `lines` auf
-  Englisch und Deutsch, `du` (Spielerfigur, nicht in `cast`, spricht nicht) ohne eigene `lines` (Ersatz: die des Themes);
-  Nahansichten als Platzhalter (`placeholders.py`): `edda` Standbild, `bruno` Raster mit `dialog.idle`, `dialog.talk`,
-  `dialog.think`, `mira` ein Bild je Slot; Karte `lager` (60 × 34 Kacheln, `maps/lager/make.py` aus der Bibliothek
-  `camp`): alle acht Ortsarten, ein Tor, zwei betretbare Zelte (`zelt_kommando` mit `command` und eigenem
-  Dialog-Hintergrund, `zelt_schlaf` mit `bed` ohne), `dialog_bg` draußen, Bereich `feuer` um das Lagerfeuer;
-  Schriften, Farben, `extra_name` „Mercenary {n}“/„Söldner {n}“, Tag und Nacht. Dialog-Hintergrund für Orte ohne
-  eigenen und die Platzhalter-Figur erbt es vom Basis-Theme. Töne bringt E4 (`sounds`, `music` leer).
+- **`content/themes/lager`** (`extends: platzhalter`): Figuren mit verschiedenen `tag_color`, Rollen und `persona.md`
+  nach der Vorlage unten; die aus `cast` mit `lines` auf Englisch und Deutsch, `du` (Spielerfigur, nicht in `cast`,
+  spricht nicht) ohne eigene `lines` (Ersatz: die des Themes). `anselm` ohne `sprite` (Platzhalter-Figur, Nahansicht
+  aus dem vergrößerten Sprite). Seit T2 (2026-11-12) erzeugte Bilder der Bildgenerator-Sitzung (Herkunft in
+  `CREDITS.md`): 19 Figuren (`edda freya henrike ilse kaja liv mei mira nadia ottilie runa selma bruno till gerold jun
+  kofi lars rafael`) mit eigenem Laufblatt (Zellen 32 × 32) und Nahansicht in der Form „ein Bild je Slot“ (512 × 672:
+  `dialog.idle`, `dialog.think` und die 26 vorgemerkten Gefühle aus §7); `du` mit eigenem Laufblatt (32 × 32), ohne
+  Nahansicht. Standbild und Raster kommen in echten Inhalten nicht mehr vor; beide Formen prüfen die Werkzeug- und
+  Unit-Tests (`tests/tools/test_themes.py`, `tests/unit/theme.test.mjs`). Karte `lager` (60 × 34 Kacheln,
+  `maps/lager/make.py` aus der Bibliothek `camp`): alle acht Ortsarten, ein Tor, zwei betretbare Zelte
+  (`zelt_kommando` mit `command` und eigenem Dialog-Hintergrund, `zelt_schlaf` mit `bed` ohne), `dialog_bg` draußen,
+  Bereich `feuer` um das Lagerfeuer. Karte `lager2` (T2, 64 × 36, erzeugt, 22 Innenräume, Dialog-Hintergründe je
+  Bereich, alle 19 Figuren als `residents` mit `homes`); Standardkarte bleibt `lager`. Schriften, Farben,
+  `extra_name` „Mercenary {n}“/„Söldner {n}“, Tag und Nacht. Dialog-Hintergrund für Orte ohne eigenen und die
+  Platzhalter-Figur erbt es vom Basis-Theme. Töne bringt E4 (`sounds`, `music` leer).
 - `content/defaults.json`: Standard-Theme `lager`.
 - **Persona-Vorlage** (`persona.md`): „Wer du bist“ (zwei Sätze), „Ton“ (drei Stichpunkte), „Regeln“ mit zwei festen
   Sätzen: „Die Rolle färbt nur den Ton der Antworten. Code, Commits, Dateien und Gründlichkeit bleiben davon
