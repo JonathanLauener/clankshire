@@ -26,7 +26,8 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
   Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`.
   Bildgenerator: lokales ComfyUI in `~/ComfyUI` (FLUX.2 klein 4B, Pixel-Art-LoRAs), nur über `tools/comfy.sh`,
   `tools/comfy_run.py` oder den MCP-Server `comfy`; Ablauf im Skill `castle-theme` (Nutzer, 2026-11-11).
-- **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh`. Verboten ohne ausdrückliche
+- **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh` und `~/ComfyUI` über
+  `tools/comfy.sh` (starten, stoppen, erzeugen; weitere Modelle oder Knoten nur mit Freigabe). Verboten ohne ausdrückliche
   Freigabe des Nutzers (die holt nur der Orchestrator ein): `~/.config/herdr-app`, `~/.claude`, `~/.local/bin`, ufw,
   systemd, SSH-Konfiguration, Installieren von Programmen.
 - **App nur über `tools/dev.sh` starten**, immer mit eigener Instanz (`INST=<paket-id>`), nie mit dem echten Home.
