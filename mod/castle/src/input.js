@@ -82,6 +82,7 @@ export const DEFAULT_KEYS = {
   teleport: ["g"],
   answer1: ["1"], answer2: ["2"], answer3: ["3"],
   next_notice: ["n"],
+  waypoint: ["r"], mark_read: ["x"],
   overview: ["m"],
   filter: ["f"],
   search: ["/"],

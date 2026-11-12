@@ -2,7 +2,7 @@
 
 Gepflegt vom Orchestrator. Eine Zeile pro Paket. Zustände: offen, läuft, Korrektur, abgenommen, zurückgestellt.
 
-Letzte Änderung: 2026-11-12, B1, T2 und B3 abgenommen, G2 wartet auf den Nutzer.
+Letzte Änderung: 2026-11-12, B1, T2, B3 und B4 abgenommen, G2 wartet auf den Nutzer.
 Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Branch `pkg/<id>-<kurz>`, ein PR mit
 `Closes #<Issue>`, Squash-Merge nach bestandener Abnahme.
 
@@ -24,7 +24,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | T2 | #41 | abgenommen | | Karte `lager2` (22 Innenräume, Türen repariert) und 19 erzeugte Figuren mit Nahansicht (28 Slots, 512 × 672), Spielerfigur `du` neu; Standardkarte bleibt `lager`; build/ 8,6 → 237 MB, Bau etwa 3 min; Personas der 15 neuen Figuren sind Entwürfe |
 | B2 | #12 | abgenommen | 195fcea | Hook + `castle hooks`; 57 Tests, 4,3 ms im Mittel; 20 Befunde aus Gegenprüfung behoben; Live-Test read→code→rest |
 | B3 | #13 | abgenommen | | Dialogansicht nach dem Mockup (Nahansicht rechts im Faktor des Hintergrunds, #39; Antwort-Panel links oben, Eingabe-Panel unten; Theme-Schlüssel `ui.dialog`), Terminal aus Welt und Dialog, Hook-Verlauf; Schutz gegen versehentliches Bestätigen; Live-Test mit haiku; 20 Befunde behoben |
-| B4 | #14 | offen | | |
+| B4 | #14 | abgenommen | | Hinweise oben rechts (Bestätigung, Frage, Anmeldung, Fehler, fertig, Nachricht), Schnellantworten 1/2 nie doppelt (Wiederholung, ausstehend, 600-ms-Sperre, Serie 700 ms), 3 Terminal beim Loslassen, N, G Teleport (`world.teleport`), R Wegweiser, X gelesen; 7 Befunde behoben; Live-Test mit haiku; Suite 133/133 zweimal |
 | M1 | #30 | offen | | Einstellungsmenü mit Tastenbelegung (Wunsch aus G2) |
 | M2 | #31 | offen | | Startmenü (Wunsch aus G2) |
 | G3 | #15 | offen | | |
