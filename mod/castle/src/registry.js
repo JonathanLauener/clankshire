@@ -23,6 +23,7 @@
 
 import pause from "./ui/pause.js";
 import help from "./ui/help.js";
+import settings from "./ui/settings.js";
 import agents from "./systems/agents.js";
 import dialog, { dialogSystem } from "./ui/dialog.js";
 import { terminalSystem } from "./terminal.js";
@@ -38,5 +39,6 @@ export const SYSTEMS = [
 export const PANELS = [
   pause,                 // A4: Esc in the world (Spec 04 §14)
   help,                  // A4: F1 / H (Spec 04 §14)
+  settings,              // M1: from the pause menu (Spec 04 §14): keys, language, movement, display, sound
   dialog,                // B3: the dialog view (Spec 04 §5)
 ];

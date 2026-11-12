@@ -92,8 +92,9 @@ test("the tables are what they claim: English is not German", () => {
   assert.equal(en.hints.figure, "Talk");
   assert.equal(de.hints.figure, "ansprechen");
   const same = leaves(en).filter(([p, v]) => typeof v === "string" && /[a-z]{3}/.test(v) && v === new Map(leaves(de)).get(p));
-  // Words that are the same in both languages (names, symbols, "Filter", "Pause", "Enter", …) are few.
-  assert.ok(same.length <= 8, `same text in both: ${same.map(([p]) => p).join(", ")}`);
+  // Words that are the same in both languages (names, symbols, "Filter", "Pause", "Enter", "Terminal", the language
+  // names "English"/"Deutsch", "Super", …) are few.
+  assert.ok(same.length <= 10, `same text in both: ${same.map(([p]) => p).join(", ")}`);
 });
 
 test("no umlauts and no typical German words in en.js", () => {
