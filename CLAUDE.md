@@ -8,7 +8,8 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 1. `plan/FACTS.md` und `plan/facts/*.md`: am laufenden Programm geprüft.
 2. `plan/specs/*.md`: die Verträge (Formate, Schnittstellen, Verhalten).
 3. `plan/PLAN.md`: Reihenfolge, Zuständigkeiten, Gates.
-4. `research/herdr-app-0.1.14/`: die Doku der installierten App. Geht vor `research/src/` (neuerer Quellstand).
+4. `research/herdr-app-0.1.15/`: die Doku der installierten App. Geht vor `research/herdr-app-0.1.14/` (ältere Quelle)
+   und `research/src/` (neuerer Quellstand).
 5. `research/*.md`: aus Quelltext gelesen, nicht am Programm geprüft.
 
 ## Feste Regeln

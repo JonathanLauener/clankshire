@@ -71,7 +71,7 @@ oder Textfeldern.
   `R` setzt den Wegweiser, der Nutzer läuft selbst.
 - Nach einer Antwort: „gesendet …“, der Hinweis verschwindet, sobald der Agent weiterläuft (§7 in Spec 03).
 - „fertig“ verschwindet nach 20 s aus der Ansicht, bleibt aber in der Liste (`N`), bis gesehen.
-- Neuer Hinweis: Ton nach Art, einmal. `notify` ist in 0.1.14 keine Systemmeldung, sondern ein App-Toast unten
+- Neuer Hinweis: Ton nach Art, einmal. `notify` ist in 0.1.14 und 0.1.15 keine Systemmeldung, sondern ein App-Toast unten
   rechts; die App meldet Agenten der obersten Ebene selbst, wenn niemand hinsieht. Darum ruft die Welt `notify` nur
   bei inaktivem Fenster und nur für Agenten, die die App nicht selbst meldet (Kinder mit `parent`, Spec 03 §9).
   Erinnerungston alle 2 Minuten bei offenen Bestätigungen (abschaltbar).
