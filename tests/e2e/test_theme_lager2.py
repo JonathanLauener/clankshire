@@ -37,7 +37,8 @@ def clean_world(e):
 
 
 def maps(e):
-    return e.manifest(LAGER)['maps']
+    """The maps of lager, each with "tiles": its tile grid as the engine derives it from the collision cells (W1)."""
+    return {k: dict(v, tiles=e.tile_rows(v)) for k, v in e.manifest(LAGER)['maps'].items()}
 
 
 def free(rows, x, y):
@@ -95,7 +96,7 @@ def resting(e, timeout=8.0):
 def reach(mp, start):
     """Tiles reachable on foot from start: stepping onto a door changes the map, so a door ends a way."""
     doors = {tuple(p['at']) for p in mp['portals']}
-    rows, start = mp['collision'], tuple(start)
+    rows, start = mp['tiles'], tuple(start)
     seen, todo = {start}, [start]
     while todo:
         x, y = todo.pop()
@@ -113,7 +114,7 @@ def held_run(mp, start, d, own=None):
     """The portal a held key walks onto from start in direction d: any door on the first step, later only own."""
     doors = {tuple(p['at']): p for p in mp['portals']}
     (x, y), (dx, dy), n = start, STEP[d], 0
-    while free(mp['collision'], x + dx, y + dy):
+    while free(mp['tiles'], x + dx, y + dy):
         x, y, n = x + dx, y + dy, n + 1
         if (x, y) in doors:
             return doors[(x, y)] if n == 1 or own is None or (x, y) == own else None
@@ -132,7 +133,7 @@ def door_cases(mm):
         x, y = p['at']
         for d, (dx, dy) in STEP.items():
             side = (x - dx, y - dy)
-            if free(mp['collision'], *side) and side in world and side not in doors:
+            if free(mp['tiles'], *side) and side in world and side not in doors:
                 out.append((p, p['to'], side, d))
     return out
 
@@ -165,7 +166,7 @@ def test_lager2_map(e):
     area = next(a for a in mp['areas'] if a['rect'][0] <= s[0] < a['rect'][0] + a['rect'][2]
                 and a['rect'][1] <= s[1] < a['rect'][1] + a['rect'][3])
     assert (bg['map'], bg['source'], bg['area'], bg['from'], bg['size']) == (MAP, 'area', area['id'], LAGER, [960, 540]), bg
-    rows = mp['collision']
+    rows = mp['tiles']
     inside = lambda x, y: any(a['rect'][0] <= x < a['rect'][0] + a['rect'][2] and a['rect'][1] <= y < a['rect'][1] + a['rect'][3]
                               for a in mp['areas'])
     out = next((x, y) for y in range(len(rows)) for x in range(len(rows[y])) if free(rows, x, y) and not inside(x, y))
@@ -360,7 +361,7 @@ def test_lager2_walk_bench(e):
     if not e.window_active():
         e.skip('test window not active: frame times would not be comparable')
     mp = maps(e)[MAP]
-    rows, s = mp['collision'], mp['spawns']['default']
+    rows, s = mp['tiles'], mp['spawns']['default']
 
     def run(x, y, dx):
         n = 0

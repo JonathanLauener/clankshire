@@ -24,9 +24,10 @@
 //     (issue #39, pure/theme.js dialogFit): the background decides k, the close-up uses the same k, on the right, top
 //     aligned, cut at the bottom; pictures 1:1 in device pixels, never smoothed. A close-up the build has no file for
 //     at that k is drawn at its largest factor below and reported (dump closeup.k, k_mismatch).
-//   - The look comes from the theme (Spec 01 §12, ui.dialog: font, sizes in drawing pixels through N like every other
-//     part of the interface (Spec 02 §2), line, radius, fill opacity, shadow, floating, colours over ui.colors;
-//     dialogStyle). The panels float by whole device pixels on the shared animation clock (pure/dialog.js floatLift,
+//   - The look comes from the theme (Spec 01 §12, ui.dialog: font; the text sizes text_px, title_px, hint_px in logical
+//     pixels like a terminal font (device pixels = value x display scale x app zoom, independent of N: W1); line,
+//     radius, shadow, floating and margins in drawing pixels through N like the rest of the interface (Spec 02 §2);
+//     fill opacity, colours over ui.colors; dialogStyle). The panels float by whole device pixels on the shared animation clock (pure/dialog.js floatLift,
 //     main.js animKey: about 2·float_px redraws per period, no timer per frame; off with animations off); the shadow
 //     stays where it is. A theme frame (dialog.bubble for the answer, dialog.box for the input, nine parts, Spec 01
 //     §5) replaces line and fill.
@@ -92,10 +93,13 @@ function dirTo(from, to) {
   return dy < 0 ? "up" : "down";
 }
 
-/** The look of the view's panels (Spec 01 §12, theme ui.dialog over ui): font, sizes in drawing pixels (text, title,
- *  hint, line, radius, shadow offset, floating amplitude), fill opacity, shadow opacity, floating period and the
+/** The look of the view's panels (Spec 01 §12, theme ui.dialog over ui): font, text sizes in logical pixels (text,
+ *  title, hint; layout() turns them into device pixels with scale and zoom, not N), sizes in drawing pixels (line,
+ *  radius, shadow offset, floating amplitude), fill opacity, shadow opacity, floating period and the
  *  colours (ui.dialog.colors over ui.colors; "shadow" black by default). Without the keys the panels look like the
- *  rest of the interface: the theme's font and font_px, border_px, square corners, opaque, no shadow, no floating. */
+ *  rest of the interface: the theme's font and font_px (drawing pixels x N like the pixel font of the HUD and menus;
+ *  textPx/titlePx/hintPx are then null and fontPx holds font_px), border_px, square corners, opaque, no shadow, no
+ *  floating. */
 export function dialogStyle(theme, skin) {
   const ui = (theme && theme.ui) || {};
   const d = ui.dialog && typeof ui.dialog === "object" ? ui.dialog : {};
@@ -106,12 +110,22 @@ export function dialogStyle(theme, skin) {
   const fontPx = (skin && skin.fontPx) || 8;
   return {
     font: typeof d.font === "string" && d.font ? d.font : (skin && skin.font) || null,
-    textPx: num(d.text_px, fontPx, 1), titlePx: num(d.title_px, fontPx, 1), hintPx: num(d.hint_px, fontPx, 1),
+    // text sizes: logical pixels, or null when the key is missing (layout() then takes ui.font_px in drawing pixels
+    // x N like the rest of the interface, review of W1: the fallback keeps its own unit)
+    textPx: num(d.text_px, null, 1), titlePx: num(d.title_px, null, 1), hintPx: num(d.hint_px, null, 1), fontPx,
     linePx: num(d.line_px, (skin && skin.borderPx) || 1, 0), radiusPx: num(d.radius_px, 0, 0),
     fillAlpha: Math.min(1, num(d.fill_alpha, 1, 0)), shadowPx: num(d.shadow_px, 0, 0),
     shadowAlpha: Math.min(1, num(d.shadow_alpha, 0.6, 0)), floatPx: num(d.float_px, 0, 0), floatMs: num(d.float_ms, 2000, 100),
     colors,
   };
+}
+
+/** Device pixels of the text sizes of dialogStyle(): a size from ui.dialog is logical pixels (x scale x zoom, not
+ *  rounded: the script length stays the theme's value, W1); a missing one falls back to ui.font_px in drawing pixels
+ *  through N, the size of the rest of the interface (Spec 01 §12, review of W1). */
+export function textSizes(st, N, fontScale) {
+  const fpx = (v) => (v == null ? Math.max(1, Math.round(st.fontPx * N)) : Math.max(1, v * fontScale));
+  return { ts: fpx(st.textPx), titleS: fpx(st.titlePx), hintS: fpx(st.hintPx) };
 }
 
 /** The black plate of the dialog fade (main.js draws it after the panel, always). */
@@ -757,7 +771,9 @@ const panel = {
   /** Sizes of the view in device pixels for this window, background and close-up (cached). Close-up on the right,
    *  the answer panel at the top left, half as wide as the view (N1: the mockup; where it reaches the close-up it
    *  lies in front of it, drawn after it), the input panel at the bottom over the whole width, all off the edges by
-   *  `margin` (Spec 04 §5, the user's mockup). Text sizes, line, radius, shadow and floating from the theme (dialogStyle) through N. */
+   *  `margin` (Spec 04 §5, the user's mockup). Text sizes from the theme in logical pixels (x scale x zoom, independent
+   *  of N: W1); line, radius, shadow, floating and the margin in drawing pixels through N (dialogStyle). Everything
+   *  that depends on the text (line height, paddings, columns and rows of the pages, the prompt) follows from ts. */
   layout(world, r) {
     const s = this.s;
     const A = this.ctx.assets;
@@ -771,7 +787,8 @@ const panel = {
     const key = `${W}x${H}|${N}|${u.scale}|${u.zoom}|${world.themeId}|${bg.kind}:${bg.source}:${bg.area}:${world.mapId}|${s.char}|${JSON.stringify(st)}`;
     if (this.layoutCache && this.layoutCache.key === key) return this.layoutCache;
     const px = (v) => Math.round(v * N);               // drawing pixels of the theme -> device pixels (Spec 02 §2)
-    const ts = Math.max(1, px(st.textPx)), titleS = Math.max(1, px(st.titlePx)), hintS = Math.max(1, px(st.hintPx));
+    const fontScale = u.scale * u.zoom;                // logical pixels of the text sizes -> device pixels (W1)
+    const { ts, titleS, hintS } = textSizes(st, N, fontScale);
     const line = st.linePx > 0 ? Math.max(1, px(st.linePx)) : 0;
     const radius = px(st.radiusPx), shadow = px(st.shadowPx), float = px(st.floatPx);
     const lineH = Math.round(ts * 1.6);
@@ -802,7 +819,7 @@ const panel = {
     const inner = ansW - 2 * padX - 2 * line;
     const rows = Math.max(2, Math.floor((ansMaxH - frame) / lineH));
     const L = {
-      key, W, H, N, st, ts, titleS, hintS, line, radius, shadow, float, lineH, titleH, hintH, padX, padTop, padBottom,
+      key, W, H, N, fontScale, st, ts, titleS, hintS, line, radius, shadow, float, lineH, titleH, hintH, padX, padTop, padBottom,
       margin, top, gap, frame, inputMaxH, fit, bg, cu, cuX, ansX: margin, ansW, ansMaxH, rows,
       width: Math.max(8, inner / ts), codeCols: Math.max(8, Math.floor(inner / (ts * 0.6))), minEm: 0.6,
       font: st.font, mono: st.font || (appSettings() || {}).font_family || "monospace", colors: st.colors,
@@ -1232,7 +1249,7 @@ const panel = {
         frame: cf ? cf.frame : null, file: cf ? cf.file : null, x: L.cuX, rect: L.fit.closeup,
         k: L.fit.closeup ? L.fit.closeup.k : null, baked: L.fit.closeup ? L.fit.closeup.baked : null } : null,
       k: L ? L.fit.k : null, k_by: L ? L.fit.by : null, k_mismatch: L ? !!L.fit.mismatch : null,
-      layout: G ? { view: [L.W, L.H], N: L.N, ts: L.ts, title_size: L.titleS, hint_size: L.hintS, line: L.lineH,
+      layout: G ? { view: [L.W, L.H], N: L.N, font_scale: L.fontScale, ts: L.ts, title_size: L.titleS, hint_size: L.hintS, line: L.lineH,
         pad: [L.padX, L.padTop, L.padBottom], border: L.line, radius: L.radius, margin: L.margin, top: L.top,
         title_h: L.titleH, hint_h: L.hintH, shadow: L.shadow, shadow_alpha: L.st.shadowAlpha, fill_alpha: L.st.fillAlpha,
         float: L.float, float_ms: L.st.floatMs, lift: this.liftOf(world, L, now),

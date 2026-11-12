@@ -253,7 +253,7 @@ def check_layout(p, where, th=None):
     """Spec 04 §5 (the user's mockup, 2026-11-11): close-up on the right; the answer panel at the top left, half the
     view wide and in front of the close-up where they meet (N1), its title the speaker's name; the input panel at the bottom over the whole width (off the edges),
     title "Reply", the hint "Enter send · Ctrl+Q back" (never Esc); nothing else (no tip, no plate, no key bar); the
-    look from the theme's ui.dialog (Spec 01 §12) through N."""
+    look from the theme's ui.dialog (Spec 01 §12): text sizes x scale x zoom, the rest through N."""
     lay, cu = p['layout'], p['closeup']
     W, H = lay['view']
     ax, ay, aw, ah = lay['answer']
@@ -274,11 +274,19 @@ def check_layout(p, where, th=None):
     want_hint = 'Enter send · Ctrl+Q back' if p['box']['mode'] == 'text' else '↑↓ choose · Enter confirm · Ctrl+Q back'
     assert lay['hint'] == want_hint and 'Esc' not in lay['hint'], (where, lay['hint'])
     assert 0 <= lay['lift'] <= lay['float'], (where, lay['lift'], lay['float'])
-    st = (th or {}).get('ui', {}).get('dialog') if th else None
+    ui = (th or {}).get('ui') or {}
+    st = ui.get('dialog') if th else None
+    if th:
+        # W1: the text sizes of ui.dialog are logical pixels (x display scale x app zoom), independent of N; a missing
+        # one falls back to ui.font_px in drawing pixels x N like the rest of the interface (review of W1)
+        N, fs = lay['N'], lay['font_scale']
+        for k, t in (('ts', 'text_px'), ('title_size', 'title_px'), ('hint_size', 'hint_px')):
+            v = (st or {}).get(t)
+            want = v * fs if v is not None else max(1, int(round(ui.get('font_px', 8) * N)))
+            assert fs > 0 and abs(lay[k] - want) < 1e-6, (where, k, lay[k], want, fs)
     if st:
         N = lay['N']
         r = lambda v: int(round(v * N))
-        assert (lay['ts'], lay['title_size'], lay['hint_size']) == (r(st['text_px']), r(st['title_px']), r(st['hint_px'])), (where, lay)
         assert (lay['border'], lay['radius'], lay['shadow'], lay['float']) == (
             r(st['line_px']), r(st['radius_px']), r(st['shadow_px']), r(st['float_px'])), (where, lay)
         assert (lay['fill_alpha'], lay['shadow_alpha'], lay['float_ms']) == (st['fill_alpha'], st['shadow_alpha'], st['float_ms']), (where, lay)
@@ -836,6 +844,7 @@ def test_dialog_pixel_factor(e):
 
     # background: every 7th row and 5th column that only the background covers
     diff = n = 0
+    bad = []
     W, H = lay['view']
     for y in range(0, min(img.h, H), 7):           # the shot may have a row more than the view (rounding)
         for x in range(0, min(img.w, W), 5):
@@ -846,8 +855,10 @@ def test_dialog_pixel_factor(e):
                 n += 1
                 if img.get(x, y)[:3] != bg.get(bx, by)[:3]:
                     diff += 1
+                    if len(bad) < 8:
+                        bad.append((x, y, img.get(x, y)[:3], bg.get(bx, by)[:3]))
     assert n > 200, 'too few background pixels to compare: %d' % n
-    assert diff == 0, '%d of %d background pixels differ from the bake at k=%d' % (diff, n, k)
+    assert diff == 0, '%d of %d background pixels differ from the bake at k=%d: %r (layout %r)' % (diff, n, k, bad, lay)
     # close-up: its opaque pixels where no panel lies over it
     cdiff = cn = 0
     seen = []

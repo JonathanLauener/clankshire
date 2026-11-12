@@ -44,7 +44,7 @@ def code_hash():
 def check_hash(content_dir, code):
     """Hash of everything validate reads: the content folder and the checking code (with the baking code `code`)."""
     h = [code.encode()]
-    for fn in ('check.py', os.path.join('..', 'px.py')):
+    for fn in ('check.py', 'collision.py', os.path.join('..', 'px.py')):
         with open(os.path.join(HERE, fn), 'rb') as f:
             h.append(f.read())
     h.append(tree_hash(content_dir).encode())
@@ -274,6 +274,7 @@ def bake_map(pkg, scales, tint, out):
             e['name'] = a['name']
         areas.append(e)
     frag = {'name': data['name'], 'tile': t, 'size': list(data['size']), 'collision': collision_lines(pkg),
+            'collision_px': data.get('collision_px') or t,      # missing (or null, which validate rejects): the tile
             'spawns': data.get('spawns', {}), 'places': data.get('places', []), 'portals': data.get('portals', []),
             'points': data.get('points', {}), 'residents': data.get('residents', []), 'homes': data.get('homes', {}),
             'lights': data.get('lights', []), 'chunks': chunks, 'props': props_out,
@@ -302,7 +303,7 @@ def _now(prev_built, same):
 
 
 THEME_COPY = ('cast', 'leader', 'fallback_character', 'player_character', 'map_template', 'activity_places',
-              'activity_words', 'extra_name', 'lines', 'ui', 'daynight', 'weather', 'spritemaker', 'proplib')
+              'activity_words', 'extra_name', 'lines', 'ui', 'daynight', 'weather', 'spritemaker', 'proplib', 'view')
 
 
 def build(content_root, out_dir, scales=(2, 3), force=False, log=None):

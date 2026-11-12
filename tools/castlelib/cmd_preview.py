@@ -40,7 +40,7 @@ def register(sub):
     p.add_argument('--theme', help='Theme (Standard: content/defaults.json, sonst das erste Theme mit dieser Kennung)')
     p.add_argument('--night', action='store_true', help='Karte: Nachtfassung')
     p.add_argument('--figures', action='store_true', help='Karte: Figuren an den Arbeitsplätzen')
-    p.add_argument('--collision', action='store_true', help='Karte: gesperrte Kacheln halb durchsichtig rot')
+    p.add_argument('--collision', action='store_true', help='Karte: gesperrte Kollisionszellen (collision_px, sonst Kacheln) halb durchsichtig rot')
     p.add_argument('--areas', action='store_true', help='Karte: Bereiche (areas) der Dialogansicht als Rahmen')
     p.add_argument('--scale', type=int, help='Vergrößerung (Standard: Figur 3, Karte 1)')
     p.set_defaults(func=run)

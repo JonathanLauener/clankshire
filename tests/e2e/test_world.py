@@ -11,7 +11,7 @@ def e2e_dev():
 
 
 def collision(e, map_id):
-    return e.manifest()['maps'][map_id]['collision']
+    return e.tile_rows(e.manifest()['maps'][map_id])          # tile grid from the collision cells (W1)
 
 
 def free(rows, t):

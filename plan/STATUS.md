@@ -33,6 +33,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | N1 | #49 | abgenommen | | Nacharbeit G2: neue Projekte starten auf `lager2` (`map_template`); Antwort-Panel der Dialogansicht 50 % breit vor der Nahansicht; Animations-Takt läuft auch unfokussiert und hält nur, wenn das Fenster verborgen und 30 s ruhig ist (Einstellung An / Pause, wenn verborgen / Aus, `pure/animclock.js`); Sprung um 1 px nach Teleport behoben; 8 Befunde, 6 behoben, Specs 02 §5 und 04 §14 nachgezogen |
 | T3 | #50 | abgenommen | | Bau nur der benutzten Nahansicht-Slots (`dialog.idle`, `dialog.talk`, `dialog.think`; der Rest wird geprüft und unter `unbaked` gelistet), Faktoren der Nahansicht bis 4 (deckt 4K); `build/` 242 MB → 76 MB, frischer Bau 3 min → 1,5 min, unveränderter Bau 0,2 s; `install` übernimmt Akkorde aus dem Menü (gleiche Regel wie `applyChordsText`, fremde Einträge bleiben), zweites install 48 s → 0,2 s; Werkzeug-Tests 7,5 → 4,6 min; 3 Befunde behoben |
 | K1 | #54 | abgenommen | | Standardtasten für die geteilte Tastatur des Nutzers (Grundstellung, Strg nur links, keine F- und Bild-Tasten): Akkord Welt ↔ klassisch `Strg+Esc` statt `Strg+G`; Antworten auch `Z`/`U`/`I`; Suche `-`; Hilfe `H`, im Dialog `Strg+G`; Seiten `Strg+R`/`Strg+F`; Optionen auch `Strg+W`/`Strg+S`; neue Zeile auch `Alt+Enter`; keine Standardtaste kollidiert (Unit-Test), Warnungen im Menü immer sichtbar (neue Art „Textfeld“); README, Doku, FACTS, Spec 03 §11 nachgezogen; 7 Befunde, 5 behoben; Suite 153/153 zweimal |
+| W1 | #63 | abgenommen | | Nacharbeit G3 (Spielbarkeit): feine Kollision `collision_px` (Kachel frei, wenn der Fußkasten am Anker frei ist; freie Bewegung stößt an Zellen; validate/build/preview mit derselben Regel), `lager2` mit 8-zp-Zellen (nur Sockel sperrt, Tiere und Kleinkram gar nicht; Bildgenerator-Sitzung), 69 abgeschnittene Requisiten aus denselben Rohbildern neu gepixelt; Theme-Schlüssel `view.min_tiles` (`lager` 19 → N 3 auf dem Fenster des Nutzers); Schrift der Dialogansicht in logischen Pixeln, nicht mehr × N; 10 Befunde, 8 behoben |
 | G3 | #15 | offen | | |
 | C1 |  | offen | | |
 | C2 |  | offen | | |
@@ -80,3 +81,9 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | G2 | Oberfläche Englisch und Deutsch, Standard Englisch | Paket I1 |
 | G2 | Karten, Dialog-Hintergründe, Figuren, Dialog-Animationen leicht austauschbar; Anleitung und Skill für den Agenten | Paket T1 (Spec 01 §0) |
 | G2 | „Frei“ fühlt sich am besten an, aber kein Einrasten: freie Bewegung, nur Kollision auf Kacheln; nach 5 s langsam (≈10 s) zur nächsten Kachel gleiten, dann sitzen | Nacharbeit 3: Ruheplatz frei, Hingleiten als Option (Standard an, im Pausenmenü umschaltbar); Wandgleiten bleibt |
+| G3 | Requisiten-Hitboxen viel zu groß, kaum begehbar | Mangel: feine Kollision (W1), `lager2` neu: nur Sockel sperrt |
+| G3 | Zeichnungen hören an Stellen abrupt auf (Fackeln) | Mangel: 69 vom Pixelizer abgeschnittene Requisiten aus denselben Rohbildern neu (W1) |
+| G3 | Laufansicht zu weit, näher heran | Mangel: `view.min_tiles` je Theme, `lager` 19 → N 3 (W1) |
+| G3 | Schrift der Dialogansicht viel zu groß | Mangel: Dialogschrift in logischen Pixeln, unabhängig von N (W1) |
+| G3 | Kein Mehrspieler, nichts Neues, erst eine spielbare Version | so umgesetzt: nur Mängel |
+| G3 | Büro-Karte (modernes Start-up-Büro, neues Theme `extends: lager`) mit denselben Figuren, plus 5 neue Büro-Figuren | Planung mit der Bildgenerator-Sitzung (`drafts/maps/buero/PLAN.md`) |
