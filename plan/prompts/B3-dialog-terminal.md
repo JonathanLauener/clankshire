@@ -22,7 +22,7 @@ Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht
 
 ## Nachtrag des Nutzers (2026-11-11 abends, zweite Fassung, geht allem anderen vor)
 Der Nutzer hat entschieden: Die Dialogansicht richtet sich nach dem **Mockup**
-`/home/deep/herdr-castle/drafts/dialog-mockup/dialog_mockup.png` (1920 × 1080) und `dialog_float.gif`; alle Maße und
+`~/herdr-castle/drafts/dialog-mockup/dialog_mockup.png` (1920 × 1080) und `dialog_float.gif`; alle Maße und
 Farben stehen in `drafts/dialog-mockup/make.py` (nur lesen). Die erste Fassung dieses Nachtrags (Sprechblase) gilt
 nicht mehr. Spec 04 §5 im Arbeitsbaum ist angepasst.
 1. **Nahansicht rechts**, oben ausgerichtet, rechts mit Abstand zum Rand. Skalierung bleibt nach #39: derselbe

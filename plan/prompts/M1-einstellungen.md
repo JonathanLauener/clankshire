@@ -23,7 +23,7 @@ castle-Einträge schreiben), Einträge in `ui/pause.js`, `input.js` (nur Belegun
 ## Nachtrag des Orchestrators (2026-11-12)
 Stand: B1 (Agenten als Figuren), B3 (Dialogansicht `ui/dialog.js`, `terminal.js`, `host/actions.js`) und T2 (Theme
 `lager` mit 19 Figuren und neuer Spielerfigur `du`) sind in `main`.
-1. **B4 baut gleichzeitig** in `/home/deep/herdr-castle/.worktrees/b4` (Hinweise, Schnellantworten, Teleport,
+1. **B4 baut gleichzeitig** in `~/herdr-castle/.worktrees/b4` (Hinweise, Schnellantworten, Teleport,
    Wegweiser). B4 ergänzt in `input.js` `DEFAULT_KEYS` nur `waypoint: ["r"]` und `mark_read: ["x"]`. Deine Liste der
    Aktionen liest darum `DEFAULT_KEYS` (und die Tasten der Dialogansicht) zur Laufzeit und enthält keine feste Kopie;
    sie muss die beiden neuen Aktionen ohne Änderung zeigen, sobald sie da sind (Test mit einer zusätzlichen Aktion).

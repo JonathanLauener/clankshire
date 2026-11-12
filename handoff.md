@@ -173,7 +173,7 @@ PR with `Closes #n`, squash-merge after acceptance. Reference images without a c
   switch); **no toast sink in 0.1.14**; `tab.new` wraps argv in a shell, so the world must close the terminal
   itself when an agent ends; hot reload never calls `close()`; dumps via tmp + mv with a token.
 - **User environment:** idle/screensaver set to stay awake for tests (`omarchy toggle idle stay-awake`); switch
-  back with `omarchy toggle idle allow-idle` when testing ends. A default herdr-core (pid 441836, started by
+  back with `omarchy toggle idle allow-idle` when testing ends. A default herdr-core (started by
   mistake in S3) may still run: `env -u HC_SESSION hc server stop`.
 - **A3 done** (f62f648): mod scaffold, engine (systems/panels/ctx), drawing, `tools/e2e.py`; pixel probe exact at
   N=2/N=3. The app draws an "Updated to 0.1.14" pill on a fresh home's first launch: `dev.sh start` seeds

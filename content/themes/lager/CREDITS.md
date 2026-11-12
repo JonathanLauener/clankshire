@@ -13,7 +13,10 @@ ComfyUI 0.45.0 lokal mit FLUX.2 klein 4B, distilled (`flux-2-klein-4b-fp8.safete
 (`flux-2-klein-base-4b-fp8.safetensors`), Black Forest Labs, Apache 2.0, https://huggingface.co/black-forest-labs;
 LoRA `pixel-art-sprite_flux2-klein-4b.safetensors` (Limbicnation, Apache 2.0,
 https://huggingface.co/Limbicnation/pixel-art-lora); LoRA `pixel-4walk-small_flux2-klein-base-4b.safetensors`
-(svntax-dev, Apache 2.0, https://huggingface.co/svntax-dev/pixel_spritesheet_4walk_small_lora_v1). Aufgerufen über
+(svntax-dev, Apache 2.0, https://huggingface.co/svntax-dev/pixel_spritesheet_4walk_small_lora_v1); Text-Encoder
+`qwen_3_4b.safetensors` (Qwen3 4B, Alibaba Qwen, Apache 2.0, https://huggingface.co/Qwen/Qwen3-4B, als Datei aus
+https://huggingface.co/Comfy-Org/flux2-klein-4B); VAE `flux2-vae.safetensors` (FLUX.2-Autoencoder, Black Forest Labs,
+Apache 2.0, als Datei aus https://huggingface.co/Comfy-Org/flux2-dev). Aufgerufen über
 `tools/comfy_run.py` und `tools/figure_batch.py`; Prompt, Seed, Modell und Vorlagen je Bild stehen in den
 Parameterdateien der Bildgenerator-Sitzung (`drafts/…/raw/*.json`, nicht im Theme). Die Bilder sind unverändert
 übernommen (Stand 2026-11-11).

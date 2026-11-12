@@ -10,7 +10,7 @@
       ],
       "cols": 142,
       "created_ms": 1794302525366,
-      "cwd": "/home/deep/herdr-castle/spike/s3/work",
+      "cwd": "/home/user/herdr-castle/spike/s3/work",
       "die_with_parent": false,
       "exit_code": null,
       "finished_ms": null,
@@ -29,7 +29,7 @@
       "name": null,
       "notify": true,
       "parent": null,
-      "pid": 375080,
+      "pid": 100004,
       "reason": null,
       "reported": false,
       "rm": false,
@@ -41,13 +41,13 @@
         "argv": [
           "/usr/bin/bash"
         ],
-        "cwd": "/home/deep/herdr-castle/spike/s3/work",
+        "cwd": "/home/user/herdr-castle/spike/s3/work",
         "name": "bash",
-        "pid": 375080
+        "pid": 100004
       },
       "status_ms": null,
       "template": null,
-      "title": "deep@omarchy-desktop:~/herdr-castle/spike/s3/work",
+      "title": "user@host:~/herdr-castle/spike/s3/work",
       "turn": 0,
       "status": null,
       "program": {
@@ -75,14 +75,14 @@
         "--permission-mode",
         "manual",
         "--settings",
-        "/home/deep/herdr-castle/spike/s3/settings.json",
+        "/home/user/herdr-castle/spike/s3/settings.json",
         "-n",
         "ProbeB",
         "Führe mit dem Bash-Werkzeug den Befehl uname -s aus und nenne das Ergebnis in einem Satz."
       ],
       "cols": 143,
       "created_ms": 1794302991239,
-      "cwd": "/home/deep/herdr-castle/spike/s3/work/b",
+      "cwd": "/home/user/herdr-castle/spike/s3/work/b",
       "die_with_parent": false,
       "exit_code": null,
       "finished_ms": null,
@@ -100,7 +100,7 @@
       "name": null,
       "notify": true,
       "parent": null,
-      "pid": 573649,
+      "pid": 100005,
       "reason": null,
       "reported": true,
       "rm": false,
@@ -121,14 +121,14 @@
           "--permission-mode",
           "manual",
           "--settings",
-          "/home/deep/herdr-castle/spike/s3/settings.json",
+          "/home/user/herdr-castle/spike/s3/settings.json",
           "-n",
           "ProbeB",
           "Führe mit dem Bash-Werkzeug den Befehl uname -s aus und nenne das Ergebnis in einem Satz."
         ],
-        "cwd": "/home/deep/herdr-castle/spike/s3/work/b",
+        "cwd": "/home/user/herdr-castle/spike/s3/work/b",
         "name": "claude",
-        "pid": 573766
+        "pid": 100006
       },
       "status": "blocked",
       "program": {
@@ -144,7 +144,7 @@
       "report": {
         "app": "claude-code",
         "kind": "permission",
-        "msg": "approve Update: /home/deep/herdr-castle/spike/s3/work/b/liste.txt",
+        "msg": "approve Update: /home/user/herdr-castle/spike/s3/work/b/liste.txt",
         "state": "blocked"
       }
     }
@@ -155,7 +155,7 @@
       "index": 1,
       "name": "lab",
       "named": true,
-      "folder": "/home/deep/herdr-castle/spike/s3/work",
+      "folder": "/home/user/herdr-castle/spike/s3/work",
       "machine": null,
       "branch": "main",
       "active": true,
@@ -199,6 +199,6 @@
     "shown": null,
     "pane": "p33256fffa384ee49fd818a7dbefc4fcc",
     "agent": "t3",
-    "cwd": "/home/deep/herdr-castle/spike/s3/work/b"
+    "cwd": "/home/user/herdr-castle/spike/s3/work/b"
   }
 }

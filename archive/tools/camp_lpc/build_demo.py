@@ -7,12 +7,12 @@ import os
 import random
 import sys
 
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import px  # noqa: E402
 from props import PROPS, Ground  # noqa: E402
 
-OUT = '/home/deep/herdr-castle/drafts/v2/camp_lpc/demo.png'
+OUT = os.path.expanduser('~/herdr-castle/drafts/v2/camp_lpc/demo.png')
 W, H, T = 20, 12, 32
 TENT = 'tent_pavilion_doorway_red'
 

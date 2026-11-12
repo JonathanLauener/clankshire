@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # Everything that runs without the Herdr app (the in-app tests need a desktop session: python3 tools/e2e.py).
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: jq for the hook tests
+        run: command -v jq || (sudo apt-get update && sudo apt-get install -y jq)
+      - name: Unit tests (pure logic)
+        run: node --test tests/unit/
+      - name: Build content (the simulated world reads build/manifest.json)
+        run: tools/castle build
+      - name: Simulated world
+        run: node --test tests/e2e/*.mjs
+      - name: Tool tests
+        run: python3 -m unittest discover -s tests/tools
+      - name: Validate themes
+        run: tools/castle validate

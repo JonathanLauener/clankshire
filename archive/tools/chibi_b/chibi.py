@@ -13,7 +13,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 sys.path.insert(0, HERE)
 
 from px import Img, col, mix, shade, hexstr  # noqa: E402

@@ -4,8 +4,9 @@ tile coordinates, to find crop rectangles by eye.
 
     python3 -I gridview.py sheet.png x y w h scale out.png [grid]
 """
+import os
 import sys
-sys.path.insert(0, '/home/deep/herdr-castle/tools')
+sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
 import px
 
 def main():

@@ -4,20 +4,23 @@ build/
 __pycache__/
 *.pyc
 **/.cache/
-drafts/.impeccable/
 
 # Third-party sources and downloads (re-fetchable)
 research/src/
+# Excerpts of proprietary programs (Claude Code) stay local
+research/evidence/claude-*
 assets/lpc/
 assets/tiles/
 archive/assets/
 
+# Drafts of the image sessions and reference photos never go into the repo
+drafts/
+refrence*
+export/
+
 # Reference images without a cleared licence stay local
 content/_referenzen/*
 !content/_referenzen/LIESMICH.md
-drafts/v1/refrence.jpg
-drafts/v1/guts.png
-drafts/v1/*.webp
 assets/castle-hd.png
 assets/eclipse-hd.png
 assets/px/

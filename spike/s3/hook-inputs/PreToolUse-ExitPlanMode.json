@@ -1,9 +1,9 @@
 {
-  "session_id": "3499f8fa-91d0-4446-b67c-1f475ca0d3ea",
-  "transcript_path": "/home/deep/.claude/projects/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea.jsonl",
-  "cwd": "/home/deep/herdr-castle/spike/s3/work/b",
-  "scratchpad_dir": "/tmp/claude-1000/-home-deep-herdr-castle-spike-s3-work-b/3499f8fa-91d0-4446-b67c-1f475ca0d3ea/scratchpad",
-  "prompt_id": "609023b6-3988-4e92-b1e6-8e5ac92973d0",
+  "session_id": "00000000-0000-4000-8000-000000000003",
+  "transcript_path": "/home/user/.claude/projects/-home-user-herdr-castle-spike-s3-work-b/00000000-0000-4000-8000-000000000003.jsonl",
+  "cwd": "/home/user/herdr-castle/spike/s3/work/b",
+  "scratchpad_dir": "/tmp/claude-1000/-home-user-herdr-castle-spike-s3-work-b/00000000-0000-4000-8000-000000000003/scratchpad",
+  "prompt_id": "00000000-0000-4000-8000-000000000013",
   "permission_mode": "plan",
   "effort": {
     "level": "medium"
@@ -11,8 +11,8 @@
   "hook_event_name": "PreToolUse",
   "tool_name": "ExitPlanMode",
   "tool_input": {
-    "plan": "# Plan: Zeile „vier“ in liste.txt anhängen\n\n## Context\n`liste.txt` enthält aktuell „eins“, „zwei“→„drei“ (Zeile 2) und eine leere Zeile 3. Gewünscht: dritte Zeile „vier“.\n\n## Schritte\n1. Mit Edit in `/home/deep/herdr-castle/spike/s3/work/b/liste.txt` die Zeile 3 auf `vier` setzen (die leere Zeile wird ersetzt, nicht eine vierte angehängt).\n\n## Verifikation\n`Read` auf `liste.txt`: Zeilen 1–3 lauten `eins`, `drei`, `vier`.\n",
-    "planFilePath": "/home/deep/.claude/plans/plane-kurz-wie-du-immutable-hanrahan.md"
+    "plan": "# Plan: Zeile „vier“ in liste.txt anhängen\n\n## Context\n`liste.txt` enthält aktuell „eins“, „zwei“→„drei“ (Zeile 2) und eine leere Zeile 3. Gewünscht: dritte Zeile „vier“.\n\n## Schritte\n1. Mit Edit in `/home/user/herdr-castle/spike/s3/work/b/liste.txt` die Zeile 3 auf `vier` setzen (die leere Zeile wird ersetzt, nicht eine vierte angehängt).\n\n## Verifikation\n`Read` auf `liste.txt`: Zeilen 1–3 lauten `eins`, `drei`, `vier`.\n",
+    "planFilePath": "/home/user/.claude/plans/plane-kurz-wie-du-immutable-hanrahan.md"
   },
   "tool_use_id": "toolu_01DAXJSKoW9XNmBo2X52kCuW"
 }
