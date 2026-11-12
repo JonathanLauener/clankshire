@@ -75,13 +75,13 @@ tools/castle install --real   # copies the mod, the layout and build/ into ~/.co
 
 | Chord | Action |
 |---|---|
-| `Ctrl+G` | switch between the world and the classic Herdr view |
+| `Ctrl+Esc` | switch between the world and the classic Herdr view |
 | `Ctrl+Space` | give the keyboard back to the map |
 | `Ctrl+Q` | close the terminal over the map |
 
-Without the chords you can open the world with `herdr-app do layout.switch '{"name":"castle"}'`. Once the chords
-are in `keys.json`, `Ctrl+G` no longer reaches terminal programs in any view, the classic one included, because
-the `global` entry takes it (Claude Code uses it to edit the prompt in an editor).
+Without the chords you can open the world with `herdr-app do layout.switch '{"name":"castle"}'`. The chords are
+chosen so that terminal programs keep their keys: `Ctrl+Esc` sits in `global`, so it acts in every view, but no
+terminal program needs it (`Ctrl+G` stays with Claude Code's "edit prompt in editor").
 
 `tools/castle doctor` checks the tools, the app version (against the version recorded in `plan/FACTS.md`), the
 content and an installation. By default it looks at the development instance under `.dev/`; for the real
@@ -119,17 +119,23 @@ More on installing, updating and removing: [docs/INSTALL.md](docs/INSTALL.md). H
 | `E` or `Enter` | talk to a character, use doors, signs and gates |
 | `T` | terminal of the nearest character |
 | `C` | open a shell of your own |
-| `1` / `2` / `3` | answer the current notice (first option, second option, open the terminal) |
+| `1` / `2` / `3` or `Z` / `U` / `I` | answer the current notice (first option, second option, open the terminal) |
 | `N` | cycle through notices |
 | `G` | jump to the most urgent notice |
 | `R` | show the way to the notice |
 | `X` | mark the notice as read |
-| `H` or `F1` | help |
+| `-` or `/` | quick search |
+| `H` | help |
 | `Esc` | back, pause menu (settings, help, classic view) |
 
-In the dialog view: `Enter` sends, `Shift+Enter` starts a new line, `PgUp` / `PgDn` turn pages and the history,
-`Tab` opens the actions, `Ctrl+T` opens the real terminal, `F1` shows the keys, `Ctrl+Q` leaves. `Esc` deliberately
-does nothing there, so it can never reach the agent by accident.
+In the dialog view: `Enter` sends, `Shift+Enter` or `Alt+Enter` starts a new line, `Ctrl+R` / `Ctrl+F` turn pages
+and the history, `↑` / `↓` or `Ctrl+W` / `Ctrl+S` move through the options, `Tab` opens the actions, `Ctrl+T` opens
+the real terminal, `Ctrl+G` shows the keys, `Ctrl+Q` leaves. `Esc` deliberately does nothing there, so it can never
+reach the agent by accident.
+
+The defaults are chosen for a split keyboard with the hands in the home position: no F keys, no PgUp/PgDn, Ctrl
+only with keys of the left hand, and none of them collides with Herdr, Hyprland or Claude Code (the settings menu
+warns when a key you pick does).
 
 All keys can be changed in the settings menu (`Esc`, then Settings). Single keys only act while the map has the
 keyboard; `Ctrl+Space` takes it back.

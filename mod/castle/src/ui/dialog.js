@@ -32,12 +32,12 @@
 //     §5) replaces line and fill.
 //   - Answer panel: the whole last reply (history from the hook, host/history.js), Markdown as plain text, code lines
 //     tinted, in pages (pure/dialog.js paginate: computed once per text and layout, never in render; "▼ more" at the
-//     bottom right while a page follows); PgUp/PgDn and the wheel page through the replies and inputs of the session
+//     bottom right while a page follows); the page keys (Ctrl+R/Ctrl+F) and the wheel page through the replies and inputs of the session
 //     (the title then names who spoke). While the agent works: its activity live. After sending: one of the
 //     character's lines.ack at once (in the interface language), then the activity, then the new reply. As high as
 //     its lines (the longest page of the reply shown), at most up to the input panel.
 //   - Input panel: the prompt ❯ in the accent colour and a text field (gpui-base Input, single line: a Textarea takes
-//     Tab, PgUp/PgDn and the arrows for itself, checked in the app; Shift+Enter commits the line and starts a new
+//     Tab, the page keys and the arrows for itself, checked in the app; Shift+Enter commits the line and starts a new
 //     one, the committed lines stand above the field); at its bottom the state of the last action (sending, sent, did
 //     not work) on the left and the hint "Enter send · Ctrl+Q back" on the right. Enter sends (actions.send: hc send,
 //     never --force). A decision (Bash or file change) puts its options into this panel (Yes = enter, No = esc through
@@ -47,9 +47,9 @@
 //     not within ARM_MS after the options appeared, not while text stands in the field (that Enter meant the text) and
 //     not while an answer is still on its way. Residents without agent and the leader: the text is a new task
 //     (Spec 03 §9, with the figure's persona); the figure acknowledges and goes.
-//   - Keys (pure/dialog.js KEYS, client.json "keys" overrides them): Enter send, Shift+Enter new line, PgUp/PgDn
-//     pages, ↑/↓ and Enter options, Ctrl+T the real terminal, Tab the action menu (open terminal · interrupt · mark
-//     read · dismiss; interrupt and dismiss ask), F1 help, Ctrl+Q leave (keys.json castle.close-terminal). Esc does
+//   - Keys (pure/dialog.js KEYS, client.json "keys" overrides them): Enter send, Shift+Enter/Alt+Enter new line, Ctrl+R/Ctrl+F
+//     pages, ↑/↓ (or Ctrl+W/Ctrl+S) and Enter options, Ctrl+T the real terminal, Tab the action menu (open terminal · interrupt · mark
+//     read · dismiss; interrupt and dismiss ask), Ctrl+G help, Ctrl+Q leave (keys.json castle.close-terminal). Esc does
 //     nothing here, ever (a double Esc interrupts Claude Code). Letters always go into the text field. Key repeats
 //     (is_held) only page and move the selection (Spec 02 §10). The keys are read on the view's own element (an
 //     ancestor of the text field: it sees them before the map) and, when the map handle has the keyboard, through
@@ -168,6 +168,7 @@ const panel = {
       wheel: 0, lastSit: null, started: null, fresh: {}, caretEnd: true,
     };
     this.setField("");
+    if (world.panel && world.panel.id === "dialog") world.panel.chords = true;   // input.js passes Ctrl keys on (K1)
     // The figure turns to the player (Spec 04 §5); the director may turn it later.
     try {
       const p = world.player;
@@ -452,15 +453,17 @@ const panel = {
     return done;
   },
 
-  /** Keys through input.js (the map handle has the keyboard, or key:down from outside): every key is used here. */
+  /** Keys through input.js (the map handle has the keyboard, or key:down from outside): every key is used here;
+   *  a chord (e.chord: Ctrl/Alt held, input.js passes it on because of world.panel.chords) only when it is one of
+   *  the view's keys. */
   key(e, world) {
     if (!this.s) return false;
     let ks = String(e.keystroke || e.key || "").toLowerCase();
     if (e.key === "enter" && e.shift && ks === "enter") ks = "shift-enter";
     const key = String(e.key || "").toLowerCase();
     const held = e.via === "command" ? false : this.repeatOf(world, key, e);
-    this.handleKey(world, { key, keystroke: ks, shift: !!e.shift, held, via: e.via === "command" ? "command" : "map" });
-    return true;
+    const done = this.handleKey(world, { key, keystroke: ks, shift: !!e.shift, held, via: e.via === "command" ? "command" : "map" });
+    return e.chord ? !!done : true;
   },
 
   handleKey(world, e) {
@@ -1041,10 +1044,19 @@ const panel = {
     if (s.help) {
       const map = keymap(world.settings ? world.settings.keys : null);
       const k = (a) => (map[a] || []).map((x) => this.keyLabel(x)).join(" / ");
+      // a pair of actions (back and on): "↑ ↓ / Ctrl+W Ctrl+S", their n-th keys together
+      const pair = (a, b) => {
+        const l1 = map[a] || [], l2 = map[b] || [];
+        const out = [];
+        for (let i = 0; i < Math.max(l1.length, l2.length); i++) {
+          out.push([l1[i], l2[i]].filter(Boolean).map((x) => this.keyLabel(x)).join(" "));
+        }
+        return out.join(" / ");
+      };
       const rows = [
         [D.keys.send, k("dialog_send")], [D.keys.newline, k("dialog_newline")],
-        [D.keys.page, `${k("dialog_page_up")} ${k("dialog_page_down")}`],
-        [D.keys.choose, `${k("dialog_up")} ${k("dialog_down")} ${k("dialog_send")}`],
+        [D.keys.page, pair("dialog_page_up", "dialog_page_down")],
+        [D.keys.choose, `${pair("dialog_up", "dialog_down")} · ${k("dialog_send")}`],
         [D.keys.terminal, k("dialog_terminal")], [D.keys.menu, k("dialog_menu")], [D.keys.help, k("dialog_help")],
         [D.keys.leave, this.keyLabel(this.leaveKey(world))],
       ];
@@ -1126,7 +1138,11 @@ const panel = {
       const label = (it) => {
         if (l.kind === "confirm") return D.options[it];
         if (l.kind === "menu") return D.menu[it];
-        if (it === "terminal") return sit.kind === "starting" ? D.options.open(this.keyLabel("ctrl-t")) : D.options.terminal(this.keyLabel("ctrl-t"));
+        if (it === "terminal") {
+          const tk = (keymap(world.settings ? world.settings.keys : null).dialog_terminal || [])[0];
+          const lbl = tk ? this.keyLabel(tk) : "";
+          return sit.kind === "starting" ? D.options.open(lbl) : D.options.terminal(lbl);
+        }
         return D.options[it];
       };
       if (l.kind === "confirm") rows.push(text(s.confirm.action === "interrupt" ? D.confirm.interrupt(s.confirm.name) : D.confirm.dismiss(s.confirm.name)));

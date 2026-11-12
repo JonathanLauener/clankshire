@@ -24,7 +24,7 @@ _spec.loader.exec_module(_T)
 
 LAGER = 'lager'
 GRID = {'format': 1, 'movement': 'grid', 'sit_after_s': 0, 'free_drift_after_s': 0}
-CASTLE_CHORDS = {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-g']}
+CASTLE_CHORDS = {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-escape']}
 
 
 # ---- helpers ------------------------------------------------------------------------------------------------
@@ -247,7 +247,7 @@ def test_settings_rebind_every_action(e):
         assert doc['layout:castle']['ctrl-alt-q'] == 'castle.close-terminal' and 'ctrl-q' not in doc['layout:castle']
         assert doc['layout:castle']['ctrl-alt-f'] == 'castle.focus' and 'ctrl-space' not in doc['layout:castle']
         assert doc['global']['ctrl-alt-g'] == {'command': 'layout.switch', 'args': {'name': 'castle'}}
-        assert 'ctrl-g' not in doc['global'], doc['global'].get('ctrl-g')
+        assert 'ctrl-escape' not in doc['global'], doc['global'].get('ctrl-escape')
         assert foreign(doc) == foreign(json.loads(original)), 'foreign entries changed'
         d = e.dump()
         for a, k in new.items():
@@ -275,20 +275,20 @@ def test_settings_rebind_every_action(e):
         tap(e, new['back'])
         assert e.dump()['panel']['id'] == 'pause'
         tap(e, new['back'])
-        tap(e, 'f1')                                  # old first help key
+        tap(e, 'h')                                   # old help key
         assert e.dump()['panel'] is None
         tap(e, new['help'])
         assert e.dump()['panel']['id'] == 'help'
         tap(e, new['back'])
         assert e.dump()['panel'] is None
-        # dialog view: the help on the new key, F1 no longer; the leave key named from the chord
+        # dialog view: the help on the new key, Ctrl+G no longer; the leave key named from the chord
         e.castle('debug:spawn:1:stand:10,4')
         fid = e.wait(lambda: next((f['id'] for f in e.dump()['figures'] if f.get('test')), None), 2, what='test figure')
         e.castle('debug:open:dialog:' + fid)
         e.wait(lambda: (lambda d: d if d['panel'] and d['panel'].get('phase') == 'shown' else None)(e.dump()), 3,
                what='dialog shown')
-        tap(e, 'f1')
-        assert e.dump()['panel']['box']['help'] is False, 'F1 still opens the dialog help'
+        tap(e, 'ctrl-g')
+        assert e.dump()['panel']['box']['help'] is False, 'Ctrl+G still opens the dialog help'
         tap(e, new['dialog_help'])
         assert e.dump()['panel']['box']['help'] is True, 'the new dialog help key does not work'
         tap(e, new['dialog_help'])
@@ -326,8 +326,9 @@ def test_settings_rebind_every_action(e):
 
 
 def test_settings_chord_close_terminal(e):
-    """Close terminal on Ctrl+W: keys.json holds it (castle's other entries and every foreign entry unchanged, even a
-    foreign entry in layout:castle), the real Ctrl+W closes the terminal over the map, Ctrl+Q no longer; Tab still
+    # K1: Ctrl+O (a key Claude Code needs: the warning) instead of Ctrl+W, which is a key of the dialog view now
+    """Close terminal on Ctrl+O: keys.json holds it (castle's other entries and every foreign entry unchanged, even a
+    foreign entry in layout:castle), the real Ctrl+O closes the terminal over the map, Ctrl+Q no longer; Tab still
     reaches the map after the app reloaded keys.json (the map's own binding, Spec 02 §10); resetting the action
     brings Ctrl+Q back and keys.json byte for byte. With the active test window the new chord is captured with the
     real keys too."""
@@ -348,23 +349,23 @@ def test_settings_chord_close_terminal(e):
         tap(e, 'enter')
         if real:
             e.wait(lambda: _T.active_window(e), 1)
-            wtype_chord(e, ['ctrl'], 'w')                 # through on_key_down (input.js hands it to the capture)
-            p = e.wait(lambda: (lambda p: p if p['capture'] is None else None)(sp(e.dump())), 2, what='real Ctrl+W captured')
+            wtype_chord(e, ['ctrl'], 'o')                 # through on_key_down (input.js hands it to the capture)
+            p = e.wait(lambda: (lambda p: p if p['capture'] is None else None)(sp(e.dump())), 2, what='real Ctrl+O captured')
         else:
-            tap(e, 'ctrl-w')
+            tap(e, 'ctrl-o')
             p = sp(e.dump())
-        assert rowof(p, 'close_terminal')['keys'] == ['ctrl-w'], (rowof(p, 'close_terminal'), p['message'])
+        assert rowof(p, 'close_terminal')['keys'] == ['ctrl-o'], (rowof(p, 'close_terminal'), p['message'])
         assert 'claude' in rowof(p, 'close_terminal')['warn'], rowof(p, 'close_terminal')
         p = wait_file(e, lambda p: p['keys_file']['last'] in ('written', 'error'), 'keys.json written')
         assert p['keys_file']['last'] == 'written', p['keys_file']
         doc = json.loads(read_text(kp))
         lc = doc['layout:castle']
-        assert lc['ctrl-w'] == 'castle.close-terminal' and 'ctrl-q' not in lc, lc
+        assert lc['ctrl-o'] == 'castle.close-terminal' and 'ctrl-q' not in lc, lc
         assert lc['ctrl-shift-w'] == lc['ctrl-shift-x'] == 'castle.close-terminal', lc
         assert lc['ctrl-space'] == 'castle.focus' and lc['f9'] == 'app.help', lc
         assert doc['mod:other'] == {'ctrl-y': 'other.go'} and doc['mod:castle'] == base['mod:castle']
         assert foreign(doc) == foreign(base), 'foreign entries changed'
-        assert list(lc).index('ctrl-w') == list(base['layout:castle']).index('ctrl-q'), list(lc)
+        assert list(lc).index('ctrl-o') == list(base['layout:castle']).index('ctrl-q'), list(lc)
         tabs0 = e.dump()['input']['tabs']
         e.castle('debug:close')
         _T.back_in_world(e)
@@ -392,7 +393,7 @@ def test_settings_chord_close_terminal(e):
             time.sleep(0.4)
             d = e.dump()
             assert d['mode'] == 'terminal' and d['overlay'], ('ctrl-q still closes', d['mode'])
-            wtype_chord(e, ['ctrl'], 'w')
+            wtype_chord(e, ['ctrl'], 'o')
             _T.back_in_world(e)
         # reset the action: Ctrl+Q again, keys.json as it was
         open_settings(e)
@@ -414,7 +415,7 @@ def test_settings_chord_close_terminal(e):
             e.wait(lambda: _T.active_window(e), 1)
             _T.close_by(e, 'ctrl-q')
             _T.back_in_world(e)
-        print('      Ctrl+W in keys.json%s, Tab nach dem Neuladen: tabs %d, zurückgesetzt byte-gleich' % (
+        print('      Ctrl+O in keys.json%s, Tab nach dem Neuladen: tabs %d, zurückgesetzt byte-gleich' % (
             ' und echt wirksam' if real else ' (echte Tasten übersprungen: Fenster nicht aktiv)', d['input']['tabs']))
         no_errors(e, e.dump())
     finally:
@@ -448,11 +449,11 @@ def test_settings_conflicts_and_rules(e):
         c = client(e)
         assert c['keys']['interact'] == ['w', 'enter'] and c['keys']['up'] == ['e', 'up'], c.get('keys')
         assert e.dump()['input']['keys']['up'] == ['e', 'up']
-        # dialog view: Esc rejected, a letter rejected, PgDn of another dialog action: swap offered
+        # dialog view: Esc rejected, a letter rejected, Ctrl+F of another dialog action: swap offered
         for key, code in (('escape', 'esc_dialog'), ('q', 'letter'), ('shift-q', 'letter')):
             p = capture(e, 'dialog_send', key)
             assert p['message']['code'] == code and rowof(p, 'dialog_send')['keys'] == ['enter'], (key, p['message'])
-        p = capture(e, 'dialog_send', 'pagedown')
+        p = capture(e, 'dialog_send', 'ctrl-f')
         assert p['pending'] and p['pending']['other'] == 'dialog_page_down', p['pending']
         tap(e, 'escape')
         # a chord on a single letter or without a modifier, a world key with Ctrl: rejected
@@ -776,14 +777,14 @@ def test_settings_chords_leave_foreign_entries(e):
         for rid, key, holder in (('classic', 'ctrl-shift-t', 'tab.new'), ('close_terminal', 'ctrl-y', 'app.user')):
             p = capture(e, rid, key)
             assert p['message']['code'] == 'taken' and holder in p['message']['text'], (rid, p['message'])
-        assert rowof(p, 'classic')['keys'] == ['ctrl-g'] and rowof(p, 'close_terminal')['keys'] == ['ctrl-q']
+        assert rowof(p, 'classic')['keys'] == ['ctrl-escape'] and rowof(p, 'close_terminal')['keys'] == ['ctrl-q']
         assert read_text(kp) == start_text, 'keys.json changed by a rejected chord'
-        # close_terminal on Ctrl+W: only that entry changes in the text
-        p = capture(e, 'close_terminal', 'ctrl-w')
+        # close_terminal on Ctrl+O: only that entry changes in the text
+        p = capture(e, 'close_terminal', 'ctrl-o')
         p = wait_file(e, lambda p: p['keys_file']['last'] in ('written', 'error'), 'keys.json written')
         assert p['keys_file']['last'] == 'written', p['keys_file']
         text = read_text(kp)
-        assert text == start_text.replace('"ctrl-q": "castle.close-terminal"', '"ctrl-w": "castle.close-terminal"'), text
+        assert text == start_text.replace('"ctrl-q": "castle.close-terminal"', '"ctrl-o": "castle.close-terminal"'), text
         # reset: the file byte for byte as it was
         reset_row(e, 'close_terminal')
         wait_file(e, lambda p: rowof(p, 'close_terminal')['keys'] == ['ctrl-q'] and p['keys_file']['writes'] >= 2,

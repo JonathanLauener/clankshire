@@ -314,12 +314,12 @@ def test_dialog_layout(e):
         assert p['layout']['titles']['answer'] == 'Till', p['layout']['titles']
         full = p['layout']['answer'][3]
         for _ in range(p['bubble']['pages'] - 1):
-            e.castle('key:down:pagedown')
+            e.castle('key:down:ctrl-f')
         p = panel(e.dump())
         assert not p['bubble']['more'], ('the last page: no "▼ more"', p['bubble'])
         assert p['layout']['answer'][3] == full, ('paging keeps the size', p['layout']['answer'], full)
         for _ in range(p['bubble']['pages']):
-            e.castle('key:down:pageup')
+            e.castle('key:down:ctrl-r')
         p = panel(wait_panel(e, lambda p, d: p['bubble']['role'] == 'user', what='an input of the history'))
         check_layout(p, (m, 'input'), th)
         assert p['bubble']['lines'] == ['Yes, fix it and explain.'] and p['layout']['titles']['answer'] == 'You', p['bubble']
@@ -369,7 +369,7 @@ def test_dialog_pages_and_history(e):
         texts += p['bubble']['lines']
         code += [t for t, c in zip(p['bubble']['lines'], p['bubble']['code']) if c]
         assert all(len(t) <= p['layout']['code_cols'] for t in code), ('code cut at its columns', p['layout']['code_cols'])
-        e.castle('key:down:pagedown')
+        e.castle('key:down:ctrl-f')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['page']) == (3, pages - 1), 'the end stays'
     assert seen_code, 'the code block in the code font'
@@ -380,17 +380,17 @@ def test_dialog_pages_and_history(e):
     assert 'Result' in texts and any(t.startswith('• Step 1:') for t in texts), texts[:12]
     # back through the history: the reply's pages, the input before it, the reply before, the first input
     for _ in range(pages - 1):
-        e.castle('key:down:pageup')
-    e.castle('key:down:pageup')
+        e.castle('key:down:ctrl-r')
+    e.castle('key:down:ctrl-r')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['role'], p['bubble']['head']) == (2, 'user', 'You'), p['bubble']
     assert p['bubble']['lines'] == ['Yes, fix it and explain.'], p['bubble']
-    e.castle('key:down:pageup')
-    e.castle('key:down:pageup')
-    e.castle('key:down:pageup')
+    e.castle('key:down:ctrl-r')
+    e.castle('key:down:ctrl-r')
+    e.castle('key:down:ctrl-r')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['page']) == (0, 0), 'the start stays'
-    e.castle('key:down:pagedown')
+    e.castle('key:down:ctrl-f')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['role']) == (1, 'agent'), p['bubble']
     close_dialog(e)
@@ -707,7 +707,7 @@ def test_dialog_agent_gone(e):
 
 def test_dialog_menu_help(e):
     """Tab opens the action menu (terminal · interrupt · mark read · dismiss); interrupt and dismiss ask first
-    ("No" is selected); F1 shows the keys."""
+    ("No" is selected); Ctrl+G shows the keys (also the new page and option keys)."""
     start(e)
     d = load(e, 'dialog-states', 5)
     mira = fig_of(d, 't1')['id']
@@ -731,10 +731,12 @@ def test_dialog_menu_help(e):
     d = e.wait(lambda: (lambda d: d if any(x['verb'] == 'interrupt' for x in d['fake_log'][n0:]) else None)(e.dump()), 2,
                what='interrupt')
     assert [x['terminal'] for x in d['fake_log'][n0:] if x['verb'] == 'interrupt'] == ['t1']
-    e.castle('key:down:f1')
+    e.castle('key:down:ctrl-g')
     p = panel(e.dump())
     assert p['bubble']['mode'] == 'help' and any('Ctrl+T' in l for l in p['bubble']['lines']), p['bubble']
-    e.castle('key:down:f1')
+    assert any('Ctrl+R Ctrl+F' in l for l in p['bubble']['lines']), ('page keys in the help', p['bubble']['lines'])
+    assert not any(x in l for l in p['bubble']['lines'] for x in ('F1', 'PgUp', 'PgDn')), p['bubble']['lines']
+    e.castle('key:down:ctrl-g')
     assert panel(e.dump())['bubble']['mode'] != 'help'
     close_dialog(e)
     no_errors(e, e.dump())
@@ -742,7 +744,7 @@ def test_dialog_menu_help(e):
 
 def test_dialog_e_and_real_keys(e):
     """From E to typing: one key. Real keys (only with the active test window): letters and umlauts into the field,
-    Shift+Enter a new line, PgDn a page, F1 help, Tab the menu, Esc nothing, Enter sends it all as one text."""
+    Shift+Enter a new line, Ctrl+F a page, Ctrl+G help, Tab the menu, Esc nothing, Enter sends it all as one text."""
     start(e)
     d = load(e, 'dialog-states', 5)
     till = fig_of(d, 't4')
@@ -764,11 +766,12 @@ def test_dialog_e_and_real_keys(e):
     p = panel(e.wait(lambda: (lambda d: d if panel(d)['box']['text'] == 'zweite' else None)(e.dump()), 2, what='typed'))
     assert p['box']['lines'] == ['Grüße äöü'], p['box']
     page0 = p['bubble']['page']
-    wtype(e, '-k', 'Next')
-    p = panel(e.wait(lambda: (lambda d: d if panel(d)['bubble']['page'] == page0 + 1 else None)(e.dump()), 2, what='PgDn'))
-    wtype(e, '-k', 'F1')
-    e.wait(lambda: (lambda d: d if panel(d)['bubble']['mode'] == 'help' else None)(e.dump()), 2, what='F1 help')
-    wtype(e, '-k', 'F1')
+    wtype(e, '-M', 'ctrl', '-k', 'f', '-m', 'ctrl')
+    p = panel(e.wait(lambda: (lambda d: d if panel(d)['bubble']['page'] == page0 + 1 else None)(e.dump()), 2, what='Ctrl+F'))
+    assert p['box']['text'] == 'zweite', ('Ctrl+F must not reach the text field', p['box'])
+    wtype(e, '-M', 'ctrl', '-k', 'g', '-m', 'ctrl')
+    e.wait(lambda: (lambda d: d if panel(d)['bubble']['mode'] == 'help' else None)(e.dump()), 2, what='Ctrl+G help')
+    wtype(e, '-M', 'ctrl', '-k', 'g', '-m', 'ctrl')
     wtype(e, '-k', 'Tab')
     e.wait(lambda: (lambda d: d if panel(d)['box']['mode'] == 'menu' else None)(e.dump()), 2, what='Tab menu')
     wtype(e, '-k', 'Tab')
