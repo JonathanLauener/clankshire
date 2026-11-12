@@ -6,7 +6,8 @@ import { v_flex, h_flex } from "gpui-base";
 import { keyName } from "../strings.js";
 
 // Order of the list; actions without a text in the strings table "actions" (strings.js) are left out.
-const ORDER = ["walk", "run", "interact", "terminal", "teleport", "answer", "next_notice", "overview", "filter",
+const ORDER = ["walk", "run", "interact", "terminal", "teleport", "answer", "next_notice", "waypoint", "mark_read",
+  "overview", "filter",
   "search", "commands", "projects", "chronicle", "shell", "help", "back"];
 const GROUPS = { walk: ["up", "left", "down", "right"], answer: ["answer1", "answer2", "answer3"] };
 const SHOW_ERRORS = 3;

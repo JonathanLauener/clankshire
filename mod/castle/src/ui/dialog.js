@@ -64,6 +64,7 @@ import { div, image } from "gpui-kit";
 import { v_flex, h_flex, Input, InputState } from "gpui-base";
 import { settings as appSettings, spaces as appSpaces, focused as appFocused } from "herdr";
 import { trackInput } from "../input.js";
+import { keystrokeLabel, GUARD } from "../pure/keys.js";
 import { dialogFit } from "../pure/theme.js";
 import { frameAt } from "../pure/anim.js";
 import { projectKey, stripMachine } from "../pure/ids.js";
@@ -987,7 +988,7 @@ const panel = {
     const D = this.ctx.strings.dialog;
     const map = keymap(world.settings ? world.settings.keys : null);
     const k = (a) => (map[a] && map[a][0] ? this.keyLabel(map[a][0]) : "");
-    const back = this.keyLabel("ctrl-q");
+    const back = this.keyLabel(this.leaveKey(world));
     if (l) return D.hintChoose(`${k("dialog_up")}${k("dialog_down")}`, k("dialog_send"), back);
     return D.hint(k("dialog_send"), back);
   },
@@ -1045,7 +1046,7 @@ const panel = {
         [D.keys.page, `${k("dialog_page_up")} ${k("dialog_page_down")}`],
         [D.keys.choose, `${k("dialog_up")} ${k("dialog_down")} ${k("dialog_send")}`],
         [D.keys.terminal, k("dialog_terminal")], [D.keys.menu, k("dialog_menu")], [D.keys.help, k("dialog_help")],
-        [D.keys.leave, this.keyLabel("ctrl-q")],
+        [D.keys.leave, this.keyLabel(this.leaveKey(world))],
       ];
       return { mode: "help", head: D.helpTitle, lines: [{ text: D.helpTitle }].concat(rows.map(([a, b]) => ({ text: `${b}  ${a}` }))), foot: "" };
     }
@@ -1099,7 +1100,15 @@ const panel = {
   keyLabel(k) {
     const S = this.ctx.strings;
     const n = S.dialog.keyNames && S.dialog.keyNames[k];
-    return n || keyName(k, S);
+    return n || keystrokeLabel(k, S.settings && S.settings.mods, (x) => keyName(x, S));
+  },
+
+  /** The leave key: the first chord of castle.close-terminal as the settings saved it (M1; default Ctrl+Q); none
+   *  left: the fixed Ctrl+Shift+W (pure/keys.js GUARD, always in keys.json). */
+  leaveKey(world) {
+    const c = world && world.chords && world.chords.close_terminal;
+    if (!Array.isArray(c)) return "ctrl-q";
+    return c[0] || GUARD[0];
   },
 
   /** The input panel's content (Spec 04 §5): above the field the options (the selected one marked ❯ in the accent

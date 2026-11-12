@@ -4,9 +4,15 @@
 //
 //   makeSkin(theme, units, assets) -> skin
 //     skin.colors, skin.font, skin.fontPx
-//     panel(children, { id, w, title })   framed panel (fill "panel", border "panel_border", border_px)
+//     panel(children, { id, w, title })   framed panel (fill "panel", border "panel_border", border_px); w (drawing
+//                                         pixels, e.g. from panelWidth) fixes its width, so long lines wrap inside
+//     panelWidth(viewArt, max)            width of a centred panel in drawing pixels: at most `max`, and never wider
+//                                         than the window less a margin of font_px on each side (M1: the pause menu
+//                                         ran over the edge of a half wide window)
 //     title(text)                         title line in the theme's title font, 2 x font_px
-//     text(text, { dim, color, size })    one text line (size in multiples of font_px, default 1)
+//     text(text, { dim, color, size, wrap })   one text line (size in multiples of font_px, default 1); wrap: as wide
+//                                         as its panel and broken into lines there (whitespace normal)
+//     keyHints(children)                  a row of keyHint()s that wraps onto a second line when the panel is narrow
 //     button(label, { id, selected, onClick })
 //     list(items, selected, { id, render })   rows, the selected one marked with the accent colour
 //     bar(value, { w, color })            thin progress bar, value 0..1
@@ -57,12 +63,21 @@ export function makeSkin(theme, units, assets) {
     return p.children((children || []).filter(Boolean));
   };
 
+  skin.panelWidth = (viewArt, max) => {
+    const view = Array.isArray(viewArt) && viewArt[0] > 0 ? viewArt[0] : max;
+    return Math.max(fontPx * 8, Math.floor(Math.min(max, view - 2 * fontPx)));
+  };
+
   skin.title = (text) => withFont(div().text_size(fs(2)).text_color(colors.text), titleFont).child(String(text ?? ""));
 
   skin.text = (text, opts = {}) => {
     const color = opts.color || (opts.dim ? colors.dim : colors.text);
-    return withFont(div().text_color(color).text_size(fs(opts.size || 1)), font).child(String(text ?? ""));
+    let t = withFont(div().text_color(color).text_size(fs(opts.size || 1)), font);
+    if (opts.wrap) t = t.w_full().whitespace_normal();
+    return t.child(String(text ?? ""));
   };
+
+  skin.keyHints = (children) => h_flex().flex_wrap().gap(a(fontPx)).children((children || []).filter(Boolean));
 
   skin.button = (label, opts = {}) => {
     const sel = !!opts.selected;

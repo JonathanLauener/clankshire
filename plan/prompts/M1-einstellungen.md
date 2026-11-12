@@ -20,6 +20,24 @@ Pausenmenü (`Esc` in der Welt) geöffnet und später auch aus dem Startmenü (M
 castle-Einträge schreiben), Einträge in `ui/pause.js`, `input.js` (nur Belegung aus den Einstellungen),
 `strings/en.js`, `strings/de.js`, `host/store.js` (Standardwerte), `tests/e2e/test_settings*.py`.
 
+## Nachtrag des Orchestrators (2026-11-12)
+Stand: B1 (Agenten als Figuren), B3 (Dialogansicht `ui/dialog.js`, `terminal.js`, `host/actions.js`) und T2 (Theme
+`lager` mit 19 Figuren und neuer Spielerfigur `du`) sind in `main`.
+1. **B4 baut gleichzeitig** in `/home/deep/herdr-castle/.worktrees/b4` (Hinweise, Schnellantworten, Teleport,
+   Wegweiser). B4 ergänzt in `input.js` `DEFAULT_KEYS` nur `waypoint: ["r"]` und `mark_read: ["x"]`. Deine Liste der
+   Aktionen liest darum `DEFAULT_KEYS` (und die Tasten der Dialogansicht) zur Laufzeit und enthält keine feste Kopie;
+   sie muss die beiden neuen Aktionen ohne Änderung zeigen, sobald sie da sind (Test mit einer zusätzlichen Aktion).
+   B4-Dateien (`systems/notices.js`, `ui/notices.js`, `ui/waypoint.js`, `teleport.js`, `pure/notices.js`,
+   `tests/e2e/test_notice*`) nicht anfassen.
+2. **Tasten der Dialogansicht** legt `ui/dialog.js` fest (B3). Wenn sie dort fest stehen, darfst du in `ui/dialog.js`
+   nur so viel ändern, dass die Belegung aus `client.json keys` kommt (Standardwerte unverändert, gleiche Schutzregeln:
+   nie `Esc`, Wiederholungen bestätigen nie). Die Tests von B3 (`tests/e2e/test_dialog*.py`, `test_terminal*.py`)
+   bleiben unverändert grün.
+3. Sichtbare Texte nur in `strings/en.js` und `de.js` unter eigenen Schlüsseln (`settings.*`), damit sich die
+   gleichzeitigen Änderungen von B4 nicht mit deinen überschneiden.
+4. **Eigene Figur:** Auswahl aus den Figuren des aktuellen Themes, Standard `player_character` des Themes (`du`).
+5. `keys.json` nur im App-Home der eigenen Instanz (`.dev/<INST>/home`), nie `~/.config/herdr-app`.
+
 ## Was zu bauen ist
 1. **Menü** mit Abschnitten (Bedienung mit Pfeilen oder `W`/`S`, `Enter`, `Esc` zurück; `Esc` ist hier erlaubt, weil
    das Menü in der Welt liegt und nie über einem Terminal):

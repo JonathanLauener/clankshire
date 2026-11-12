@@ -9,8 +9,13 @@
 //     store.loadAll()        client.json, world.json, positions.json
 // Defaults (fields of the files, Spec 01 §6; positions.json as A3 defines it):
 //   client.json     { format, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
-//                   lang: "en", scale?: number, char?: string, sit_after_s?: number, … } (movement and the drift:
-//                   player.js; lang: "en" or "de", the texts of the interface, strings.js)
+//                   lang: "en", name: "", sounds_on: true, sounds_volume: 80, music_on: true, music_volume: 60,
+//                   notice_reminder: true (reminder sound every 2 min for open confirmations, B4 reads it),
+//                   scale?: number, char?: string, theme?: string, sit_after_s?: number, keys?: { <action>: [keys] },
+//                   … } (movement and the drift: player.js; lang: "en" or "de", the texts of the interface,
+//                   strings.js; name, sounds_*, music_*: the settings, ui/settings.js, package M1 (sound and music
+//                   take effect with package E4); keys: only the actions that differ from their defaults, the chords
+//                   as a copy of keys.json)
 //   world.json      { format, default_theme: null, projects: {} }
 //   positions.json  { format, last: <map id> | null, maps: { <map id>: [x, y, dir] | [x, y, dir, px, py] } }
 //                   (px, py: the free position in drawing pixels, written in the movement mode free; player.js)
@@ -21,8 +26,9 @@ import * as fs from "fs/promises";
 
 export const DEFAULTS = {
   // movement: player.js MODES; free_drift_*: player.js DRIFT_AFTER_S, DRIFT_S (the drift onto a tile in mode free)
+  // name, sounds_*, music_*: ui/settings.js (M1)
   "client.json": { format: 1, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
-    lang: "en" },
+    lang: "en", name: "", sounds_on: true, sounds_volume: 80, music_on: true, music_volume: 60, notice_reminder: true },
   "world.json": { format: 1, default_theme: null, projects: {} },
   "positions.json": { format: 1, last: null, maps: {} },
 };
