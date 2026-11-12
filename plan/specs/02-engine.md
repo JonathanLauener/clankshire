@@ -88,7 +88,11 @@ Nur Karten-Kacheln zeichnen, die das Sichtfenster schneiden (plus eine Kachel Ra
 - **Kein Zeitgeber pro Frame.** Bewegung läuft über native `transition` auf `left/top`.
 - **Animations-Takt:** ein gemeinsamer Zeitgeber (Standard 125 ms). Er erhöht Frame-Zähler und ruft
   `cx.notify()` nur, wenn sich bei einer sichtbaren Figur das Bild ändert. Er läuft nicht, wenn nichts animiert,
-  das Fenster inaktiv ist, der Modus `terminal` ist oder „Animationen aus“ gesetzt ist.
+  der Modus `terminal` ist oder „Animationen aus“ gesetzt ist. Bei inaktivem, aber sichtbarem Fenster läuft er
+  weiter (N1). Im Modus „Pause, wenn verborgen“ (Standard, `client.json` `animations: "hidden"`) hält er nur an,
+  wenn das Fenster verborgen ist (kein Monitor zeigt seinen Arbeitsbereich, Abfrage über `hyprctl`; ohne Hyprland
+  gilt das Fenster als sichtbar) und seit 30 s weder Eingabe noch Agenten-Änderung kam; beides startet ihn sofort
+  wieder (`pure/animclock.js`).
 - **Logik-Takt:** 500 ms. Regie, Systeme (`tick`), Hinweise. Läuft immer, außer der Mod ist versteckt.
   Hinweise und Töne entstehen nur hier: `render()` läuft nicht, solange das Fenster nicht gezeichnet wird (S3).
   Bei inaktivem, aber sichtbarem Fenster laufen Transitionen, Zeitgeber, `.loop` und `.frames` weiter (S1).
