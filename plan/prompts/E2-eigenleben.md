@@ -33,6 +33,14 @@ ein anderes System Ziele für freie Figuren setzen darf: als kleinste mögliche 
 4. Schalter „Eigenleben“ in den Einstellungen: aus = Figuren stehen am Stammplatz.
 5. Dump: je Figur `life` (Beschäftigung, bis wann).
 
+6. **Willkommen am Tor (Wunsch des Nutzers, PLAN §13):** nach mindestens 10 min Abwesenheit (Fenster inaktiv) warten
+   die in der Zeit fertig gewordenen Figuren (`done`, nicht gesehen) am Tor; Begrüßung mit Zahl (en/de); Ansprechen
+   schickt sie ans Feuer.
+7. **Bote mit Neuigkeiten von Herdr (Wunsch des Nutzers, PLAN §13):** bei bereitliegendem Update (`updates()`) kommt
+   die Figur aus dem neuen Theme-Slot „Erbauer von Herdr“ (Platzhalter erlaubt) ins Lager, erzählt die Überschriften
+   der Release Notes und bietet Neustart ins Update an (`run("app.update")`, erst nach Bestätigung). Keine echte
+   Person (Name, Aussehen) ohne deren Einverständnis.
+
 ## Abnahme
 - `node --test tests/unit/` grün: Wahl ist bei gleichem Startwert gleich; nachts überwiegt Schlafen; kein
   Besuch bei nur einer freien Figur; Anführerin geht ihre Runde; Mindestabstand zwischen Entscheidungen.

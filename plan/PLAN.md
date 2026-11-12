@@ -190,3 +190,17 @@ Der Nutzer kann jede kippen. Der Orchestrator ändert dann Spec und Auftrag, bev
 ## 12. Nicht Teil dieses Plans
 Endgültiger Zeichenstil und endgültige Grafik, Musikstücke, Veröffentlichung in der Herdr-Galerie, Import aus dem
 Karten-Editor Tiled (als spätere Erweiterung in Spec 01 vorgemerkt), Unterstützung für macOS und Windows.
+
+## 13. Wünsche aus dem Brainstorming zu herdr-app 0.1.15 (Nutzer, 2026-11-12)
+Vom Nutzer ausgewählt; je einem geplanten Paket zugeordnet (der Auftrag dort nennt den Punkt).
+| Wunsch | Paket | Kern |
+|---|---|---|
+| „Folge mir“ | C1 | Im Aktionsmenü der Dialogansicht „Follow me / Folge mir“: die Figur läuft dem Spieler nach, auch über Karten und Innenräume, und arbeitet weiter; „Stop following / Nicht mehr folgen“ schickt sie zurück an ihren Platz. Mehrere Figuren gleichzeitig möglich. |
+| Rundgang nach Dringlichkeit | C3 | Die Taste für „nächster Agent“ geht der Reihe nach: wartet auf dich, dann fertig, dann folgt dir, dann zuletzt aktiv. Dieselbe Reihenfolge gilt in Herdrs eigener Agentenliste (`setAgentOrder`). |
+| Willkommen am Tor | E2 | Kommt der Nutzer nach einer Pause zurück (Fenster wieder aktiv nach mindestens 10 min), warten die Figuren, die in der Zeit fertig wurden (`done`, nicht gesehen), am Tor; eine Begrüßung nennt die Zahl. Ansprechen schickt sie zufrieden ans Feuer. |
+| Bote mit Neuigkeiten von Herdr | E2 | Liegt ein Update bereit (`updates()`), kommt eine Figur ins Lager, „der Erbauer von Herdr“, erzählt die Überschriften der Release Notes und bietet Neustart ins Update an (`run("app.update")`). Die Figur kommt aus dem Theme (neuer Slot, Platzhalter erlaubt). Ohne Name und Aussehen einer echten Person, solange deren Einverständnis nicht vorliegt (Regel „Eigene Inhalte“, Repo wird öffentlich). |
+
+Vorgemerkt, nicht eingeplant: **Außenposten je Rechner** (jede mit Herdr verbundene Maschine ein eigener Posten am
+Kartenrand, unerreichbare im Nebel; `machines()`, `space.new` mit `machine`). Aufwand groß, eher Stil. Der
+Orchestrator fragt den Nutzer erneut, sobald die erste spielbare Fassung steht (nach G3).
+
