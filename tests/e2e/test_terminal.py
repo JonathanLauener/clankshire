@@ -14,6 +14,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LAGER = 'lager'
+LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER}, 'local:sp2': {'map': LAGER}}}
 
 
 # ---- helpers ------------------------------------------------------------------------------------------------
@@ -91,7 +92,8 @@ def start(e, shell=None):
     e.ensure_running()
     close_overlays(e)
     ensure_space(e)
-    e.write_state('world.json', {'format': 1, 'projects': {}})
+    # N1: lager2 is the theme's start map for new projects; the fake spaces' projects stay on lager (world.json)
+    e.write_state('world.json', LAGER_WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     addr = shell(e) if shell else real_shell(e)
     path = scenario_with(e, addr)

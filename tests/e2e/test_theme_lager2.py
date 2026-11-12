@@ -79,6 +79,13 @@ def start(e, client=None):
     return d
 
 
+def start_kept(e, client=None):
+    """start() without emptying world.json."""
+    d, _ = e.fresh(MAP, client=dict(client or GRID))
+    assert (d['theme'], d['map']) == (LAGER, MAP), (d['theme'], d['map'])
+    return d
+
+
 def resting(e, timeout=8.0):
     return e.wait(lambda: (lambda d: d if not d['player']['moving'] and not d['input']['held']
                            and d['portal']['phase'] is None else None)(e.dump()), timeout, interval=0.05,
@@ -134,13 +141,13 @@ def door_cases(mm):
 def test_lager2_map(e):
     """lager2 loads as a map of lager (own part, 64 x 36 tiles of 32): ground chunks in the bake, props drawn and
     culled to the view, the player drawn; the dialog background is the area's at the bonfire and the map's in the
-    forest; the default map of the theme stays lager."""
+    forest; lager2 is the theme's default map (N1, the user 2026-11-12)."""
     d = start(e)
     mp = maps(e)[MAP]
     ti = info(d)
     assert d['map_size'] == [64, 36, 32] == mp['size'] + [mp['tile']], d['map_size']
     assert ti['parts'].get('maps.lager2') == LAGER, ti['parts'].get('maps.lager2')
-    assert e.manifest_raw()['themes'][LAGER]['map_template'] == LAGER, 'the default map must stay lager'
+    assert e.manifest_raw()['themes'][LAGER]['map_template'] == MAP, 'the default map is lager2 (N1)'
     chunks = mp['chunks'][str(d['n'])]
     files = [c['file'] for c in chunks['ground'] + chunks['front'] if c.get('file')]    # empty front chunks: no file
     assert chunks['ground'] and chunks['front'] and files, 'lager2 needs ground and front chunks at N=%s' % d['n']
@@ -342,6 +349,12 @@ def test_lager2_walk_bench(e):
     """Spec 02 §13 on lager2: the player walks to and fro (key commands, 1 s each way) with 20 walking test figures
     around him: frame time under 4 ms. Needs the active test window (FOCUS=1)."""
     start(e)
+    d = e.wait(lambda: (lambda x: x if x['systems']['agents']['syncs'] >= 2 else None)(e.dump()), 3, what='agents synced')
+    if d.get('project'):
+        # N1: lager2 is the start map of new projects: the residents of the instance's own space would stand here
+        # too; that project lives on lager for this bench (world.json), so only the 20 test figures are on lager2
+        e.write_state('world.json', {'format': 1, 'projects': {d['project']: {'map': 'lager'}}})
+        d = start_kept(e)
     if not e.window_active():
         e.skip('test window not active: frame times would not be comparable')
     mp = maps(e)[MAP]

@@ -548,7 +548,8 @@ def test_settings_take_effect_and_stay(e):
     assert r['value'] == 3 and e.dump()['n'] == 3, (r, e.dump()['n'])
     r = change(e, 'animations')
     d = e.wait(lambda: (lambda d: d if d['timers']['anim'] is False else None)(e.dump()), 2, what='animation timer off')
-    assert r['value'] is False and d['settings']['animations'] is False, r
+    # N1: On / Pause when hidden (default) / Off; one step from the default is Off, saved as false
+    assert r['value'] == 'off' and d['settings']['animations'] is False, r
     r = change(e, 'char')
     d = e.dump()
     assert r['value'] and d['player']['char'] == r['value'], (r, d['player']['char'])

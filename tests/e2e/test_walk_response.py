@@ -651,7 +651,9 @@ def test_walk_sit(e):
     r0 = d['renders']
     time.sleep(0.6)
     d = e.dump()
-    plays = frames > 1 and d['window_active'] is not False and d['settings'].get('animations') is not False
+    # N1 (user, 2026-11-12): the timer pauses only when switched off, or hidden and idle for 30 s; this world started
+    # a few seconds ago, so focus and visibility do not matter here (independent of anim_clock, the code under test)
+    plays = frames > 1 and d['settings'].get('animations') not in (False, 'off')
     print('      Slot sit des Spielers: %d Bild(er) laut Manifest, Animations-Zeitgeber %s, %d Zeichnungen in 0,6 s'
           % (frames, d['timers']['anim'], d['renders'] - r0))
     assert d['player']['anim'] == 'sit' and d['timers']['anim'] is plays, (frames, d['timers'], d['window_active'])

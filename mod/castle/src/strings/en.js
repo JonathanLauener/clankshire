@@ -163,6 +163,7 @@ const S = {
     on: "on",
     off: "off",
     auto: "automatic",
+    animNames: { on: "On", hidden: "Pause when hidden", off: "Off" },
     never: "never",
     seconds: (n) => `${n} s`,
     percent: (n) => `${n} %`,
