@@ -143,7 +143,7 @@ test("keys.json: a changed chord replaces only castle's entries, a reset gives t
   base["layout:castle"]["f9"] = "app.help";
   base["mod:other"] = { "ctrl-y": "other.go" };
   const start = pythonMerge(JSON.stringify(base), "{}");
-  const changed = serializeJson(applyChords(parseJson(start), { close_terminal: ["ctrl-w"], focus: ["ctrl-space"], classic: ["ctrl-g"] })) + "\n";
+  const changed = serializeJson(applyChords(parseJson(start), { close_terminal: ["ctrl-w"], focus: ["ctrl-space"], classic: ["ctrl-escape"] })) + "\n";
   const c = JSON.parse(changed);
   assert.equal(c["layout:castle"]["ctrl-w"], "castle.close-terminal");
   assert.equal(c["layout:castle"]["ctrl-q"], undefined);
@@ -165,9 +165,9 @@ test("keys.json: a changed chord replaces only castle's entries, a reset gives t
   // the classic view moved: both layout switches move with it
   const moved = toPlain(applyChords(parseJson(start), { classic: ["ctrl-b"] }));
   assert.deepEqual(moved.global["ctrl-b"], { command: "layout.switch", args: { name: "castle" } });
-  assert.equal(moved.global["ctrl-g"], undefined);
+  assert.equal(moved.global["ctrl-escape"], undefined);
   assert.deepEqual(moved["layout:castle"]["ctrl-b"], { command: "layout.switch", args: { name: "main" } });
-  assert.equal(moved["layout:castle"]["ctrl-g"], undefined);
+  assert.equal(moved["layout:castle"]["ctrl-escape"], undefined);
   assert.equal(moved.global["ctrl-shift-t"], "tab.new");
 });
 
@@ -178,16 +178,16 @@ test("keys.json text: on a file install wrote, the same bytes as Python's merge;
   assert.equal(applyChordsText(installed, CHORDS), installed);
   const moved = applyChordsText(installed, { close_terminal: ["ctrl-w"], focus: ["ctrl-space"], classic: ["ctrl-b"] });
   const b = JSON.parse(installed);
-  b["layout:castle"] = Object.fromEntries(Object.entries(b["layout:castle"]).map(([k, v]) => [k === "ctrl-q" ? "ctrl-w" : k === "ctrl-g" ? "ctrl-b" : k, v]));
-  b.global = Object.fromEntries(Object.entries(b.global).map(([k, v]) => [k === "ctrl-g" ? "ctrl-b" : k, v]));
+  b["layout:castle"] = Object.fromEntries(Object.entries(b["layout:castle"]).map(([k, v]) => [k === "ctrl-q" ? "ctrl-w" : k === "ctrl-escape" ? "ctrl-b" : k, v]));
+  b.global = Object.fromEntries(Object.entries(b.global).map(([k, v]) => [k === "ctrl-escape" ? "ctrl-b" : k, v]));
   assert.equal(moved, pythonMerge(JSON.stringify(b), "{}"), "a moved chord: as json.dump writes the moved tree");
   assert.equal(applyChordsText(moved, CHORDS), installed, "moved back: the file byte for byte");
 });
 
 test("keys.json text: every byte outside castle's chord entries stays (format, numbers, foreign lines)", () => {
-  const text = '{"global": {"ctrl-shift-t": "tab.new", "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}},\n' +
+  const text = '{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}},\n' +
     ' "layout:castle": {"ctrl-space": "castle.focus", "ctrl-q": "castle.close-terminal", "ctrl-shift-w": "castle.close-terminal", ' +
-    '"ctrl-shift-x": "castle.close-terminal", "ctrl-g": {"command": "layout.switch", "args": {"name": "main"}}},\n' +
+    '"ctrl-shift-x": "castle.close-terminal", "ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}},\n' +
     ' "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n "x": {"n": 1.50, "e": 1E3}}\n';
   assert.equal(applyChordsText(text, CHORDS), text, "nothing to change: the text as it was");
   const w = applyChordsText(text, { close_terminal: ["ctrl-w"] });
@@ -196,15 +196,15 @@ test("keys.json text: every byte outside castle's chord entries stays (format, n
   assert.equal(applyChordsText(w, CHORDS), text);
   // removed and added chords: only those entries change
   const two = applyChordsText(text, { close_terminal: [], focus: ["ctrl-space", "alt-f"] });
-  assert.ok(two.startsWith('{"global": {"ctrl-shift-t": "tab.new", "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}},\n'));
+  assert.ok(two.startsWith('{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}},\n'));
   assert.ok(two.endsWith(' "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n "x": {"n": 1.50, "e": 1E3}}\n'));
-  assert.deepEqual(chordsOf(parseJson(two)), { focus: ["ctrl-space", "alt-f"], close_terminal: [], classic: ["ctrl-g"] });
+  assert.deepEqual(chordsOf(parseJson(two)), { focus: ["ctrl-space", "alt-f"], close_terminal: [], classic: ["ctrl-escape"] });
   assert.equal(applyChordsText(two, CHORDS), text.replace('"ctrl-q": "castle.close-terminal", ', "")
-    .replace('"ctrl-g": {"command": "layout.switch", "args": {"name": "main"}}}', '"ctrl-g": {"command": "layout.switch", "args": {"name": "main"}}, "ctrl-q": "castle.close-terminal"}'));
+    .replace('"ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}}', '"ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}, "ctrl-q": "castle.close-terminal"}'));
   // the first entry of a section removed, a section emptied
   const noClassic = applyChordsText(text, { classic: [] });
   assert.ok(noClassic.startsWith('{"global": {"ctrl-shift-t": "tab.new"},\n'));
-  const lone = applyChordsText('{\n  "global": {\n    "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}\n  }\n}\n', { classic: [] });
+  const lone = applyChordsText('{\n  "global": {\n    "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}\n  }\n}\n', { classic: [] });
   assert.ok(lone.startsWith('{\n  "global": {},\n  "layout:castle": {\n    "ctrl-space": "castle.focus",'), lone);
 });
 

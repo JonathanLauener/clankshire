@@ -63,6 +63,7 @@ const S = {
   keyChange: "Change",
   helpTitle: "Help",
   helpKeys: "Keys",
+  helpKeysOr: " or ",   // between two keys of one action in the help ("- or /": "/" is a key there, not a separator)
   helpNoErrors: "No errors.",
   keySelect: "Select",
   keyConfirm: "Confirm",
@@ -111,7 +112,8 @@ const S = {
     questionChoices: "Choices:",
     answerInTerminal: "This is answered in the terminal.",
     errorTitle: "Something went wrong",
-    options: { yes: "Yes", no: "No", terminal: (key) => `Answer in the terminal (${key})`, open: (key) => `Open the terminal (${key})` },
+    options: { yes: "Yes", no: "No", terminal: (key) => (key ? `Answer in the terminal (${key})` : "Answer in the terminal"),
+      open: (key) => (key ? `Open the terminal (${key})` : "Open the terminal") },
     menuTitle: "Actions",
     menu: { terminal: "Open terminal", interrupt: "Interrupt", seen: "Mark as read", dismiss: "Dismiss" },
     menuEmpty: "No actions here.",
@@ -227,6 +229,7 @@ const S = {
     },
     warn: {
       claude: (key) => `Warning: programs in the terminal (Claude Code, the shell) need ${key}.`,
+      input: (key) => `Warning: the text field of the dialog view needs ${key} for editing.`,
       herdr: (key, action) => `Warning: Herdr binds ${key} (${action}); it may not arrive.`,
       hypr: (key) => `Warning: Hyprland binds ${key}; it does not reach Herdr.`,
     },

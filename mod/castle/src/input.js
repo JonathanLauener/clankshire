@@ -6,7 +6,7 @@
 //     handle.focus() at once and again after 300 ms (the app's own restore_focus can run after init). Deviation
 //     from the letter of Spec 02 §10 / plan/facts/S2.md "Festlegungen" 1 (reported): both calls only when no
 //     overlay but toasts is open (they ask `herdr-app status` like the paths below, so "at once" is about 10 ms
-//     after init). A new copy of the map (layout switch with ctrl-g, hot reload) started while the settings
+//     after init). A new copy of the map (layout switch with the classic chord, hot reload) started while the settings
 //     are open took their keyboard with a plain focus() in init: the settings stayed visible, Esc no longer closed
 //     them (A4 review, 3 of 3).
 //  2. The keyboard comes back on: command "focus" (also the emergency chord; it closes our terminal dialog first
@@ -33,7 +33,7 @@
 //     sitting figure stands up in the same turn, a walking key starts its leg at once.
 //  4. Keys -> actions through a table (Spec 04 §1, overridable in client.json "keys": { <action>: [<key>, …] }).
 //     A key goes to the open panel first, without a panel to the systems (engine.key); what nobody uses is the
-//     world's: walking, E (player.interact), Esc (pause menu), F1/H (help). Over a panel the action "back" closes
+//     world's: walking, E (player.interact), Esc (pause menu), H (help). Over a panel the action "back" closes
 //     it when the panel does not use it (the engine only knows the raw Esc). Keys bound in keys.json never reach
 //     on_key_down (only on_key_up), so no single letter is bound there outside "mod:castle".
 //  5. Settings (package M1): client.json "keys" also holds a copy of the chords of keys.json ({ focus,
@@ -81,24 +81,28 @@ const KEEP_LOG = 40;
 const KEEP_PRESSES = 120;
 const REBIND_MS = [400, 1500];        // the Tab binding again after the settings wrote keys.json (head, point 5)
 
-// Spec 04 §1: action -> keys (GPUI key names; Shift is a modifier). Panels and systems see e.action.
+// Spec 04 §1: action -> keys (GPUI key names of the QWERTZ layout; Shift is a modifier). Panels and systems see
+// e.action. K1 (the user's split keyboard, hands in the home position, no F-keys, no PgUp/PgDn; digits and arrows
+// on other layers, but ↓): every action has a key on the base layer. The answers keep 1/2/3 (the numbers of Claude Code's
+// own prompt) and add Z/U/I (right top row, away from H J K L, where the layer's arrows lie); search is "-" (the
+// key US "/" sits on; "/" itself is Shift+7 on QWERTZ); help is H only (F1 does not exist there).
 export const DEFAULT_KEYS = {
   up: ["w", "up"], down: ["s", "down"], left: ["a", "left"], right: ["d", "right"],
   run: ["shift"],
   interact: ["e", "enter"],
   terminal: ["t"],
   teleport: ["g"],
-  answer1: ["1"], answer2: ["2"], answer3: ["3"],
+  answer1: ["1", "z"], answer2: ["2", "u"], answer3: ["3", "i"],
   next_notice: ["n"],
   waypoint: ["r"], mark_read: ["x"],
   overview: ["m"],
   filter: ["f"],
-  search: ["/"],
+  search: ["-", "/"],
   commands: ["o"],
   projects: ["p"],
   chronicle: ["k"],
   shell: ["c"],
-  help: ["f1", "h"],
+  help: ["h"],
   back: ["escape"],
 };
 const WALK = ["up", "down", "left", "right"];
@@ -466,7 +470,15 @@ export function createInput(view) {
         eng.key({ key, keystroke: e.keystroke || key, action: null, shift: this.running(), held: false, via });
         return;
       }
-      if (hasChordMods(e.modifiers)) return;          // chords belong to keys.json and the app
+      if (hasChordMods(e.modifiers)) {
+        // chords belong to keys.json and the app; a panel that has its own chords (the dialog view: Ctrl+R/F/W/S/G/T,
+        // pure/dialog.js KEYS) gets them also when the map handle has the keyboard (K1 review). Keys of keys.json
+        // never come here (only on_key_up).
+        if (w.panel && w.panel.chords && !this.terminalMode()) {
+          eng.key({ key, keystroke: e.keystroke || key, action: null, shift: this.running(), held: !!e.is_held, via, chord: true });
+        }
+        return;
+      }
       if (this.terminalMode()) return;                // package B3: the dialog's terminal has the keyboard
       const action = this.actionOf(key);
       const ev = { key, keystroke: e.keystroke || key, action, shift: this.running(), held: !!e.is_held, via };
@@ -642,7 +654,15 @@ export function createInput(view) {
         const dir = rest[0];
         const key = rest.slice(1).join(":");
         if ((dir !== "down" && dir !== "up") || !key) throw new Error(`key needs down|up:<key>: ${rest.join(":")}`);
-        const e = { key, keystroke: key, modifiers: { shift: this.running() }, is_held: false };
+        // "ctrl-f", "alt-x": the key with Ctrl/Alt held, like a real press on the map handle (key "f", keystroke
+        // "ctrl-f", modifiers.control), so it takes the same chord path (K1 review); "-" and "shift-enter" stay as they are.
+        const m = /^((?:(?:ctrl|alt)-)+)(.+)$/.exec(key);
+        const mods = { shift: this.running() };
+        if (m) {
+          if (m[1].includes("ctrl-")) mods.control = true;
+          if (m[1].includes("alt-")) mods.alt = true;
+        }
+        const e = { key: m ? m[2] : key, keystroke: key, modifiers: mods, is_held: false };
         if (dir === "down") this.down(e, "command", cx);
         else this.up(e, "command");
         return true;

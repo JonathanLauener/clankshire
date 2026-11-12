@@ -47,13 +47,14 @@ class KeysFile(unittest.TestCase):
 
     def test_spec_table(self):
         k = load(KEYS)
-        # Chords chosen by the user at G2 (plan/STATUS.md); ctrl-shift-w/x stay so no agent tab closes in the world.
+        # Chords chosen by the user at G2 (plan/STATUS.md), classic on ctrl-escape since K1; ctrl-shift-w/x stay
+        # so no agent tab closes in the world.
         self.assertEqual(k['layout:castle']['ctrl-space'], 'castle.focus')
         self.assertEqual(k['layout:castle']['ctrl-q'], 'castle.close-terminal')
         self.assertEqual(k['layout:castle']['ctrl-shift-w'], 'castle.close-terminal')
         self.assertEqual(k['layout:castle']['ctrl-shift-x'], 'castle.close-terminal')
-        self.assertEqual(k['layout:castle']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'main'}})
-        self.assertEqual(k['global']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
+        self.assertEqual(k['layout:castle']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertEqual(k['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
         self.assertEqual(k['mod:castle'], {'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
 
 
@@ -101,7 +102,7 @@ class InstallKeys(Tmp):
         home = os.path.join(self.tmp, 'home')
         os.makedirs(home)
         own = {
-            'global': {'ctrl-shift-t': 'tab.new', 'ctrl-g': 'app.palette'},
+            'global': {'ctrl-shift-t': 'tab.new', 'ctrl-escape': 'app.palette'},
             'terminal': {'f1': 'terminal'},
             'mod:castle': {'ctrl-e': 'castle.chord', 'tab': 'something.else'},
             'mod:other': {'x': 'other.x'},
@@ -111,7 +112,7 @@ class InstallKeys(Tmp):
         self.assertEqual(self.install(home)['keys'], 'written')
         got = load(os.path.join(home, 'keys.json'))
         self.assertEqual(got['global']['ctrl-shift-t'], 'tab.new')
-        self.assertEqual(got['global']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
+        self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
         self.assertEqual(got['terminal'], {'f1': 'terminal'})
         self.assertEqual(got['mod:other'], {'x': 'other.x'})
         self.assertEqual(got['mod:castle'], {'ctrl-e': 'castle.chord', 'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
