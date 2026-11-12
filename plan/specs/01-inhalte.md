@@ -304,9 +304,13 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
 `build/manifest.json` und die dort genannten Dateien.
 - **Vergrößerung:** jede Bilddatei der Welt für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
-- **Bilder der Dialogansicht** (Dialog-Hintergründe, Nahansichten samt Sprite-Ersatz, Rahmen, Titelbild): je Faktor
-  k von 1 bis K, K = der Faktor, mit dem das Bild 3840 × 2160 Gerätepixel füllt, mindestens die größte Stufe N,
-  höchstens 16. Die Dialogansicht zeichnet **Hintergrund und Nahansicht im selben Faktor k** (Wunsch des Nutzers,
+- **Bilder der Dialogansicht** (Dialog-Hintergründe, Rahmen, Titelbild): je Faktor k von 1 bis K, K = der Faktor,
+  mit dem das Bild 3840 × 2160 Gerätepixel füllt, mindestens die größte Stufe N, höchstens 16. **Nahansichten** samt
+  Sprite-Ersatz (T3, Entscheidung des Nutzers 2026-11-12): K = der kleinste Faktor, mit dem sie die Höhe 2160 deckt
+  (sie wird unten abgeschnitten), höchstens so breit wie 3840, mindestens N, höchstens 16 (512 × 672: 1 bis 4, damit
+  sie auf 4K im Faktor 4 eines 960 × 540-Hintergrunds steht; `formats.closeup_factors`). Gebacken werden nur die
+  Slots, die die Dialogansicht benutzt (§12); die übrigen Slots einer Nahansicht prüft `validate` weiter, im Manifest
+  stehen sie als Liste `unbaked`. Die Dialogansicht zeichnet **Hintergrund und Nahansicht im selben Faktor k** (Wunsch des Nutzers,
   #39; `pure/theme.js`): k bestimmt der Hintergrund, der größte Faktor, bei dem er je Achse höchstens 12,5 %
   über die Fläche hinausragt (dann mittig beschnitten; sonst passt er ganz hinein, mittig, Rand `backdrop`). Grund für
   die Toleranz: das Fenster ist kleiner als der Monitor (Leiste, App-Rahmen; bei 1920 × 1080 etwa 1895 × 1023
@@ -346,7 +350,8 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
           "sprite_from": "platzhalter/platzhalter", "fallback": true,
           "portrait": { "size": [32, 48], "files": { "2": "…", "3": "…" } },
           "closeup": { "size": [96, 128], "source": "closeup", "form": "images", "from": "lager",
-                       "anims": { "dialog.idle": { "frames": 1, "fps": 1, "loop": true, "files": { "1": "…", "2": "…" } } } } } },
+                       "anims": { "dialog.idle": { "frames": 1, "fps": 1, "loop": true, "files": { "1": "…", "2": "…" } } },
+                       "unbaked": ["dialog.happy", "…"] } } },
       "maps": { "lager": { "name": {}, "from": "lager", "tile": 32, "size": [60, 34], "collision": ["…"],
           "spawns": {}, "places": [], "portals": [], "points": {}, "residents": [], "homes": {}, "lights": [],
           "chunks": { "2": { "ground": [ { "file": "…", "x": 0, "y": 0, "w": 512, "h": 512 } ],
@@ -435,7 +440,8 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   `CREDITS.md`): 19 Figuren (`edda freya henrike ilse kaja liv mei mira nadia ottilie runa selma bruno till gerold jun
   kofi lars rafael`) mit eigenem Laufblatt (Zellen 32 × 32) und Nahansicht in der Form „ein Bild je Slot“ (512 × 672:
   `dialog.idle`, `dialog.think`, seit P2 `dialog.talk` (Mund offen und `neutral.png` im Wechsel, 6 Bilder/s) und die 26
-  vorgemerkten Gefühle aus §7); `du` mit eigenem Laufblatt (32 × 32, seit P2 mit Slot `sit` in Zeile 4), ohne
+  vorgemerkten Gefühle aus §3; gebacken nur `dialog.idle`, `dialog.talk` und `dialog.think`, T3); `du` mit eigenem
+  Laufblatt (32 × 32, seit P2 mit Slot `sit` in Zeile 4), ohne
   Nahansicht. Standbild und Raster kommen in echten Inhalten nicht mehr vor; beide Formen prüfen die Werkzeug- und
   Unit-Tests (`tests/tools/test_themes.py`, `tests/unit/theme.test.mjs`). Karte `lager` (60 × 34 Kacheln,
   `maps/lager/make.py` aus der Bibliothek `camp`): alle acht Ortsarten, ein Tor, zwei betretbare Zelte
@@ -499,5 +505,10 @@ Schlüssel für Schlüssel mit dem Eltern-Theme (§1). Ohne ihn sehen die Panels
   stehen; mit „Animationen aus“ steht alles.
 - Ein Rahmenbild (`dialog.bubble` für das Antwort-Panel, `dialog.box` für das Eingabe-Panel, §5) ersetzt Fläche und
   Linie; Titel, Schatten und Schweben kommen weiter aus `ui.dialog`.
+- **Slots der Nahansicht, die die Ansicht benutzt** (eine Liste: `tools/castlelib/formats.py` `DIALOG_SLOTS`, gewählt
+  in `ui/dialog.js` `slotOf`): `dialog.talk` (neuer Satz in der Blase), `dialog.think` (der Agent arbeitet), sonst
+  `dialog.idle`. Nur diese backt der Build (§7); fehlt einer, gilt `dialog.idle` (`pure/theme.js` `closeupSlot`). Die
+  vorgemerkten Gefühle `dialog.<gefühl>` bleiben Quellbilder im Theme und stehen im Manifest unter `unbaked`, bis ein
+  Paket sie in die Liste aufnimmt.
 - `validate` prüft die Schlüssel von `ui.dialog` noch nicht (offen, Werkzeug von T1); die Engine nimmt für fehlende oder
   ungültige Werte den Ersatz.
