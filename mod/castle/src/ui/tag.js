@@ -4,8 +4,13 @@
 //   tagLines(fig, world, strings, assets) -> [name, line2 | null]
 //       line 2 only for figures with an agent: "<task>: <activity word>" (task cut to strings.tagTaskMax),
 //       "wartet auf dich" (blocked), "fertig" (done), "Fehler" (error).
+//       F1 (Spec 05 §5): a figure of another player (fig.remote, systems/presence.js) has its name and, while it is
+//       away, "away"; a figure whose agent another player talks to gets a third line "Lau is on it".
+//   talkersOf(world, address) -> names of the other players (world.players) talking to that agent now (F1); only for
+//       an agent of the shared realm (the relay's ids have no machine prefix: a laptop's local "t3" is not "burg/t3")
 //   tagProgress(fig, world) -> 0..1 or null: agent.progress (a fraction, or a percentage above 1)
-//   tagElement(fig, r) -> element with the fixed id "tag-<id>", or null (player, dimmed figure, no sprite).
+//   tagElement(fig, r) -> element with the fixed id "tag-<id>", or null (player, dimmed figure but an away player, no
+//       sprite).
 //       Position and transition from ui/figure.js figureMotion (B1 rework 1): a tag not drawn in the previous render
 //       starts where its figure is now, like the figure's element.
 //       Centred over the figure, bottom edge 4 drawing pixels above the head (sprite.head_top); dark half
@@ -15,6 +20,7 @@ import { div } from "gpui-kit";
 import { v_flex } from "gpui-base";
 import { figureMotion, askNextRender } from "./figure.js";
 import { alpha } from "./skin.js";
+import { stripMachine } from "../pure/ids.js";
 
 const GAP = 4;          // drawing pixels between the head and the tag (Spec 04 §3)
 const STRIPE = 2;       // width of the colour stripe (Spec 04 §3)
@@ -27,16 +33,35 @@ function cut(s, n) {
 export function tagLines(fig, world, strings, assets) {
   const ch = assets.character(fig.charId, world.theme);
   const name = fig.name || ch.name || fig.id;
+  if (fig.remote) return [name, fig.away && strings.presence ? strings.presence.away : null];
   const agent = agentOf(fig, world);
   if (!agent) return [name, null];
-  if (agent.status === "blocked") return [name, strings.tagWaiting];
-  if (agent.status === "done") return [name, strings.tagDone];
-  if (agent.status === "error") return [name, strings.tagError];
+  const lines = [name, agentLine(agent, world, strings)];
+  const on = talkersOf(world, agent.address);
+  if (on.length && strings.presence) lines.push(strings.presence.onIt(on.join(", ")));
+  return lines;
+}
+
+function agentLine(agent, world, strings) {
+  if (agent.status === "blocked") return strings.tagWaiting;
+  if (agent.status === "done") return strings.tagDone;
+  if (agent.status === "error") return strings.tagError;
   const words = (world.theme && world.theme.activity_words) || {};
   const word = agent.activity ? words[agent.activity] || agent.activity : null;
   const task = agent.task ? cut(agent.task, strings.tagTaskMax) : null;
-  if (task && word) return [name, `${task}: ${word}`];
-  return [name, task || word || null];
+  if (task && word) return `${task}: ${word}`;
+  return task || word || null;
+}
+
+export function talkersOf(world, address) {
+  const ps = world && world.players;
+  if (!ps || address == null) return [];
+  const ag = (world.agents || []).find((a) => a && a.address === address);
+  if (!ag || typeof ag.project !== "string" || !ag.project.startsWith("shared:")) return [];   // local: nobody else's
+  const id = stripMachine(address);
+  const out = [];
+  for (const p of Object.values(ps)) if (p && !p.away && p.talk === id && p.name) out.push(p.name);
+  return out.sort();
 }
 
 function agentOf(fig, world) {
@@ -58,7 +83,7 @@ function bubbleColour(sym, colors) {
 }
 
 export function tagElement(fig, r) {
-  if (fig.isPlayer || fig.dim) return null;
+  if (fig.isPlayer || (fig.dim && !fig.remote)) return null;
   const ch = r.assets.character(fig.charId, r.theme);
   const sp = ch && ch.sprite;
   if (!sp) return null;

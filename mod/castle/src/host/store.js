@@ -34,9 +34,30 @@
 //   positions.json  { format, last: <map id> | null, maps: { <map id>: [x, y, dir] | [x, y, dir, px, py] } }
 //                   (px, py: the free position in drawing pixels, written in the movement mode free; player.js)
 //                   last = map of the last position ("Start: letzte Position", Spec 04 §14).
-// Writes of world.json go through store.updateWorld only (later shared through the relay, Spec 05).
+// Writes of world.json go through store.updateWorld only (store.save("world.json", obj) is updateWorld(() => obj)).
+// Shared storage (F1, Spec 05 §5): while systems/presence.js holds a session with the relay (the current project in
+// realm "shared"), the "shared:<space>" projects of world.json and the statistics of the shared realm come from the
+// relay. The file stays the local cache of the whole object (so a later updateWorld, which reads the file again, keeps
+// the relay's state); world.worldFile follows store.data["world.json"] (systems/projects.js follow).
+//     store.useRemote(remote | null)   remote = { setWorld(sharedPart) -> bool, stats(range) -> Promise }
+//     store.applyRemote(world, v, welcome)  the relay's world.json (welcome, "world"): its "shared:<space>" projects
+//                                      replace those of store.data["world.json"] (written through updateWorld when
+//                                      they differ), except entries changed here and not yet confirmed by the relay
+//                                      (store.dirty: changed without a session, or a world.set the relay refused as
+//                                      stale) and, with welcome, shared entries the relay does not have: those stay
+//                                      and go to the relay as world.set at once (pure/presence.js reconcileShared).
+//                                      Local projects and the other fields stay.
+//     store.updateWorld(fn)            when the "shared:" entries changed, they are marked dirty and, with a remote,
+//                                      go to the relay as world.set (the relay answers with the new state, a dirty
+//                                      key is clean once the relay's state has the same value); an edit from outside
+//                                      seen by store.reloadWorld counts the same
+//     store.stats(range) -> Promise    remote: the relay's statistics ({ range, stats }); local: stats.json of
+//                                      ${CASTLE_STATE_DIR:-~/.local/state/castle} ({ range, stats }, {} if missing)
 import { exec, appHome, readTextFile } from "herdr";
 import * as fs from "fs/promises";
+import { sharedPart, mergeShared, reconcileShared, changedShared, canon } from "../pure/presence.js";
+
+export { sharedPart, mergeShared };
 
 export const DEFAULTS = {
   // movement: player.js MODES; free_drift_*: player.js DRIFT_AFTER_S, DRIFT_S (the drift onto a tile in mode free)
@@ -53,7 +74,7 @@ function clone(v) {
 }
 
 export function makeStore() {
-  const S = { data: {}, errors: [] };
+  const S = { data: {}, errors: [], remote: null, remoteV: null, remoteSets: 0, dirty: new Set(), lastShared: null };
   S.dir = () => `${appHome()}/data/castle/state`;
 
   S.ensureDir = async () => {
@@ -81,6 +102,7 @@ export function makeStore() {
       }
     }
     S.data[name] = obj;
+    if (name === "world.json") S.lastShared = sharedPart(obj);       // what store.save compares with (F1)
     return obj;
   };
 
@@ -99,6 +121,7 @@ export function makeStore() {
 
   S.save = async (name, obj) => {
     const data = Object.assign({ format: 1 }, obj);
+    if (name === "world.json") return S.updateWorld(() => clone(data));
     S.data[name] = data;
     await S.writeAtomic(`${S.dir()}/${name}`, JSON.stringify(data, null, 1));
   };
@@ -124,9 +147,20 @@ export function makeStore() {
     return Object.assign({ format: 1 }, r && typeof r === "object" ? r : copy);
   };
 
+  // F1: the "shared:" entries changed by a local write (not by the relay's own state): dirty, and to the relay
+  const sharedChanged = (before, after) => {
+    const keys = changedShared(S.lastShared || before, after);
+    S.lastShared = sharedPart(after);
+    if (!keys.length) return;
+    for (const k of keys) S.dirty.add(k);
+    if (S.remote && S.remote.setWorld(sharedPart(after))) S.remoteSets++;
+  };
+
   const queued = [];            // jobs { fn } of updateWorld whose write has not finished yet, in order
-  S.updateWorld = (fn) => {
-    S.data[WORLD] = applyWorld(S.data[WORLD], fn);
+  const update = (fn, fromRemote) => {
+    const before = S.data[WORLD];
+    S.data[WORLD] = applyWorld(before, fn);
+    if (!fromRemote) sharedChanged(before, S.data[WORLD]);
     const job = { fn };
     queued.push(job);
     const write = async () => {
@@ -164,6 +198,7 @@ export function makeStore() {
     done.then(() => { if (S.worldChain === done) S.worldChain = null; });
     return run;
   };
+  S.updateWorld = (fn) => update(fn, false);
 
   S.reloadWorld = async () => {
     if (S.worldChain) return false;                      // a write is under way: it reads the file itself
@@ -183,18 +218,60 @@ export function makeStore() {
         return false;
       }
       if (JSON.stringify(obj) === JSON.stringify(S.data[WORLD])) return false;
+      const before = S.data[WORLD];
       S.data[WORLD] = obj;
+      sharedChanged(before, obj);
       return true;
     }
     if (text === S.worldText) return false;
     S.worldText = text;
+    const before = S.data[WORLD];
     try {
       S.data[WORLD] = parseWorld(text);
     } catch (e) {
       S.errors.push(`${WORLD}: ${e}`);
       return false;
     }
+    sharedChanged(before, S.data[WORLD]);              // an edit from outside is a local change (F1)
     return true;
+  };
+
+  // ---- shared storage (F1) -----------------------------------------------------------------------------------------
+  S.useRemote = (remote) => {
+    S.remote = remote || null;
+    if (!S.remote) S.remoteV = null;
+  };
+
+  S.applyRemote = (world, v, welcome) => {
+    const cur = S.data[WORLD] || clone(DEFAULTS[WORLD]);
+    if (v != null) S.remoteV = v;
+    const rp = world && world.projects && typeof world.projects === "object" ? world.projects : {};
+    for (const k of [...S.dirty]) {
+      const mine = cur.projects ? cur.projects[k] : undefined;
+      if (canon(rp[k]) === canon(mine)) S.dirty.delete(k);     // the relay has it now
+    }
+    const r = reconcileShared(cur, world, S.dirty, !!welcome);
+    const shared = sharedPart(r.world);
+    S.lastShared = shared;
+    // written like any change (the file is the cache a later updateWorld reads again), but not sent back
+    if (canon(sharedPart(cur).projects) !== canon(shared.projects)) update((wf) => mergeShared(wf, shared), true);
+    if (r.push) {
+      for (const k of changedShared({ projects: rp }, r.push)) S.dirty.add(k);
+      if (S.remote && S.remote.setWorld(r.push)) S.remoteSets++;
+    }
+    return S.data[WORLD];
+  };
+
+  S.stats = async (range) => {
+    const r = typeof range === "string" ? range : "all";
+    if (S.remote) return S.remote.stats(r);
+    const res = await exec("sh", ["-c", 'cat "${CASTLE_STATE_DIR:-$HOME/.local/state/castle}/stats.json" 2>/dev/null']);
+    let stats = {};
+    try {
+      const o = JSON.parse(res && res.code === 0 ? res.stdout : "{}");
+      if (o && typeof o === "object" && !Array.isArray(o)) stats = o;
+    } catch {}
+    return { range: r, stats, source: "local" };
   };
 
   return S;

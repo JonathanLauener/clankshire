@@ -1,6 +1,6 @@
 # F1 Dienst und Mitspieler
 
-**Modell:** Opus · **Braucht:** F0 · **Instanz:** `INST=f1` und `INST=f1b` (zwei Clients auf diesem Rechner)
+**Modell:** Opus · **Braucht:** F0 (Teil lokal, F0L #67) · **Instanzen:** `INST=f1` und `INST=f1b` mit `CORE=f1` (zwei Clients an einem Core) · **Issue:** #73
 
 ## Auftrag
 In Herdr Castle sollen sich zwei bis vier Personen in derselben Welt sehen: Jeder sieht die Figuren der anderen
@@ -8,8 +8,37 @@ laufen, alle sehen dieselben Agenten, und niemand beantwortet versehentlich dies
 teilt Spaces und Agenten selbst. Du baust, was fehlt: den kleinen Dienst auf dem Server, die Verbindung im Mod,
 die Anzeige der Mitspieler und die gemeinsame Ablage von Projektzuordnung und Statistik.
 
+## Stand 2026-11-13 (geht dem Rest dieses Auftrags vor)
+- **Grundlage ist F0L:** `plan/facts/F0.md` (ganz), Spec 05 (seit #72 mit den Entscheidungen des Nutzers), Versuchs-
+  Dienst und -Mod in `spike/f0l/` (`relay.py`, `test_relay.py`, `mods/f0lnet/main.js`). `spike/f0/` gibt es nicht.
+- **Netz im Mod:** `import { connect } from "net"` (TCP, JSON-Zeilen; Zeilen erst nach dem Trennen dekodieren;
+  `read()` wirft nach 30 s ohne Daten `os error 11`, darum `ka` alle 15 s; kein `setTimeout`, Zeitgeber über
+  `cx.timer`). Kein WebSocket.
+- **Anmeldung:** `challenge` + `hello` mit `auth` = HMAC-SHA256(secret, nonce) und `cid` (Spec 05 §4). Ob der
+  Mod `createHmac` aus `"crypto"` hat, ist **nicht geprüft**: zuerst prüfen; fehlt es, HMAC-SHA256 rein in JS
+  (`pure/hmac.js`, Testvektoren aus RFC 4231 als Unit-Test). Geheimnis zufällig (Spec 05 §3); in Tests ein festes.
+- **Bindung:** In F1 nur `127.0.0.1` (die LAN-Adresse über `relay.json` `lan` ist im Code vorgesehen und
+  getestet, aber nicht eingerichtet). Kein ufw, kein systemd, kein SSH (nur die Dienstdatei schreiben).
+- **Abwesend** (Nutzer): Verbindung weg → `away`, Figur bleibt 30 min ausgegraut mit „away“/„abwesend“ am Schild
+  stehen, dann `leave`; gleiche `cid` → zurück mit derselben `id`.
+- **Doppelantwort:** Dialog-Hash + frisches `hc get`/`hc read` vor jeder Schnellantwort, mit Dienst vorher
+  `answer` → `answer.ok`/`answer.taken` (Spec 05 §5); diese Entscheidung im Dienst ist neu und gehört zur Abnahme.
+- **Zwei Fenster, ein Core:** `CORE=f1 tools/dev.sh start` (seit F0L) für `f1` und `f1b`; beide mit
+  `"shared_core": "self"` (alle Spaces dieses Cores sind `shared`). Der e2e-Rahmen braucht dafür eine zweite
+  Instanz mit gleichem `CORE` (in `tools/e2e.py` ergänzen, ohne bestehende Tests zu ändern).
+- **Nicht da / parallel:** `ui/overview.js` gibt es noch nicht (C3): Marker auf der Übersichtskarte entfallen
+  vorerst. `ui/projects.js` (Projektliste) baut C2 gerade (Branch `pkg/c2-projekte`, noch nicht in main):
+  „Lau ist hier“ dort **nicht** selbst einbauen, sondern als „Braucht Änderung außerhalb“ melden (genaue Stelle,
+  Datenfeld in `world.players`). Ebenso parallel C1 (`pkg/c1-befehle`): gemeinsame Dateien (`registry.js`,
+  `strings/*.js`, `ui/notices.js`, `ui/termbar.js`) nur an deinen Stellen ändern.
+- **Der fokussierte Terminal-Dialog-Test** (Spec 05 §5) läuft nicht in F1: er braucht den Fokus und wartet, bis der
+  Nutzer weg ist.
+- App-Tests nur hinter der Sperre über
+  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> f1 <log> <muster>`
+  (ohne FOCUS; zeigt Arbeitsbereich 10 auf dem rechten Monitor und stellt zurück). Echte Agenten nur mit `--model haiku`.
+
 ## Lies zuerst
-- `plan/specs/05-mehrspieler.md` ganz. `plan/facts/F0.md` (Abschnitt „Festlegungen“), `spike/f0/relay.py`.
+- `plan/specs/05-mehrspieler.md` ganz. `plan/facts/F0.md` (ganz), `spike/f0l/`.
 - `plan/specs/02-engine.md` §4, §8. `plan/specs/04-bedienung.md` §3, §4, §7, §11.
 - `mod/castle/src/host/store.js`, `src/player.js`, `src/ui/overview.js`, `src/ui/notices.js`,
   `src/ui/termbar.js` (Kopfzeilen).

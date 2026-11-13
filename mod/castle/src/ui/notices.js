@@ -7,7 +7,7 @@
 // Every text is looked up when drawing (Spec 04 §18): a language switch shows at once. Colours, font and portrait come
 // from the theme (skin.js); nothing here assumes a picture size. The portrait keeps its size (flex_none); the text
 // column takes the rest (min width 0) and wraps, so a long command shows its start and its end (clipMiddle) inside
-// the card.
+// the card. F1: "Lau is on it" while another player has the agent's dialog view or terminal open (ui/tag.js talkersOf).
 //
 //   noticeKeys(n)            -> the actions offered for the notice (Spec 04 §4 table): confirmation with quick answer
 //                               1 2 3 G; question, login, error and a confirmation without quick answer 3 G R; done
@@ -28,6 +28,7 @@ import { keyName } from "../strings.js";
 import { alpha } from "./skin.js";
 import { clipMiddle } from "../pure/notices.js";
 import { agentName } from "../teleport.js";
+import { talkersOf } from "./tag.js";
 
 const EDGE = 4;              // distance from the window edge, drawing pixels (as ui/hud.js)
 export const DETAIL_MAX = 64;
@@ -98,6 +99,8 @@ function card(world, r, n, top) {
   if (sub) lines.push(s.text(sub, { dim: true }));
   const line = noticeLine(n, S);
   if (line) lines.push(s.text(line));
+  const on = n.address != null ? talkersOf(world, n.address) : [];      // F1: another player talks to it (Spec 05 §5)
+  if (on.length && S.presence) lines.push(s.text(S.presence.onIt(on.join(", ")), { color: c.warn }));
   if (n.state === "sent") lines.push(s.text(S.notices.sent, { color: c.ok }));
   else if (n.state === "failed") lines.push(s.text(noticeText(n.error, S) || S.notices.stillBlocked, { color: c.warn }));
   if (top) {

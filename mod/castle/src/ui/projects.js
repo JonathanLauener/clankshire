@@ -4,7 +4,8 @@
 //
 // Views:
 //   list    groups "Shared" and "Local" (realm, Spec 05 §2), per project: name, map (theme), counters working /
-//           waiting / done, "here" for the current project, "new" for one nobody set up yet (default theme).
+//           waiting / done, "here" for the current project, "new" for one nobody set up yet (default theme), "X is
+//           here" for the other players in a shared project who are not away (F1, world.players of systems/presence.js).
 //           Enter/E travel there (travel.js; the current project: the panel just closes), N new project, U map or
 //           theme of the selected project, Esc closes. The keys N and U are fixed keys of this panel (not in the key
 //           menu); up/down/interact/back are the actions of the key map (Spec 04 §1) and are checked first, so a key
@@ -40,6 +41,11 @@ export const CHANGE_ROWS = ["theme", "map", "save"];
 const INPUT_ROWS = ["name", "folder"];
 export const KEY_NEW = "n";          // panel keys of the list (Spec 04 §11)
 export const KEY_CHANGE = "u";
+
+/** Who of the other players is in which project (F1): the list is built again when this changes. */
+function playersSig(world) {
+  return Object.values(world.players || {}).map((x) => (x ? `${x.id}|${x.project}|${x.away ? 1 : 0}|${x.name}` : "")).sort().join(";");
+}
 
 function isObj(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v);
@@ -88,8 +94,12 @@ const panel = {
       if (!mine.length) rows.push({ kind: "head", id: `none:${realm}`, text: P.none, dim: true });
       for (const p of mine) {
         const here = p.key === world.projectKey;
-        rows.push({ kind: "project", id: `project:${p.key}`, p, here,
-          text: P.row(p.name, this.mapName(p.theme, p.map), this.themeName(p.theme), p.counts, here, !p.entry) });
+        // other players in this project (F1, Spec 05 §5; names already cleaned by systems/presence.js)
+        const others = realm === "shared" ? Object.values(world.players || {})
+          .filter((x) => x && x.project === p.key && !x.away).map((x) => x.name).filter(Boolean) : [];
+        const text = P.row(p.name, this.mapName(p.theme, p.map), this.themeName(p.theme), p.counts, here, !p.entry);
+        rows.push({ kind: "project", id: `project:${p.key}`, p, here, others,
+          text: others.length ? `${text} · ${this.ctx.strings.presence.here(others.join(", "))}` : text });
       }
     }
     return rows;
@@ -105,6 +115,7 @@ const panel = {
 
   refresh(world) {
     const s = this.s;
+    s.playersSig = playersSig(world);
     const keep = s.row != null && s.rows && s.rows[s.row] ? s.rows[s.row].id : null;
     s.rows = this.build(world);
     let i = keep ? s.rows.findIndex((r) => r.id === keep) : -1;
@@ -449,7 +460,7 @@ const panel = {
     this.width = w;
     let box;
     if (s.view === "list") {
-      if (!s.rows) this.refresh(world);
+      if (!s.rows || s.playersSig !== playersSig(world)) this.refresh(world);   // a player came, left or moved (F1)
       const rows = s.rows || [];
       const first = Math.max(0, Math.min((s.row ?? 0) - Math.floor(VISIBLE / 2), rows.length - VISIBLE));
       const shown = rows.slice(first, first + VISIBLE);
@@ -519,7 +530,7 @@ const panel = {
       hint: this.hintOf(world, S), width: this.width ?? null, last_step: this.lastStep || null,
     };
     if (s.view === "list" && s.rows) {
-      out.rows = s.rows.map((r) => ({ kind: r.kind, id: r.id, text: r.text, key: r.p ? r.p.key : null }));
+      out.rows = s.rows.map((r) => ({ kind: r.kind, id: r.id, text: r.text, key: r.p ? r.p.key : null, others: r.others || [] }));
       out.row = s.row;
       out.row_id = s.row != null && s.rows[s.row] ? s.rows[s.row].id : null;
     }
