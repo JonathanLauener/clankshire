@@ -31,7 +31,8 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
     e.wait(cond, timeout, interval=0.05, what='')   polls cond() until it returns a true value
     e.fake(scenario)            fake agent source (package B1): debug:fake:<scenario>
     e.fresh(map='testfeld', client=None, positions=None)   new world: writes the state files (client.json gets
-                                start_menu false unless the test sets it: no start menu, M2), switches the
+                                start_menu false and life false unless the test sets them: no start menu, M2;
+                                residents stand at home, E2; a key set to None is left out), switches the
                                 layout to main and back to castle (the mod starts from scratch), waits for the
                                 first ready dump; returns (dump, seconds from the switch to that dump)
     e.status(), e.pid(), e.state_path(name), e.write_state(name, obj)
@@ -355,6 +356,8 @@ class E2E:
         self.write_state('positions.json', positions if positions is not None else {'format': 1, 'last': map, 'maps': {}})
         c = dict(client) if client is not None else {'format': 1}
         c.setdefault('start_menu', False)      # M2: no start menu unless the test asks for it
+        c.setdefault('life', False)            # E2: residents stand at home unless the test asks for their own life
+        c = {k: v for k, v in c.items() if v is not None}   # a key set to None is left out (its default applies)
         self.write_state('client.json', c)
         t0 = time.time()
         self.do('layout.switch', {'name': 'castle'})

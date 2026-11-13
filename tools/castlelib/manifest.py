@@ -384,7 +384,7 @@ def _now(prev_built, same):
     return t.strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-THEME_COPY = ('cast', 'leader', 'fallback_character', 'player_character', 'map_template', 'activity_places',
+THEME_COPY = ('cast', 'leader', 'messenger', 'fallback_character', 'player_character', 'map_template', 'activity_places',
               'activity_words', 'extra_name', 'lines', 'ui', 'daynight', 'weather', 'spritemaker', 'proplib', 'view')
 
 

@@ -229,7 +229,7 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
 {
   "format": 1, "id": "lager", "name": { "en": "Mercenary camp", "de": "Söldnerlager" },
   "extends": "platzhalter",
-  "cast": ["edda", "bruno", "mira", "anselm", "till"], "leader": "edda",
+  "cast": ["edda", "bruno", "mira", "anselm", "till"], "leader": "edda", "messenger": "platzhalter",
   "fallback_character": "platzhalter", "player_character": "du",
   "map_template": "lager",
   "activity_places": { "code": "forge", "read": "table", "plan": "table", "test": "training",
@@ -281,6 +281,12 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   ganzen Kette, gelten Persona und Rollentext allein. Der Prompt liegt nach dem Start in
   `<App-Home>/data/castle/leader/<Projektschlüssel>.md`, jedes Zeichen außer `[A-Za-z0-9_.-]` als `_`
   (`local:sp1` → `local_sp1.md`).
+- `messenger` (E2, 2026-11-13; optional, erbt über `extends`): die Figur des Boten „Erbauer von Herdr“, der ein
+  bereitliegendes Herdr-Update ins Lager bringt (Spec 04 §16). Muss eine Figur des Themes oder seiner Kette sein
+  (`validate`: Fehler sonst); fehlt der Slot in der ganzen Kette, nimmt die Engine `fallback_character`. Im
+  Platzhalter-Theme `platzhalter` (die Platzhalter-Figur, keine eigene Grafik); `lager` und `buero` erben ihn. Keine
+  echte Person (Name, Aussehen) ohne deren Einverständnis; der angezeigte Name kommt aus den Texten der Oberfläche,
+  nicht von der Figur. Der Build trägt ihn ins Manifest (Theme-Eintrag).
 - `extra_name`: Name überzähliger Agenten (mehr Agenten als Bewohner, Spec 03 §4) je Sprache, `{n}` zählt je
   Projekt; Standard „Agent {n}“ (`pure/assign.js` nimmt ihn als Argument, `assets.extraName(n)`).
 - `lines`: Begrüßung und Bestätigungs-Sätze für Figuren ohne eigene (§2), je Sprache.
@@ -385,7 +391,7 @@ Theme-Dateien und die in ihnen genannten Dateien.
   "fonts": ["fonts/PixelifySans-Variable.9ba86cd0.ttf"],
   "themes": { "lager": {
       "id": "lager", "name": { "en": "…", "de": "…" }, "extends": "platzhalter", "chain": ["lager", "platzhalter"],
-      "cast": [], "leader": "edda", "fallback_character": "platzhalter", "player_character": "du",
+      "cast": [], "leader": "edda", "messenger": "platzhalter", "fallback_character": "platzhalter", "player_character": "du",
       "map_template": "lager", "activity_places": {}, "activity_words": {}, "extra_name": {}, "lines": {}, "ui": {},
       "daynight": {}, "weather": {}, "view": { "min_tiles": 19 },
       "dialog": { "bg": { "size": [320, 180], "files": { "1": "themes/platzhalter/dialog/bg@1x.e8b180f4.png", "2": "…" } },
