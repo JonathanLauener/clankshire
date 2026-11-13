@@ -335,11 +335,23 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
 
 ## §7 Build-Ergebnis: `build/`
 `tools/castle build` schreibt alles nach `build/` und `tools/castle install` kopiert es nach
-`<App-Home>/data/castle/build/` (Schriften zusätzlich nach `mods/castle/fonts/`). Der Mod liest nur
-`build/manifest.json` und die dort genannten Dateien.
-- **Größe des Manifests:** Der Mod liest es mit `readTextFile`, das höchstens 1 MiB liefert (`herdr.d.ts`, App
-  0.1.15). Der Build schreibt es deshalb kompakt (ohne Einrückung) und bricht ab, wenn es größer würde (T4). Mit
-  `lager` und `buero` sind es rund 0,73 MB; vor einem weiteren großen Theme das Manifest je Theme aufteilen.
+`<App-Home>/data/castle/build/` (Schriften zusätzlich nach `mods/castle/fonts/`, alte Dateien in der Instanz
+entfernt, Unterordner wie `manifest/` eingeschlossen). Der Mod liest nur `build/manifest.json`, die dort genannten
+Theme-Dateien und die in ihnen genannten Dateien.
+- **Manifest in Teilen (T5):** `build/manifest.json` ist ein **Index**: alle Felder des Manifests außer `themes`,
+  an dessen Stelle `"theme_files": { "<id>": "manifest/<id>.<hash8>.json" }`. Jede Theme-Datei enthält genau den
+  Eintrag `themes.<id>` (kompakt, UTF-8, eine Zeile mit Zeilenende); der Hash im Namen ist der Inhalts-Hash wie bei
+  den Bildern, so heißt „Index byte-gleich“ weiter „Bau gleich“ (`tools/e2e.py` `install_current` vergleicht nur
+  `manifest.json`). Alte Theme-Dateien räumt der Build weg. Alle Leser bekommen das zusammengesetzte Objekt (wie im
+  Beispiel unten, `themes` an der Stelle von `theme_files`): Python `castlelib/manifest.py load_built(build_dir)`,
+  Mod `pure/manifest.js assemble(index, readTheme)` über `host/assets.js loadManifest()`. Fehlt eine Theme-Datei
+  oder ist sie kaputt, nennt die Fehlermeldung die Datei. **Übergang:** ein altes Manifest mit `themes` (ohne
+  `theme_files`, Bau vor T5) lesen beide Lader unverändert.
+- **Größe je Datei:** Der Mod liest jede Datei mit `readTextFile`, das höchstens 1 MiB liefert und Größeres still
+  abschneidet (`herdr.d.ts`, App 0.1.15; T4). Der Build bricht deshalb ab, wenn der Index oder eine Theme-Datei
+  größer als 1 MiB würde (`MOD_READ_LIMIT`; Meldung mit Datei und Größe), und warnt ab 75 % der Grenze je Datei.
+  `tools/castle build` nennt jede Manifest-Datei mit Größe und Anteil an der Grenze. Stand T5: Index 610 Bytes,
+  `buero` 386 KB, `lager` 332 KB, `platzhalter` 13 KB.
 - **Vergrößerung:** jede Bilddatei der Welt für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
 - **Bilder der Dialogansicht** (Dialog-Hintergründe, Rahmen, Titelbild): je Faktor k von 1 bis K, K = der Faktor,
@@ -365,7 +377,8 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
   Seite höchstens 480 Zeichenpixel hat), Props vergrößert, Dialog-Hintergründe der Karte und ihrer Bereiche.
 - Jedes Paket wird einmal gebacken, unter dem Theme, aus dem es stammt (`build/themes/<theme>/characters/<cid>/…`,
   `…/maps/<mid>/…`, `…/dialog/…`); erbende Themes verweisen auf dieselben Dateien.
-- **`manifest.json`:**
+- **Das zusammengesetzte Manifest** (so liefern es die Lader; auf der Platte steht `themes` in den Theme-Dateien
+  und der Index trägt statt dessen `"theme_files": { "lager": "manifest/lager.25fd264e.json", … }`):
 ```json
 { "format": 1, "built": "2026-11-11T12:00:00Z", "scales": [2, 3],
   "base_theme": "platzhalter", "default_theme": "lager",

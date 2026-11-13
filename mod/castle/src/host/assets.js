@@ -1,11 +1,14 @@
 // assets.js - the baked content (Spec 01 §7): build/manifest.json and the files it names, one theme at a time.
+// build/manifest.json is an index; each theme entry is a file of its own (theme_files, T5: readTextFile returns at
+// most 1 MiB). loadManifest() reads them all and hands on the one object (pure/manifest.js assemble).
 // tools/castle install copies build/ to <appHome>/data/castle/build/; image() paths are relative to appHome.
 // The manifest holds every theme resolved against its chain (extends): characters, maps, settings and `from` (which
 // theme each part comes from). makeAssets() starts on the content's default theme; src/themes.js picks the theme of
 // the world (Spec 01 §0) and calls useTheme(). Texts of the theme follow the interface language (strings.js
 // getLang(), English as substitute): names, roles, map and place names, activity words, lines, extra_name.
 //
-//   loadManifest()          -> manifest object (async; throws with a readable message when missing)
+//   loadManifest()          -> manifest object, every theme under `themes` (async; throws with a readable message
+//                           naming the file when the index or a theme file is missing or broken)
 //   makeAssets(manifest)    -> assets:
 //     scales                build steps N that have files
 //     file(rel)             path for image(): "data/castle/build/<rel>"
@@ -47,6 +50,7 @@ import { getLang } from "../strings.js";
 import {
   textOf, tableOf, fillN, linesOf, pickAck, dialogBackground as bgFor, closeupSlot as slotOf, factorsOf, titleOf,
 } from "../pure/theme.js";
+import { assemble } from "../pure/manifest.js";
 
 export const BUILD = "data/castle/build";
 export { fitInteger } from "../pure/theme.js";
@@ -54,8 +58,9 @@ export { fitInteger } from "../pure/theme.js";
 export async function loadManifest() {
   const text = await readTextFile(`${appHome()}/${BUILD}/manifest.json`);
   if (text == null) throw new Error(`${BUILD}/manifest.json missing (run tools/castle build and install)`);
-  const m = JSON.parse(text);
-  if (!m || m.format !== 1) throw new Error("manifest.json: format is not 1");
+  const index = JSON.parse(text);
+  if (!index || index.format !== 1) throw new Error("manifest.json: format is not 1");
+  const m = await assemble(index, (rel) => readTextFile(`${appHome()}/${BUILD}/${rel}`));
   if (!m.themes || !Object.keys(m.themes).length) throw new Error("manifest.json: no themes (run tools/castle build)");
   return m;
 }

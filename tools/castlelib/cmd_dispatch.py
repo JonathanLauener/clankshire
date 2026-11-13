@@ -36,6 +36,7 @@ import sys
 import time
 
 from castlelib import ROOT
+from manifest import ManifestError, load_built
 
 TASK_MAX = 40                     # castle.task: a short name for the tag (Spec 03 section 3)
 EXIT_GRACE_MS = 15000             # pure/model.js: a shell that ran claude is "ended" after this
@@ -248,8 +249,9 @@ class Context:
         if self._manifest is None:
             path = os.path.join(self.home, 'data', 'castle', 'build', 'manifest.json')
             try:
-                with open(path, encoding='utf-8') as f:
-                    self._manifest = json.load(f)
+                self._manifest = load_built(os.path.dirname(path))
+            except ManifestError as e:
+                raise Fail('%s (in %s)' % (e, os.path.dirname(path)))
             except (OSError, ValueError):
                 raise Fail('kein Build in %s: zuerst tools/castle build und install' % path)
         return self._manifest

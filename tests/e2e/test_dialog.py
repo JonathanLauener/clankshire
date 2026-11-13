@@ -16,6 +16,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from px import Img  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 
 LAGER = 'lager'
 LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER}, 'local:sp2': {'map': LAGER}}}
@@ -95,8 +97,7 @@ def wait_panel(e, cond, timeout=3.0, what=''):
 
 
 def theme(e):
-    with open(os.path.join(BUILD, 'manifest.json')) as f:
-        return json.load(f)['themes'][LAGER]
+    return load_built(BUILD)['themes'][LAGER]
 
 
 def lines_of(char, lang='en'):
