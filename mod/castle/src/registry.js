@@ -33,6 +33,7 @@ import start, { startSystem } from "./ui/start.js";
 import dispatch, { escortSystem } from "./ui/dispatch.js";
 import projects, { travelGuard } from "./systems/projects.js";
 import projectsPanel from "./ui/projects.js";
+import presence from "./systems/presence.js";
 
 export const SYSTEMS = [
   travelGuard,           // C2: first: while a travel fades or waits black, every key of the world ends here
@@ -43,6 +44,7 @@ export const SYSTEMS = [
   startSystem,           // M2: debug:start:arm (no tick; the start menu itself is the panel below and main.js)
   escortSystem,          // C1: key O (command menu), figures to the leader after a send-off, "follow me"
   projects,              // C2: world.json per space, key P, gates, project.travel, the travel's fade (after agents)
+  presence,              // F1: other players through the relay (world.players, figures, talk, answer guard)
 ];
 
 export const PANELS = [

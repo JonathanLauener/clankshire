@@ -53,20 +53,24 @@ für die anderen als „abwesend“ stehen.
 | Richtung | Nachricht | Zweck |
 |---|---|---|
 | Dienst → Client | `{"t":"challenge","nonce":"<32 hex>","v":1}` | erste Zeile nach dem Verbinden |
-| Client → Dienst | `{"t":"hello","name":"Lau","char":"du","v":1,"cid":"<Geräte-Kennung>","auth":"<hex HMAC-SHA256(secret, nonce)>"}` | anmelden; falsch: `{"t":"error","reason":"auth"}` und Schließen, nach 5 Fehlversuchen je Adresse und Minute 60 s Sperre; fünfter Spieler: `{"t":"error","reason":"full"}` |
-| Dienst → Client | `{"t":"welcome","id":"p1","players":[…],"world":{…},"world_v":7}` | Stand |
+| Client → Dienst | `{"t":"hello","name":"Lau","char":"du","v":1,"cid":"<Geräte-Kennung>","auth":"<hex HMAC-SHA256(secret, nonce)>"}` | anmelden; falsch (auch: nicht genau 64 Hex-Zeichen): `{"t":"error","reason":"auth"}` und Schließen, nach 5 Fehlversuchen je Adresse und Minute 60 s Sperre (`"locked"`; offene, noch nicht angemeldete Verbindungen dieser Adresse werden dann geschlossen); fünfter Spieler: `{"t":"error","reason":"full"}`; mehr als 8 wartende Verbindungen je Adresse oder 64 insgesamt: `{"t":"error","reason":"busy"}` |
+| Dienst → Client | `{"t":"welcome","id":"p1","players":[…],"world":{…},"world_v":7}` | Stand (`players` je mit `talk` und `away`); kommt 15 s nach dem Verbinden kein `welcome`, schließt der Client und verbindet neu |
 | Client → Dienst | `{"t":"move","project":"shared:sp3","map":"lager","from":[x,y],"to":[x,y],"dur":420,"dir":"left"}` | ein Wegstück, in Zeichenpixeln |
 | Client → Dienst | `{"t":"at","project":…,"map":…,"pos":[x,y],"dir":"down"}` | Stand nach Teleport, Reise, alle 5 s |
-| Client → Dienst | `{"t":"talk","agent":"t7"}` / `{"t":"talk","agent":null}` | spricht mit Figur |
-| Client → Dienst | `{"t":"answer","agent":"t7","prompt":"<Dialog-Hash>"}` | vor einer Schnellantwort (§5) |
-| Dienst → Client | `{"t":"answer.ok"}` / `{"t":"answer.taken","id":"p2"}` | nur der erste je (Agent, Hash) bekommt `ok` |
+| Client → Dienst | `{"t":"talk","agent":"t7"}` / `{"t":"talk","agent":null}` | spricht mit Figur (nur Agenten im Realm `shared`) |
+| Client → Dienst | `{"t":"me","name":"Lau","char":"du"}` | Name oder Figur geändert (z. B. anderes Theme), ohne neue Anmeldung |
+| Client → Dienst | `{"t":"answer","agent":"t7","prompt":"<Zug>-<Dialog-Hash>"}` | vor einer Schnellantwort (§5); der Zug (`turn` aus `hc get`) macht eine später gleich lautende Rückfrage zu einem neuen Schlüssel |
+| Dienst → Client | `{"t":"answer.ok","agent":…,"prompt":…}` / `{"t":"answer.taken","id":"p2","agent":…,"prompt":…}` | nur der erste je (Agent, Prompt) bekommt `ok`; der Dienst behält die Entscheidung 30 s (er schlichtet nur gleichzeitige Antworten, späte fängt der Wächter in §5) |
 | Dienst → Client | `{"t":"ka"}` alle 15 s | Lebenszeichen |
-| Client → Dienst | `{"t":"world.set","v":7,"world":{…}}` | `world.json` ändern; abgelehnt, wenn `v` veraltet |
+| Client → Dienst | `{"t":"world.set","v":7,"world":{…}}` | die `shared:`-Projekte von `world.json` ändern; veraltetes `v`: Antwort `world` mit dem aktuellen Stand und `"stale":true`. Zeilen mit `NaN`/`Infinity` lehnt der Dienst ab (er schreibt und lädt nur gültiges JSON) |
 | Client → Dienst | `{"t":"stats.get","range":"7d"}` | Statistik |
 | Dienst → alle | dieselben `move`, `at`, `talk` mit `"id"`, dazu `{"t":"join",…}`, `{"t":"away","id":…}`, `{"t":"leave","id":…}`, `{"t":"world","v":8,"world":{…}}`, `{"t":"stats",…}` | Verteilung |
 Wegstücke statt Einzelpositionen: Der Empfänger setzt eine native `transition` und bekommt flüssige Bewegung
 ohne Dauerverkehr. Zeilen nur ASCII (Umlaute als `\u00fc`). Gleiche `cid` wie ein eingetragener Spieler: der Dienst
-schließt die alte Verbindung, die neue übernimmt deren `id` (kein `leave`).
+schließt die alte Verbindung, die neue übernimmt deren `id` (kein `leave`); nach einem Neustart des Dienstes werden
+die `id` neu vergeben. Der Dienst speichert `world.json` als `{"format":1,"v":n,"world":{…}}`. Sendet eine angemeldete
+Verbindung 90 s nichts (Schalter `--idle`; der Client sendet spätestens alle 5 s `at`), schließt der Dienst sie und
+meldet den Spieler `away`.
 **Abwesend (Nutzer 2026-11-13):** Die Verbindung lebt nur, solange der Welt-Mod gezeigt wird. Endet sie (Wechsel ins
 Haupt-Layout, App zu, Netz weg), sendet der Dienst `away` und behält Figur, Karte und letzte Position 30 Minuten; erst
 dann `leave`. Meldet sich dieselbe `cid` wieder, ist der Spieler zurück (`join` mit derselben `id`). Der Client
@@ -79,11 +83,20 @@ verbindet neu, wenn 45 s nichts kam (F0: tote Verbindung nach 30–46 s erkannt)
 - Abwesende Mitspieler (§4) stehen an ihrer letzten Position, ausgegraut, mit „away“/„abwesend“ am Namensschild.
 - „X ist dran“: Öffnet jemand Dialogbox oder Terminal eines Agenten, sehen es die anderen am Schild der Figur und
   im Hinweis. Antworten bleibt möglich. Beim Öffnen merkt sich die Welt den Hash des Rückfrage-Dialogs (Kasten bis
-  „Esc to cancel“). Vor jeder Schnellantwort fragt sie frisch ab (`hc get <t> --json` und `hc read`); nur bei
-  `blocked` **und** gleichem Dialog-Hash geht die Taste raus, sonst Hinweis „bereits beantwortet“ bzw. „neue
-  Rückfrage“. Mit Verbindung zum Dienst fragt sie vorher `answer` (§4) und sendet nur bei `answer.ok`. Ohne Dienst gilt
+  „Esc to cancel“, Groß- und Kleinschreibung egal) und den Zug; auch wenn der Agent `blocked` wird. Vor jeder
+  Schnellantwort fragt sie frisch ab (`hc get <t> --json` und `hc read`); nur bei `blocked` **und** gleichem Zug und
+  Dialog-Hash geht die Taste raus, sonst Hinweis „bereits beantwortet“ bzw. „neue Rückfrage“ (unbekannter Zustand:
+  „Zustand unbekannt“). Ersetzt eine neue Rückfrage die alte, während deren Dialogbox offen ist, nimmt die Box 1,5 s
+  lang keine Taste an. Mit Verbindung zum Dienst fragt sie vorher `answer` (§4) und sendet nur bei `answer.ok`; kommt
+  binnen 2 s keine Antwort, Hinweis „keine Antwort vom Dienst“. Ohne Dienst gilt
   nur der Wächter (F0: stoppt späte und ungesehene Antworten, nicht gleichzeitige ≤ 20 ms; eine Zweitantwort mit Esc
-  bricht den Zug ab). Die Entscheidung im Dienst ist in F0 nicht geprüft (Abnahme F1).
+  bricht den Zug ab). Die Entscheidung im Dienst ist in F1 geprüft (`test_presence`: beide drücken gleichzeitig 1,
+  genau eine Taste geht raus).
+- Geteiltes `world.json`: Mit Sitzung kommen die `shared:`-Projekte vom Dienst; die Datei bleibt der lokale Zwischenstand.
+  Lokal geänderte `shared:`-Einträge bleiben „dirty“, bis der Dienst denselben Wert meldet, und gehen erneut hin (auch
+  nach `stale`); beim `welcome` bleiben lokale `shared:`-Einträge, die der Dienst nicht kennt, und gehen hin (ein
+  Spieler, der offline war, kann so einen inzwischen gelöschten Eintrag zurückbringen). Ein späteres `world` ohne den
+  Eintrag gilt als Löschung durch einen anderen Spieler.
 - Zwei Personen im selben Terminal, **Haupt-Layout**: Die Größe setzt der Client, der seine Ansicht zuletzt neu
   auslegt (Tab gewählt, Zoom geändert); der andere setzt nicht zurück. Kein Eingriff; die Leiste zeigt „auch geöffnet
   von Lau“ (aus `talk`). **Terminal-Dialog der Welt:** offen, bis ein fokussierter Dialog geprüft ist (F0 Nr 2c:

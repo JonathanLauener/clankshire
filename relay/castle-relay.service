@@ -1,0 +1,20 @@
+# Herdr Castle relay as a systemd user service (plan/specs/05-mehrspieler.md §3). Not installed by anyone but
+# `tools/castle remote serve --install` (package F2) after the user agreed; F1 only ships this file.
+# Paths: the repository in %h/herdr-castle, state and relay.json (mode 0600, the random secret) in
+# %h/.local/state/castle. Port 47810 on 127.0.0.1 (and the "lan" address of relay.json, if any).
+[Unit]
+Description=Herdr Castle relay (positions, world.json and statistics for the shared world)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/herdr-castle/relay/castle_relay.py --port 47810 --state-dir %h/.local/state/castle
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=%h/.local/state/castle
+
+[Install]
+WantedBy=default.target

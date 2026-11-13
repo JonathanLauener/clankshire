@@ -135,6 +135,8 @@ const S = {
       exit: "der Befehl ist fehlgeschlagen",
       no_tool: "tools/castle ist hier unbekannt: einmal einen castle-Befehl ausführen (zum Beispiel tools/castle roster)",
       leader_starting: "die Leitung startet gerade, gleich noch einmal versuchen",
+      answered: "bereits beantwortet", new_prompt: "neue Rückfrage: noch einmal ansehen",   // F1 (Spec 05 §5)
+      unknown: "Zustand unbekannt: Terminal öffnen", relay_silent: "keine Antwort vom Dienst: noch einmal versuchen",   // F1
     },
     stillBlocked: "Wartet nach 5 s noch: Terminal öffnen.",
     blockedSend: "Wartet auf eine Entscheidung: erst eine Option wählen.",
@@ -339,6 +341,15 @@ const S = {
       noSpace: "Der Space dieses Projekts ist weg.",
       busy: "Die Reise läuft schon.",
     },
+  },
+
+  // Mitspieler in der geteilten Welt (F1, Spec 05 §5). Namen kommen aus dem Netz: so gezeigt, wie sie sind, gekürzt.
+  presence: {
+    away: "abwesend",
+    onIt: (names) => `${names} ${names.indexOf(", ") >= 0 ? "sind" : "ist"} dran`,
+    alsoOpen: (names) => `auch geöffnet von ${names}`,
+    here: (names) => `${names} ${names.indexOf(", ") >= 0 ? "sind" : "ist"} hier`,   // Projektliste (C2, ui/projects.js)
+    player: "Spieler",
   },
 };
 

@@ -27,6 +27,7 @@
 // client.json "theme", the content's default) in boot() and switches in settle() (debug:set:theme:<id>).
 // C2: travel.js (view.travel, world.travel): travel between projects, used by the start menu, the projects panel and
 // systems/projects.js; its black plate is a hud layer of that system.
+// F1: host/net.js (this.net = world.net, the relay connection for systems/presence.js; dump fields net, players).
 // M2: ui/start.js, the start menu at the first start of the world after the app start (view.start, world.start).
 // While it waits for a choice (also while the settings opened from it are open) the world does not run: no map drawn
 // (its background covers the window), no logic timer (created in settle() only once no choice is pending), no job
@@ -60,6 +61,7 @@ import { initTermbar, renderTermbar, closeTermbar } from "./src/ui/termbar.js";
 import { createStart } from "./src/ui/start.js";
 import { createTravel } from "./src/travel.js";
 import { animMode, animPause, needsProbe } from "./src/pure/animclock.js";
+import { createNet } from "./src/host/net.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
@@ -91,6 +93,8 @@ export default class Castle extends View {
     this.world.actions = createActions(this);
     this.world.teleport = (tile, mapId, dir) => this.player.teleport(tile, mapId, dir);   // B4: G next to a figure
     this.world.dialogFade = null;
+    this.net = createNet({ settle: (cx) => this.settle(cx) });   // F1: the relay connection (systems/presence.js)
+    this.world.net = this.net;
     this.start = createStart(this);                 // M2: the start menu
     this.world.start = this.start;
     this.travel = createTravel(this);               // C2: travel between projects (systems/projects.js, ui/projects.js)
@@ -131,6 +135,11 @@ export default class Castle extends View {
       this.terminal.init(cx);
     } catch (e) {
       this.world.errors.push({ t: Date.now(), where: "terminal.init", msg: String(e) });
+    }
+    try {
+      this.net.init(cx);                            // F1: one task; it connects only when presence configures it
+    } catch (e) {
+      this.world.errors.push({ t: Date.now(), where: "net.init", msg: String(e) });
     }
     // State files first: client.json can steer the scale detection (scale_via, scale) and N.
     this.storeReady = new Promise((resolve) => {
@@ -489,6 +498,8 @@ export default class Castle extends View {
     if (this.themes) d.theme_info = this.themes.dump();
     if (this.start) d.start = this.start.dump();                          // M2
     d.anim_clock = this.animDump(Date.now());                             // N1
+    if (this.net) d.net = this.net.dump();                                // F1: the relay connection
+    d.players = this.world.players || {};                                 // F1: the other players (presence)
     return d;
   }
 
@@ -653,6 +664,7 @@ export default class Castle extends View {
       return;
     }
     if (this.terminal) this.terminal.closeMap();   // the dialog does not outlive the map (Spec 03 §8)
+    if (this.net) this.net.close();                 // F1: the others see "away" (Spec 05 §4)
     if (this.input) this.input.close();
     if (this.player) await this.player.close();     // positions.json now: a walk or a fresh stop is not lost
     if (this.animTask) this.animTask.cancel();

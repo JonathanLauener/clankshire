@@ -11,6 +11,9 @@
 //     copy gets every command, Spec 02 §11).
 //   - close() (every way the dialog closes) reports run("castle.closed:<overlay>"), but only while the map is in the
 //     shown layout (after a layout switch the command would fail with an error toast of the app).
+//   - F1 (Spec 05 §5): "also open by Lau" while another player talks to this agent (shared("castle.presence"),
+//     written by systems/presence.js: { talk: { <terminal address as the world sees it>: [names] } }, only agents of
+//     the shared realm, so a laptop's local "t3" never shows the players of the shared core's "burg/t3").
 //   - The state comes from terminals() every 500 ms (pure/model.js agentStatus), the texts in the language the
 //     world handed over (props.lang), the colours and the portrait from the theme (build/manifest.json).
 //   - The portrait is drawn 1:1 in device pixels (Spec 02 §2): of the factors the build baked it at, the largest whose
@@ -67,6 +70,18 @@ function waitingCount() {
   return null;
 }
 
+function alsoOpen(terminal) {
+  let v = null;
+  try {
+    v = shared("castle.presence");
+  } catch {
+    v = null;
+  }
+  const t = terminal == null ? "" : String(terminal);
+  const names = v && v.talk && typeof v.talk === "object" ? v.talk[t] : null;
+  return Array.isArray(names) ? names.filter((x) => typeof x === "string" && x).map((x) => x.slice(0, 32)) : [];
+}
+
 function readState(terminal) {
   let list = [];
   try {
@@ -81,7 +96,8 @@ function readState(terminal) {
 
 export function initTermbar(view, cx) {
   const p = props() || {};
-  view.bar = { assets: null, state: readState(p.terminal), waiting: waitingCount(), key: "", scale: 1, close: closeKey(null) };
+  view.bar = { assets: null, state: readState(p.terminal), waiting: waitingCount(), others: alsoOpen(p.terminal), key: "",
+    scale: 1, close: closeKey(null) };
   setLang(p.lang);
   if (p.owner !== MOD) return;
   cx.spawn(async (cx) => {
@@ -126,11 +142,13 @@ export function initTermbar(view, cx) {
     const q = props() || {};
     const st = q.type === "shell" ? { status: null, msg: null } : readState(q.terminal);
     const waiting = waitingCount();
-    const key = JSON.stringify([st, waiting]);
+    const others = q.type === "shell" ? [] : alsoOpen(q.terminal);
+    const key = JSON.stringify([st, waiting, others]);
     if (key === view.bar.key) return;
     view.bar.key = key;
     view.bar.state = st;
     view.bar.waiting = waiting;
+    view.bar.others = others;
     cx.notify();
   });
 }
@@ -165,6 +183,9 @@ export function renderTermbar(view) {
   if (p.type !== "shell" && st.status) {
     const col = st.status === "blocked" || st.status === "error" ? c.warn : st.status === "done" ? c.ok : c.dim;
     row = row.child(div().text_color(col).child(D.states[st.status] || st.status));
+  }
+  if (Array.isArray(bar.others) && bar.others.length && S.presence) {
+    row = row.child(div().id("termbar-others").text_color(c.warn).child(S.presence.alsoOpen(bar.others.join(", "))));
   }
   row = row.child(div().flex_1());
   if (Number.isFinite(bar.waiting) && bar.waiting > 0) row = row.child(div().text_color(c.warn).child(D.waiting(bar.waiting)));
