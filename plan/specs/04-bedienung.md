@@ -46,7 +46,7 @@ Einstellungsmenü bleiben immer sichtbar; mit den Standardtasten zeigt keine ein
 | Aktion | alt | neu | Finger | Grund |
 |---|---|---|---|---|
 | Klassische Ansicht ↔ Welt (Akkord, `global` und `layout:castle`) | `Strg+G` | `Strg+Esc` | rechter äußerer + linker mittlerer Daumen | `Strg+G` öffnet in Claude Code den Prompt im Editor; der globale Akkord nahm ihm die Taste in der klassischen Ansicht. `Strg+Esc` braucht kein Programm im Terminal, Herdr und Hyprland belegen es nicht |
-| Hinweis beantworten 1 / 2 / 3 | `1` / `2` / `3` | `1` / `2` / `3`, dazu `Z` / `U` / `I` | Ebene 1 bzw. rechte obere Reihe (Zeige-, Zeige-, Mittelfinger) | Ziffern brauchen Ebene 1. Die Ziffern bleiben (dieselbe Zahl wie in Claude Codes Abfrage). Die Hinweiszeile unter einem Hinweis nennt die erste Taste (die Ziffer), die Hilfe (`H`) beide. Nicht H J K L: dort liegen die Pfeile der Ebene 2, ein Abrutschen von der Ebenentaste darf nie „Ja“ senden |
+| Hinweis beantworten 1 / 2 / 3 | `1` / `2` / `3` | `1` / `2` / `3`, dazu `Z` / `U` / `I` | Ebene 1 bzw. rechte obere Reihe (Zeige-, Zeige-, Mittelfinger) | Ziffern brauchen Ebene 1. Die Ziffern bleiben (dieselbe Zahl wie in Claude Codes Abfrage). Die Hinweiszeile unter einem Hinweis nennt bis zu zwei Tasten je Aktion („1/Z Ja“, W2), die Hilfe (`H`) beide. Nicht H J K L: dort liegen die Pfeile der Ebene 2, ein Abrutschen von der Ebenentaste darf nie „Ja“ senden |
 | Schnellsuche | `/` | `-`, dazu `/` | rechter kleiner Finger, untere Reihe | `/` ist auf QWERTZ Umschalt+7 und 7 liegt auf Ebene 1; `-` liegt dort, wo US `/` liegt |
 | Hilfe (Welt, Menüs) | `F1`, `H` | `H` | rechter Zeigefinger | keine F-Tasten |
 | Hilfe (Dialogansicht) | `F1` | `Strg+G` | rechter Daumen + linker Zeigefinger | keine F-Tasten; `Strg+G` ist mit dem neuen Akkord frei |
@@ -87,9 +87,11 @@ Einstellungsmenü bleiben immer sichtbar; mit den Standardtasten zeigt keine ein
 - Tasten je Art, sie gelten für den obersten Hinweis:
   | Art | Angebot |
   |---|---|
-  | Bestätigung | `1` Ja · `2` Nein · `3` Terminal · `G` hin |
-  | Frage, Anmeldung, Fehler | `3` Terminal · `G` hin · `R` Weg zeigen |
-  | fertig | `3` Terminal · `G` hin · `X` gelesen |
+  | Bestätigung | `1/Z` Ja · `2/U` Nein · `3/I` Terminal · `G` hin |
+  | Frage, Anmeldung, Fehler | `3/I` Terminal · `G` hin · `R` Weg zeigen |
+  | fertig | `3/I` Terminal · `G` hin · `X` gelesen |
+- Die Hinweiszeile des obersten Hinweises nennt je Aktion bis zu zwei ihrer Tasten in der Reihenfolge der Belegung
+  (§1, umgestellt im Tastenmenü: die tatsächlichen Tasten), getrennt durch „/“; eine Aktion ohne Taste fehlt (W2).
 - `N` wählt den nächsten Hinweis als obersten. `G` teleportiert neben die Figur (anderes Projekt: erst reisen).
   `R` setzt den Wegweiser, der Nutzer läuft selbst.
 - Nach einer Antwort: „gesendet …“, der Hinweis verschwindet, sobald der Agent weiterläuft (§7 in Spec 03).
@@ -142,7 +144,9 @@ Bewohner ohne Agent und die Anführerin gleich.
 - Text aus Antworten ist fremder Inhalt: nur anzeigen, nie als Befehl deuten.
 
 ## §6 Terminal über der Karte
-Wie Spec 03 §8. Leiste oben: Porträt, Name, Aufgabe, Zustand, „2 warten“, Taste zum Schließen (`Strg+Q`). Aus der
+Wie Spec 03 §8. Leiste oben: Porträt, Name, Aufgabe, Zustand, „2 warten“, Taste zum Schließen (der erste Akkord „Terminal
+schließen“ der Belegung, Standard `Strg+Q`; im Tastenmenü umgestellt: der gespeicherte, ohne Akkord `Strg+Umschalt+W`;
+wie die Hinweise der Dialogansicht, W2). Aus der
 Dialogansicht geöffnet, führt das Schließen zurück in die Dialogansicht; sonst steht der Spieler, wo er war, und die
 Karte hat die Tastatur. `C` öffnet auf dieselbe Art eine Shell
 im Projektordner (ein Tab „Eigenes Zelt“ je Projekt, wird wiederverwendet).
