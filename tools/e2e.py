@@ -52,6 +52,10 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
     e.wait_launch_settled()     waits until the app's own start-up redraws are over (LAUNCH_SETTLED_S after the
                                 process start, see there); returns the age
     e.measure(seconds)          draws per second, frame time and CPU of the app over `seconds`
+    e.peer(suffix='b')          F1: a second window <inst><suffix> on the SAME core (CORE=<inst>, plan/facts/F0.md: two
+                                people in one world): an E2E object with this whole API for that instance; the mod and
+                                the bake are installed into its home and it is started like the first (no update
+                                pills, no FOCUS). p.stop() ends that window (its core is the first one's).
 Waiting times (Spec 02 §12): after Esc on palette, settings or help wait until the dump shows focused true
 (e.wait_focused(), up to e.WAIT_FOCUS = 0.5 s plus the way of the dump); after opening a terminal
 e.WAIT_TERMINAL (50 ms) before typing.
@@ -90,8 +94,9 @@ class E2E:
     # launch waits until then; 13 s leaves room for a slow start.
     LAUNCH_SETTLED_S = 13.0
 
-    def __init__(self, inst):
+    def __init__(self, inst, core=None):
         self.inst = inst
+        self.core = core
         self.dev_dir = os.path.join(ROOT, '.dev', inst)
         self.home = os.path.join(self.dev_dir, 'home')
         self.state_dir = os.path.join(self.home, 'data', 'castle', 'state')
@@ -99,6 +104,11 @@ class E2E:
         self.bench_path = os.path.join(self.dev_dir, 'bench.jsonl')
         self.launch_path = os.path.join(self.dev_dir, 'e2e-launch.json')
         self.env = dict(os.environ, INST=inst, UPDATES='0')
+        if core:                                   # a client of another instance's core (tools/dev.sh CORE)
+            self.env['CORE'] = core
+            self.env.pop('FOCUS', None)
+        else:
+            self.env.pop('CORE', None)
         self.env.setdefault('XDG_RUNTIME_DIR', '/run/user/%d' % os.getuid())
         self._hypr_env()
         self._n = 0
@@ -455,6 +465,25 @@ class E2E:
 
     def skip(self, reason):
         raise Skip(reason)
+
+    # ---- a second window on the same core (F1) -------------------------------------------------------------------
+    def peer(self, suffix='b'):
+        """The second person: instance <inst><suffix> with CORE=<inst> (same herdr core, own window and app home).
+        Installs the mod and the bake into its home (tools/dev.sh install), then starts it like ensure_running."""
+        cache = self.__dict__.setdefault('_peers', {})
+        p = cache.get(suffix)
+        if p is None:
+            p = E2E(self.inst + suffix, core=self.core or self.inst)
+            p.dev('install')
+            if not p.install_current():
+                raise RuntimeError('peer %s: install did not copy build/' % p.inst)
+            cache[suffix] = p
+        p.ensure_running()
+        return p
+
+    def stop(self):
+        """Ends this instance's window (a peer: its core is the first instance's and keeps running)."""
+        self.dev('stop', check=False)
 
 
 def load_tests(patterns):

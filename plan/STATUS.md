@@ -39,8 +39,6 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | C1 | #68 | abgenommen | | Befehle und Leitung: `tools/castle dispatch` (Persona, Labels, `--` vor der Aufgabe, `next` nach Spec 03 §4), `roster`, `leader start|status|stop` (eine Leitung je Projekt, `flock`), Befehlsmenü `O` mit Reiter Truppe, Figur geht über die Leitung zur Arbeit, Dialog „Auftrag geben“/„Befehle“/„Mit der Leitung sprechen“, „Folge mir“ (auch in Innenräume); `orchestrator.md` je Theme optional und geerbt, Persona der Figur `theme.leader` plus Rollentext (buero: ethan); `install` schreibt `tools.json`; Texte geschlechtsneutral („Leitung“); Live-Test haiku: Leitung schickte zwei Figuren los; 19 Befunde behoben; Suite 168 ok |
 | C2 | #71 | abgenommen | | Projekte und Reisen: System `projects` trägt jeden Space in `world.json` ein (`auto`, `gone`, 30 Tage), Projektliste `P` (Geteilt/Lokal, Zähler, Reisen, `N` neues Projekt mit echtem Space, `U` Karte oder Thema), Tor öffnet die Liste (Abbrechen: Spieler vor dem Tor), Reise mit Blende und Ton, `project.travel` aus B4, Bewohner ohne Neustart; gemeinsamer Baustein mit dem Startmenü (`systems/projects.js`, `travel.js`); nie eingerichtete Projekte folgen dem Standard-Thema (Festlegung Orchestrator); `store.updateWorld`; 14 Befunde behoben; Suite 176 ok |
 | G3 | #15 | offen | | |
-| C1 |  | offen | | |
-| C2 |  | offen | | |
 | C3 |  | offen | | |
 | C4 |  | offen | | |
 | G4 |  | offen | | |
@@ -53,7 +51,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | E4 |  | offen | | |
 | G6 |  | offen | | |
 | F0 | #67 | teilweise | | Teil „lokal“ (F0L): zwei Fenster an einem Core, Mod-Netz über `import { connect } from "net"` (TCP, Median 0 ms; WebSocket 32 ms), Versuchs-Dienst `spike/f0l/relay.py`, Doppelantwort, Terminal-Größe, Nur-lokal; `plan/facts/F0.md`, Spec 05 nachgezogen. Offen: Laptop-Teil, fokussierter Terminal-Dialog (wenn Nutzer weg) |
-| F1 |  | offen | | |
+| F1 | #73 | abgenommen | | Dienst und Mitspieler: `relay/castle_relay.py` (asyncio, JSON-Zeilen über TCP, Challenge/HMAC mit Byte-Vergleich, Sperre nach 5 Fehlversuchen auch für schon offene Verbindungen, höchstens 8/64 wartende Verbindungen, `cid`-Übernahme, fünfter Spieler abgelehnt, 64-KB-Zeilen, nur ASCII, kein NaN, `world.set` mit Version, Antwort-Schlichtung je Zug und Dialog-Hash 30 s, `away` nach 90 s Stille oder Abbruch, `leave` nach 30 min; bindet nur 127.0.0.1 und die `lan`-Adresse), `host/net.js` (Verbindung nur bei `shared_core` und Projekt im Realm `shared`, Neuaufbau alle 5 s und nach 45 s Stille), `systems/presence.js` (Mitspieler als Figuren auf derselben Karte, abwesend ausgegraut, „X ist dran“, „auch geöffnet von“, Wächter vor Schnellantworten, `me` bei Name/Figur), „X ist hier“ in der Projektliste, geteiltes `world.json` über `store.updateWorld` (Datei bleibt Zwischenstand, „dirty“ bis bestätigt); HMAC über `crypto`, Ersatz in `pure/hmac.js`; zwei Fenster an `CORE=f1` geprüft (gleiche Kachel, Wiedersehen 4 s nach Neustart des Dienstes, CPU 6,8 %); 16 Befunde behoben |
 | F2 |  | offen | | |
 | G7 |  | offen | | |
 | Z1 |  | offen | | |

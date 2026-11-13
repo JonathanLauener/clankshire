@@ -137,6 +137,8 @@ const S = {
       exit: "the command failed",
       no_tool: "tools/castle is unknown here: run a castle command once (for example tools/castle roster)",
       leader_starting: "the leader is starting, try again in a moment",
+      answered: "already answered", new_prompt: "a new question: look again",   // F1 (Spec 05 §5)
+      unknown: "state unknown: open the terminal", relay_silent: "no answer from the relay: try again",   // F1
     },
     stillBlocked: "Still waiting after 5 s: open the terminal.",
     blockedSend: "Waiting for a decision: choose an option first.",
@@ -341,6 +343,15 @@ const S = {
       noSpace: "This project's space is gone.",
       busy: "Travelling already.",
     },
+  },
+
+  // Other players in the shared world (F1, Spec 05 §5). Names come from the network: shown as they are, cut short.
+  presence: {
+    away: "away",
+    onIt: (names) => `${names} ${names.indexOf(", ") >= 0 ? "are" : "is"} on it`,
+    alsoOpen: (names) => `also open by ${names}`,
+    here: (names) => `${names} ${names.indexOf(", ") >= 0 ? "are" : "is"} here`,   // projects list (C2, ui/projects.js)
+    player: "Player",
   },
 };
 
