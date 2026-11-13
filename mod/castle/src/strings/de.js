@@ -351,6 +351,65 @@ const S = {
     here: (names) => `${names} ${names.indexOf(", ") >= 0 ? "sind" : "ist"} hier`,   // Projektliste (C2, ui/projects.js)
     player: "Spieler",
   },
+  // Die Übersichtskarte (Taste M, Spec 04 §7, Paket C3, ui/overview.js)
+  overview: {
+    title: "Übersicht",
+    here: (name) => `${name} (du bist hier)`,
+    signs: { needs_you: "!", working: "»", done: "✓", idle: "·" },
+    none: "Keine Agenten in dieser Sitzung.",
+    noneFiltered: "Kein Agent passt zum Filter.",
+    noMini: "Diese Karte hat kein Übersichtsbild.",
+    keys: { teleport: "hingehen", way: "Weg zeigen", terminal: "Terminal öffnen", filter: "filtern" },
+    msgs: {
+      nobody: "Niemand gewählt.",
+      no_agent: (name) => `${name} ist weg.`,
+      no_figure: (name) => `${name} ist nicht in dieser Welt.`,
+      no_tile: (name) => `Kein freier Platz neben ${name}.`,
+      no_space: (name) => `Das Projekt von ${name} ist weg.`,
+      busy: "Die Reise läuft schon.",
+      no_travel: "Reisen geht hier nicht.",
+      failed: (name) => `Das ging nicht (${name}).`,
+    },
+  },
+  // Der Filter (Taste F, Spec 04 §8, Paket C3, ui/filterpanel.js, systems/filter.js)
+  filter: {
+    title: "Filter setzen",
+    badge: (p) => {
+      const parts = [];
+      if (p.projects) parts.push(p.projects === 1 ? "1 Projekt" : `${p.projects} Projekte`);
+      if (p.states) parts.push(p.states === 1 ? "1 Zustand" : `${p.states} Zustände`);
+      if (p.activities) parts.push(p.activities === 1 ? "1 Tätigkeit" : `${p.activities} Tätigkeiten`);
+      if (p.chars) parts.push(p.chars === 1 ? "1 Figur" : `${p.chars} Figuren`);
+      if (p.text) parts.push(`„${p.text}“`);
+      return `Filter: ${parts.join(", ")}`;
+    },
+    states: { needs_you: "braucht mich", working: "arbeitet", done: "fertig", idle: "frei" },
+    rows: { projects: "Projekte", states: "Zustand", activities: "Tätigkeit", chars: "Figur", text: "Freitext",
+      keepBlocked: "Blockierte immer zeigen", template: "Als Vorlage speichern" },
+    textEmpty: "(beliebig)",
+    on: "an",
+    off: "aus",
+    slot: (n, saved) => (saved ? `${n} ✓` : `${n} –`),
+    noOptions: "(keine)",
+    // load: die Tasten, die eine Vorlage laden („1–3 oder Z/U/I“), clear: die Tasten, die den Filter löschen („0 oder X“)
+    hint: (load, clear) => `Nichts gewählt in einer Zeile heißt alles. ${load} laden eine Vorlage, ${clear} löscht den Filter.`,
+    activeHint: (load, clear) => `Figuren, die nicht passen, sind in der Welt abgedunkelt. ${load} laden eine Vorlage, ${clear} löscht den Filter.`,
+    or: (a, b) => `${a} oder ${b}`,
+    editHint: "Enter übernimmt · Esc bricht ab",
+    keys: { option: "Auswahl", toggle: "an/aus", load: "Vorlage laden", clear: "löschen" },
+    msgs: {
+      loaded: (n) => `Vorlage ${n} geladen.`,
+      empty: (n) => `Vorlage ${n} ist leer: erst eine speichern.`,
+      cleared: "Filter gelöscht.",
+      saved: (n) => `Als Vorlage ${n} gespeichert.`,
+    },
+  },
+  // Die Schnellsuche (Taste - oder /, Spec 04 §9, Paket C3, ui/finder.js)
+  finder: {
+    placeholder: "Name, Aufgabe, Projekt oder Ort",
+    none: "Kein Treffer.",
+    keys: { teleport: "hingehen", list: "zur Liste", terminal: "Terminal öffnen", way: "Weg zeigen", type: "tippen" },
+  },
 };
 
 export default S;

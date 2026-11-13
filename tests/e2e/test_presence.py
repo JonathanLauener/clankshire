@@ -185,6 +185,30 @@ def test_presence_walk_same_tile(e):
     assert any(x['dur'] > 0 for x in (f['drawn'] or [])), 'B drew no transition for A: %r' % f['drawn']
 
 
+def overview_panel(d):
+    p = d.get('panel') if d else None
+    return p if p and p.get('id') == 'overview' and p.get('open') else None
+
+
+def test_presence_overview_marker(e):
+    """A opens the overview map (M, C3): B is a marker with its name on B's tile."""
+    b = setup(e)
+    _, b_id = ids()
+    db = b.dump()
+    e.castle('key:down:m')
+    e.castle('key:up:m')
+    d = until(e, lambda x: overview_panel(x) is not None, 3, 'A: overview open')
+    d = until(e, lambda x: any(m['id'] == 'mate:' + b_id for m in (overview_panel(x) or {}).get('markers', [])), 3,
+              'A: marker of B')
+    m = next(m for m in overview_panel(d)['markers'] if m['id'] == 'mate:' + b_id)
+    print('      overview marker of B: %r (B on %s)' % (m, db['player']['tile']))
+    assert m['kind'] == 'mate' and m['name'] == 'Bert' and m['away'] is False, m
+    assert m['tile'] == db['player']['tile'], (m['tile'], db['player']['tile'])
+    e.castle('key:down:escape')
+    e.castle('key:up:escape')
+    until(e, lambda x: overview_panel(x) is None, 3, 'A: overview closed')
+
+
 def test_presence_map_and_project(e):
     """A goes to another map, then another project: it leaves B's map, and comes back on its return."""
     b = setup(e)
