@@ -7,11 +7,13 @@ C: the dialog view's text sizes are logical pixels (Spec 01 §12): device pixels
 same with n 2 and 3; line, radius, shadow, floating and margin stay drawing pixels x N; the pages still fit.
 """
 import importlib.util
-import json
 import os
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, 'build')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 _spec = importlib.util.spec_from_file_location('w1_dialog_helpers', os.path.join(ROOT, 'tests', 'e2e', 'test_dialog.py'))
 D = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(D)
@@ -20,8 +22,7 @@ DEFAULT_MIN_TILES = 24
 
 
 def themes():
-    with open(os.path.join(BUILD, 'manifest.json')) as f:
-        return json.load(f)['themes']
+    return load_built(BUILD)['themes']
 
 
 def min_tiles(th):

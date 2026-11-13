@@ -1,5 +1,8 @@
 """manifest: bake all theme packages into build/ and write build/manifest.json (Spec 01 section 7).
 
+build/manifest.json is an index; every theme entry is a file of its own, build/manifest/<id>.<hash>.json, named in
+the index under "theme_files" (T5). load_built() reads both back as the one object, every theme under "themes".
+
 Every theme appears in the manifest resolved against its chain (extends): its characters and maps (own and
 inherited, each with "from": the theme it comes from), its merged settings and a map "from" of where each part
 came from. Pictures are baked once per package that owns them and shared by every theme that inherits them:
@@ -27,14 +30,83 @@ DEFAULT_TINT = '#2a3358'
 SKIP_DIRS = {'__pycache__', '.git'}
 
 
-# The mod reads build/manifest.json with readTextFile, which returns at most 1 MiB (herdr.d.ts, app 0.1.15): a
-# bigger file never loads and the world stays empty (T4, 2026-11-13). The manifest is written compact for that reason.
+# The mod reads build/manifest.json with readTextFile, which returns at most 1 MiB (herdr.d.ts, app 0.1.15) and cuts
+# a bigger file silently: the world never loads (T4, 2026-11-13). The manifest is therefore split (T5): an index
+# build/manifest.json with every field but "themes", which names one file per theme under "theme_files"
+# (manifest/<id>.<hash>.json, the compact theme entry). Every file is written compact and must stay within the limit;
+# the build warns from WARN_SHARE of it. load_built() puts the one object together again (Spec 01 section 7).
 MOD_READ_LIMIT = 1 << 20
+WARN_SHARE = 0.75
+INDEX = 'manifest.json'
+THEME_DIR = 'manifest'
 
 
 def manifest_bytes(manifest):
-    """build/manifest.json as written: compact JSON, UTF-8, one newline at the end."""
+    """A manifest file as written (index or theme file): compact JSON, UTF-8, one newline at the end."""
     return (json.dumps(manifest, separators=(',', ':'), ensure_ascii=False) + '\n').encode('utf-8')
+
+
+class ManifestError(ValueError):
+    """A theme file the index names is missing or broken (message names the file)."""
+
+
+def split_manifest(manifest):
+    """(index, {rel: bytes}): the index has every field of manifest in the same order, "themes" replaced by
+    "theme_files" {id: "manifest/<id>.<hash>.json"}; each file holds manifest_bytes(themes[id])."""
+    files, names = {}, {}
+    for tid, entry in manifest['themes'].items():
+        data = manifest_bytes(entry)
+        rel = '%s/%s.%s.json' % (THEME_DIR, tid, bake.digest(data))
+        files[rel] = data
+        names[tid] = rel
+    index = {}
+    for k, v in manifest.items():
+        if k == 'themes':
+            index['theme_files'] = names
+        else:
+            index[k] = v
+    return index, files
+
+
+def assemble(index, read_theme):
+    """The whole manifest from an index: read_theme(rel) -> text, UTF-8 bytes or None. An old manifest that still holds "themes"
+    (no "theme_files") comes back unchanged. "themes" takes the place of "theme_files" (same key order as built)."""
+    if not isinstance(index, dict) or 'theme_files' not in index:
+        return index
+    themes = {}
+    for tid, rel in (index.get('theme_files') or {}).items():
+        text = read_theme(rel)
+        if text is None:
+            raise ManifestError('build/%s fehlt (Theme %s): tools/castle build und install ausführen' % (rel, tid))
+        try:
+            if isinstance(text, bytes):
+                text = text.decode('utf-8')
+            themes[tid] = json.loads(text)
+        except ValueError as e:  # UnicodeDecodeError is a ValueError too
+            raise ManifestError('build/%s ist kaputt (Theme %s, %s): tools/castle build und install ausführen' % (rel, tid, e))
+    out = {}
+    for k, v in index.items():
+        if k == 'theme_files':
+            out['themes'] = themes
+        else:
+            out[k] = v
+    return out
+
+
+def load_built(build_dir):
+    """The manifest of a bake in build_dir (build/ or an instance's data/castle/build/) as one object, every theme
+    under "themes" (the object the build put together before splitting it). OSError when manifest.json is missing,
+    ValueError when it is not JSON, ManifestError (a ValueError) when a theme file is missing or broken."""
+    with open(os.path.join(build_dir, INDEX), encoding='utf-8') as f:
+        index = json.load(f)
+
+    def read_theme(rel):
+        try:
+            with open(os.path.join(build_dir, rel), 'rb') as f:
+                return f.read()  # decoded by assemble, so a bad file is reported by name
+        except OSError:
+            return None
+    return assemble(index, read_theme)
 
 
 class BuildError(Exception):
@@ -316,9 +388,12 @@ THEME_COPY = ('cast', 'leader', 'fallback_character', 'player_character', 'map_t
               'activity_words', 'extra_name', 'lines', 'ui', 'daynight', 'weather', 'spritemaker', 'proplib', 'view')
 
 
-def build(content_root, out_dir, scales=(2, 3), force=False, log=None):
-    """Bake everything. Returns {'manifest': dict, 'baked': [keys], 'reused': [keys]}. Raises BuildError."""
+def build(content_root, out_dir, scales=(2, 3), force=False, log=None, limit=None):
+    """Bake everything. Returns {'manifest': dict (whole, every theme under "themes"), 'baked': [keys],
+    'reused': [keys], 'files': [(rel, bytes)] of the manifest files (index first), 'warnings': [text]}.
+    limit: the largest manifest file in bytes (default MOD_READ_LIMIT). Raises BuildError."""
     log = log or (lambda s: None)
+    limit = MOD_READ_LIMIT if limit is None else limit
     content = content_root if isinstance(content_root, Content) else Content(content_root)
     cache_path = os.path.join(out_dir, '.cache.json')
     ch = code_hash()
@@ -469,25 +544,34 @@ def build(content_root, out_dir, scales=(2, 3), force=False, log=None):
     all_fonts = sorted({f for lst in fonts_of.values() for f in lst})
     manifest = {'format': 1, 'built': None, 'scales': list(scales), 'base_theme': content.base_theme(),
                 'default_theme': content.default_theme(), 'fonts': all_fonts, 'themes': themes_out}
-    man_path = os.path.join(out_dir, 'manifest.json')
     prev_built, same = None, False
-    if os.path.isfile(man_path):
+    if os.path.isfile(os.path.join(out_dir, INDEX)):
         try:
-            with open(man_path, encoding='utf-8') as f:
-                prev = json.load(f)
+            prev = load_built(out_dir)               # old single file or index with theme files
             prev_built = prev.get('built')
             prev['built'] = None
             same = prev == manifest
-        except ValueError:
+        except (OSError, ValueError, AttributeError):
             pass
     manifest['built'] = _now(prev_built, same)
-    data = manifest_bytes(manifest)
-    if len(data) > MOD_READ_LIMIT:
-        raise BuildError(['build/manifest.json wäre %d Bytes groß; der Mod liest Textdateien nur bis %d Bytes '
-                          '(readTextFile, herdr.d.ts). Weniger Inhalte bauen oder das Manifest aufteilen.'
-                          % (len(data), MOD_READ_LIMIT)])
-    out.put('manifest.json', data)
+    index, theme_files = split_manifest(manifest)
+    files = [(INDEX, manifest_bytes(index))] + sorted(theme_files.items())
+    warnings = []
+    too_big = []
+    for rel, data in files:
+        if len(data) > limit:
+            too_big.append('build/%s wäre %d Bytes groß; der Mod liest Textdateien nur bis %d Bytes (readTextFile, '
+                           'herdr.d.ts). Weniger Inhalte in diesem Theme bauen.' % (rel, len(data), limit))
+        elif len(data) >= WARN_SHARE * limit:
+            warnings.append('Warnung: build/%s hat %d Bytes, %d %% der Lesegrenze des Mods (%d Bytes)'
+                            % (rel, len(data), len(data) * 100 // limit, limit))
+    if too_big:
+        raise BuildError(too_big)
+    for rel, data in files[1:]:                       # theme files before the index that names them
+        out.put(rel, data)
+    out.put(INDEX, files[0][1])
     out.keep.add('.cache.json')
     out.put('.cache.json', (json.dumps({'code': ch, 'valid': valid, 'entries': entries}, indent=1) + '\n').encode('utf-8'))
     out.gc()
-    return {'manifest': manifest, 'baked': baked, 'reused': reused}
+    return {'manifest': manifest, 'baked': baked, 'reused': reused,
+            'files': [(rel, len(data)) for rel, data in files], 'warnings': warnings}

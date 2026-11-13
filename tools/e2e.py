@@ -40,7 +40,7 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
     e.manifest(theme=None)      build/manifest.json of the repository (the bake, not the instance's copy) as one theme
                                 sees it: "maps" and "characters" of that theme (own and inherited, package T1), default
                                 the content's default theme (what the mod shows with a client.json without "theme")
-    e.manifest_raw()            the whole build/manifest.json (every theme under "themes")
+    e.manifest_raw()            the whole bake: build/manifest.json with its theme files (every theme under "themes")
     e.tile_rows(mp)             tile grid ("."/"#" rows) of a manifest map, derived from collision_px cells (W1)
     e.installed_manifest_path() manifest.json of the copy in the instance
     e.window_active(), e.focus_window(), e.guard()   real keys only while the test window is active
@@ -71,6 +71,8 @@ import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from castlelib import collision as _collision  # noqa: E402  (tile grid from fine cells, W1)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'castlelib'))
+from manifest import load_built  # noqa: E402  (build/manifest.json index plus theme files as one object, T5)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEV = os.path.join(ROOT, 'tools', 'dev.sh')
@@ -302,8 +304,7 @@ class E2E:
 
     def manifest_raw(self):
         if self._manifest is None:
-            with open(os.path.join(BUILD, 'manifest.json')) as f:
-                self._manifest = json.load(f)
+            self._manifest = load_built(BUILD)
         return self._manifest
 
     @staticmethod

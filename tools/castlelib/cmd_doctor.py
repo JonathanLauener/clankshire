@@ -7,6 +7,7 @@ import subprocess
 import cli
 from castlelib import ROOT
 from check import validate
+from manifest import load_built
 
 TOOLS = [('python3', True), ('node', False), ('magick', False), ('jq', False), ('mpv', False), ('paplay', False),
          ('wtype', False), ('hyprctl', False), ('herdr-app', False), ('hc', False)]
@@ -43,7 +44,12 @@ def run(args):
     inst = os.environ.get('INST', 'main')
     home = os.environ.get('HERDR_APP_HOME') or os.path.join(ROOT, '.dev', inst, 'home')
     man = os.path.join(home, 'data', 'castle', 'build', 'manifest.json')
-    line(os.path.isfile(man), 'Installation: %s' % man)
+    try:
+        load_built(os.path.dirname(man))             # index and every theme file it names (T5)
+        why = ''
+    except (OSError, ValueError) as e:
+        why = ' (%s)' % e
+    line(not why, 'Installation: %s%s' % (man, why))
     _, issues = validate(cli.content_dir())
     errs = [i for i in issues if i.level == 'error']
     line(not errs, 'Inhalte: %d Fehler, %d Warnungen (tools/castle validate)' % (len(errs), len(issues) - len(errs)))
