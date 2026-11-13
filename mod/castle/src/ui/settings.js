@@ -35,8 +35,8 @@
 //             on), show levels on/off ("levels", default on: the level beside the name in the tag and the level-up
 //             notice, systems/stats.js, E3), the three filter templates (client.json "filter_templates" of
 //             systems/filter.js): Enter on a set one clears it, on an empty one saves the active filter there.
-//             Day/night and weather take effect once their systems exist (E1: settings.changed); until then a line
-//             says so. Life acts at once (E2, systems/life.js).
+//             Day/night and weather act at once (E1: systems/daynight.js, systems/weather.js,
+//             settings.changed); life acts at once (E2, systems/life.js).
 //   Sound     sounds on/off and volume, music on/off and volume (client.json sounds_on, sounds_volume, music_on,
 //             music_volume; they take effect with package E4, saved now), reminder sound (notice_reminder, B4).
 // Width: at most PANEL_W drawing pixels and never wider than the window (skin.panelWidth); long lines wrap.
@@ -61,7 +61,7 @@ export const WEATHER = ["real", "random", "off"];     // C4: client.json "weathe
 const TEXT_MAX = { name: 40, weather_place: 60 };     // text rows and their longest value
 // C4: switches of systems that may not exist yet (Spec 04 §15, §16): saved now, settings.changed tells the system
 // once it is registered (registry.js); the line below the section names those still missing (world.systemIds).
-const LATER = { daynight: "daynight", weather: "weather", weather_place: "weather" };   // E2: life is there
+const LATER = {};                                     // E1 and E2: every World key acts at once
 const N_CHOICES = ["auto", 2, 3];
 const VOLUMES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const DRIFT_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 45, 60];

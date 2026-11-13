@@ -338,7 +338,12 @@ WAV wandeln: `mpv x.wav --o=x.mp3 --oac=libmp3lame`.
 ### Tag, Nacht, Wetter
 `daynight.hours` (Beginn von `dawn`, `day`, `dusk`, `night`), `night_tint`, `dusk_tint`. Ohne eigene Nachtbilder
 (`layers.night_ground`, `night_front`) färbt der Build die Tagbilder mit `night_tint` und hellt sie an Lichtern auf.
-`weather.kinds`: aus `clear`, `rain`, `fog`, `snow`.
+Optional `night_dim`, `dusk_alpha`, `glow_alpha` (Deckkraft der dunklen Fläche, der Abendfläche, des Lichtscheins;
+Spec 01 §5). `weather.kinds`: aus `clear`, `rain`, `fog`, `snow`. `weather.layers`: je Art ein Bild, ein waagerechter
+Streifen aus `frames` quadratischen, nahtlos kachelbaren Zellen, mit `fps` (höchstens 8) und für wandernde Flächen
+`drift` (je Bild `[dx, dy]` zp je Sekunde), z. B.
+`"rain": { "image": "weather/rain.png", "frames": 4, "fps": 8 }`. Schlichte Vorlagen schreibt
+`python3 tools/castlelib/weatherart.py --out content/themes/<id>/weather`.
 
 ### CREDITS.md
 Pflicht, eine Datei je Theme. Jede Bild-, Ton- und Schriftdatei kommt vor: Herkunft, Werkzeug oder Modell (mit

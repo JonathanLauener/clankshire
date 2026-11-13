@@ -163,8 +163,13 @@ Alles wirkt sofort und steht in `~/.config/herdr-app/data/castle/state/client.js
 | Welt | Tag und Nacht, Wetter (echt, zufällig, aus) mit Ort, Eigenleben, drei Filter-Vorlagen |
 | Ton | Töne und Musik mit Lautstärke, Erinnerungston |
 
-Tag und Nacht, Wetter, Eigenleben, Töne und Musik kommen in späteren Versionen; die Schalter werden schon gespeichert
-und wirken, sobald es sie gibt. „Animationen: aus“ bringt die Dauerlast auf etwa null.
+Tag und Nacht folgen der Uhr des Rechners (abends dunkler, nachts Nachtfassung der Karte und Lichtschein an Feuern
+und Lampen). Wetter: „zufällig“ wechselt alle 20 bis 90 Minuten, „echt“ fragt höchstens alle 30 Minuten den freien
+Dienst Open-Meteo (ohne Schlüssel) nach dem Wetter am eingetragenen Ort und fällt bei einem Fehler still auf
+„zufällig“ zurück. Das gezeigte Wetter steht als Wort im Schild oben links; in Innenräumen gibt es kein Wetter und
+keine Nacht. Beides wirkt sofort. Eigenleben, Töne und Musik kommen in späteren Versionen; die Schalter werden schon
+gespeichert und wirken, sobald es sie gibt. „Animationen: aus“ bringt die Dauerlast auf etwa null (das Wetter steht
+dann still).
 
 ## Mitspieler (freiwillig)
 

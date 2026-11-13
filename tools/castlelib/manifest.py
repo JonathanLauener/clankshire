@@ -364,6 +364,25 @@ def bake_map(pkg, scales, tint, out):
     return frag
 
 
+def weather_entry(w, bake_pic):
+    """theme.weather for the manifest (E1, Spec 01 section 5): "kinds" as written, every layer with a picture as
+    {"size": [cell, cell], "frames", "fps", "drift"?, "files": {N: file}}; layers without a picture are left out."""
+    e = {k: v for k, v in w.items() if k != 'layers'}
+    layers = {}
+    for kind, spec in sorted((w.get('layers') or {}).items()) if isinstance(w.get('layers'), dict) else ():
+        if not isinstance(spec, dict) or not isinstance(spec.get('image'), str) or not spec['image']:
+            continue
+        pic = bake_pic(spec['image'])
+        frames = spec.get('frames', 1)
+        le = {'size': [pic['w'] // frames, pic['h']], 'frames': frames, 'fps': spec.get('fps', 4), 'files': pic['files']}
+        if spec.get('drift') is not None:
+            le['drift'] = [list(p) for p in spec['drift']]
+        layers[kind] = le
+    if layers:
+        e['layers'] = layers
+    return e
+
+
 def collision_lines(pkg):
     col = pkg['data']['collision']
     if isinstance(col, list):
@@ -454,6 +473,18 @@ def build(content_root, out_dir, scales=(2, 3), force=False, log=None, limit=Non
         sub = os.path.join('themes', tid, os.path.dirname(rel)).rstrip('/')
         return cached('files/%s' % ref, file_hash(path), lambda: dialog_pic(out, Img.load(path), stem, sub, scales))
 
+    def weather_pic(ref):
+        """A weather strip (E1): a world picture, enlarged for every scale N like the props."""
+        tid, rel = ref.split('/', 1)
+        path = content.theme_file(ref)
+        sub = os.path.join('themes', tid, os.path.dirname(rel)).rstrip('/')
+        stem = os.path.splitext(os.path.basename(rel))[0]
+
+        def bake_it():
+            im = Img.load(path)
+            return {'w': im.w, 'h': im.h, 'files': pic_files(out, im, stem, sub, scales)}
+        return cached('weather/%s' % ref, file_hash(path), bake_it)
+
     def copy_file(ref):
         tid, rel = ref.split('/', 1)
         with open(content.theme_file(ref), 'rb') as f:
@@ -527,6 +558,8 @@ def build(content_root, out_dir, scales=(2, 3), force=False, log=None, limit=Non
                 dialog[k] = None
         te['dialog'] = dialog
         te['title'] = theme_pic(d['title'], 'title') if isinstance(d.get('title'), str) else None
+        if isinstance(d.get('weather'), dict):
+            te['weather'] = weather_entry(d['weather'], weather_pic)
         te['sounds'] = {k: copy_file(x) for k, x in sorted((d.get('sounds') or {}).items()) if isinstance(x, str) and x}
         mu = dict(d.get('music') or {})
         for k in ('day', 'night'):

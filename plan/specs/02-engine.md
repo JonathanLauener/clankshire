@@ -245,6 +245,7 @@ export default {
   onEvent(evt, world) {},                    // Ereignisse siehe unten
   key(e, world) { return false; },           // Taste ohne offenes Panel; true = verbraucht (A3)
   layers(world, r) { return { overWorld: [], hud: [] }; },   // Elemente für §4 Ebenen 5 und 7
+  animKey(world, now) { return ""; },        // E1: Text, der sich mit einem gezeigten Bild ändert; "" = nichts animiert
   commands: { "debug:time": (arg, world) => {} },            // zusätzliche Debug-Befehle
   dump(world) { return {}; }                 // eigener Teil des Dumps
 };
@@ -253,10 +254,14 @@ Ereignisse (`ctx.emit(type, data)`): `agent.new`, `agent.gone`, `agent.status` (
 `agent.turn`, `figure.arrived`, `player.moved` (Kachel), `player.map`, `project.changed`, `project.updated` (C2: Eintrag
 in `world.json` geändert oder Reise fertig, `why`), `project.travel` (B4/C2: zu einer Figur in einem anderen Projekt
 reisen), `notice.new`,
-`notice.resolved`, `time.phase`, `ui.open`, `ui.close`, `settings.changed`, `filter.changed` (C3: `why`, `active`;
+`notice.resolved`, `time.phase` (E1: `from`, `to`), `weather.changed` (E1: `from`, `to`, die gezeigte Art oder
+`null`), `ui.open`, `ui.close`, `settings.changed`, `filter.changed` (C3: `why`, `active`;
 Hinweise, Zähler und Abdunkeln folgen sofort). E2 (`systems/life.js`, Spec 04 §16): `life.act` (`fig`, `act`, `from`),
 `life.cheer` (`for`, `figs`), `life.welcome` (`n`, `figs`), `life.messenger` (`state`: `come`, `wait`, `leave`, `gone`;
 `version`), `life.update` (`ok`, `stub`).
+`animKey` (E1): Der gemeinsame Animations-Takt (§5) läuft, solange ein System einen nicht leeren Schlüssel liefert,
+und zeichnet neu, wenn sich der Schlüssel ändert (`engine.animKey(now)`, `main.js animKey`). So bewegt sich das
+Wetter ohne eigenen Zeitgeber und steht bei „Animationen aus“.
 `ctx.sfx(key)` spielt einen Ton des Themas. Bis Paket E4 ist es eine leere Funktion.
 `ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
 walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }`. `notify` ist der App-Toast (Spec 04 §4),
@@ -348,6 +353,9 @@ auf `hello`, die Welt ignoriert `hello`.
 | `debug:fig:<id>:<feld>:<json>` | ein Feld einer Figur setzen (`state`, `bubble`, `dim`, `anim`, `dir`, `name`, `agentId`) |
 | `debug:system:faulty`, `debug:clear[:errors]` | absichtlich fehlerhaftes Test-System; Fehlerliste leeren |
 | `debug:overlay:<terminal>\|close` | Test-Dialog mit Terminal ohne Leiste (Fokus-Tests, A4) |
+| `debug:time:<HH:MM>`, `debug:time:real` | E1: feste Uhrzeit für Tag und Nacht in diesem Lauf (springt ohne Übergang); zurück zur echten Uhr |
+| `debug:weather:<clear\|rain\|fog\|snow>`, `debug:weather:auto` | E1: Wetterart festlegen (geht vor der Quelle, auch vor `off`); die Quelle entscheidet wieder |
+| `debug:weather:url:<adresse>`, `debug:weather:fetch` | E1: beide Anfragen des echten Wetters an eine andere Adresse (URI-kodiert; Tests: falsche Adresse oder lokaler Stub, nie der echte Dienst); den letzten Versuch vergessen |
 | weitere | aus `commands` der Systeme |
 Dump (Felder dürfen wachsen, nie wegfallen):
 ```json
@@ -360,6 +368,13 @@ Dump (Felder dürfen wachsen, nie wegfallen):
   "agents": [], "notices": [], "panel": null, "overlay": null,
   "timers": { "anim": true, "logic": true }, "renders": 0, "systems": {}, "errors": [] }
 ```
+Ergänzt durch E1: `systems.daynight` mit `on`, `interior`, `clock` (`HH:MM` der benutzten Uhr), `override`, `phase`,
+`blend` (genau), `night` und `dusk` (gezeichnete Stufen, 0,001 = auf dem Weg hinein oder hinaus), `fade_ms`
+(Deckkraft-Übergang, 0 nach einem Sprung), `lights` (gezeichnete Lichtschein-Bilder), `glow`, `planes` (`dark`,
+`dusk`), `phases` (Zahl der Phasenwechsel); `systems.weather` mit `mode`, `kind`, `shown`, `source`
+(`random`/`real`/`debug`/`off`), `fallback`, `until_ms`, `step`, `frame`, `frames_drawn` (gezeichnete Schritte),
+`layer`, `tiles`, `real` (`place`, `at`, `ok`, `kind`, `code`, `error`, `fetches`, `busy`, `coords`), `url` (nur bei
+anderer Adresse), `hud` (das Wort im HUD oder `null`).
 Ergänzt durch B1: `fake_log` (Aktionen der Fake-Quelle, Spec 03 §12; `null` ohne Fake-Quelle); je Figur `slot`
 (der tatsächlich gezeichnete Slot nach den Ersatzregeln), `spot`, `target` (`at`, `map`, `place`, `spot`, `kind`,
 `intent` des Ziels der Regie), `stay` (Regie: stehen bleiben), `hop` (Zielkarte eines Türwegs) und `drawn` (was das

@@ -252,7 +252,9 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   "music": { "day": [], "night": [], "volume": 0.4 },
   "daynight": { "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
                 "night_tint": "#2a3358", "dusk_tint": "#a2603c" },
-  "weather": { "kinds": ["clear", "rain", "fog", "snow"] },
+  "weather": { "kinds": ["clear", "rain", "fog", "snow"],
+               "layers": { "rain": { "image": "weather/rain.png", "frames": 4, "fps": 8 },
+                           "fog": { "image": "weather/fog.png", "frames": 2, "fps": 2, "drift": [[4, 0], [-3, 1]] } } },
   "view": { "min_tiles": 19 },
   "spritemaker": "retro", "proplib": "camp"
 }
@@ -305,6 +307,20 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
 - Töne: Schlüssel siehe Spec 04 §17 (MP3 mono 44,1 kHz, unter 2 s). Fehlende Schlüssel bleiben stumm, `null` schaltet
   einen geerbten Ton ab. Musik: Wiedergabelisten `day`, `night` (Pfade relativ zum Theme), `volume` 0 bis 1.
 - `spritemaker`, `proplib`: Erzeuger-Skripte des Themes (§11), für Werkzeuge, nicht für die Engine.
+- `daynight` (E1, Spec 04 §15): `hours` (Beginn der Phasen Morgen, Tag, Abend, Nacht in Stunden, Bruchteile erlaubt),
+  `night_tint` (Nachtfarbe: Nachtfassung der Karten beim Build, §7, und die dunkle Fläche über der Welt), `dusk_tint`
+  (Fläche der Abendfärbung). Optional, mit Standard der Engine: `night_dim` (Deckkraft der dunklen Fläche bei voller
+  Nacht, 0,25), `dusk_alpha` (Deckkraft der Abendfläche auf ihrem Höhepunkt, 0,22), `glow_alpha` (Deckkraft der
+  Lichtschein-Bilder bei voller Nacht, 0,55). Objekt, mischt Schlüssel für Schlüssel über `extends`.
+- `weather` (E1): `kinds` die Wetterarten, die das Theme zeigt (`clear`, `rain`, `fog`, `snow`; `clear` zeichnet
+  nichts); `layers` je Art ein Bild (Pfad relativ zum Theme, erbt über `extends` samt Ordner wie `title`): ein
+  waagerechter Streifen aus `frames` quadratischen, nahtlos kachelbaren Zellen (Breite = `frames` × Höhe). Ohne
+  `drift` wechseln die Bilder mit `fps` (höchstens 8, der Animations-Takt; Regen, Schnee); mit `drift` (je Bild ein
+  Paar `[dx, dy]` in zp je Sekunde) ist jedes Bild eine eigene Fläche, alle liegen übereinander und wandern in Schritten
+  von 1/`fps` s (Nebel). Durchsichtigkeit steckt im Bild. `lager` liefert schlichte Striche und Punkte aus
+  `tools/castlelib/weatherart.py` (`content/themes/lager/weather/`), `buero` erbt sie und zeigt nur `clear`.
+  `validate`: Datei vorhanden und lesbar, Breite = `frames` × Höhe, `frames` ganze Zahl ab 1, `fps` über 0 bis 8,
+  `drift` so viele Paare wie `frames`, `kinds` nur bekannte Arten (Fehler); unbekannte Art in `layers`: Warnung.
 - `view.min_tiles` (W1, G3-Spieltest 2026-11-12): wie nah der Laufblick kommt. So viele Kacheln müssen mindestens in die
   Fensterbreite passen; die Engine nimmt die größte gebaute Stufe N, bei der das noch gilt (Spec 02 §2). Ganze Zahl
   ab 8, Standard 24, erbt über `extends` (Objekt, mischt Schlüssel für Schlüssel). Kleiner = näher (größere Figuren).
@@ -318,7 +334,7 @@ Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home s
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
-| `client.json` | Spielername, eigene Figur (`char`), **Standard-Theme (`theme`)**, Sprache (`lang`: `en` Standard, `de`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations` (`"on"` immer, `"hidden"` Standard: anhalten nur, wenn das Fenster nicht sichtbar ist und seit 30 s nichts geschah, `false` aus; `true` oder fehlend = `"hidden"`, das frühere `false` bleibt „aus“; Spec 02 §5, N1), `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Ort für Wetter, `shared_core`, Startmenü beim Start (`start_menu`, Standard an), zuletzt gewähltes Projekt (`last_project`) und Theme einer zuletzt gewählten freien Karte (`last_theme`, gilt nur für den Lauf, ist nicht das Standard-Theme) für „Continue“ (M2); zum Testen `scale` und `scale_via` (`shot`\|`client`) | nein |
+| `client.json` | Spielername, eigene Figur (`char`), **Standard-Theme (`theme`)**, Sprache (`lang`: `en` Standard, `de`), Vergrößerung (`n`: `"auto"`, 2, 3), `animations` (`"on"` immer, `"hidden"` Standard: anhalten nur, wenn das Fenster nicht sichtbar ist und seit 30 s nichts geschah, `false` aus; `true` oder fehlend = `"hidden"`, das frühere `false` bleibt „aus“; Spec 02 §5, N1), `sit_after_s` (Standard 10, 0 = nie), `movement` (`free` Standard, `corner`, `snap`, `grid`), `free_drift_after_s` (Standard 5, 0 = kein Hingleiten) und `free_drift_s` (Standard 10): Hingleiten in `free` (Spec 02 §6), Lautstärke, Tasten, Filter-Vorlagen, Tag/Nacht (`daynight`, Standard an), Wetter (`weather`: `real`, `random` Standard, `off`) mit Ort (`weather_place`), `shared_core`, Startmenü beim Start (`start_menu`, Standard an), zuletzt gewähltes Projekt (`last_project`) und Theme einer zuletzt gewählten freien Karte (`last_theme`, gilt nur für den Lauf, ist nicht das Standard-Theme) für „Continue“ (M2); zum Testen `scale` und `scale_via` (`shot`\|`client`) und `weather_url` (E1: Adresse für beide Anfragen des echten Wetters statt Open-Meteo; `tools/e2e.py` setzt eine Adresse, an der nichts antwortet, damit kein Test den echten Dienst fragt) | nein |
 | `world.json` | je Projekt: Karte, Theme, Bewohner | später über den Dienst (Spec 05) |
 | `positions.json` | `{ "format": 1, "last": <karte> \| null, "maps": { <karte>: [x, y, dir] \| [x, y, dir, px, py] } }`: letzte Position je Karte, `last` = Karte beim Start; in `free` zusätzlich die freie Stelle `px, py` in Zeichenpixeln (`x, y` = Kachel unter dem Fußpunkt) | nein |
 | `dump.json` | Zustands-Dump für Tests (Spec 02 §11) | nein |
@@ -381,6 +397,9 @@ Theme-Dateien und die in ihnen genannten Dateien.
   Nachtfassung ohne eigene Bilder: Tagbild mit `night_tint` des Themes multipliziert, aus dem die Karte stammt, an
   Lichtquellen aufgehellt. Dazu Lichtschein-Bilder je Radius, eine Minikarte (ein Bild, Faktor so, dass die längere
   Seite höchstens 480 Zeichenpixel hat), Props vergrößert, Dialog-Hintergründe der Karte und ihrer Bereiche.
+- **Wetter (E1):** jedes Bild aus `weather.layers` einmal unter seinem Theme gebacken (`build/themes/<theme>/weather/`)
+  und für jede Stufe N vergrößert wie Props; im Manifest steht `weather.layers.<art>` als `{ size: [zelle, zelle],
+  frames, fps, drift?, files: { N: Pfad } }`, `kinds` unverändert. Arten ohne Bild fehlen in `layers`.
 - Jedes Paket wird einmal gebacken, unter dem Theme, aus dem es stammt (`build/themes/<theme>/characters/<cid>/…`,
   `…/maps/<mid>/…`, `…/dialog/…`); erbende Themes verweisen auf dieselben Dateien.
 - **Das zusammengesetzte Manifest** (so liefern es die Lader; auf der Platte steht `themes` in den Theme-Dateien
@@ -393,7 +412,9 @@ Theme-Dateien und die in ihnen genannten Dateien.
       "id": "lager", "name": { "en": "…", "de": "…" }, "extends": "platzhalter", "chain": ["lager", "platzhalter"],
       "cast": [], "leader": "edda", "messenger": "platzhalter", "fallback_character": "platzhalter", "player_character": "du",
       "map_template": "lager", "activity_places": {}, "activity_words": {}, "extra_name": {}, "lines": {}, "ui": {},
-      "daynight": {}, "weather": {}, "view": { "min_tiles": 19 },
+      "daynight": {}, "weather": { "kinds": [], "layers": { "rain": { "size": [128, 128], "frames": 4, "fps": 8,
+                                                              "files": { "2": "themes/lager/weather/rain@2x.….png" } } } },
+      "view": { "min_tiles": 19 },
       "dialog": { "bg": { "size": [320, 180], "files": { "1": "themes/platzhalter/dialog/bg@1x.e8b180f4.png", "2": "…" } },
                   "box": null, "bubble": null },
       "title": null, "sounds": {}, "music": {}, "fonts": ["fonts/…"],

@@ -20,6 +20,7 @@
 //                             e: { key, action, … } (input.js sets e.action from the key map, Spec 02 §10).
 //                             -> true if used
 //   layers(r)                 { overWorld: [], hud: [] } from layers(world, r) of the systems
+//   animKey(now)              E1: joined animKey(world, now) of the systems ("" = none animates; main.js animKey)
 //   command(text)             commands of the systems ("debug:time" -> commands["debug:time"](arg, world))
 //   addPanel(def)             like addSystem: the panel runs as Object.create(def), init(ctx) once if present
 //   openPanel(id, args)       -> true if the panel is open. At most one panel (Spec 02 §9): opening closes the
@@ -240,6 +241,18 @@ export class Engine {
       if (Array.isArray(l.hud)) out.hud.push(...l.hud.filter(Boolean));
     }
     return out;
+  }
+
+  /** E1: what the systems animate in the shared animation timer (Spec 02 §5, §8): animKey(world, now) of every system
+   *  -> text that changes when a shown frame of the system changes, "" when nothing of it animates. main.js keeps the
+   *  timer running while the joined key is not empty and redraws when it changes (weather frames, no own timer). */
+  animKey(now) {
+    let key = "";
+    for (const s of this.systems) {
+      const k = this.call(s, "animKey", this.world, now);
+      if (k) key += `${s.id}:${k};`;
+    }
+    return key;
   }
 
   // ---- commands ------------------------------------------------------------------------------

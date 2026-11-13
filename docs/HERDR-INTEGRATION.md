@@ -289,7 +289,8 @@ flowchart LR
 | Dialog view with the terminal over the map (`ui/dialog.js`, `terminal.js`, `ui/termbar.js`) | [code] |
 | "Needs you" notices with quick answers, teleport and waypoint (`systems/notices.js`, `ui/notices.js`) | [code] |
 | Settings menu with key rebinding (`ui/settings.js`), start menu (`ui/start.js`) | [code] |
-| Command menu and leader, projects and travel, overview map, day/night and weather, sounds, multiplayer | [spec] planned (`plan/PLAN.md`) |
+| Day/night after the clock and weather (`systems/daynight.js`, `systems/weather.js`) | [code] |
+| Command menu and leader, projects and travel, overview map, sounds, multiplayer | [spec] planned (`plan/PLAN.md`) |
 
 Built and tested against herdr-app 0.1.14 / hc 0.1.19 (`plan/FACTS.md`); the current target is 0.1.15. Known limits
 of herdr-app 0.1.14 [verified]:
