@@ -6,6 +6,7 @@ eigen, Teil des Projekts), die Schriften sind frei lizenziert.
 | Datei | Herkunft | Werkzeug | Lizenz |
 |---|---|---|---|
 | `maps/lager/` (Boden, Vordergrund, `props/`, `interiors/*/ground.png`, `interiors/*/props/`) | selbst erzeugt | `maps/lager/make.py` mit der Requisiten-Bibliothek `tools/proplibs/camp` | eigen |
+| `weather/` (`rain.png`, `snow.png`, `fog.png`: schlichte Striche und Punkte) | selbst erzeugt | `tools/castlelib/weatherart.py` (`tools/px.py`, fester Startwert) | eigen |
 | `maps/lager/dialog_bg.png`, `maps/lager/dialog_feuer.png`, `maps/lager/interiors/zelt_kommando/dialog_bg.png` | selbst erzeugt (Platzhalter) | `placeholders.py` (Farbflächen, Beschriftung, `tools/px.py`) | eigen |
 
 ## Lokaler Bildgenerator (Karte `lager2`, Figuren)

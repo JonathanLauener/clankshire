@@ -17,6 +17,8 @@ from formats import (ACTIVITIES, ASSET_EXT, CHAINS, ContentError, DIALOG_SLOTS, 
                      MAX_CELL, Content, DEFAULT_LANG, is_known_closeup_slot, is_known_slot, load_closeup, load_image,
                      load_sprite, slot_chain, theme_files)
 
+WEATHER_KINDS = ('clear', 'rain', 'fog', 'snow')     # E1, Spec 04 §15
+
 COLOR_KEYS = ('panel', 'panel_border', 'text', 'dim', 'accent', 'ok', 'warn')     # Spec 01 section 5 "ui.colors"
 # hint for a package file that is missing or unreadable (Content.errors), by file name
 FILE_HINTS = {
@@ -682,8 +684,11 @@ class Checker:
                 self.err(where, field, 'Datei "%s" fehlt' % rel, 'Datei anlegen oder den Eintrag entfernen (null = keine)')
             elif field.startswith('sounds.'):
                 self.sound(where, field, path, rel)
+            elif field.startswith('weather.layers.'):
+                self.weather_layer(where, field[len('weather.layers.'):-len('.image')], d, t['dir'], rel)
             elif not field.startswith('music.'):
                 self.image(where, field, t['dir'], rel)
+        self.weather_specs(where, d)
         dg = d.get('dialog')
         if dg is not None and not isinstance(dg, dict):
             self.err(where, 'dialog', 'erwartet {"bg": "dialog/bg.png", "box": {…}, "bubble": {…}}')
@@ -760,6 +765,57 @@ class Checker:
             self.warn(where, field, 'Ton "%s" ist %.1f s lang (Spec: unter 2 s)' % (rel, secs), 'kürzen')
         if ch != 1 or rate != 44100:
             self.warn(where, field, 'Ton "%s" hat %d Kanäle, %d Hz (Spec: mono, 44,1 kHz)' % (rel, ch, rate))
+
+    def weather_specs(self, where, d):
+        """E1: "weather": {"kinds": [...], "layers": {"<kind>": {"image", "frames", "fps", "drift"}}} (Spec 01 §5)."""
+        w = d.get('weather')
+        if w is None:
+            return
+        if not isinstance(w, dict):
+            self.err(where, 'weather', 'erwartet ein Objekt', '{"kinds": ["clear", "rain"], "layers": {…}}')
+            return
+        kinds = w.get('kinds')
+        if kinds is not None and (not isinstance(kinds, list) or any(k not in WEATHER_KINDS for k in kinds)):
+            self.err(where, 'weather.kinds', 'erwartet eine Liste aus %s' % ', '.join(WEATHER_KINDS),
+                     'z. B. ["clear", "rain", "fog", "snow"]')
+        ly = w.get('layers')
+        if ly is None:
+            return
+        if not isinstance(ly, dict):
+            self.err(where, 'weather.layers', 'erwartet ein Objekt je Wetterart', '{"rain": {"image": "weather/rain.png", "frames": 4}}')
+            return
+        for k, v in ly.items():
+            f = 'weather.layers.' + k
+            if k not in WEATHER_KINDS or k == 'clear':
+                self.warn(where, f, 'unbekannte Wetterart', 'bekannt: rain, fog, snow')
+            if not isinstance(v, dict) or not isinstance(v.get('image'), str) or not v['image']:
+                self.err(where, f, 'erwartet {"image": "<datei>", "frames": n, "fps": n}', 'Bild eintragen oder den Eintrag entfernen')
+                continue
+            fr = v.get('frames', 1)
+            if not isinstance(fr, int) or isinstance(fr, bool) or fr < 1:
+                self.err(where, f + '.frames', 'erwartet eine ganze Zahl ab 1', 'Zahl der Bilder im Streifen eintragen')
+            fps = v.get('fps', 4)
+            if not isinstance(fps, (int, float)) or isinstance(fps, bool) or not 0 < fps <= 8:
+                self.err(where, f + '.fps', 'erwartet eine Zahl über 0 bis 8 (Animations-Takt, Spec 02 §5)', 'z. B. 4')
+            dr = v.get('drift')
+            if dr is not None and (not isinstance(dr, list) or len(dr) != (fr if isinstance(fr, int) else -1) or not all(
+                    isinstance(p, list) and len(p) == 2 and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in p)
+                    for p in dr)):
+                self.err(where, f + '.drift', 'erwartet je Bild ein Paar [dx, dy] in Zeichenpixeln je Sekunde',
+                         'so viele Paare wie "frames", z. B. [[4, 0], [-3, 1]]')
+
+    def weather_layer(self, where, kind, d, folder, rel):
+        """The picture of one weather layer `kind` (a key of weather.layers, dots allowed): a strip of `frames` square
+        cells."""
+        field = 'weather.layers.' + kind
+        im = self.image(where, field + '.image', folder, rel)
+        spec = d['weather']['layers'][kind]
+        fr = spec.get('frames', 1) if isinstance(spec, dict) else 1
+        if im is None or not isinstance(fr, int) or isinstance(fr, bool) or fr < 1:
+            return
+        if im.w % fr or im.w // fr != im.h:
+            self.err(where, field + '.image', 'Bild "%s" ist %dx%d: erwartet %d quadratische Kacheln nebeneinander' % (rel, im.w, im.h, fr),
+                     'Breite = frames x Höhe')
 
     def credits(self, tid, t):
         """Every picture, sound and font file is named in CREDITS.md: its path or its file name as a word of its own

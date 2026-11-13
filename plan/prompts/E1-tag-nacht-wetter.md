@@ -2,6 +2,33 @@
 
 **Modell:** Sonnet · **Braucht:** G4 · **Instanz:** `INST=e1` · **Gleichzeitig erlaubt mit:** E2, E3
 
+## Stand 2026-11-13 (vom Orchestrator, geht dem Rest vor, wo er widerspricht)
+Seit dieser Auftrag geschrieben wurde, sind abgenommen: I1, T1–T5, W1/W2, B1–B4, K1, M1, M2, N1, C1–C4, F1.
+- **Themes:** `lager`, `buero` (`extends: lager`, nur Wetter `clear`), `platzhalter`. Werte über `pure/theme.js` lesen
+  (Vererbung), nie ein Theme fest annehmen. Das Manifest ist seit T5 ein Index plus je Theme eine Datei: im Mod über
+  `host/assets.js loadManifest` (`pure/manifest.js assemble`), in Python über `manifest.load_built`, nie
+  `build/manifest.json` selbst lesen.
+- **Einstellungen gibt es schon (C4, `ui/settings.js`, Spec 04 §14):** Abschnitt World mit `daynight` (client.json,
+  Standard an), `weather` (`real`/`random`/`off`, Standard `random`), `weather_place` (Text), `life` (Standard an);
+  Abschnitt Sound mit `sounds_on`, `sounds_volume` (80), `music_on`, `music_volume` (60). Die Tabelle `LATER` in
+  `ui/settings.js` zeigt „wirkt mit einem späteren Paket“: dein Paket nimmt dort nur seine eigenen Schlüssel heraus.
+  Neue Schalter (z. B. Stufen anzeigen) kommen in denselben Abschnitt, Texte in `strings/en.js` und `de.js`.
+- **Andere Figuren:** Mitspieler aus F1 (`fig.remote`, `fig.peer`, `fig.away`) und Testfiguren (`fig.test`,
+  `debug:spawn`, `systems/wander.js`) gehören nicht dir: überspringen. „Folge mir“ (C1) und das Geleit nach dem
+  Losschicken laufen über `world.goalOverride` (`systems/agents.js`, Kopfzeilen); eine Figur mit Override nicht
+  umlenken. Mehrere Projekte (C2): jede Karte hat eigene Figuren und Plätze; die Übersicht (C3, `M`) hält die Welt an.
+- **Meldungen:** lesbare Störungen über `alerts.js` (`raise`/`clear`, C4), nicht nur `world.errors`.
+- **Tests:** App-Tests nur über den gesperrten Runner, den dir der Orchestrator nennt (er wählt den Arbeitsbereich,
+  `WS` setzt er). Nie `FOCUS=1`, nie Fenster des Nutzers anfassen. Leistung immer mit inaktivem Testfenster messen
+  (ein aktives zeichnet 60 statt etwa 26 Bilder/s, C4): Muster `inactive_window` in `tests/e2e/test_settings_c4.py`,
+  Spieler-Nachgleiten mit `free_drift_after_s: 0` aus. Szenarien in `tests/fixtures/` (`crowd`, `residents`, `done`…).
+- **E1 im Besonderen:** Nachtfassungen und Lichtschein bäckt `tools/castlelib/bake.py` schon (`night_version`,
+  `glow_image`); prüfe im Manifest, was je Karte da ist, und zeige es nur an. `bake.py` nur ändern, wenn etwas fehlt
+  (melden). `pure/daynight.js phaseAt` gibt es. Echter Wetterdienst: nur ohne Schlüssel (z. B. Open-Meteo:
+  Geokodierung des Orts aus `weather_place`, dann Wetter), höchstens alle 30 min, nur bei `weather: real`; in Tests
+  nie das echte Netz, sondern eine falsche Adresse (Rückfall) oder ein lokaler Stub. Wetter-Bilder gehören in den
+  Theme-Ordner `lager` (geerbt von `buero`, das nur `clear` hat).
+
 ## Auftrag
 Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Du gibst ihr Tageszeiten nach der echten
 Uhrzeit und Wetter: abends wird es dunkel, Feuer und Fackeln leuchten, es regnet, schneit oder ist neblig. Das

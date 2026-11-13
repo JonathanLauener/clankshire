@@ -70,8 +70,10 @@ def test_settings_c4_world_section(e):
     a restart; a filter template is cleared and saved from the settings."""
     e.write_state('world.json', EMPTY)
     # E2: tools/e2e.py fresh() writes "life": false unless asked; None leaves the key out of client.json, so the switch
-    # starts from its default (on) for a client.json without it
-    d, _ = e.fresh('testfeld', client={'format': 1, 'life': None})
+    # starts from its default (on) for a client.json without it. E1: fresh() writes daynight false and weather off
+    # unless asked: start from the app's defaults (weather_url stays the harness's address where nothing answers,
+    # so "real" below never asks the real service)
+    d, _ = e.fresh('testfeld', client={'format': 1, 'life': None, 'daynight': True, 'weather': 'random'})
     assert 'life' not in client(e), client(e)
     assert d['settings'].get('life') is not False and d['systems']['life']['on'], (d['settings'], d['systems']['life'])
     open_settings(e)

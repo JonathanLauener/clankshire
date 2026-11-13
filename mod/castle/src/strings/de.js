@@ -505,6 +505,10 @@ const S = {
     updated: (t) => `Stand ${t}`,
     keys: { tab: "Reiter", range: "Zeitraum", scroll: "Blättern" },
   },
+  // Wetter-Zeichen im HUD (Spec 04 §2, §15, Paket E1, systems/weather.js): das gerade gezeigte Wetter
+  weather: {
+    sign: { clear: "Klar", rain: "Regen", fog: "Nebel", snow: "Schnee" },
+  },
 };
 
 export default S;

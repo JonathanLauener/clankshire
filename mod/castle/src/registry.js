@@ -1,8 +1,8 @@
 // registry.js - the systems and panels of the world (Spec 02 §8, §9). One line per entry.
 //
 // A system is a file in systems/ that default-exports { id, init(ctx), tick(world, now), onEvent(evt, world),
-// key(e, world), layers(world, r), commands: { "debug:x": (arg, world) => {} }, dump(world) } (every member
-// optional but id). key(e, world) gets the keys of the world (no panel open; e.key, e.action from input.js, A4)
+// key(e, world), layers(world, r), animKey(world, now), commands: { "debug:x": (arg, world) => {} }, dump(world) }
+// (every member optional but id; animKey (E1): text that changes with a shown frame, "" = nothing animates). key(e, world) gets the keys of the world (no panel open; e.key, e.action from input.js, A4)
 // and returns true when it used one (e.g. notices: 1, 2, 3, N, G, R, X).
 // A panel is a file in ui/ that default-exports { id, init(ctx), open(world, args), close(world), key(e, world),
 // render(world, r), onEvent(evt, world), focusTarget(world), dump(world) } (every member optional but id).
@@ -23,7 +23,10 @@
 //   events filter.changed { why, active }.
 // E2: systems/life.js (events life.act, life.cheer, life.welcome, life.messenger, life.update) and ui/news.js.
 // E3: systems/stats.js (key K: the chronicle below; world.levels, world.stats, world.statsApi).
-// Planned entries: systems/daynight.js and systems/weather.js (E1), …
+// E1: systems/daynight.js (phase, night version, glows, dusk plane; event time.phase; debug:time) and
+//   systems/weather.js (clear, rain, fog, snow over the world; event weather.changed; debug:weather). Both draw in
+//   overWorld, daynight first; the weather's frames change in the shared animation timer through animKey(world, now)
+//   (engine.js animKey, main.js).
 
 import pause from "./ui/pause.js";
 import help from "./ui/help.js";
@@ -45,6 +48,8 @@ import life from "./systems/life.js";
 import news from "./ui/news.js";
 import stats from "./systems/stats.js";
 import chronicle from "./ui/chronicle.js";
+import daynight from "./systems/daynight.js";
+import weather from "./systems/weather.js";
 
 export const SYSTEMS = [
   travelGuard,           // C2: first: while a travel fades or waits black, every key of the world ends here
@@ -60,6 +65,8 @@ export const SYSTEMS = [
   presence,              // F1: other players through the relay (world.players, figures, talk, answer guard)
   filter,                // C3: keys M, F, - (overview, filter, quick search), dims, agent order (after agents)
   stats,                 // E3: tools/castle stats, levels, level-ups (cheer after the agents' slot), blockades, key K
+  daynight,              // E1: time of day after the clock: night version, glows, planes (overWorld), time.phase
+  weather,               // E1: weather layer over the world (after daynight), HUD sign, random or real source
 ];
 
 export const PANELS = [

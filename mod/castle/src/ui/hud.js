@@ -1,6 +1,8 @@
 // hud.js - the always visible, small HUD (Spec 04 §2) in the screen layer (Spec 02 §4 point 7).
 // A3 draws: top left project, map and clock; bottom right the counters over all projects and the error sign.
-// Later packages add their parts here: weather sign (E1), filter badge (C3), key hints (A4). B4: the waypoint's line
+// Later packages add their parts here: filter badge (C3), key hints (A4). E1: the weather sign (world.weather.shown,
+// systems/weather.js) as the last word of the top left plate, only while a weather is shown (not clear, not off, not
+// in an interior). B4: the waypoint's line
 // under the top left plate (ui/waypoint.js waypointBadge: arrow, name, distance in tiles).
 // C4: the newest alert (alerts.js) as a banner at the top centre for its first seconds, with the help key.
 // C3: while a filter is active (systems/filter.js) its badge stands under the top left plate ("Filter: 2 projects") and
@@ -56,9 +58,13 @@ export function hudElements(world, r) {
   const S = r.strings;
   const out = [];
   const mapName = world.map ? world.map.name || world.mapId : S.noMap;
+  const wx = world.weather && world.weather.shown;
+  const wxSign = wx && S.weather && S.weather.sign ? S.weather.sign[wx] || null : null;      // E1
+  world.hudWeather = wxSign;
   const topLeft = v_flex().id("hud-tl").absolute().left(a(EDGE)).top(a(EDGE)).gap(a(1))
     .child(skin.plate(h_flex().gap(a(skin.fontPx)).child(div().child(projectName(world, S)))
-      .child(div().child(mapName)).child(div().child(clockText(r.now, S)))));
+      .child(div().child(mapName)).child(div().child(clockText(r.now, S)))
+      .children(wxSign ? [div().id("hud-weather").text_color(skin.colors.dim).child(wxSign)] : [])));
   const wp = world.waypoint ? waypointBadge(world, r) : null;
   const badge = filterBadge(world, S);
   out.push(topLeft.children([badge ? skin.plate(div().id("hud-filter").text_color(skin.colors.warn).child(badge)) : null, wp]
