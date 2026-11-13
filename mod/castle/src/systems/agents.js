@@ -10,7 +10,8 @@
 //      never from render, never repeated for the same value: this.wrote)
 //   4. events agent.new, agent.gone, agent.status { from, to }, agent.activity { from, to }, agent.turn { from, to }
 //      (figure.arrived comes from walk.js, door steps included)
-//   5. the current project (pickProject): world.projectKey when set from outside (debug:set:project, later C2), else
+//   5. the current project (pickProject): world.projectKey when set from outside (debug:set:project, the start menu,
+//      a travel of C2: travel.js), else
 //      chosen here: the chosen project while it has agents, else the project of the focused space if it has agents,
 //      else the first space (spaces() order) with agents; without agents anywhere the chosen project while its space
 //      exists, else the focused space, else the first space; without any space no project and no figure. So the
@@ -46,6 +47,10 @@
 //   RETRY_MS. A standing figure plays its slot in a shared phase (since on a whole second, PHASE_MS): the frames of
 //   all standing figures change together, so standing residents with an idle of several frames redraw the window
 //   only as often as one of them would (Spec 02 §13).
+// Event project.updated { key } of the current project (C2: travel.js after a travel, systems/projects.js when its
+//   world.json entry changed: residents, map): the figures are built anew at once (residents of world.json, else the
+//   map's; Spec 04 §11, "Änderungen wirken ohne Neustart"). A travel (project.updated why "travel", also to the
+//   project picked here) and project.changed { auto: false } pin the current project: autoKey is cleared.
 // Debug commands: debug:fake:<scenario>[:paused] (tests/fixtures/<scenario>.json; paused: the fake clock moves only
 //   with debug:step), debug:fake:off|pause|play, debug:step:<ms> (fake time on, then a sync at once),
 //   debug:act:<verb>:<terminal>[:<arg>…] (an hc action through the fake source: recorded, reactions apply).
@@ -189,7 +194,7 @@ const agents = {
     const maps = raw.maps || {};
     const wf = world.worldFile || {};
     const p = key != null && wf.projects ? wf.projects[key] : null;
-    if (p && p.map && maps[p.map]) return p.map;
+    if (p && !p.auto && p.map && maps[p.map]) return p.map;     // C2: an "auto" entry (first sight) does not choose
     if (raw.map_template && maps[raw.map_template]) return raw.map_template;
     return Object.keys(maps)[0] || null;
   },
@@ -718,6 +723,14 @@ const agents = {
       }
       this.redirect(world, fig, now);
     } else if (evt.type === "theme.changed") {
+      this.rebuild = true;
+      this.sync(world, now);
+    } else if (evt.type === "project.changed" && evt.data && evt.data.auto === false) {
+      this.autoKey = null;                // C2: a choice of the user (travel, start menu) is pinned, never picked over
+    } else if (evt.type === "project.updated" && evt.data && evt.data.key === world.projectKey) {
+      // C2: a travel (also to the project picked here: the user chose it now, so it is pinned) or an edited entry
+      // (map, residents): the figures anew, now
+      if (evt.data.why === "travel") this.autoKey = null;
       this.rebuild = true;
       this.sync(world, now);
     } else if (evt.type === "settings.changed" && evt.data) {

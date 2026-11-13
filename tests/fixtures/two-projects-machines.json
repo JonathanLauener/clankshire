@@ -1,0 +1,54 @@
+{
+ "about": "C2 project keys: sp1 on this computer (machine null), sp3 on the machine burg (id with prefix). Keys per Spec 05 §2 for shared_core self / burg / null.",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "machine": null,
+   "tabs": []
+  },
+  {
+   "id": "burg/sp3",
+   "name": "Burgprojekt",
+   "machine": "burg",
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1/sortierbot",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Sortierbot",
+    "castle.act": "code",
+    "castle.tool": "Edit"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 0,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Editing sort.py"
+   },
+   "foreground": {
+    "name": "claude",
+    "argv": [
+     "claude"
+    ],
+    "cwd": "/home/user/sp1/sortierbot"
+   },
+   "program": {
+    "key": "claude",
+    "name": "Claude Code",
+    "shell": false,
+    "agent": true
+   }
+  }
+ ],
+ "timeline": []
+}

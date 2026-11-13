@@ -7,6 +7,19 @@
 //     store.save(name, obj)  writes JSON through <name>.tmp and mv (a reader never sees half a file)
 //     store.writeAtomic(path, text)  the same for any file under the state folder (the dump uses it)
 //     store.loadAll()        client.json, world.json, positions.json
+//   world.json (package C2; the only writer of the file, later shared through the relay, Spec 05):
+//     store.updateWorld(fn)  fn(copy) changes a copy of world.json (or returns a new object). Applied at once to the
+//                            copy in memory (store.data["world.json"] is replaced, so a caller sets world.worldFile to
+//                            it in the same turn), then in order, one write at a time: the file is read again and fn
+//                            runs once more on what is on disk (a change made meanwhile by someone else stays), the
+//                            result is written (<name>.tmp, mv) and becomes store.data["world.json"], with the fns of
+//                            later calls whose writes are still waiting applied on top again (memory never goes back
+//                            to an older state). -> Promise of the written object. fn must therefore be repeatable (a
+//                            patch, not a diff of the old copy).
+//     store.reloadWorld()    reads world.json again: -> Promise<true> when the text differs from the last one read or
+//                            written (store.data["world.json"] is then the new content), false otherwise. Edits from
+//                            outside (an editor, a later relay) take effect without a restart (systems/projects.js).
+//     store.worldWrites      number of world.json writes (dump)
 // Defaults (fields of the files, Spec 01 §6; positions.json as A3 defines it):
 //   client.json     { format, n: "auto", animations: true, movement: "free", free_drift_after_s: 5, free_drift_s: 10,
 //                   lang: "en", name: "", sounds_on: true, sounds_volume: 80, music_on: true, music_volume: 60,
@@ -21,7 +34,7 @@
 //   positions.json  { format, last: <map id> | null, maps: { <map id>: [x, y, dir] | [x, y, dir, px, py] } }
 //                   (px, py: the free position in drawing pixels, written in the movement mode free; player.js)
 //                   last = map of the last position ("Start: letzte Position", Spec 04 §14).
-// Writes of world.json go through store.save only (later shared through the relay, Spec 05).
+// Writes of world.json go through store.updateWorld only (later shared through the relay, Spec 05).
 import { exec, appHome, readTextFile } from "herdr";
 import * as fs from "fs/promises";
 
@@ -88,6 +101,100 @@ export function makeStore() {
     const data = Object.assign({ format: 1 }, obj);
     S.data[name] = data;
     await S.writeAtomic(`${S.dir()}/${name}`, JSON.stringify(data, null, 1));
+  };
+
+  // ---- world.json (C2) -----------------------------------------------------------------------------------------
+  const WORLD = "world.json";
+  S.worldWrites = 0;
+  S.worldText = null;          // text last read or written (reloadWorld compares against it)
+  S.worldChain = null;
+
+  const parseWorld = (text) => {
+    const base = clone(DEFAULTS[WORLD]);
+    if (text == null || !String(text).trim()) return base;
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not a JSON object");
+    return Object.assign(base, parsed);
+  };
+
+  const applyWorld = (obj, fn) => {
+    const copy = clone(obj && typeof obj === "object" ? obj : DEFAULTS[WORLD]);
+    if (!copy.projects || typeof copy.projects !== "object" || Array.isArray(copy.projects)) copy.projects = {};
+    const r = fn(copy);
+    return Object.assign({ format: 1 }, r && typeof r === "object" ? r : copy);
+  };
+
+  const queued = [];            // jobs { fn } of updateWorld whose write has not finished yet, in order
+  S.updateWorld = (fn) => {
+    S.data[WORLD] = applyWorld(S.data[WORLD], fn);
+    const job = { fn };
+    queued.push(job);
+    const write = async () => {
+      try {
+        let disk = null;
+        try {
+          disk = parseWorld(await readTextFile(`${S.dir()}/${WORLD}`));
+        } catch (e) {
+          disk = null;                                   // missing or broken: the copy in memory is the base
+        }
+        const next = disk ? applyWorld(disk, fn) : S.data[WORLD];
+        const text = JSON.stringify(next, null, 1);
+        await S.writeAtomic(`${S.dir()}/${WORLD}`, text);
+        S.worldText = text;
+        S.worldWrites++;
+        // the copy in memory: what was written plus the changes still waiting for their own write (they are already
+        // applied in memory; dropping them here would show an older state until their writes land)
+        // (without a file the copy in memory was written: it holds them already)
+        let mem = next;
+        if (disk) for (const j of queued) if (j !== job) mem = applyWorld(mem, j.fn);
+        S.data[WORLD] = mem;
+        return next;
+      } finally {
+        const i = queued.indexOf(job);
+        if (i >= 0) queued.splice(i, 1);
+      }
+    };
+    const prev = S.worldChain;
+    const run = prev ? prev.then(write, write) : write();
+    const done = run.catch((e) => {
+      S.errors.push(`${WORLD}: ${e}`);
+      return null;
+    });
+    S.worldChain = done;
+    done.then(() => { if (S.worldChain === done) S.worldChain = null; });
+    return run;
+  };
+
+  S.reloadWorld = async () => {
+    if (S.worldChain) return false;                      // a write is under way: it reads the file itself
+    let text = null;
+    try {
+      text = await readTextFile(`${S.dir()}/${WORLD}`);
+    } catch {
+      return false;
+    }
+    if (text == null || S.worldChain) return false;
+    if (S.worldText === null) {                          // first look: remember, compare with what was loaded
+      S.worldText = text;
+      let obj;
+      try {
+        obj = parseWorld(text);
+      } catch {
+        return false;
+      }
+      if (JSON.stringify(obj) === JSON.stringify(S.data[WORLD])) return false;
+      S.data[WORLD] = obj;
+      return true;
+    }
+    if (text === S.worldText) return false;
+    S.worldText = text;
+    try {
+      S.data[WORLD] = parseWorld(text);
+    } catch (e) {
+      S.errors.push(`${WORLD}: ${e}`);
+      return false;
+    }
+    return true;
   };
 
   return S;
