@@ -2,6 +2,28 @@
 
 **Modell:** Sonnet · **Braucht:** G4 · **Instanz:** `INST=e4` (mit `SOUND=1`) · **Nicht gleichzeitig mit anderen E-Paketen starten, wenn schon drei laufen**
 
+## Stand 2026-11-13 (vom Orchestrator, geht dem Rest vor, wo er widerspricht)
+Seit dieser Auftrag geschrieben wurde, sind abgenommen: I1, T1–T5, W1/W2, B1–B4, K1, M1, M2, N1, C1–C4, F1 und (vor
+deinem Start) E1–E3; lies deren STATUS-Zeilen.
+- **Einhängepunkte gibt es schon:** `ctx.sfx(key)` ist in `main.js` ein leerer Platzhalter (`sfx: () => {}`, „package
+  E4“); Aufrufer sind u. a. `travel.js` (`travel`), `systems/notices.js` (`notify.*`, Erinnerung `notice_reminder`),
+  E3 (`levelup`). Du ersetzt den Platzhalter, die Aufrufer bleiben. `time.phase` kommt aus E1.
+- **Einstellungen gibt es schon (C4, `ui/settings.js`):** Abschnitt Sound mit `sounds_on`, `sounds_volume` (80),
+  `music_on`, `music_volume` (60) in `client.json`; der Hinweis `T.later` im Abschnitt Sound fällt mit deinem Paket
+  weg. Die klassische Ansicht hält laut C4 Welt-Takte und Musik an: dein `musicStop`/`musicPause` dort einhängen.
+- **Themes:** `lager` und `platzhalter` haben `sounds: {}` und `music: { day: [], night: [], volume: 0.4 }`; `buero`
+  erbt von `lager` (über `pure/theme.js`). Manifest seit T5 aufgeteilt (`load_built`/`assemble`); Töne gehören ins
+  Theme `lager` (geerbt), Musik bleibt leer (eigene Stücke legt der Nutzer ab, `LIESMICH.md`).
+- **Fakten:** `plan/facts/S2.md` Nr. 15/16 und der Abschnitt Musik (Wächter-Shell, `music.pid`, Hot-Reload).
+  `tools/dev.sh` startet die App stumm (`HERDR_APP_NO_SOUND`); Tests prüfen über den Dump (`audio`), nicht über Gehör.
+- **Aus E1–E3:** `time.phase` (`from`, `to`) und `weather.changed` kommen aus E1 (`systems/daynight.js`, `weather.js`);
+  `debug:time:<HH:MM>` stellt die Tageszeit. E2 sendet `life.cheer`, `life.welcome`, `life.messenger` (passende Töne
+  möglich), E3 ruft `ctx.sfx("levelup")`. Der gemeinsame Animations-Takt hat seit E1 den Einhängepunkt `animKey`;
+  Musik braucht keinen Takt. `tools/e2e.py fresh()` schreibt Vorgaben (`daynight: false`, `weather: off`,
+  `life: false`, `None` lässt einen Schlüssel weg): ergänze dort `music_on: false`, damit kein fremder Test `mpv` startet.
+- **Tests:** nur über den gesperrten Runner des Orchestrators; nie `FOCUS=1`; nie Fenster des Nutzers anfassen.
+  Ein Test, der `mpv` startet, beendet ihn sicher (auch bei Fehlschlag) und prüft, dass kein Abspieler übrig bleibt.
+
 ## Auftrag
 Herdr Castle bekommt Töne (Hinweis, Tür, Bestätigung, Stufenaufstieg) und Musik je Tageszeit. Töne sind im
 Arbeitsalltag wichtig: Der Nutzer hört, dass eine Figur ihn braucht, auch wenn er woanders hinschaut. Musik ist

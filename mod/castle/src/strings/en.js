@@ -209,7 +209,8 @@ const S = {
       lang: "Language", movement: "Movement", rest: "Rest spot", drift_after: "Drift after", drift_s: "Drift time",
       sit_after: "Sit down after", n: "Zoom", animations: "Animations", theme: "Default theme", char: "My character",
       name: "Player name", sounds_on: "Sounds", sounds_volume: "Sound volume", music_on: "Music",
-      music_volume: "Music volume", notice_reminder: "Reminder sound", reset_all: "Reset all keys",
+      music_volume: "Music volume", notice_reminder: "Reminder sound", music_terminal_pause: "Pause music over a terminal",
+      sound_steps: "Footstep sounds", reset_all: "Reset all keys",
       start_menu: "Start menu at launch",
       daynight: "Day and night", weather: "Weather", weather_place: "Weather place", life: "Life of the residents",
       levels: "Show levels",
@@ -235,7 +236,6 @@ const S = {
     factor: (n) => `${n}×`,
     themeDefault: (name) => `theme default (${name})`,
     noName: "(none)",
-    later: "Sounds and music come in a later version; the values are saved now.",
     driftOnlyTile: "Only with Rest spot: nearest tile and Movement: Free.",
     groups: { world: "World and menus", panel: "Project list", dialog: "Dialog view", chord: "Chords (keys.json, also in terminals)" },
     // The actions of the key list (input.js DEFAULT_KEYS, pure/dialog.js KEYS, the chords); an action without a

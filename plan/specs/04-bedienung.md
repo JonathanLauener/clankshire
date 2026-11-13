@@ -393,6 +393,37 @@ Schließen des Mods, beim Wechsel in die klassische Ansicht und beim Hot-Reload 
 Terminal (einstellbar). Schalter und Lautstärke getrennt für Töne und Musik. Die App-Einstellung „Töne aus“ gilt
 auch hier: `playSound` prüft sie nicht selbst, also vor jedem Aufruf `settings().sounds.enabled` lesen.
 
+Umsetzung E4 (`host/audio.js`, `systems/audio.js`, `tools/castlelib/mksfx.py`, 2026-11-13):
+- **Töne des Themas:** `lager` hat alle 14 Schlüssel als selbst erzeugte Platzhalter (`mksfx.py`: Rechteck-,
+  Dreieck- und Rauschtöne mit Hüllkurve, nur Standardbibliothek; WAV-Stufe byte-gleich, MP3 mono 44,1 kHz über
+  `mpv … --oac=libmp3lame`, je unter 1,5 s); `buero` erbt sie. Musiklisten bleiben leer (`music/LIESMICH.md`).
+- **Wer welchen Ton auslöst:** `ctx.sfx(key)` führt über `world.sfx` ins System `audio`. Hinweise
+  (`systems/notices.js`: `notify.*` nach Art, Erinnerung `notify.permission`), `travel.js` (`travel`), E3
+  (`levelup`) rufen es selbst; das System hört auf `ui.open` → `ui.open`, `ui.close` → `ui.close`, `player.map`
+  außerhalb einer Reise → `door`, `dispatch.via` mit `phase: "start"` (Losschicken, C1) → `dispatch`,
+  `player.moved` (gehen, kein Versetzen) → `step`, einen neuen fehlgeschlagenen Eintrag in `world.actions.log` →
+  `ui.deny`. Tasten in einem offenen Panel (`main.js` umhüllt `engine.key`): eine benutzte Bewegungstaste →
+  `ui.move`, Interagieren/Enter → `ui.confirm`; nichts, solange ein Textfeld des Panels die Tasten hat, und nichts,
+  wenn die Taste ein Panel öffnet oder schließt.
+- **Wiedergabe:** `playSound` bei Lautstärke 100 % (und immer unter `HERDR_APP_NO_SOUND`, dann stumm); darunter
+  `paplay --volume=<0…65536>` über `exec` (`playSound` kennt keine Lautstärke; S2 Nr. 15: es spielt selbst über
+  `paplay`), bei Fehler doch `playSound`. Nichts spielt bei App-Schalter aus (`settings().sounds.enabled === false`),
+  eigenem Schalter aus (`client.json` `sounds_on`), Lautstärke 0 (`sounds_volume`, Standard 80), `step` ohne
+  `sound_steps: true` (Standard aus). Begrenzung: derselbe Schlüssel höchstens alle 150 ms, höchstens vier Töne
+  gleichzeitig (ein Ton zählt 1,5 s, ein `paplay` bis zu seinem Ende). Nie im Render.
+- **Musik:** Liste `music.night` in der Phase Nacht, sonst `music.day` (Phase aus `time.phase`, die erste aus
+  `phaseAt`); Lautstärke von `mpv` = `music_volume` (Standard 60) × `music.volume` des Themas. Ein `mpv` mit
+  `--loop-playlist=inf` unter der Wächter-Shell aus `plan/facts/S2.md` (unter `HERDR_APP_NO_SOUND` mit
+  `--ao=null`), Steuerkanal `<appHome>/data/castle/music.sock`, Wächter-PID in `<appHome>/data/castle/music.pid`.
+  Beim Start der Welt und vor jedem Musikstart wird ein Wächter aus dieser Datei beendet, aber nur, wenn seine
+  Kommandozeile den eigenen Socket-Pfad enthält (Hot-Reload, Absturz). Eine neue Liste während der Wiedergabe
+  (Phasenwechsel, Themenwechsel) blendet in zwei Stufen über: halbe Lautstärke, nach 0,7 s die neue Liste auf halber
+  Lautstärke, nach weiteren 0,7 s voll. Pause, solange ein Terminal über der Karte offen ist (`client.json`
+  `music_terminal_pause`, Standard an, Einstellungen „Musik pausiert bei Terminal“). Stopp bei Musik aus, leerer
+  Liste, `close()` des Mods (Layoutwechsel, Fenster zu) und beim Wechsel in die klassische Ansicht.
+- **Einstellungen** (Abschnitt Ton): Töne, Lautstärke Töne, Musik, Lautstärke Musik, Erinnerungston, Musik pausiert
+  bei Terminal, Schrittgeräusche; der Hinweis „kommt später“ ist weg.
+
 ## §18 Texte
 Alle sichtbaren Wörter stehen in `strings/en.js` und `strings/de.js` mit genau denselben Schlüsseln (I1):
 verschachtelte Tabellen; Texte mit Werten sind Funktionen (`needs: (name) => \`${name} needs you\``) oder Texte mit

@@ -306,6 +306,12 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   `pure/theme.js titleOf`); ohne jedes Bild `backdrop`.
 - Töne: Schlüssel siehe Spec 04 §17 (MP3 mono 44,1 kHz, unter 2 s). Fehlende Schlüssel bleiben stumm, `null` schaltet
   einen geerbten Ton ab. Musik: Wiedergabelisten `day`, `night` (Pfade relativ zum Theme), `volume` 0 bis 1.
+  E4: `lager` liefert alle Schlüssel als `sounds/<schlüssel mit _ statt .>.mp3`, selbst erzeugt mit
+  `tools/castlelib/mksfx.py` (`python3 tools/castlelib/mksfx.py` erzeugt sie neu, byte-gleich); `buero` erbt sie.
+  `day` spielt in den Phasen Morgen, Tag und Abend, `night` in der Nacht; mehrere Stücke laufen der Reihe nach und
+  wiederholen sich; eine leere Liste heißt Stille. Musik läuft in einem eigenen `mpv`, also jedes Format und jede
+  Länge, die `mpv` kann. `volume` multipliziert die Einstellung „Lautstärke Musik“. Musiklisten sind leer; eigene
+  Stücke legt der Nutzer ab (`content/themes/lager/music/LIESMICH.md`), mit Eintrag in `CREDITS.md`.
 - `spritemaker`, `proplib`: Erzeuger-Skripte des Themes (§11), für Werkzeuge, nicht für die Engine.
 - `daynight` (E1, Spec 04 §15): `hours` (Beginn der Phasen Morgen, Tag, Abend, Nacht in Stunden, Bruchteile erlaubt),
   `night_tint` (Nachtfarbe: Nachtfassung der Karten beim Build, §7, und die dunkle Fläche über der Welt), `dusk_tint`

@@ -363,6 +363,7 @@ class E2E:
         c.setdefault('weather', 'off')         # redraw 8 times a second, night changes pictures) unless the test asks
         c.setdefault('weather_url', NO_WEATHER)   # E1: never the real weather service, also after a restart
         c.setdefault('life', False)            # E2: residents stand at home unless the test asks for their own life
+        c.setdefault('music_on', False)        # E4: no music player (mpv) unless the test asks for it
         c = {k: v for k, v in c.items() if v is not None}   # a key set to None is left out (its default applies)
         self.write_state('client.json', c)
         t0 = time.time()

@@ -38,7 +38,22 @@
       "colors": { "panel": "#0a0b0e", "panel_border": "#eee8e6", "text": "#eee8e6", "dim": "#6e6466", "accent": "#d94f57" }
     }
   },
-  "sounds": {},
+  "sounds": {
+    "notify.permission": "sounds/notify_permission.mp3",
+    "notify.question": "sounds/notify_question.mp3",
+    "notify.done": "sounds/notify_done.mp3",
+    "notify.error": "sounds/notify_error.mp3",
+    "ui.open": "sounds/ui_open.mp3",
+    "ui.close": "sounds/ui_close.mp3",
+    "ui.move": "sounds/ui_move.mp3",
+    "ui.confirm": "sounds/ui_confirm.mp3",
+    "ui.deny": "sounds/ui_deny.mp3",
+    "door": "sounds/door.mp3",
+    "travel": "sounds/travel.mp3",
+    "levelup": "sounds/levelup.mp3",
+    "dispatch": "sounds/dispatch.mp3",
+    "step": "sounds/step.mp3"
+  },
   "music": { "day": [], "night": [], "volume": 0.4 },
   "daynight": {
     "hours": { "dawn": 6, "day": 8, "dusk": 19, "night": 21 },
