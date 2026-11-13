@@ -1,0 +1,39 @@
+{
+ "terminal": "t1s",
+ "status_hc": {
+  "app": "claude-code",
+  "state": "idle"
+ },
+ "idle_after_s": 0.0,
+ "f0a": {
+  "address": "t1s",
+  "name": null,
+  "status": "idle",
+  "cols": 120,
+  "rows": 40,
+  "labels": {
+   "herdr.seen": "0",
+   "herdr.space": "sp366d25c265df97a4c5afa793f90cc4ba",
+   "herdr.tab": "tb8726d7fe43dccc100eb4506877fb47b8",
+   "where": "shared / haiku"
+  },
+  "program": "claude",
+  "state": "live"
+ },
+ "f0b": {
+  "address": "t1s",
+  "name": null,
+  "status": "idle",
+  "cols": 120,
+  "rows": 40,
+  "labels": {
+   "herdr.seen": "0",
+   "herdr.space": "sp366d25c265df97a4c5afa793f90cc4ba",
+   "herdr.tab": "tb8726d7fe43dccc100eb4506877fb47b8",
+   "where": "shared / haiku"
+  },
+  "program": "claude",
+  "state": "live"
+ },
+ "same": true
+}

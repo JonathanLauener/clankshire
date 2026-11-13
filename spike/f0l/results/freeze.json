@@ -1,0 +1,201 @@
+{
+ "t_stop": 1794538754383.6116,
+ "t_cont": 1794538816436.079,
+ "relay_ka_s": 15,
+ "client_dead_ms": 45000,
+ "f0a": {
+  "dead_events_ms_after_stop": [
+   [
+    34308.388427734375,
+    45362
+   ]
+  ],
+  "tcp_timeouts_ms_after_stop": [
+   19393.388427734375
+  ],
+  "old_reads": [
+   {
+    "t": 1794538788692,
+    "type": "read_after_replace",
+    "what": {
+     "value": "null"
+    }
+   },
+   {
+    "t": 1794538788692,
+    "type": "old_loop_end",
+    "gen": 8
+   }
+  ],
+  "opens_ms_after_stop": [
+   [
+    34308.388427734375,
+    6
+   ]
+  ],
+  "errors": [
+   {
+    "t": 1794538788692,
+    "type": "conn_end",
+    "ms": 45383
+   }
+  ],
+  "connected_during": true,
+  "players_during": [
+   "p2"
+  ],
+  "players_after": [
+   "p2"
+  ],
+  "connects": 6
+ },
+ "f0b": {
+  "dead_events_ms_after_stop": [
+   [
+    34912.388427734375,
+    45966
+   ]
+  ],
+  "tcp_timeouts_ms_after_stop": [
+   19395.388427734375
+  ],
+  "old_reads": [
+   {
+    "t": 1794538789296,
+    "type": "read_after_replace",
+    "what": {
+     "value": "null"
+    }
+   },
+   {
+    "t": 1794538789296,
+    "type": "old_loop_end",
+    "gen": 8
+   }
+  ],
+  "opens_ms_after_stop": [
+   [
+    34912.388427734375,
+    6
+   ]
+  ],
+  "errors": [
+   {
+    "t": 1794538789296,
+    "type": "conn_end",
+    "ms": 45967
+   }
+  ],
+  "connected_during": true,
+  "players_during": [
+   "p1"
+  ],
+  "players_after": [
+   "p1"
+  ],
+  "connects": 6
+ },
+ "move_after_seen_by_f0b": [
+  2058.9208984375
+ ],
+ "relay_events": [
+  {
+   "t": 1794538741762.8,
+   "ev": "listen",
+   "host": "127.0.0.1",
+   "ports": [
+    47801,
+    47802
+   ],
+   "ka": 0.0,
+   "split_ms": 0
+  },
+  {
+   "t": 1794538742813.5,
+   "ev": "listen",
+   "host": "127.0.0.1",
+   "ports": [
+    47801,
+    47802
+   ],
+   "ka": 15.0,
+   "split_ms": 0
+  },
+  {
+   "t": 1794538743310.5,
+   "ev": "connect",
+   "kind": "tcp",
+   "addr": "127.0.0.1:47654"
+  },
+  {
+   "t": 1794538743310.7,
+   "ev": "hello",
+   "id": "p1",
+   "kind": "tcp",
+   "cid": "cid-f0a",
+   "name": "f0a",
+   "char": "platzhalter"
+  },
+  {
+   "t": 1794538743329.8,
+   "ev": "connect",
+   "kind": "tcp",
+   "addr": "127.0.0.1:47670"
+  },
+  {
+   "t": 1794538743330.0,
+   "ev": "hello",
+   "id": "p2",
+   "kind": "tcp",
+   "cid": "cid-f0b",
+   "name": "f0b",
+   "char": "platzhalter"
+  },
+  {
+   "t": 1794538816436.3,
+   "ev": "ka",
+   "n": 2
+  },
+  {
+   "t": 1794538816436.5,
+   "ev": "leave",
+   "id": "p2"
+  },
+  {
+   "t": 1794538816436.6,
+   "ev": "leave",
+   "id": "p1"
+  },
+  {
+   "t": 1794538816436.7,
+   "ev": "connect",
+   "kind": "tcp",
+   "addr": "127.0.0.1:41574"
+  },
+  {
+   "t": 1794538816436.7,
+   "ev": "connect",
+   "kind": "tcp",
+   "addr": "127.0.0.1:41586"
+  },
+  {
+   "t": 1794538816436.8,
+   "ev": "hello",
+   "id": "p1",
+   "kind": "tcp",
+   "cid": "cid-f0a",
+   "name": "f0a",
+   "char": "platzhalter"
+  },
+  {
+   "t": 1794538816436.8,
+   "ev": "hello",
+   "id": "p2",
+   "kind": "tcp",
+   "cid": "cid-f0b",
+   "name": "f0b",
+   "char": "platzhalter"
+  }
+ ],
+ "last_ka_before_stop_ms": null
+}

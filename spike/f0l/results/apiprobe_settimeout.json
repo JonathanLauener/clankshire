@@ -1,0 +1,20 @@
+{
+ "tcp": null,
+ "tcp_events": [
+  {
+   "t": 1794539619118,
+   "type": "error",
+   "c": "apiprobe:tcp:47802",
+   "e": "TypeError: `setTimeout` is not available in the shell: use cx.timer.after(ms, callback)"
+  }
+ ],
+ "ws": null,
+ "ws_events": [
+  {
+   "t": 1794539665817,
+   "type": "error",
+   "c": "apiprobe:ws:47801",
+   "e": "TypeError: `setTimeout` is not available in the shell: use cx.timer.after(ms, callback)"
+  }
+ ]
+}

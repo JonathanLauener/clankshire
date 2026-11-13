@@ -1,0 +1,109 @@
+{
+ "t_kill": 1794531297120.0356,
+ "t_up": 1794531309692.0447,
+ "f0a": {
+  "drop_detect_ms": 6.96435546875,
+  "drop_event": {
+   "t": 1794531297127,
+   "type": "conn_error",
+   "e": "Error: WebSocket read failed: WebSocket protocol error: Connection reset without closing handshake",
+   "ms": 12297
+  },
+  "players_during": {},
+  "connected_during": false,
+  "reconnect_after_up_ms": 2437.955322265625,
+  "retry_errors": [
+   {
+    "t": 1794531297127,
+    "type": "conn_error",
+    "e": "Error: WebSocket read failed: WebSocket protocol error: Connection reset without closing handshake",
+    "ms": 12297
+   },
+   {
+    "t": 1794531302128,
+    "type": "conn_error",
+    "e": "Error: WebSocket connection failed: connecting to WebSocket host 127.0.0.1:47801 failed: Connection refused (os error 111)",
+    "ms": 0
+   },
+   {
+    "t": 1794531307129,
+    "type": "conn_error",
+    "e": "Error: WebSocket connection failed: connecting to WebSocket host 127.0.0.1:47801 failed: Connection refused (os error 111)",
+    "ms": 0
+   }
+  ],
+  "connects": 5,
+  "players_after": {
+   "p1": {
+    "name": "f0b",
+    "char": "platzhalter",
+    "to": null,
+    "dur": 0
+   }
+  },
+  "offline_sends": [
+   {
+    "t": "move",
+    "type": "send_offline"
+   }
+  ]
+ },
+ "f0b": {
+  "drop_detect_ms": 1.96435546875,
+  "drop_event": {
+   "t": 1794531297122,
+   "type": "conn_error",
+   "e": "Error: WebSocket read failed: WebSocket protocol error: Connection reset without closing handshake",
+   "ms": 12233
+  },
+  "players_during": {},
+  "connected_during": false,
+  "reconnect_after_up_ms": 2434.955322265625,
+  "retry_errors": [
+   {
+    "t": 1794531297122,
+    "type": "conn_error",
+    "e": "Error: WebSocket read failed: WebSocket protocol error: Connection reset without closing handshake",
+    "ms": 12233
+   },
+   {
+    "t": 1794531302123,
+    "type": "conn_error",
+    "e": "Error: WebSocket connection failed: connecting to WebSocket host 127.0.0.1:47801 failed: Connection refused (os error 111)",
+    "ms": 0
+   },
+   {
+    "t": 1794531307125,
+    "type": "conn_error",
+    "e": "Error: WebSocket connection failed: connecting to WebSocket host 127.0.0.1:47801 failed: Connection refused (os error 111)",
+    "ms": 0
+   }
+  ],
+  "connects": 5,
+  "players_after": {
+   "p2": {
+    "name": "f0a",
+    "char": "platzhalter",
+    "to": [
+     50,
+     110
+    ],
+    "dur": 420,
+    "dir": "left",
+    "t": 1794531312492
+   }
+  },
+  "offline_sends": []
+ },
+ "move_after_reconnect_seen_by_f0b": [
+  {
+   "seq": 1000,
+   "from": "p2",
+   "ts": 1794531312446,
+   "rt": 1794531312487.86,
+   "recv": 1794531312492,
+   "drawn": 1794531312492
+  }
+ ],
+ "wait_players_ms": 2744.874755859375
+}

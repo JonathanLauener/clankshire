@@ -1,0 +1,250 @@
+{
+ "terminal": "t1s",
+ "rounds": [
+  {
+   "k": 1,
+   "verb": "keys",
+   "first": "enter",
+   "second": "enter",
+   "gap_ms": 300,
+   "blocked_after_s": 2.0,
+   "status_before": {
+    "f0a": "blocked",
+    "f0b": "blocked"
+   },
+   "unblocked_after_ms_from_second": 8,
+   "events": {
+    "f0a": [
+     {
+      "t": 1794531861046,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794531861005,
+      "done": 1794531861046,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794531861357,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794531861316,
+      "done": 1794531861357,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "status_after": {
+    "app": "claude-code",
+    "state": "done"
+   },
+   "file_made": true,
+   "screen_tail": "\n ▐▛███▛█   Claude Code v2.1.316\n▝▜██████▀  Haiku 5.5 · Claude Ultra\n ▝▝   ▝▝   ~/herdr-castle/.worktrees/f0l/spike/f0l/work\n\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-1.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-1.txt in ~/herdr-castle/.worktrees/f0l/spike/f0l/work. It completed with no output, so\n  the empty file should now exist there.\n\n✻ Crunched for 2s · done 2:04 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.2k / 1.00M                                                     ✓ fertig in 5s\n  ⏸ manual mode on"
+  },
+  {
+   "k": 2,
+   "verb": "keys",
+   "first": "enter",
+   "second": "enter",
+   "gap_ms": 1500,
+   "blocked_after_s": 2.0,
+   "status_before": {
+    "f0a": "blocked",
+    "f0b": "blocked"
+   },
+   "unblocked_after_ms_from_second": 9,
+   "events": {
+    "f0a": [
+     {
+      "t": 1794531916242,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794531916202,
+      "done": 1794531916242,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794531917753,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794531917712,
+      "done": 1794531917753,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "status_after": {
+    "app": "claude-code",
+    "state": "done"
+   },
+   "file_made": true,
+   "screen_tail": "\n ▐▛███▛█   Claude Code v2.1.316\n▝▜██████▀  Haiku 5.5 · Claude Ultra\n ▝▝   ▝▝   ~/herdr-castle/.worktrees/f0l/spike/f0l/work\n\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-1.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-1.txt in ~/herdr-castle/.worktrees/f0l/spike/f0l/work. It completed with no output, so\n  the empty file should now exist there.\n\n✻ Crunched for 2s · done 2:04 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-2.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-2.txt in the same working directory. It completed with no output.\n\n✻ Cooked for 2s · done 2:05 AM\n\n\n\n\n\n\n\n\n\n\n\n\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯ touch f0l-answer-3.txt\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.4k / 1.00M                                                     ✓ fertig in 5s\n  ⏸ manual mode on"
+  },
+  {
+   "k": 3,
+   "verb": "keys",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 300,
+   "blocked_after_s": 1.5,
+   "status_before": {
+    "f0a": "blocked",
+    "f0b": "blocked"
+   },
+   "unblocked_after_ms_from_second": 9,
+   "events": {
+    "f0a": [
+     {
+      "t": 1794531972054,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794531972014,
+      "done": 1794531972054,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794531972367,
+      "type": "keys",
+      "term": "t1s",
+      "key": "esc",
+      "t0": 1794531972325,
+      "done": 1794531972367,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "status_after": {
+    "app": "claude-code",
+    "state": "idle"
+   },
+   "file_made": true,
+   "screen_tail": "0l/spike/f0l/work\n\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-1.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-1.txt in ~/herdr-castle/.worktrees/f0l/spike/f0l/work. It completed with no output, so\n  the empty file should now exist there.\n\n✻ Crunched for 2s · done 2:04 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-2.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-2.txt in the same working directory. It completed with no output.\n\n✻ Cooked for 2s · done 2:05 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-3.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n\n\n\n\n\n\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.5k / 1.00M                                                   ⏱ 4s · ~5s übrig\n  ⏸ manual mode on"
+  },
+  {
+   "k": 4,
+   "verb": "guardkeys",
+   "first": "enter",
+   "second": "enter",
+   "gap_ms": 300,
+   "blocked_after_s": 1.0,
+   "status_before": {
+    "f0a": "blocked",
+    "f0b": "blocked"
+   },
+   "unblocked_after_ms_from_second": 8,
+   "events": {
+    "f0a": [
+     {
+      "t": 1794531985971,
+      "type": "guard_ok",
+      "term": "t1s",
+      "status": "blocked",
+      "ms": 11
+     },
+     {
+      "t": 1794531986011,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794531985960,
+      "done": 1794531986011,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794531986282,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "guard": "already answered",
+      "status": {
+       "app": "claude-code",
+       "state": "working"
+      },
+      "t0": 1794531986271,
+      "ms": 11
+     }
+    ]
+   },
+   "status_after": {
+    "app": "claude-code",
+    "state": "done"
+   },
+   "file_made": true,
+   "screen_tail": "  the empty file should now exist there.\n\n✻ Crunched for 2s · done 2:04 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-2.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-2.txt in the same working directory. It completed with no output.\n\n✻ Cooked for 2s · done 2:05 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-3.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-4.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-4.txt in the same working directory. It completed with no output.\n\n✻ Churned for 1s · done 2:06 AM\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯ touch f0l-answer-5.txt\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.9k / 1.00M                                                     ✓ fertig in 3s\n  ⏸ manual mode on"
+  },
+  {
+   "k": 5,
+   "verb": "guardkeys",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 50,
+   "blocked_after_s": 1.0,
+   "status_before": {
+    "f0a": "blocked",
+    "f0b": "blocked"
+   },
+   "unblocked_after_ms_from_second": 8,
+   "events": {
+    "f0a": [
+     {
+      "t": 1794532040156,
+      "type": "guard_ok",
+      "term": "t1s",
+      "status": "blocked",
+      "ms": 10
+     },
+     {
+      "t": 1794532040197,
+      "type": "keys",
+      "term": "t1s",
+      "key": "enter",
+      "t0": 1794532040146,
+      "done": 1794532040197,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794532040216,
+      "type": "keys",
+      "term": "t1s",
+      "key": "esc",
+      "guard": "already answered",
+      "status": {
+       "app": "claude-code",
+       "state": "working"
+      },
+      "t0": 1794532040206,
+      "ms": 10
+     }
+    ]
+   },
+   "status_after": {
+    "app": "claude-code",
+    "state": "done"
+   },
+   "file_made": true,
+   "screen_tail": "g directory. It completed with no output.\n\n✻ Cooked for 2s · done 2:05 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-3.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-4.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-4.txt in the same working directory. It completed with no output.\n\n✻ Churned for 1s · done 2:06 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-5.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-5.txt in the same working directory. It completed with no output.\n\n✻ Sautéed for 2s · done 2:07 AM\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯ touch f0l-answer-6.txt\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  56.1k / 1.00M                                                     ✓ fertig in 4s\n  ⏸ manual mode on"
+  }
+ ]
+}

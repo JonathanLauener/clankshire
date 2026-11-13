@@ -1,0 +1,441 @@
+{
+ "t0": 1794536024336.2134,
+ "t_end": 1794536045519.1177,
+ "n": 15,
+ "terminal": "t1",
+ "machine_add": {
+  "code": 0,
+  "err": ""
+ },
+ "source": "f0lnet: hc label aus f0a; terminals() je Mod alle 50 ms abgefragt",
+ "lag_ms": {
+  "f0a": {
+   "term": "t1",
+   "n": 15,
+   "median": 304,
+   "p95": 506,
+   "max": 523,
+   "min": 82
+  },
+  "f0b": {
+   "term": "t1",
+   "n": 15,
+   "median": 264,
+   "p95": 458,
+   "max": 471,
+   "min": 54
+  },
+  "f0c": {
+   "term": "burg/t1",
+   "n": 15,
+   "median": 243,
+   "p95": 445,
+   "max": 458,
+   "min": 15
+  }
+ },
+ "missing": {
+  "f0a": [],
+  "f0b": [],
+  "f0c": []
+ },
+ "raw": {
+  "f0a": [
+   {
+    "kind": "set",
+    "t": 1794536024341,
+    "done": 1794536024352,
+    "term": "t1",
+    "value": "m0",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536024645,
+    "term": "t1",
+    "value": "m0"
+   },
+   {
+    "kind": "set",
+    "t": 1794536025647,
+    "done": 1794536025658,
+    "term": "t1",
+    "value": "m1",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536026129,
+    "term": "t1",
+    "value": "m1"
+   },
+   {
+    "kind": "set",
+    "t": 1794536026952,
+    "done": 1794536026963,
+    "term": "t1",
+    "value": "m2",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536027153,
+    "term": "t1",
+    "value": "m2"
+   },
+   {
+    "kind": "set",
+    "t": 1794536028259,
+    "done": 1794536028269,
+    "term": "t1",
+    "value": "m3",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536028638,
+    "term": "t1",
+    "value": "m3"
+   },
+   {
+    "kind": "set",
+    "t": 1794536029565,
+    "done": 1794536029575,
+    "term": "t1",
+    "value": "m4",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536029661,
+    "term": "t1",
+    "value": "m4"
+   },
+   {
+    "kind": "set",
+    "t": 1794536030871,
+    "done": 1794536030881,
+    "term": "t1",
+    "value": "m5",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536031196,
+    "term": "t1",
+    "value": "m5"
+   },
+   {
+    "kind": "set",
+    "t": 1794536032176,
+    "done": 1794536032186,
+    "term": "t1",
+    "value": "m6",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536032682,
+    "term": "t1",
+    "value": "m6"
+   },
+   {
+    "kind": "set",
+    "t": 1794536033482,
+    "done": 1794536033492,
+    "term": "t1",
+    "value": "m7",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536033705,
+    "term": "t1",
+    "value": "m7"
+   },
+   {
+    "kind": "set",
+    "t": 1794536034788,
+    "done": 1794536034798,
+    "term": "t1",
+    "value": "m8",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536035188,
+    "term": "t1",
+    "value": "m8"
+   },
+   {
+    "kind": "set",
+    "t": 1794536036093,
+    "done": 1794536036104,
+    "term": "t1",
+    "value": "m9",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536036210,
+    "term": "t1",
+    "value": "m9"
+   },
+   {
+    "kind": "set",
+    "t": 1794536037399,
+    "done": 1794536037409,
+    "term": "t1",
+    "value": "m10",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536037693,
+    "term": "t1",
+    "value": "m10"
+   },
+   {
+    "kind": "set",
+    "t": 1794536038705,
+    "done": 1794536038716,
+    "term": "t1",
+    "value": "m11",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536039228,
+    "term": "t1",
+    "value": "m11"
+   },
+   {
+    "kind": "set",
+    "t": 1794536040011,
+    "done": 1794536040021,
+    "term": "t1",
+    "value": "m12",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536040201,
+    "term": "t1",
+    "value": "m12"
+   },
+   {
+    "kind": "set",
+    "t": 1794536041317,
+    "done": 1794536041327,
+    "term": "t1",
+    "value": "m13",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536041734,
+    "term": "t1",
+    "value": "m13"
+   },
+   {
+    "kind": "set",
+    "t": 1794536042623,
+    "done": 1794536042633,
+    "term": "t1",
+    "value": "m14",
+    "code": 0
+   },
+   {
+    "kind": "seen",
+    "t": 1794536042705,
+    "term": "t1",
+    "value": "m14"
+   }
+  ],
+  "f0b": [
+   {
+    "kind": "seen",
+    "t": 1794536024605,
+    "term": "t1",
+    "value": "m0"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536026093,
+    "term": "t1",
+    "value": "m1"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536027114,
+    "term": "t1",
+    "value": "m2"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536028648,
+    "term": "t1",
+    "value": "m3"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536029619,
+    "term": "t1",
+    "value": "m4"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536031153,
+    "term": "t1",
+    "value": "m5"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536032634,
+    "term": "t1",
+    "value": "m6"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536033655,
+    "term": "t1",
+    "value": "m7"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536035137,
+    "term": "t1",
+    "value": "m8"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536036159,
+    "term": "t1",
+    "value": "m9"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536037642,
+    "term": "t1",
+    "value": "m10"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536039176,
+    "term": "t1",
+    "value": "m11"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536040150,
+    "term": "t1",
+    "value": "m12"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536041683,
+    "term": "t1",
+    "value": "m13"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536042705,
+    "term": "t1",
+    "value": "m14"
+   }
+  ],
+  "f0c": [
+   {
+    "kind": "seen",
+    "t": 1794536024610,
+    "term": "burg/t1",
+    "value": "m0"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536026092,
+    "term": "burg/t1",
+    "value": "m1"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536027114,
+    "term": "burg/t1",
+    "value": "m2"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536028597,
+    "term": "burg/t1",
+    "value": "m3"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536029618,
+    "term": "burg/t1",
+    "value": "m4"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536031101,
+    "term": "burg/t1",
+    "value": "m5"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536032634,
+    "term": "burg/t1",
+    "value": "m6"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536033603,
+    "term": "burg/t1",
+    "value": "m7"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536035137,
+    "term": "burg/t1",
+    "value": "m8"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536036108,
+    "term": "burg/t1",
+    "value": "m9"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536037642,
+    "term": "burg/t1",
+    "value": "m10"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536039125,
+    "term": "burg/t1",
+    "value": "m11"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536040149,
+    "term": "burg/t1",
+    "value": "m12"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536041632,
+    "term": "burg/t1",
+    "value": "m13"
+   },
+   {
+    "kind": "seen",
+    "t": 1794536042653,
+    "term": "burg/t1",
+    "value": "m14"
+   }
+  ]
+ },
+ "machine_rm": 0
+}

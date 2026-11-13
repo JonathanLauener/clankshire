@@ -1,0 +1,173 @@
+{
+ "tcp": {
+  "transport": "tcp",
+  "port": 47802,
+  "socket": {
+   "ctor": "Object",
+   "keys": [
+    "write",
+    "read",
+    "close"
+   ],
+   "proto": [
+    "toString",
+    "toLocaleString",
+    "valueOf",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "__proto__",
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "constructor"
+   ]
+  },
+  "read_returns": {
+   "typeof": "object",
+   "ctor": "Promise",
+   "tag": "[object Promise]"
+  },
+  "second_read_call": "no sync error",
+  "write_returns": {
+   "typeof": "object",
+   "ctor": "Promise",
+   "tag": "[object Promise]"
+  },
+  "first_read": {
+   "ok": true,
+   "v": {
+    "typeof": "object",
+    "ctor": "Uint8Array",
+    "tag": "[object Uint8Array]",
+    "len": 62,
+    "preview": "{\"t\":\"welcome\",\"id\":\"p1\",\"players\":[],\"world\":{},\"world_v\":0"
+   }
+  },
+  "second_read": {
+   "ok": true,
+   "v": {
+    "typeof": "object",
+    "ctor": "Uint8Array",
+    "tag": "[object Uint8Array]",
+    "len": 54,
+    "preview": "{\"t\":\"pong\",\"ts\":1794539785381,\"rt\":1794539785381.63}\n"
+   }
+  },
+  "third_read": {
+   "pending": true,
+   "after_ms": 1500
+  },
+  "close_returns": {
+   "value": "undefined"
+  },
+  "close_is_thenable": false,
+  "close_ms": 0,
+  "read_pending_during_close": {
+   "ok": true,
+   "v": {
+    "value": "null"
+   }
+  },
+  "read_after_close": {
+   "ok": true,
+   "v": {
+    "value": "null"
+   }
+  }
+ },
+ "tcp_events": [
+  {
+   "t": 1794539786882,
+   "type": "apiprobe",
+   "tr": "tcp"
+  }
+ ],
+ "ws": {
+  "transport": "ws",
+  "port": 47801,
+  "socket": {
+   "ctor": "Object",
+   "keys": [
+    "write",
+    "read",
+    "close"
+   ],
+   "proto": [
+    "toString",
+    "toLocaleString",
+    "valueOf",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "__proto__",
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "constructor"
+   ]
+  },
+  "read_returns": {
+   "typeof": "object",
+   "ctor": "Promise",
+   "tag": "[object Promise]"
+  },
+  "second_read_call": "sync error: TypeError: WebSocket.read() already has an outstanding read",
+  "write_returns": {
+   "typeof": "object",
+   "ctor": "Promise",
+   "tag": "[object Promise]"
+  },
+  "first_read": {
+   "ok": true,
+   "v": {
+    "typeof": "string",
+    "ctor": "String",
+    "tag": "[object String]",
+    "len": 61,
+    "preview": "{\"t\":\"welcome\",\"id\":\"p1\",\"players\":[],\"world\":{},\"world_v\":0"
+   }
+  },
+  "second_read": null,
+  "third_read": {
+   "ok": true,
+   "v": {
+    "typeof": "string",
+    "ctor": "String",
+    "tag": "[object String]",
+    "len": 53,
+    "preview": "{\"t\":\"pong\",\"ts\":1794539787482,\"rt\":1794539787482.34}"
+   }
+  },
+  "close_returns": {
+   "typeof": "object",
+   "ctor": "Promise",
+   "tag": "[object Promise]"
+  },
+  "close_is_thenable": true,
+  "close_settled": {
+   "ok": true,
+   "v": {
+    "value": "undefined"
+   }
+  },
+  "close_ms": 51,
+  "read_pending_during_close": {
+   "ok": false,
+   "e": "Error: WebSocket closed by this endpoint"
+  },
+  "read_after_close": {
+   "ok": false,
+   "e": "Error: WebSocket connection is closed"
+  }
+ },
+ "ws_events": [
+  {
+   "t": 1794539787543,
+   "type": "apiprobe",
+   "tr": "ws"
+  }
+ ]
+}

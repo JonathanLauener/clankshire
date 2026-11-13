@@ -1,0 +1,2150 @@
+{
+ "rounds": [
+  {
+   "gap_ms": 0,
+   "made": {
+    "f0b": {
+     "t": 1794530769025.2896,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tbf7c6e3212066cf8b53aa876eb6447baf",
+      "terminal": "t14"
+     }
+    },
+    "f0a": {
+     "t": 1794530769025.1333,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb7ad24c7cc6ec5d6abe6b68897be59858",
+      "terminal": "t15"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "10",
+     "11",
+     "14",
+     "2",
+     "9",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "10",
+     "11",
+     "14",
+     "2",
+     "9",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [
+     {
+      "t": 1794530769048,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530769047
+     }
+    ],
+    "f0b": []
+   },
+   "lost_names": [],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbf7c6e3212066cf8b53aa876eb6447baf",
+     "focused_pane": "p735808a4fb460f84be96a971c65cf981",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 15,
+   "tab_terminals": 15
+  },
+  {
+   "gap_ms": 0,
+   "made": {
+    "f0b": {
+     "t": 1794530772164.8472,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb68531b348f327bd7ccda05133263fe73",
+      "terminal": "t16"
+     }
+    },
+    "f0a": {
+     "t": 1794530772164.7659,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb6a727ba28dac11df167fa129a8187b9d",
+      "terminal": "t17"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "11",
+     "12",
+     "13",
+     "16",
+     "2",
+     "7",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "11",
+     "12",
+     "13",
+     "16",
+     "2",
+     "7",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [
+     {
+      "t": 1794530772183,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530772183
+     },
+     {
+      "t": 1794530772605,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530772604
+     }
+    ],
+    "f0b": []
+   },
+   "lost_names": [
+    "a-g0-1"
+   ],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tb68531b348f327bd7ccda05133263fe73",
+     "focused_pane": "p4602c9c8553dc16362cbe45cfba9acee",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 17,
+   "tab_terminals": 17
+  },
+  {
+   "gap_ms": 0,
+   "made": {
+    "f0b": {
+     "t": 1794530775302.5186,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb2b1d64d1fc16cb994c4a6c7d3f7b4a57",
+      "terminal": "t18"
+     }
+    },
+    "f0a": {
+     "t": 1794530775302.4365,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb38316235ccfd3ea1657fd4d4c3b5e78b",
+      "terminal": "t19"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "13",
+     "14",
+     "15",
+     "18",
+     "2",
+     "8",
+     "9",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "13",
+     "14",
+     "15",
+     "18",
+     "2",
+     "8",
+     "9",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [
+     {
+      "t": 1794530775325,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530775324
+     }
+    ],
+    "f0b": []
+   },
+   "lost_names": [
+    "a-g0-2"
+   ],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tb2b1d64d1fc16cb994c4a6c7d3f7b4a57",
+     "focused_pane": "pacfa61c470bf1db3d47301f5d69bb35f",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 19,
+   "tab_terminals": 19
+  },
+  {
+   "gap_ms": 0,
+   "made": {
+    "f0b": {
+     "t": 1794530778442.927,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb7d5c29a73ba86c02c31456dccbb217b7",
+      "terminal": "t1b"
+     }
+    },
+    "f0a": {
+     "t": 1794530778442.8513,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb21e3f8214eee4f444bd3c9e3553195a1",
+      "terminal": "t1c"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "10",
+     "11",
+     "15",
+     "16",
+     "17",
+     "2",
+     "20",
+     "9",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "10",
+     "11",
+     "15",
+     "16",
+     "17",
+     "2",
+     "20",
+     "9",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [
+     {
+      "t": 1794530778463,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530778462
+     },
+     {
+      "t": 1794530779012,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530779010
+     }
+    ],
+    "f0b": []
+   },
+   "lost_names": [
+    "a-g0-3"
+   ],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tb7d5c29a73ba86c02c31456dccbb217b7",
+     "focused_pane": "pae97dc495d95d846d7c514083d210104",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 21,
+   "tab_terminals": 21
+  },
+  {
+   "gap_ms": 50,
+   "made": {
+    "f0a": {
+     "t": 1794530781583.4097,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tbc79c8ac63fdc457c8d506129a7c28e0d",
+      "terminal": "t1d"
+     }
+    },
+    "f0b": {
+     "t": 1794530781633.5898,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb1234ec8d83ddc37c966af1f70a4ef244",
+      "terminal": "t1f"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "11",
+     "12",
+     "13",
+     "17",
+     "18",
+     "19",
+     "22",
+     "3",
+     "4",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "a-g50-4",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "11",
+     "12",
+     "13",
+     "17",
+     "18",
+     "19",
+     "22",
+     "3",
+     "4",
+     "a-g0-0",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "a-g50-4",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [],
+    "f0b": [
+     {
+      "t": 1794530781655,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530781654
+     }
+    ]
+   },
+   "lost_names": [
+    "b-g50-4"
+   ],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbc79c8ac63fdc457c8d506129a7c28e0d",
+     "focused_pane": "p9e17fe8efc7c7d17306517d4e4b737bc",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 23,
+   "tab_terminals": 23
+  },
+  {
+   "gap_ms": 100,
+   "made": {
+    "f0a": {
+     "t": 1794530784771.8013,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb197d2810bb94a4e418ac415365dfa2b1",
+      "terminal": "t1g"
+     }
+    },
+    "f0b": {
+     "t": 1794530784871.9395,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tbdfd574d17511017f27350b7791b4a5ba",
+      "terminal": "t1h"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "13",
+     "14",
+     "15",
+     "19",
+     "20",
+     "21",
+     "24",
+     "5",
+     "6",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "a-g50-4",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "13",
+     "14",
+     "15",
+     "19",
+     "20",
+     "21",
+     "24",
+     "5",
+     "6",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g50-3",
+     "a-g50-4",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [
+     {
+      "t": 1794530785344,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530785343
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794530784856,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530784854
+     }
+    ]
+   },
+   "lost_names": [],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tb197d2810bb94a4e418ac415365dfa2b1",
+     "focused_pane": "p5526b408169e20ba612c26ee3e90fd65",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbdfd574d17511017f27350b7791b4a5ba",
+     "focused_pane": "p9df97fe9634c62f9d5afb75e16e3c0d0",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 25,
+   "tab_terminals": 25
+  },
+  {
+   "gap_ms": 200,
+   "made": {
+    "f0a": {
+     "t": 1794530788012.0706,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tba775c26a64232bfc9e61a3a514acb233",
+      "terminal": "t1j"
+     }
+    },
+    "f0b": {
+     "t": 1794530788212.2156,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb695619fe0fe816eb1bc7b89ed355f884",
+      "terminal": "t1k"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "15",
+     "16",
+     "17",
+     "21",
+     "22",
+     "23",
+     "26",
+     "6",
+     "7",
+     "8",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g200-6",
+     "a-g50-3",
+     "a-g50-4",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "15",
+     "16",
+     "17",
+     "21",
+     "22",
+     "23",
+     "26",
+     "6",
+     "7",
+     "8",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g200-6",
+     "a-g50-3",
+     "a-g50-4",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [],
+    "f0b": [
+     {
+      "t": 1794530788233,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530788232
+     },
+     {
+      "t": 1794530788749,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530788747
+     }
+    ]
+   },
+   "lost_names": [
+    "b-g200-6"
+   ],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tba775c26a64232bfc9e61a3a514acb233",
+     "focused_pane": "p9142f4ea6a622b6bd788b94254eb5182",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 27,
+   "tab_terminals": 27
+  },
+  {
+   "gap_ms": 500,
+   "made": {
+    "f0a": {
+     "t": 1794530791352.3718,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tbe5e6a3a2ae2442f13e7c64e54a67d702",
+      "terminal": "t1m"
+     }
+    },
+    "f0b": {
+     "t": 1794530791852.5156,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb3a2e25ede274c4f6db96888156c08c2d",
+      "terminal": "t1n"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "10",
+     "17",
+     "18",
+     "19",
+     "23",
+     "24",
+     "25",
+     "28",
+     "7",
+     "8",
+     "9",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g200-6",
+     "a-g50-3",
+     "a-g50-4",
+     "a-g500-7",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "10",
+     "17",
+     "18",
+     "19",
+     "23",
+     "24",
+     "25",
+     "28",
+     "7",
+     "8",
+     "9",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g200-4",
+     "a-g200-6",
+     "a-g50-3",
+     "a-g50-4",
+     "a-g500-7",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [],
+    "f0b": [
+     {
+      "t": 1794530791873,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530791872
+     },
+     {
+      "t": 1794530792377,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530792375
+     }
+    ]
+   },
+   "lost_names": [
+    "b-g500-7"
+   ],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbe5e6a3a2ae2442f13e7c64e54a67d702",
+     "focused_pane": "p2b0a5886c7f3655e512fb65fbbe9fda3",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "focused_pane": "p39bb789c40537b6ab6ddbc852303801a",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 29,
+   "tab_terminals": 29
+  },
+  {
+   "gap_ms": 1000,
+   "made": {
+    "f0a": {
+     "t": 1794530794993.9597,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tb3979eda83216d552946ba39562b799e1",
+      "terminal": "t1p"
+     }
+    },
+    "f0b": {
+     "t": 1794530795994.121,
+     "r": {
+      "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+      "tab": "tbca3eb9887da83db6c61f3ad5a952a4aa",
+      "terminal": "t1q"
+     }
+    }
+   },
+   "tabs_after": {
+    "f0a": [
+     "10",
+     "11",
+     "12",
+     "19",
+     "20",
+     "21",
+     "25",
+     "26",
+     "27",
+     "30",
+     "9",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g1000-8",
+     "a-g200-4",
+     "a-g200-6",
+     "a-g50-3",
+     "a-g50-4",
+     "a-g500-7",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g1000-8",
+     "b-g200-4",
+     "sh1"
+    ],
+    "f0b": [
+     "10",
+     "11",
+     "12",
+     "19",
+     "20",
+     "21",
+     "25",
+     "26",
+     "27",
+     "30",
+     "9",
+     "a-g0-0",
+     "a-g100-5",
+     "a-g1000-5",
+     "a-g1000-8",
+     "a-g200-4",
+     "a-g200-6",
+     "a-g50-3",
+     "a-g50-4",
+     "a-g500-7",
+     "b-g0-0",
+     "b-g0-1",
+     "b-g0-1",
+     "b-g0-2",
+     "b-g0-2",
+     "b-g0-3",
+     "b-g100-5",
+     "b-g1000-5",
+     "b-g1000-8",
+     "b-g200-4",
+     "sh1"
+    ]
+   },
+   "same_tabs": true,
+   "toasts": {
+    "f0a": [
+     {
+      "t": 1794530796369,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530796368
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794530795383,
+      "type": "toast",
+      "title": "Layout changed elsewhere",
+      "body": "The other screen's layout is shown.",
+      "level": "info",
+      "sink_t": 1794530795381
+     }
+    ]
+   },
+   "lost_names": [],
+   "status": {
+    "f0a": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tb3979eda83216d552946ba39562b799e1",
+     "focused_pane": "pb4f4af3a3694b09438603780cd6df1d7",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    },
+    "f0b": {
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "ui_font_size": 13.0,
+     "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "tab": "tbca3eb9887da83db6c61f3ad5a952a4aa",
+     "focused_pane": "p2fdc41471e1abad8cf85499859bcaa78",
+     "layout": "f0lnet",
+     "agent": null,
+     "floats": {},
+     "overlays": [],
+     "errors": []
+    }
+   },
+   "terminals": 31,
+   "tab_terminals": 31
+  }
+ ],
+ "final_ls": {
+  "f0a": {
+   "spaces": [
+    {
+     "id": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "name": "shared",
+     "folder": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+     "machine": null,
+     "active": true,
+     "tabs": [
+      {
+       "id": "tbd97f056bf107d02da9521b90065fb08f",
+       "name": "sh1",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1",
+         "pane": "p39bb789c40537b6ab6ddbc852303801a",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbca3eb9887da83db6c61f3ad5a952a4aa",
+       "name": "b-g1000-8",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1q",
+         "pane": "p2fdc41471e1abad8cf85499859bcaa78",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbdfd574d17511017f27350b7791b4a5ba",
+       "name": "b-g100-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1h",
+         "pane": "p9df97fe9634c62f9d5afb75e16e3c0d0",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbc79c8ac63fdc457c8d506129a7c28e0d",
+       "name": "a-g50-4",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1d",
+         "pane": "p9e17fe8efc7c7d17306517d4e4b737bc",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb197d2810bb94a4e418ac415365dfa2b1",
+       "name": "a-g100-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1g",
+         "pane": "p5526b408169e20ba612c26ee3e90fd65",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tba775c26a64232bfc9e61a3a514acb233",
+       "name": "a-g200-6",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1j",
+         "pane": "p9142f4ea6a622b6bd788b94254eb5182",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbe5e6a3a2ae2442f13e7c64e54a67d702",
+       "name": "a-g500-7",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1m",
+         "pane": "p2b0a5886c7f3655e512fb65fbbe9fda3",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb3979eda83216d552946ba39562b799e1",
+       "name": "a-g1000-8",
+       "active": true,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1p",
+         "pane": "pb4f4af3a3694b09438603780cd6df1d7",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb3a2e25ede274c4f6db96888156c08c2d",
+       "name": "9",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1n",
+         "pane": "pf4920a9af93ee2534dc7c5dc8514a9bb",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb695619fe0fe816eb1bc7b89ed355f884",
+       "name": "10",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1k",
+         "pane": "p66bf9d450cb875eeac1ba135a3a6d61e",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb1234ec8d83ddc37c966af1f70a4ef244",
+       "name": "11",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1f",
+         "pane": "p0cce7add4741544ca64a1b05624272cc",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb7ad24c7cc6ec5d6abe6b68897be59858",
+       "name": "12",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t15",
+         "pane": "p376ea80baa50f6d544f925568fa8c37c",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbf655ad86ea7b7cad81c8506404e034a3",
+       "name": "b-g200-4",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t11",
+         "pane": "paaf9983eb630413fca49f8b5b9e9001d",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb6f9aaa8f8f0a112a99ccdc16b7729174",
+       "name": "b-g1000-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t13",
+         "pane": "p4150feb382b44a38e1af5c2c7fd65844",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbf7c6e3212066cf8b53aa876eb6447baf",
+       "name": "b-g0-0",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t14",
+         "pane": "p735808a4fb460f84be96a971c65cf981",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb68531b348f327bd7ccda05133263fe73",
+       "name": "b-g0-1",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t16",
+         "pane": "p4602c9c8553dc16362cbe45cfba9acee",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb2b1d64d1fc16cb994c4a6c7d3f7b4a57",
+       "name": "b-g0-2",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t18",
+         "pane": "pacfa61c470bf1db3d47301f5d69bb35f",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb7d5c29a73ba86c02c31456dccbb217b7",
+       "name": "b-g0-3",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1b",
+         "pane": "pae97dc495d95d846d7c514083d210104",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb21e3f8214eee4f444bd3c9e3553195a1",
+       "name": "19",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1c",
+         "pane": "p81afb9110a68653c326c1c19353bda68",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb38316235ccfd3ea1657fd4d4c3b5e78b",
+       "name": "20",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t19",
+         "pane": "pb1268f2c6269743801a5d3dbeb816a8b",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb6a727ba28dac11df167fa129a8187b9d",
+       "name": "21",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t17",
+         "pane": "pd1a1fe588c8cb5fe920c74d1762171dc",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbff24b4855a8b4c4375402b71841c9ef1",
+       "name": "a-g50-3",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t8",
+         "pane": "p2a7d14be339e39ca249e36deed7013f6",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbb625e66056c07e6f65c30c71fb3058fe",
+       "name": "a-g200-4",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t10",
+         "pane": "p8107f5486190d2bebc7689aa02afc859",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb8c5659dd9031b65bdcd45abacb51cc23",
+       "name": "a-g1000-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t12",
+         "pane": "pe492687bdb6094ac1af46f2b5e973976",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbcf2312d01af3d6bf11e06918f297430e",
+       "name": "25",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t9",
+         "pane": "pd5a15d4b1a555adf47e97e453453a397",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb7efb9ff77eb5d7fd5664d53a0ae92f10",
+       "name": "26",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t7",
+         "pane": "pdc91c45c63c15c93930ec7869dc9a9ee",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbf665ec275d3e30925e29d72b1198cb4d",
+       "name": "27",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t4",
+         "pane": "p998b0141c54f192a2672463264044e94",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb53c69ef212a6eea90d52e7f3a611af50",
+       "name": "b-g0-1",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t5",
+         "pane": "p51fdc076da14e17caafffc13bdd2b2f0",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb6c2c0b09a63449b3e9fcc5ef733726cd",
+       "name": "b-g0-2",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t6",
+         "pane": "p90f742cd359214ee38e83dc6993cd831",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb4f521cc5982c1bf4eb93dbdcb2f18dd4",
+       "name": "30",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t3",
+         "pane": "pe0d948f3423add257d5c5367036ae2cd",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb773bcef67c91dacc2a5a8c6ad0d97005",
+       "name": "a-g0-0",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t2",
+         "pane": "pa97c3a3699bf61006cef11e21a5245c9",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "recent": []
+  },
+  "f0b": {
+   "spaces": [
+    {
+     "id": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "name": "shared",
+     "folder": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+     "machine": null,
+     "active": true,
+     "tabs": [
+      {
+       "id": "tbd97f056bf107d02da9521b90065fb08f",
+       "name": "sh1",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1",
+         "pane": "p39bb789c40537b6ab6ddbc852303801a",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbca3eb9887da83db6c61f3ad5a952a4aa",
+       "name": "b-g1000-8",
+       "active": true,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1q",
+         "pane": "p2fdc41471e1abad8cf85499859bcaa78",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbdfd574d17511017f27350b7791b4a5ba",
+       "name": "b-g100-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1h",
+         "pane": "p9df97fe9634c62f9d5afb75e16e3c0d0",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbc79c8ac63fdc457c8d506129a7c28e0d",
+       "name": "a-g50-4",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1d",
+         "pane": "p9e17fe8efc7c7d17306517d4e4b737bc",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb197d2810bb94a4e418ac415365dfa2b1",
+       "name": "a-g100-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1g",
+         "pane": "p5526b408169e20ba612c26ee3e90fd65",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tba775c26a64232bfc9e61a3a514acb233",
+       "name": "a-g200-6",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1j",
+         "pane": "p9142f4ea6a622b6bd788b94254eb5182",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbe5e6a3a2ae2442f13e7c64e54a67d702",
+       "name": "a-g500-7",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1m",
+         "pane": "p2b0a5886c7f3655e512fb65fbbe9fda3",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb3979eda83216d552946ba39562b799e1",
+       "name": "a-g1000-8",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1p",
+         "pane": "pb4f4af3a3694b09438603780cd6df1d7",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb3a2e25ede274c4f6db96888156c08c2d",
+       "name": "9",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1n",
+         "pane": "pf4920a9af93ee2534dc7c5dc8514a9bb",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb695619fe0fe816eb1bc7b89ed355f884",
+       "name": "10",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1k",
+         "pane": "p66bf9d450cb875eeac1ba135a3a6d61e",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb1234ec8d83ddc37c966af1f70a4ef244",
+       "name": "11",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1f",
+         "pane": "p0cce7add4741544ca64a1b05624272cc",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb7ad24c7cc6ec5d6abe6b68897be59858",
+       "name": "12",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t15",
+         "pane": "p376ea80baa50f6d544f925568fa8c37c",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbf655ad86ea7b7cad81c8506404e034a3",
+       "name": "b-g200-4",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t11",
+         "pane": "paaf9983eb630413fca49f8b5b9e9001d",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb6f9aaa8f8f0a112a99ccdc16b7729174",
+       "name": "b-g1000-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t13",
+         "pane": "p4150feb382b44a38e1af5c2c7fd65844",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbf7c6e3212066cf8b53aa876eb6447baf",
+       "name": "b-g0-0",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t14",
+         "pane": "p735808a4fb460f84be96a971c65cf981",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb68531b348f327bd7ccda05133263fe73",
+       "name": "b-g0-1",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t16",
+         "pane": "p4602c9c8553dc16362cbe45cfba9acee",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb2b1d64d1fc16cb994c4a6c7d3f7b4a57",
+       "name": "b-g0-2",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t18",
+         "pane": "pacfa61c470bf1db3d47301f5d69bb35f",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb7d5c29a73ba86c02c31456dccbb217b7",
+       "name": "b-g0-3",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1b",
+         "pane": "pae97dc495d95d846d7c514083d210104",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb21e3f8214eee4f444bd3c9e3553195a1",
+       "name": "19",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1c",
+         "pane": "p81afb9110a68653c326c1c19353bda68",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb38316235ccfd3ea1657fd4d4c3b5e78b",
+       "name": "20",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t19",
+         "pane": "pb1268f2c6269743801a5d3dbeb816a8b",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb6a727ba28dac11df167fa129a8187b9d",
+       "name": "21",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t17",
+         "pane": "pd1a1fe588c8cb5fe920c74d1762171dc",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbff24b4855a8b4c4375402b71841c9ef1",
+       "name": "a-g50-3",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t8",
+         "pane": "p2a7d14be339e39ca249e36deed7013f6",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbb625e66056c07e6f65c30c71fb3058fe",
+       "name": "a-g200-4",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t10",
+         "pane": "p8107f5486190d2bebc7689aa02afc859",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb8c5659dd9031b65bdcd45abacb51cc23",
+       "name": "a-g1000-5",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t12",
+         "pane": "pe492687bdb6094ac1af46f2b5e973976",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbcf2312d01af3d6bf11e06918f297430e",
+       "name": "25",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t9",
+         "pane": "pd5a15d4b1a555adf47e97e453453a397",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb7efb9ff77eb5d7fd5664d53a0ae92f10",
+       "name": "26",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t7",
+         "pane": "pdc91c45c63c15c93930ec7869dc9a9ee",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tbf665ec275d3e30925e29d72b1198cb4d",
+       "name": "27",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t4",
+         "pane": "p998b0141c54f192a2672463264044e94",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb53c69ef212a6eea90d52e7f3a611af50",
+       "name": "b-g0-1",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t5",
+         "pane": "p51fdc076da14e17caafffc13bdd2b2f0",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb6c2c0b09a63449b3e9fcc5ef733726cd",
+       "name": "b-g0-2",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t6",
+         "pane": "p90f742cd359214ee38e83dc6993cd831",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb4f521cc5982c1bf4eb93dbdcb2f18dd4",
+       "name": "30",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t3",
+         "pane": "pe0d948f3423add257d5c5367036ae2cd",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      },
+      {
+       "id": "tb773bcef67c91dacc2a5a8c6ad0d97005",
+       "name": "a-g0-0",
+       "active": false,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t2",
+         "pane": "pa97c3a3699bf61006cef11e21a5245c9",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "recent": []
+  }
+ }
+}

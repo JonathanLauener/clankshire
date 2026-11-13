@@ -50,7 +50,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | E3 |  | offen | | |
 | E4 |  | offen | | |
 | G6 |  | offen | | |
-| F0 |  | offen | | |
+| F0 | #67 | teilweise | | Teil „lokal“ (F0L): zwei Fenster an einem Core, Mod-Netz über `import { connect } from "net"` (TCP, Median 0 ms; WebSocket 32 ms), Versuchs-Dienst `spike/f0l/relay.py`, Doppelantwort, Terminal-Größe, Nur-lokal; `plan/facts/F0.md`, Spec 05 nachgezogen. Offen: Laptop-Teil, fokussierter Terminal-Dialog (wenn Nutzer weg) |
 | F1 |  | offen | | |
 | F2 |  | offen | | |
 | G7 |  | offen | | |
@@ -67,6 +67,8 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | Modell | 2026-11-10 | jede Aufgabe mit Opus 5.5 |
 | Akkorde, Menüs (G2) | 2026-11-10 | `ctrl-space`/`ctrl-q`/`ctrl-g`; Tastenmenü und Startmenü (mit Beitreten) nach B4, vor G3 |
 | Standardtasten (K1) | 2026-11-12 | `Strg+Esc` ersetzt `Strg+G`; Tabelle aus Spec 04 §1 ganz übernommen; `curl` erlaubt; Git-Historie erst beim Öffentlichschalten entscheiden |
+| Mehrspieler, Umfang (F0L) | 2026-11-13 | große Pakete wieder erlaubt („continue with the big developments as well. Like multiplayer etc.“); Mehrspieler und C1–C4 parallel; erst lokal, Laptop später; geteilte Welt unter dem eigenen Konto; LAN-Port mit ufw-Regel (Regel gibt der Nutzer selbst frei) und zufälligem Geheimnis, unverschlüsselt im Heimnetz angenommen, kein SSH-Tunnel; Abwesende bleiben 30 min als „abwesend“ sichtbar; fokussierter Test nur, wenn der Nutzer nicht am Platz ist |
+| Testbildschirm | 2026-11-13 | App-Tests dürfen den rechten Monitor (DP-1) auf Arbeitsbereich 10 schalten, Fokus geht auf den linken; danach zurück |
 
 ## Wünsche und Mängel aus den Gates
 | Gate | Wunsch oder Mangel (Nutzer, 2026-11-10) | Umgang |
