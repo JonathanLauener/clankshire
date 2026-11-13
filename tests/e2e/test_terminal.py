@@ -426,3 +426,58 @@ def test_terminal_orphan_after_reload(e):
     finally:
         close_overlays(e)
     no_errors(e, e.dump())
+
+
+def test_terminal_bar_close_key(e):
+    """W2: the bar over the terminal names the key that closes it as the settings saved it (client.json "keys",
+    close_terminal: the first chord; none saved: Ctrl+Q; an emptied list: Ctrl+Shift+W), not a fixed Ctrl+Q. The dump
+    does not carry the bar's text, so this compares screenshots (the texts themselves: tests/unit/w2_hints.test.mjs):
+    Ctrl+Q given explicitly draws the same bar as no setting; another chord changes the right part of the bar (where
+    the key stands), the same first chord with a second one draws the same bar again."""
+    addr, fig = start(e)
+    before = e.read_json(e.state_path('client.json'))
+    shots = {}
+
+    def shot(name, chords):
+        c = dict(e.read_json(e.state_path('client.json')) or {})
+        keys = {k: v for k, v in (c.get('keys') or {}).items() if k != 'close_terminal'}
+        if chords is not None:
+            keys['close_terminal'] = chords
+        c['keys'] = keys
+        e.write_state('client.json', c)              # the bar reads it when it starts
+        e.castle('key:down:t')
+        e.castle('key:up:t')
+        wait_terminal(e, addr, 'world')
+        time.sleep(0.6)                              # the bar's first frames (theme, portrait, client.json)
+        shots[name] = e.shot(os.path.join(e.dev_dir, 'termbar-%s.png' % name))
+        close_by(e, 'command')
+        back_in_world(e)
+        return shots[name]
+
+    try:
+        default = shot('default', None)
+        explicit = shot('ctrl-q', ['ctrl-q'])
+        other = shot('alt-shift-k', ['alt-shift-k'])
+        other2 = shot('alt-shift-k+ctrl-q', ['alt-shift-k', 'ctrl-q'])
+        guard = shot('empty', [])
+    finally:
+        close_overlays(e)
+        if before is not None:
+            e.write_state('client.json', before)
+    d = e.dump()
+    W, H = d['view_dev']
+    bar_top = H * 0.05                               # the dialog: 0.9 of the window's height, centred (terminal.js)
+    bar_bottom = bar_top + 34 * d['scale'] * (d['zoom'] or 1)  # its first block, 34 logical px (terminal.js BAR_PX)
+    # Only the bar: around the dialog the map and its HUD go on (a clock may change between two shots).
+    band = (0, int(bar_top), int(W), int(bar_bottom - bar_top) + 1)
+    d_explicit, d_other = e.diff_box(default, explicit, band), e.diff_box(default, other, band)
+    d_other2, d_guard = e.diff_box(other, other2, band), e.diff_box(default, guard, band)
+    print('      Unterschiede zu Ctrl+Q (x, y, w, h): Ctrl+Q gesetzt %s, Alt+Shift+K %s, Alt+Shift+K/Ctrl+Q zu '
+          'Alt+Shift+K %s, leer (Ctrl+Shift+W) %s; Leiste y %.0f-%.0f' % (d_explicit, d_other, d_other2, d_guard,
+                                                                        bar_top, bar_bottom))
+    assert d_explicit is None and d_other2 is None, ('the same first chord drew another bar', d_explicit, d_other2)
+    for box in (d_other, d_guard):
+        assert box, 'the bar did not change with the chord'
+        x, y, w, h = box
+        assert x >= W // 2 and h < bar_bottom - bar_top, ('not the key at the right of the bar', box)
+    no_errors(e, e.dump())

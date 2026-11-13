@@ -13,6 +13,9 @@ the first launch of a home (or the first after an app update) shows the app's "U
 the bottom right corner for the whole launch (research/herdr-app-0.1.14/AGENTS.md "Updates"), over the map. A
 launch started elsewhere (e.g. tools/dev.sh start on a new home) is restarted once; e2e-launch.json in the
 instance folder names the launch e2e started (pid and process start).
+Every instance e2e starts (also <inst>b of a test, through e.env) looks for no updates: UPDATES=0 for tools/dev.sh
+points HERDR_RELEASES_URL at an address that refuses, so the app's own "herdr-core <v> is ready" pill never draws
+over the map (plan/facts/W2-update-toast.md). A running launch without that variable is restarted like a foreign one.
 The mod must be installed first: tools/castle build, then INST=<name> tools/dev.sh install. The tests read the
 bake from the repository's build/ (e.manifest()); a run stops at once when the copy in the instance differs
 from it (manifest.json not byte-equal: install again).
@@ -22,6 +25,9 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
     e.castle(cmd)               command to the mod: castle.<cmd>; raises if not delivered (mod not shown)
     e.dump(timeout=3)           sends debug:dump:<token>, waits until valid JSON with that "req" is on disk
     e.shot(path)                screenshot in device pixels
+    e.diff_box(a, b, crop=None) bounding box (x, y, w, h) of the pixels two screenshots differ in, None if equal; crop
+                                (x, y, w, h) compares only that part (box still in whole-shot pixels). W2: a hint
+                                drawn with other keys, where the dump does not carry the drawn text
     e.wait(cond, timeout, interval=0.05, what='')   polls cond() until it returns a true value
     e.fake(scenario)            fake agent source (package B1): debug:fake:<scenario>
     e.fresh(map='testfeld', client=None, positions=None)   new world: writes the state files (client.json gets
@@ -29,7 +35,7 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
                                 layout to main and back to castle (the mod starts from scratch), waits for the
                                 first ready dump; returns (dump, seconds from the switch to that dump)
     e.status(), e.pid(), e.state_path(name), e.write_state(name, obj)
-    e.start()                   starts the instance without the update pill and records the launch
+    e.start()                   starts the instance without the update pills and records the launch
     e.seed_update_notes(), e.mark_launch()   the two halves of e.start() for a test that starts the app itself
     e.manifest(theme=None)      build/manifest.json of the repository (the bake, not the instance's copy) as one theme
                                 sees it: "maps" and "characters" of that theme (own and inherited, package T1), default
@@ -42,6 +48,9 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
                                 hl.dsp.send_shortcut to the window's pid (send castle.focus before that)
     e.key_down(key) / e.key_up(key)   held real keys (wtype -P / -p), only with an active window, else skip
     e.bench_offset(), e.bench_since(offset)   HERDR_APP_BENCH lines (one per second)
+    e.launch_age()              seconds since the running app process started
+    e.wait_launch_settled()     waits until the app's own start-up redraws are over (LAUNCH_SETTLED_S after the
+                                process start, see there); returns the age
     e.measure(seconds)          draws per second, frame time and CPU of the app over `seconds`
 Waiting times (Spec 02 §12): after Esc on palette, settings or help wait until the dump shows focused true
 (e.wait_focused(), up to e.WAIT_FOCUS = 0.5 s plus the way of the dump); after opening a terminal
@@ -50,6 +59,7 @@ e.WAIT_TERMINAL (50 ms) before typing.
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -63,6 +73,7 @@ DEV = os.path.join(ROOT, 'tools', 'dev.sh')
 TESTS = os.path.join(ROOT, 'tests', 'e2e')
 BUILD = os.path.join(ROOT, 'build')
 CLK = os.sysconf('SC_CLK_TCK')
+NO_RELEASES = 'HERDR_RELEASES_URL=http://127.0.0.1:9'    # what tools/dev.sh start passes with UPDATES=0
 
 
 class Skip(Exception):
@@ -72,6 +83,12 @@ class Skip(Exception):
 class E2E:
     WAIT_FOCUS = 0.5
     WAIT_TERMINAL = 0.05
+    # The app's update checker looks 10 s after the window starts (research/src/herdr-app/src/update.rs start()) and
+    # redraws the window once when it is done: its status changes (window.rs poll -> refresh_mods). It does that with
+    # UPDATES=0 too (the check fails at once) and whatever the layout shows (W2, measured: one draw 10-11 s after the
+    # process start, nothing else up to 22 s with the start menu open). A draw count of a quiet world right after a
+    # launch waits until then; 13 s leaves room for a slow start.
+    LAUNCH_SETTLED_S = 13.0
 
     def __init__(self, inst):
         self.inst = inst
@@ -81,7 +98,7 @@ class E2E:
         self.dump_path = os.path.join(self.state_dir, 'dump.json')
         self.bench_path = os.path.join(self.dev_dir, 'bench.jsonl')
         self.launch_path = os.path.join(self.dev_dir, 'e2e-launch.json')
-        self.env = dict(os.environ, INST=inst)
+        self.env = dict(os.environ, INST=inst, UPDATES='0')
         self.env.setdefault('XDG_RUNTIME_DIR', '/run/user/%d' % os.getuid())
         self._hypr_env()
         self._n = 0
@@ -156,12 +173,18 @@ class E2E:
             json.dump({'launch': self.launch_id(self.pid()), 'version': self.app_version()}, f)
         os.replace(self.launch_path + '.tmp', self.launch_path)
 
+    def no_updates(self, pid):
+        """Whether the app with this pid was started with UPDATES=0 (its environment names the refusing address)."""
+        with open('/proc/%d/environ' % pid, 'rb') as f:
+            return NO_RELEASES.encode() in f.read().split(b'\0')
+
     def own_launch(self):
-        """Whether the running app is the launch e2e started with the seeded update notes."""
+        """Whether the running app is the launch e2e started with the seeded update notes and without updates."""
         try:
             pid = self.pid()
             mark = self.read_json(self.launch_path) or {}
-            return mark.get('launch') == self.launch_id(pid) and mark.get('version') == self.app_version()
+            return (mark.get('launch') == self.launch_id(pid) and mark.get('version') == self.app_version()
+                    and self.no_updates(pid))
         except (RuntimeError, OSError, ValueError):
             return False
 
@@ -242,6 +265,22 @@ class E2E:
         self.dev('shot', path)
         return path
 
+    def diff_box(self, a, b, crop=None):
+        cut = ['-crop', '%dx%d+%d+%d' % (crop[2], crop[3], crop[0], crop[1]), '+repage'] if crop else []
+        # %@ (trim box) takes the background from the corner pixels, so a change in a corner gave 0x0 or the
+        # inverted region; a 1-px black border keeps the corners background, hence the -1 on x and y below.
+        r = subprocess.run(['magick', '(', a, *cut, ')', '(', b, *cut, ')', '-compose', 'difference', '-composite', '-threshold', '0',
+                            '-bordercolor', 'black', '-compose', 'over', '-border', '1',
+                            '-format', '%@', 'info:'], env=self.env, capture_output=True, text=True, check=True)
+        m = re.fullmatch(r'(\d+)x(\d+)([+-]\d+)([+-]\d+)', r.stdout.strip())
+        if not m:
+            raise RuntimeError('magick diff box: %r' % r.stdout)
+        w, h, x, y = (int(v) for v in m.groups())
+        if w == 0 or h == 0:
+            return None
+        x, y = x - 1, y - 1
+        return (x + crop[0], y + crop[1], w, h) if crop else (x, y, w, h)
+
     def fake(self, scenario):
         return self.castle('debug:fake:' + scenario)
 
@@ -308,8 +347,19 @@ class E2E:
         self.write_state('client.json', c)
         t0 = time.time()
         self.do('layout.switch', {'name': 'castle'})
-        d = self.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(self.try_dump(0.5)),
-                      timeout, interval=0.02, what='first ready dump')
+        try:
+            d = self.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(self.try_dump(0.5)),
+                          timeout, interval=0.02, what='first ready dump')
+        except AssertionError:
+            last = self.try_dump(1.0)
+            if last and not last.get('renders'):
+                try:
+                    shown = {m['name']: m['activeWorkspace']['id'] for m in json.loads(self.hypr('monitors', '-j'))}
+                except (ValueError, KeyError):
+                    shown = '?'
+                raise AssertionError('first ready dump: the window never drew (renders 0), is its workspace shown? '
+                                     'monitors show %s' % shown) from None
+            raise
         return d, time.time() - t0
 
     # ---- real keys -----------------------------------------------------------------------------
@@ -364,6 +414,17 @@ class E2E:
                 return [json.loads(line) for line in f if line.strip()]
         except OSError:
             return []
+
+    def launch_age(self):
+        st = open('/proc/%d/stat' % self.pid()).read().rsplit(')', 1)[1].split()
+        up = float(open('/proc/uptime').read().split()[0])
+        return up - int(st[19]) / CLK
+
+    def wait_launch_settled(self):
+        age = self.launch_age()
+        if age < self.LAUNCH_SETTLED_S:
+            time.sleep(self.LAUNCH_SETTLED_S - age)
+        return self.launch_age()
 
     def proc_cpu(self, pid):
         f = open('/proc/%d/stat' % pid).read().rsplit(')', 1)[1].split()

@@ -718,3 +718,56 @@ def test_notice_three_on_release(e):
     assert not open_while_held, 'the terminal opened while 3 was held'
     assert got == '', ('repeats reached the program', got)
     no_errors(e, e.dump())
+
+
+def test_notice_hint_keys(e):
+    """W2: the top notice's hints name up to two keys per action, as the key map has them now ("1/Z Yes · 2/U No ·
+    3/I Terminal" by default, K1). The dump does not carry the drawn text, so this compares screenshots with the
+    animations off (the texts themselves: tests/unit/w2_hints.test.mjs): the same keys given explicitly draw the same
+    pixels; one key per answer (the look before W2) changes only the hint row of the top card; another second key
+    for one answer changes only that key's glyph. The diffs cover the right half of the window (the clock is top
+    left)."""
+    start(e)
+    load(e, 'blocked', 4)
+    step(e, 20000)
+    wait_n(e, lambda s, d: len(s['list']) == 4 and s['top'] == 't1', what='four notices, the confirmation on top')
+    e.castle('debug:set:animations:false')
+    shots = {}
+
+    def shot(name, keys):
+        e.castle('debug:set:keys:' + json.dumps(keys))
+        d = e.wait(lambda: (lambda d: d if (d['settings'].get('keys') or None) == (keys or None) else None)(e.dump()),
+                   2, what='keys %r' % keys)
+        assert nsys(d)['top'] == 't1' and by_agent(nsys(d))['t1']['keys'] == ['answer1', 'answer2', 'answer3', 'teleport']
+        time.sleep(0.4)                               # the frame after the key map changed
+        shots[name] = e.shot(os.path.join(e.dev_dir, 'notice-hint-%s.png' % name))
+        return shots[name]
+
+    try:
+        default = shot('default', None)
+        size = subprocess.run(['magick', 'identify', '-format', '%w %h', default], capture_output=True, text=True,
+                              check=True).stdout.split()
+        W, H = int(size[0]), int(size[1])
+        same = shot('same', {'answer1': ['1', 'z'], 'answer2': ['2', 'u'], 'answer3': ['3', 'i']})
+        single = shot('single', {'answer1': ['1'], 'answer2': ['2'], 'answer3': ['3']})
+        other = shot('other', {'answer1': ['1', 'k']})
+        back = shot('back', None)
+    finally:
+        e.castle('debug:set:keys:null')
+        e.castle('debug:set:animations:true')
+    # Only the right half: the HUD clock (top left, hud.js clockText) keeps ticking with the animations off, so a
+    # minute boundary between two shots would otherwise land in every diff. The notice column sits top right.
+    half = (W // 2, 0, W - W // 2, H)
+    d_same, d_back = e.diff_box(default, same, half), e.diff_box(default, back, half)
+    d_single, d_other = e.diff_box(default, single, half), e.diff_box(default, other, half)
+    print('      Unterschiede zu 1/Z 2/U 3/I (x, y, w, h): gleich %s, zurück %s, je eine Taste %s, 1/K %s'
+          % (d_same, d_back, d_single, d_other))
+    assert d_same is None and d_back is None, ('the same keys drew other pixels', d_same, d_back)
+    assert d_single and d_other, ('the hint did not change with the keys', d_single, d_other)
+    x, y, w, h = d_single
+    assert x >= W // 2 and y + h <= H // 2, ('the change is not in the notice column (top right)', d_single, (W, H))
+    assert h < H // 10, ('more than the hint row changed', d_single)
+    ox, oy, ow, oh = d_other
+    assert ow * 4 < w and x <= ox and ox + ow <= x + w and y <= oy and oy + oh <= y + h, \
+        ('1/K changes more than one key of the hint row', d_other, d_single)
+    no_errors(e, e.dump())

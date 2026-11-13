@@ -149,8 +149,9 @@ def sp(d):
 
 # ---- tests --------------------------------------------------------------------------------------------------
 def test_start_after_launch(e):
-    """After the app start the menu is there, the world waits (no timer, no tick, about 0 draws/s); Enter continues
-    at the last position; Ctrl+G there and back shows no menu."""
+    """After the app start the menu is there, the world waits (no timer, no tick, about 0 draws/s, counted once the
+    app's own start-up redraws are over); Enter continues at the last position; the classic view and back shows no
+    menu."""
     e.fresh('testfeld')
     e.castle('debug:tp:12,4')
     d = e.wait(lambda: (lambda x: x if x and x['player']['tile'] == [12, 4] else None)(e.try_dump(0.5)), 2, what='tile 12,4')
@@ -173,8 +174,15 @@ def test_start_after_launch(e):
     quiet(d)
     time.sleep(0.7)                                  # longer than a logic tick: still nothing ticked
     quiet(e.dump())
+    # Measure once the app's own start-up redraws are over (its update check redraws once 10-11 s after the start,
+    # tools/e2e.py LAUNCH_SETTLED_S): a draw then is the menu's or the world's, not the app's. The limit stays.
+    off = e.bench_offset()
+    age = e.wait_launch_settled()
+    quiet(e.dump())                                  # the menu waited all along: still no timer, no tick
     m = e.measure(3)
-    print('      Leistung bei offenem Startmenü: %s Zeichnungen/s, CPU %s %%' % (m['draws_per_s'], m['cpu_pct']))
+    late = [x.get('window', 0) for x in e.bench_since(off)]
+    print('      Leistung bei offenem Startmenü (%.1f s nach dem App-Start): %s Zeichnungen/s, CPU %s %%; '
+          'Zeichnungen je Sekunde seit dem Menü: %s' % (age, m['draws_per_s'], m['cpu_pct'], late))
     assert m['draws_per_s'] <= 0.5, m
     if e.window_active():
         e.key('Return')

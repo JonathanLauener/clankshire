@@ -3,6 +3,9 @@
 #   INST=<name> tools/dev.sh start|stop|stop-core|status|check <mod>|shot <png>|do <cmd> [json]
 #                            |hc <args...>|ls|install|install-spike|layout <name>|pid|env
 # Every instance has its own app home, core session and bench file under .dev/<INST>.
+# UPDATES=0 (tools/e2e.py sets it): the started window looks for no updates. Its update checks go to an address that
+# refuses at once, so no "herdr-core <v> is ready" pill shows over the map (plan/facts/W2-update-toast.md). Without
+# it (the user's instance) the app checks as usual.
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -15,6 +18,8 @@ export HC_SESSION="castle-$INST"
 export HERDR_APP_BENCH="$dev/bench.jsonl"
 export HERDR_TELEMETRY=0
 [ "${SOUND:-0}" = 1 ] || export HERDR_APP_NO_SOUND=1
+NO_RELEASES=http://127.0.0.1:9
+if [ "${UPDATES:-1}" = 0 ]; then export HERDR_RELEASES_URL=$NO_RELEASES; else unset HERDR_RELEASES_URL; fi
 
 # hyprctl needs the instance signature; shells started outside Hyprland lack it.
 # Take the newest instance whose socket answers (stale folders are skipped).
@@ -62,7 +67,7 @@ case $cmd in
       if [ -n "$v" ]; then printf '{"last_run":"%s","presented":[]}\n' "$v" > "$HERDR_APP_HOME/update-notes.json"; fi
     fi
     # Hyprland 0.56 takes Lua: exec with a rules table keeps the window on the test workspace.
-    envs="HERDR_APP_HOME=$HERDR_APP_HOME HC_SESSION=$HC_SESSION HERDR_APP_BENCH=$HERDR_APP_BENCH HERDR_TELEMETRY=0${HERDR_APP_NO_SOUND:+ HERDR_APP_NO_SOUND=1}"
+    envs="HERDR_APP_HOME=$HERDR_APP_HOME HC_SESSION=$HC_SESSION HERDR_APP_BENCH=$HERDR_APP_BENCH HERDR_TELEMETRY=0${HERDR_APP_NO_SOUND:+ HERDR_APP_NO_SOUND=1}${HERDR_RELEASES_URL:+ HERDR_RELEASES_URL=$HERDR_RELEASES_URL}"
     hyprctl dispatch "hl.dsp.exec_cmd(\"env $envs herdr-app\", { workspace = \"$(workspace) silent\" })" >/dev/null
     wait_status 60 || { echo "dev.sh: $INST did not answer 'herdr-app status' within 30s" >&2; exit 1; }
     if [ "${FOCUS:-0}" = 1 ]; then
