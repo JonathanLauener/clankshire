@@ -262,7 +262,9 @@ Hinweise, Zähler und Abdunkeln folgen sofort). E2 (`systems/life.js`, Spec 04 �
 `animKey` (E1): Der gemeinsame Animations-Takt (§5) läuft, solange ein System einen nicht leeren Schlüssel liefert,
 und zeichnet neu, wenn sich der Schlüssel ändert (`engine.animKey(now)`, `main.js animKey`). So bewegt sich das
 Wetter ohne eigenen Zeitgeber und steht bei „Animationen aus“.
-`ctx.sfx(key)` spielt einen Ton des Themas. Bis Paket E4 ist es eine leere Funktion.
+`ctx.sfx(key, why?)` spielt einen Ton des Themas (E4: über `world.sfx` ins System `audio`, `systems/audio.js`, und
+`host/audio.js`; Regeln Spec 04 §17). Weitere Ereignisse: `dispatch.via` (C1: `fig`, `phase` `start`, `briefed`,
+`done`, `cancel`), `dispatch.follow`, `theme.changed` (T1: `theme`, `from`, `map`).
 `ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
 walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }`. `notify` ist der App-Toast (Spec 04 §4),
 `walk(fig, path, speed)`/`walkTo(fig, tile, speed)`/`stop(fig)` setzen Wegstücke nach §6, `redraw()` fordert ein
@@ -392,6 +394,16 @@ Debug-Befehle von E2: `debug:life:fast:<k>` (Eigenleben-Uhr k-mal so schnell, Ge
 `debug:life:do:<figur>:<tätigkeit>[:<gastgeber>]`, `debug:life:away:<minuten>`, `debug:life:back`,
 `debug:life:update:<JSON von updates()>|off` (Ersatz für `updates()`; dann zählt „Neustart“ nur, `run("app.update")`
 läuft nie).
+Ergänzt durch E4: `audio` (oberste Ebene, `host/audio.js`): `muted` (`HERDR_APP_NO_SOUND`), `played`, `skipped`,
+`playing` (Töne, die gerade zählen), `closed`, `last` (die letzten 20 Töne `{ t, key, why, played, skip, via, vol }`;
+`skip`: `missing`, `app_off`, `off`, `volume0`, `step_off`, `again`, `busy`, `closed`; `via`: `playSound` oder
+`paplay`), `music` (`state` `off`/`playing`/`paused`, `pid` des Wächters, `files`, `volume`, `paused`, `starts`,
+`stops`, `killed_old` [{ pid, why, t, own }], `ops`, `ipc` (letzter Befehl an `mpv`), `error`, `probe` { volume,
+pause, path } nach `debug:music:probe`, `why`, `socket`, `pidfile`); `systems.audio`: `phase`, `list`
+(`day`/`night`/`debug`), `want` { files, volume, paused, list }, `applied`, `fade`, `override`, `terminal`, `keys`
+(Tasten-Töne), `denies`, `counts` (gespielte Töne je Schlüssel), `events`. Befehle `debug:sfx:<schlüssel>[,<schlüssel>…]`
+(jeder einmal, sofort; die Begrenzung gilt), `debug:music:file:<URI-kodierter absoluter Pfad>[,…]` (diese Liste
+für Tag und Nacht in diesem Lauf), `debug:music:theme` (wieder die Listen des Themas), `debug:music:probe`.
 Ergänzt durch E3: `systems.stats` (`tool`, `dir` Zustandsordner, `runs`, `busy`, `last` { code, ms, error, at },
 `due_in`, `adopted`, `levels` { Figur: Stufe }, `levelups` [{ char, from, to, t, shown }], `banner`, `cheer`
 (Figuren-Kennungen), `blocked` (Adressen mit offener Blockade), `logged` (geschriebene Blockade-Zeilen), `source`,

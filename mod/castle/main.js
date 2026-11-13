@@ -34,6 +34,9 @@
 // timer, no system tick, no theme switch (a theme set in those settings applies with the choice, so no theme.changed
 // reaches the systems), debug:step / debug:act held until the choice; the choice starts the world as after an app
 // start.
+// E4: host/audio.js (this.audio = world.audio): sounds (playSound/paplay) and the music process; systems/audio.js fills
+// world.sfx, which ctx.sfx calls, and world.sfxKey, which the wrapped engine.key calls for keys in an open panel.
+// close() and classic() end the music; init ends a music guard left from an older copy (hot reload, crash).
 import { View, div } from "gpui-kit";
 import { props, nextCommand, run, layout, exec, notify as appNotify, window as appWindow, updates as appUpdates } from "herdr";
 import S, { setLang } from "./src/strings.js";
@@ -66,6 +69,7 @@ import { raise, clear as clearAlert, banner, alertText } from "./src/alerts.js";
 import { MOD_VERSION } from "./src/version.js";
 import { keyName } from "./src/strings.js";
 import { keystrokeLabel } from "./src/pure/keys.js";
+import { createAudio } from "./src/host/audio.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
@@ -103,6 +107,8 @@ export default class Castle extends View {
     this.world.start = this.start;
     this.travel = createTravel(this);               // C2: travel between projects (systems/projects.js, ui/projects.js)
     this.world.travel = this.travel;
+    this.audio = createAudio();                     // E4: sounds and music (systems/audio.js)
+    this.world.audio = this.audio;
     this.logicTask = null;
     this.assets = null;
     this.engine = null;
@@ -139,6 +145,11 @@ export default class Castle extends View {
       this.terminal.init(cx);
     } catch (e) {
       this.world.errors.push({ t: Date.now(), where: "terminal.init", msg: String(e) });
+    }
+    try {
+      this.audio.init();                            // E4: ends a music guard of an older copy (hot reload: no close())
+    } catch (e) {
+      this.world.errors.push({ t: Date.now(), where: "audio.init", msg: String(e) });
     }
     try {
       this.net.init(cx);                            // F1: one task; it connects only when presence configures it
@@ -206,7 +217,7 @@ export default class Castle extends View {
       this.themes.boot();                    // theme (themes.js): w.theme, w.themeId, w.manifest, this.skin
       this.engine = new Engine(w, {
         assets: this.assets, store: this.store, strings: S, units: this.units,
-        sfx: () => {},                                    // sounds: package E4
+        sfx: (key, why) => (w.sfx ? w.sfx(key, why) : null),   // E4: systems/audio.js
         notify: (n) => appNotify(n),
         walk: walkPath, walkTo, stop: stopWalk,
         onPanel: (what) => { if (what === "open") this.input.clear("panel"); },
@@ -214,6 +225,7 @@ export default class Castle extends View {
         settle: (cx) => this.settle(cx),
       });
       for (const pnl of PANELS) this.engine.addPanel(pnl);
+      this.hookKeySounds();                  // E4: ui.move / ui.confirm for keys an open panel used
       this.startMap();
       for (const sys of SYSTEMS) this.engine.addSystem(sys);
       w.systemIds = SYSTEMS.map((x) => x.id);   // C4: the settings say which switches wait for a later system
@@ -225,6 +237,25 @@ export default class Castle extends View {
       this.error("boot", e);
     }
     w.dirty = true;
+  }
+
+  /** E4: a key an open panel used may sound (systems/audio.js keySound): engine.key wrapped once per engine. */
+  hookKeySounds() {
+    const eng = this.engine, w = this.world;
+    const key0 = eng.key.bind(eng);
+    eng.key = (e) => {
+      const before = w.panel ? w.panel.id : null;
+      const typing = before ? !!eng.panelFocus() : false;
+      const used = key0(e);
+      if (before && w.sfxKey) {
+        try {
+          w.sfxKey(e, before, used, typing);
+        } catch (err) {
+          this.error("sfxKey", err);
+        }
+      }
+      return used;
+    };
   }
 
   /** Start map: map of the last position (positions.json "last", Spec 04 §14), else the theme's template. */
@@ -588,6 +619,7 @@ export default class Castle extends View {
     if (this.themes) d.theme_info = this.themes.dump();
     if (this.start) d.start = this.start.dump();                          // M2
     d.anim_clock = this.animDump(Date.now());                             // N1
+    if (this.audio) d.audio = this.audio.dump();                          // E4: last sounds, music state
     if (this.net) d.net = this.net.dump();                                // F1: the relay connection
     d.players = this.world.players || {};                                 // F1: the other players (presence)
     d.alerts = (this.world.alerts || []).map((a) => ({ code: a.code, arg: a.arg, text: alertText(a, S, this.world), t: a.t }));   // C4
@@ -775,6 +807,7 @@ export default class Castle extends View {
   /** The classic view (the normal Herdr layout), also without a world. */
   classic() {
     try {
+      if (this.audio) this.audio.musicStop("classic");   // E4: close() ends it as well (the layout switch runs it)
       run("layout.switch", { name: "main" });
     } catch (e) {
       this.error("classic", e);
@@ -813,6 +846,7 @@ export default class Castle extends View {
       closeTermbar(this);
       return;
     }
+    if (this.audio) this.audio.close();             // E4: the music guard ends now (exec still goes out in close)
     if (this.terminal) this.terminal.closeMap();   // the dialog does not outlive the map (Spec 03 §8)
     if (this.net) this.net.close();                 // F1: the others see "away" (Spec 05 §4)
     if (this.input) this.input.close();

@@ -518,7 +518,7 @@ def test_settings_take_effect_and_stay(e):
     """Language, movement mode, rest spot (and its times), sitting, zoom, animations, default theme, own character,
     sound and music take effect at once (dump) and are in client.json; a restart of the world keeps them."""
     e.write_state('world.json', {'format': 1, 'projects': {}})
-    d, _ = e.fresh(LAGER, client={'format': 1})
+    d, _ = e.fresh(LAGER, client={'format': 1, 'music_on': None})   # E4: the default (on) is toggled below; no theme music: no player
     assert d['lang'] == 'en' and d['player']['movement'] == 'free', (d['lang'], d['player']['movement'])
     open_settings(e)
     section(e, 'language')

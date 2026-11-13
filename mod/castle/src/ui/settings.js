@@ -38,7 +38,8 @@
 //             Day/night and weather act at once (E1: systems/daynight.js, systems/weather.js,
 //             settings.changed); life acts at once (E2, systems/life.js).
 //   Sound     sounds on/off and volume, music on/off and volume (client.json sounds_on, sounds_volume, music_on,
-//             music_volume; they take effect with package E4, saved now), reminder sound (notice_reminder, B4).
+//             music_volume; systems/audio.js, E4), reminder sound (notice_reminder, B4), music pause over an open
+//             terminal (music_terminal_pause, default on), footstep sounds (sound_steps, default off).
 // Width: at most PANEL_W drawing pixels and never wider than the window (skin.panelWidth); long lines wrap.
 // Key hints name the current keys of the actions (menuKey, also used by the pause menu), not fixed ones.
 import { div } from "gpui-kit";
@@ -505,6 +506,9 @@ const panel = {
         { id: "music_on", kind: "choice", value: mOn, text: () => onOff(mOn) },
         { id: "music_volume", kind: "choice", value: mv, text: () => T.percent(mv) },
         { id: "notice_reminder", kind: "choice", value: st.notice_reminder !== false, text: () => onOff(st.notice_reminder !== false) },
+        // E4: the music pauses while a terminal is open over the map (default on); footstep sounds (default off)
+        { id: "music_terminal_pause", kind: "choice", value: st.music_terminal_pause !== false, text: () => onOff(st.music_terminal_pause !== false) },
+        { id: "sound_steps", kind: "choice", value: st.sound_steps === true, text: () => onOff(st.sound_steps === true) },
       ];
     }
     return [];
@@ -526,7 +530,7 @@ const panel = {
     else if (row.id === "sit_after") this.setClient(world, { sit_after_s: step(SIT_STEPS, v, dir) });
     else if (row.id === "n") this.setClient(world, { n: step(N_CHOICES, v, dir) });
     else if (row.id === "animations") this.setClient(world, { animations: animValue(step(ANIM_MODES, v, dir)) });
-    else if (["sounds_on", "music_on", "notice_reminder", "start_menu", "daynight", "life", "levels"].includes(row.id)) this.setClient(world, { [row.id]: !v });
+    else if (["sounds_on", "music_on", "notice_reminder", "music_terminal_pause", "sound_steps", "start_menu", "daynight", "life", "levels"].includes(row.id)) this.setClient(world, { [row.id]: !v });
     else if (row.id === "weather") this.setClient(world, { weather: step(WEATHER, v, dir) });
     else if (row.kind === "template") this.template(world, row);
     else if (row.id === "sounds_volume" || row.id === "music_volume") this.setClient(world, { [row.id]: step(VOLUMES, v, dir) });
@@ -730,7 +734,6 @@ const panel = {
         for (const t of warns) kids.push(sk.text(t, { color: sk.colors.warn, wrap: true }));
         kids.push(sk.text(T.slotHint, { dim: true, wrap: true }));
       }
-      if (s.view === "sound") kids.push(sk.text(T.later, { dim: true, wrap: true }));
       if (s.view === "world") {
         const have = world.systemIds || [];
         const missing = [...new Set(Object.values(LATER))].filter((id) => have.indexOf(id) < 0);

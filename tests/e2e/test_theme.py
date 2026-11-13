@@ -41,7 +41,7 @@ def test_theme_default_and_parts(e):
             'characters.edda': LAGER, 'characters.platzhalter': BASE, 'ui': LAGER, 'cast': LAGER, 'lines': BASE,
             'dialog.bg': BASE, 'fallback_character': BASE, 'extra_name': LAGER,
             'ui.colors.backdrop': BASE,           # ui is lager's, its backdrop colour still comes from platzhalter
-            'sounds': BASE}                       # lager's "sounds": {} adds nothing: not an own part
+            'sounds': LAGER}                      # E4: lager's own sounds (mksfx.py), inherited by buero
     assert {k: p.get(k) for k in want} == want, {k: p.get(k) for k in want}
     assert ti['name'] == 'Mercenary camp', ti['name']
     assert d['player']['char'] == 'du' and d['map'] == 'testfeld', (d['player']['char'], d['map'])

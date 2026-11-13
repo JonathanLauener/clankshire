@@ -207,7 +207,8 @@ const S = {
       lang: "Sprache", movement: "Bewegung", rest: "Ruheplatz", drift_after: "Hingleiten nach", drift_s: "Hingleiten dauert",
       sit_after: "Hinsetzen nach", n: "Vergrößerung", animations: "Animationen", theme: "Standard-Theme",
       char: "Eigene Figur", name: "Spielername", sounds_on: "Töne", sounds_volume: "Lautstärke Töne", music_on: "Musik",
-      music_volume: "Lautstärke Musik", notice_reminder: "Erinnerungston", reset_all: "Alle Tasten zurücksetzen",
+      music_volume: "Lautstärke Musik", notice_reminder: "Erinnerungston", music_terminal_pause: "Musik pausiert bei Terminal",
+      sound_steps: "Schrittgeräusche", reset_all: "Alle Tasten zurücksetzen",
       start_menu: "Startmenü beim Start",
       daynight: "Tag und Nacht", weather: "Wetter", weather_place: "Wetter-Ort", life: "Eigenleben der Bewohner",
       levels: "Stufen anzeigen",
@@ -233,7 +234,6 @@ const S = {
     factor: (n) => `${n}×`,
     themeDefault: (name) => `Standard des Themes (${name})`,
     noName: "(keiner)",
-    later: "Töne und Musik kommen in einer späteren Fassung; die Werte werden schon gespeichert.",
     driftOnlyTile: "Nur mit Ruheplatz: zur Kachel und Bewegung: Frei.",
     groups: { world: "Welt und Menüs", panel: "Projektliste", dialog: "Dialogansicht", chord: "Akkorde (keys.json, auch im Terminal)" },
     // Die Aktionen der Tastenliste (input.js DEFAULT_KEYS, pure/dialog.js KEYS, die Akkorde); eine Aktion ohne Text

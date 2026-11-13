@@ -29,8 +29,8 @@
 //                   start_menu: true (the start menu at the first start of the world after the app start, ui/start.js, M2),
 //                   scale?: number, char?: string, theme?: string, sit_after_s?: number, keys?: { <action>: [keys] },
 //                   … } (movement and the drift: player.js; lang: "en" or "de", the texts of the interface,
-//                   strings.js; name, sounds_*, music_*: the settings, ui/settings.js, package M1 (sound and music
-//                   take effect with package E4); keys: only the actions that differ from their defaults, the chords
+//                   strings.js; name, sounds_*, music_*: the settings, ui/settings.js, package M1 (sound and music:
+//                   host/audio.js, systems/audio.js, E4); keys: only the actions that differ from their defaults, the chords
 //                   as a copy of keys.json)
 //   world.json      { format, default_theme: null, projects: {} }
 //   positions.json  { format, last: <map id> | null, maps: { <map id>: [x, y, dir] | [x, y, dir, px, py] } }

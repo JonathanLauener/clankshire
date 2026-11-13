@@ -27,6 +27,8 @@
 //   systems/weather.js (clear, rain, fog, snow over the world; event weather.changed; debug:weather). Both draw in
 //   overWorld, daynight first; the weather's frames change in the shared animation timer through animKey(world, now)
 //   (engine.js animKey, main.js).
+// E4: systems/audio.js (ctx.sfx through world.sfx: the theme's sounds, events -> sounds, keys in panels through
+//   world.sfxKey; music per phase of the day in its own process, host/audio.js; debug:sfx, debug:music).
 
 import pause from "./ui/pause.js";
 import help from "./ui/help.js";
@@ -50,6 +52,7 @@ import stats from "./systems/stats.js";
 import chronicle from "./ui/chronicle.js";
 import daynight from "./systems/daynight.js";
 import weather from "./systems/weather.js";
+import audio from "./systems/audio.js";
 
 export const SYSTEMS = [
   travelGuard,           // C2: first: while a travel fades or waits black, every key of the world ends here
@@ -67,6 +70,7 @@ export const SYSTEMS = [
   stats,                 // E3: tools/castle stats, levels, level-ups (cheer after the agents' slot), blockades, key K
   daynight,              // E1: time of day after the clock: night version, glows, planes (overWorld), time.phase
   weather,               // E1: weather layer over the world (after daynight), HUD sign, random or real source
+  audio,                 // E4: sounds of the events (ctx.sfx), music per phase (after daynight: time.phase), last
 ];
 
 export const PANELS = [
