@@ -96,7 +96,7 @@ const S = {
       working: "arbeitet", blocked: "wartet auf dich", done: "fertig", error: "hat ein Problem", idle: "frei",
       starting: "macht sich bereit", home: "zu Hause",
     },
-    leader: "Anführerin",
+    leader: "Leitung",
     you: "Du",
     page: (i, n) => `${i}/${n}`,
     working: (word) => `${word} …`,
