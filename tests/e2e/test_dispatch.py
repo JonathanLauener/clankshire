@@ -8,10 +8,13 @@ sent with debug:dispatch:go (or Enter on "Send off"). Checks go through the dump
 """
 import json
 import os
+import sys
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, 'build')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 LAGER = 'lager'
 LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER}, 'local:sp2': {'map': LAGER}}}
 
@@ -41,8 +44,7 @@ def load(e, name='dispatch', n_agents=1):
 
 
 def theme():
-    with open(os.path.join(BUILD, 'manifest.json')) as f:
-        return json.load(f)['themes'][LAGER]
+    return load_built(BUILD)['themes'][LAGER]
 
 
 def panel(d, pid='dispatch'):

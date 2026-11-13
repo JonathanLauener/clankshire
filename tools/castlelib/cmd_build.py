@@ -3,7 +3,7 @@ import os
 import sys
 
 import cli
-from manifest import BuildError, build
+from manifest import BuildError, MOD_READ_LIMIT, build
 
 
 def run(args):
@@ -15,6 +15,10 @@ def run(args):
             print(i)
         print('Build abgebrochen: %d Fehler' % len(e.issues))
         return 1
+    for rel, size in r['files']:
+        print('  %-40s %8d Bytes (%2d %% der Lesegrenze)' % (rel, size, size * 100 // MOD_READ_LIMIT))
+    for w in r['warnings']:
+        print(w)
     print('Build fertig: %d neu gebacken, %d unverändert -> %s' % (len(r['baked']), len(r['reused']), os.path.join(out, 'manifest.json')))
     return 0
 

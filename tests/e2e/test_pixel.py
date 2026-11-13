@@ -18,6 +18,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from px import Img  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 
 PLAYER = (7, 5)
 FIGURE = (12, 5)
@@ -26,8 +28,7 @@ BUILD = os.path.join(ROOT, 'build')
 
 def repo_manifest(theme=None):
     """build/manifest.json as the theme `theme` sees it (maps and characters of that theme, own and inherited; T1)."""
-    with open(os.path.join(BUILD, 'manifest.json')) as f:
-        m = json.load(f)
+    m = load_built(BUILD)
     t = m['themes'][theme or m['default_theme']]
     return dict(m, maps=t['maps'], characters=t['characters'])
 

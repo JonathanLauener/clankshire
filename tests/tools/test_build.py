@@ -40,16 +40,24 @@ class Build(Tmp):
             f.write('# Walker\n')
 
     def read(self, out=None):
-        with open(os.path.join(out or self.out, 'manifest.json'), encoding='utf-8') as f:
-            return json.load(f)
+        return manifest.load_built(out or self.out)
+
+    def raw(self, rel, out=None):
+        with open(os.path.join(out or self.out, rel), 'rb') as f:
+            return f.read()
+
+    def two_themes(self):
+        """project() plus a theme k that extends t with an own figure (two theme files of different size)."""
+        self.project()
+        self.theme('k', extends='t', name='K')
+        self.char('kf', theme='k', role='K-Rolle')
 
     def test_manifest_compact_and_within_the_mod_read_limit(self):
         """T4: the mod reads manifest.json with readTextFile (at most 1 MiB): written compact, and a build whose
-        manifest would be bigger stops with a clear message instead of a world that never loads."""
+        index would be bigger stops with a clear message instead of a world that never loads."""
         self.project()
         manifest.build(self.content, self.out)
-        with open(os.path.join(self.out, 'manifest.json'), 'rb') as f:
-            data = f.read()
+        data = self.raw('manifest.json')
         self.assertEqual(data, manifest.manifest_bytes(json.loads(data)))
         self.assertNotIn(b'\n ', data)
         old = manifest.MOD_READ_LIMIT
@@ -60,7 +68,135 @@ class Build(Tmp):
         finally:
             manifest.MOD_READ_LIMIT = old
         self.assertIn('readTextFile', str(cm.exception))
+        self.assertIn('build/manifest.json wäre %d Bytes' % len(data), str(cm.exception))
         self.assertIn(str(len(data) - 1), str(cm.exception))
+
+    def test_split_index_and_one_file_per_theme(self):
+        """T5: manifest.json is an index without "themes"; theme_files names one compact file per theme with the
+        hash of its bytes in the name; put together it is the object built before the split, byte for byte."""
+        self.two_themes()
+        r = manifest.build(self.content, self.out)
+        index = json.loads(self.raw('manifest.json'))
+        self.assertNotIn('themes', index)
+        self.assertEqual(list(index), ['format', 'built', 'scales', 'base_theme', 'default_theme', 'fonts', 'theme_files'])
+        self.assertEqual(sorted(index['theme_files']), ['k', 't'])
+        whole = r['manifest']
+        for tid, rel in index['theme_files'].items():
+            data = self.raw(rel)
+            self.assertEqual(rel, 'manifest/%s.%s.json' % (tid, bake.digest(data)))
+            self.assertEqual(data, manifest.manifest_bytes(whole['themes'][tid]))   # exactly today's entry, compact
+        self.assertEqual(sorted(os.listdir(os.path.join(self.out, 'manifest'))),
+                         sorted(os.path.basename(p) for p in index['theme_files'].values()))
+        got = self.read()
+        self.assertEqual(got, whole)
+        self.assertEqual(manifest.manifest_bytes(got), manifest.manifest_bytes(whole))      # same key order too
+        self.assertEqual(list(got), ['format', 'built', 'scales', 'base_theme', 'default_theme', 'fonts', 'themes'])
+        self.assertEqual([rel for rel, _ in r['files']], ['manifest.json'] + sorted(index['theme_files'].values()))
+        self.assertEqual(dict(r['files'])['manifest.json'], len(self.raw('manifest.json')))
+        self.assertEqual(r['warnings'], [])
+
+    def test_too_big_theme_file_stops_the_build(self):
+        """T5: the limit holds per file; the message names the file and its size."""
+        self.two_themes()
+        r = manifest.build(self.content, self.out)
+        sizes = dict(r['files'])
+        rel = max((p for p in sizes if p != 'manifest.json'), key=lambda p: sizes[p])
+        self.assertLess(sizes['manifest.json'], sizes[rel])
+        before = tree(self.out)
+        with self.assertRaises(manifest.BuildError) as cm:
+            manifest.build(self.content, self.out, limit=sizes[rel] - 1)
+        msg = str(cm.exception)
+        self.assertIn('build/%s wäre %d Bytes' % (rel, sizes[rel]), msg)
+        self.assertIn(str(sizes[rel] - 1), msg)
+        self.assertNotIn('manifest.json wäre', msg)
+        self.assertEqual(tree(self.out), before)                              # nothing written
+
+    def test_warning_from_three_quarters_of_the_limit(self):
+        self.two_themes()
+        r = manifest.build(self.content, self.out)
+        sizes = dict(r['files'])
+        rel = max((p for p in sizes if p != 'manifest.json'), key=lambda p: sizes[p])
+        limit = sizes[rel] * 4 // 3                                           # the file has >= 75 % of it
+        r2 = manifest.build(self.content, self.out, limit=limit)
+        warned = [w for w in r2['warnings'] if 'build/%s ' % rel in w]
+        self.assertEqual(len(warned), 1, r2['warnings'])
+        self.assertIn('%d Bytes' % sizes[rel], warned[0])
+        for w in manifest.build(self.content, self.out, limit=sizes[rel] * 4 // 3 + 8)['warnings']:
+            self.assertNotIn('build/%s ' % rel, w)                            # just below 75 %: no warning for it
+
+    def test_cli_names_every_manifest_file_and_warns(self):
+        self.two_themes()
+        import cmd_build
+        import contextlib
+        import io
+        import types
+        old = manifest.WARN_SHARE
+        manifest.WARN_SHARE = 0.0                                             # every file is "big"
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+                cmd_build.run(types.SimpleNamespace(out=self.out, scales='2,3', force=False))
+        finally:
+            manifest.WARN_SHARE = old
+        out = buf.getvalue()
+        index = json.loads(self.raw('manifest.json'))
+        for rel in ['manifest.json'] + list(index['theme_files'].values()):
+            self.assertIn(rel, out)
+            self.assertIn('Warnung: build/%s' % rel, out)
+        self.assertIn('Build fertig', out)
+
+    def test_gc_removes_the_old_theme_file(self):
+        self.two_themes()
+        manifest.build(self.content, self.out)
+        old = json.loads(self.raw('manifest.json'))['theme_files']
+        self.char('kf', theme='k', role='Andere Rolle')                      # only theme k changes
+        manifest.build(self.content, self.out)
+        new = json.loads(self.raw('manifest.json'))['theme_files']
+        self.assertEqual(new['t'], old['t'])
+        self.assertNotEqual(new['k'], old['k'])
+        self.assertFalse(os.path.exists(os.path.join(self.out, old['k'])))
+        self.assertTrue(os.path.isfile(os.path.join(self.out, new['k'])))
+        self.assertEqual(self.read()['themes']['k']['characters']['kf']['role'], 'Andere Rolle')
+
+    def test_load_built_reads_the_old_single_file(self):
+        """A bake from before T5 (every theme in manifest.json) is read unchanged; the next build splits it."""
+        self.two_themes()
+        whole = manifest.build(self.content, self.out)['manifest']
+        old_dir = os.path.join(self.tmp, 'old')
+        os.makedirs(old_dir)
+        with open(os.path.join(old_dir, 'manifest.json'), 'wb') as f:
+            f.write(manifest.manifest_bytes(whole))
+        self.assertEqual(manifest.load_built(old_dir), whole)
+        for p in os.listdir(os.path.join(self.out, 'manifest')):            # the old layout in build/ itself
+            os.remove(os.path.join(self.out, 'manifest', p))
+        with open(os.path.join(self.out, 'manifest.json'), 'wb') as f:
+            f.write(manifest.manifest_bytes(whole))
+        r = manifest.build(self.content, self.out)
+        self.assertEqual(r['manifest']['built'], whole['built'])
+        self.assertNotIn('themes', json.loads(self.raw('manifest.json')))
+        self.assertEqual(self.read(), whole)
+
+    def test_load_built_names_a_missing_or_broken_theme_file(self):
+        self.two_themes()
+        manifest.build(self.content, self.out)
+        rel = json.loads(self.raw('manifest.json'))['theme_files']['k']
+        with open(os.path.join(self.out, rel), 'w') as f:
+            f.write('{"id":')
+        with self.assertRaises(manifest.ManifestError) as cm:
+            self.read()
+        self.assertIn('build/%s ist kaputt' % rel, str(cm.exception))
+        with open(os.path.join(self.out, rel), 'wb') as f:
+            f.write(b'{"id":"\xc3')  # a copy cut inside a multibyte character
+        with self.assertRaises(manifest.ManifestError) as cm:
+            self.read()
+        self.assertIn('build/%s ist kaputt' % rel, str(cm.exception))
+        os.remove(os.path.join(self.out, rel))
+        with self.assertRaises(manifest.ManifestError) as cm:
+            self.read()
+        self.assertIn('build/%s fehlt' % rel, str(cm.exception))
+        self.assertIsInstance(cm.exception, ValueError)
+        with self.assertRaises(OSError):
+            manifest.load_built(os.path.join(self.tmp, 'nirgends'))
 
     def test_manifest_shape(self):
         self.project()
@@ -347,8 +483,12 @@ class Cli(Tmp):
         out = os.path.join(self.tmp, 'b')
         r = self.run_castle('build', '--out', out)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        with open(os.path.join(out, 'manifest.json')) as f:
-            m = json.load(f)
+        m = manifest.load_built(out)
+        with open(os.path.join(out, 'manifest.json'), encoding='utf-8') as f:
+            files = ['manifest.json'] + sorted(json.load(f)['theme_files'].values())
+        for rel in files:
+            self.assertIn(rel, r.stdout)                                     # T5: every manifest file with its size
+            self.assertLess(os.path.getsize(os.path.join(out, rel)), manifest.WARN_SHARE * manifest.MOD_READ_LIMIT, rel)
         self.assertEqual((m['base_theme'], m['default_theme']), ('platzhalter', 'lager'))
         self.assertEqual(sorted(m['themes']), ['buero', 'lager', 'platzhalter'])
         # T4: buero extends lager, own map and five own figures, the lager cast inherited (same bake)
@@ -430,6 +570,24 @@ class Cli(Tmp):
         self.assertFalse(os.path.exists(os.path.join(home, 'mods/castle/stale.lua')))
         self.assertTrue(os.path.isfile(os.path.join(home, 'mods/castle/fonts/f.ttf')))
         self.assertEqual(st['copied'], 0)
+
+    def test_install_carries_theme_files_and_removes_old_ones(self):
+        """T5: build/manifest/ comes along; a theme file of an older build disappears from the instance."""
+        import cmd_install
+        build = os.path.join(self.tmp, 'build')
+        os.makedirs(os.path.join(build, 'manifest'))
+        helpers.write(os.path.join(build, 'manifest.json'), '{"theme_files":{"t":"manifest/t.aaaaaaaa.json"}}')
+        helpers.write(os.path.join(build, 'manifest', 't.aaaaaaaa.json'), '{}')
+        home = os.path.join(self.tmp, 'home')
+        empty = os.path.join(self.tmp, 'none')
+        cmd_install.install(home, build, empty, empty, keys=False)
+        inst = os.path.join(home, 'data', 'castle', 'build')
+        self.assertTrue(os.path.isfile(os.path.join(inst, 'manifest', 't.aaaaaaaa.json')))
+        os.rename(os.path.join(build, 'manifest', 't.aaaaaaaa.json'), os.path.join(build, 'manifest', 't.bbbbbbbb.json'))
+        helpers.write(os.path.join(build, 'manifest.json'), '{"theme_files":{"t":"manifest/t.bbbbbbbb.json"}}')
+        st = cmd_install.install(home, build, empty, empty, keys=False)
+        self.assertEqual(sorted(os.listdir(os.path.join(inst, 'manifest'))), ['t.bbbbbbbb.json'])
+        self.assertGreaterEqual(st['deleted'], 1)
 
     def test_install_refuses_the_real_home(self):
         import cmd_install

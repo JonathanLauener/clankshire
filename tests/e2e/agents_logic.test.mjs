@@ -53,7 +53,10 @@ const agentsDef = (await import(SRC + "systems/agents.js")).default;
 const { countAgents } = await import(SRC + "systems/agents.js");
 const { projectName } = await import(SRC + "ui/hud.js");
 
-const MANIFEST = JSON.parse(readFileSync(new URL("build/manifest.json", ROOT), "utf8"));
+const { assemble } = await import(SRC + "pure/manifest.js");
+const readBuilt = (rel) => { try { return readFileSync(new URL("build/" + rel, ROOT), "utf8"); } catch { return null; } };
+const MANIFEST = await assemble(JSON.parse(readFileSync(new URL("build/manifest.json", ROOT), "utf8")),
+  async (rel) => readBuilt(rel));
 const fixture = (name) => JSON.parse(readFileSync(new URL(`tests/fixtures/${name}.json`, ROOT), "utf8"));
 const ACTS = ["code", "read", "plan", "test", "research", "shell", "delegate", "rest"];
 
