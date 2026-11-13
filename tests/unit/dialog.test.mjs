@@ -41,12 +41,16 @@ test("options in the box: quick answers only for Bash and file changes, never 'Y
   assert.deepEqual(boxOptions(situation(null, {}, null)), [], "residents: the text field (a new task)");
 });
 
-test("action menu: terminal, interrupt while it works or waits, read when done, dismiss", () => {
-  assert.deepEqual(menuItems(ag({ status: "working" })), ["terminal", "interrupt", "dismiss"]);
-  assert.deepEqual(menuItems(ag({ status: "blocked" })), ["terminal", "interrupt", "dismiss"]);
-  assert.deepEqual(menuItems(ag({ status: "done" })), ["terminal", "seen", "dismiss"]);
-  assert.deepEqual(menuItems(ag({ status: "idle" })), ["terminal", "dismiss"]);
-  assert.deepEqual(menuItems(null), []);
+test("action menu: terminal, interrupt while it works or waits, read when done, dismiss, follow (C1)", () => {
+  assert.deepEqual(menuItems(ag({ status: "working" })), ["terminal", "interrupt", "dismiss", "follow"]);
+  assert.deepEqual(menuItems(ag({ status: "blocked" })), ["terminal", "interrupt", "dismiss", "follow"]);
+  assert.deepEqual(menuItems(ag({ status: "done" })), ["terminal", "seen", "dismiss", "follow"]);
+  assert.deepEqual(menuItems(ag({ status: "idle" }), { following: true }), ["terminal", "dismiss", "unfollow"]);
+  // C1: a resident without agent gets a task through the command menu, the leader is talked to or gives commands
+  assert.deepEqual(menuItems(null), ["order", "follow"]);
+  assert.deepEqual(menuItems(null, { leader: true }), ["talk", "commands", "follow"]);
+  assert.deepEqual(menuItems(ag({ status: "working" }), { leader: true, following: true }),
+    ["terminal", "interrupt", "dismiss", "commands", "unfollow"]);
 });
 
 test("keys of the dialog view: defaults, client.json overrides by action, Esc is never an action", () => {

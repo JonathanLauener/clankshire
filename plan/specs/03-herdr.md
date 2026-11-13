@@ -69,6 +69,7 @@ Labels liegen am Terminal, sind für alle verbundenen Clients sichtbar und versc
 | `castle.char` | Mod bei der Zuteilung, `castle dispatch` | Kennung der Figur |
 | `castle.task` | `castle dispatch`, Befehlsmenü | kurzer Aufgabenname für das Namensschild (höchstens 40 Zeichen) |
 | `castle.role` | `castle leader` | `orchestrator` |
+| `castle.dispatch_model` | `castle leader start --dispatch-model` (C1) | Modell der Figuren, die die Anführerin ohne `--model` losschickt |
 | `castle.act` | Hook | Tätigkeit |
 | `castle.tool` | Hook | Name des letzten Werkzeugs |
 | `castle.last` | Hook bei `Stop` | Anfang der letzten Antwort als Klartext UTF-8 (kein base64), Leerraum zu einem Leerzeichen zusammengezogen, höchstens 300 Codepunkte. Bei `SessionEnd` entfernt |
@@ -217,6 +218,27 @@ openOverlay({ kind: "dialog", width: 0.92, height: 0.9, key: "castle-terminal", 
 - Unterschied (S3, S2): `tab.new` hält die Shell nach Claudes Ende offen (Hülle `bash -ic "$@"; exec "$0" -i`;
   Labels bleiben ohne `SessionEnd`-Hook stehen), `hc run` beendet das Terminal mit Claude. Aus einem Agenten gestartete Kinder tragen `parent` und sterben ohne
   `--outlive-parent` mit ihm.
+- Optionen (C1): Modus `plan` → `--permission-mode plan`, `accept-edits` → `--permission-mode acceptEdits`; `--model
+  <name>` an `claude`. `castle dispatch` ohne `--space` nimmt den Space des aufrufenden Terminals (`HC_TERMINAL_ID`,
+  dessen `herdr.space`), sonst Fehler. Ein `--space`, den `herdr-app ls` nicht nennt, gilt nur, wenn `hc` Terminals
+  mit dieser Kennung kennt; antwortet die App nicht und kennt `hc` keine, Fehler (Rückgabe 1), nie raten. Ordner ohne
+  `--cwd`: ruft die Anführerin, ihr eigener Ordner; sonst der Ordner des Spaces (`herdr-app ls`), sonst der des
+  Terminals mit der kleinsten Nummer im Space, sonst das Arbeitsverzeichnis des Aufrufers. Die Aufgabe steht nach
+  `--` als letztes Element (eine Aufgabe, die mit `-` beginnt, ist nie eine Option). `--char next` wählt den ersten freien Bewohner nach §4 (die Anführerin nie, reservierte zuletzt).
+  Ruft die Anführerin selbst (`castle.role=orchestrator` am aufrufenden Terminal), setzt `dispatch` `--outlive-parent`.
+- Anführerin (C1): `castle leader start` = `hc run --bg --json --keep --no-parent` mit denselben Labels plus
+  `castle.role=orchestrator`, `castle.task` = ihre Rolle aus dem Theme (mit `--dispatch-model <m>` auch
+  `castle.dispatch_model=<m>`: das Modell ihrer Figuren, wenn sie keins nennt), im Ordner des Spaces, `claude
+  --append-system-prompt-file <App-Home>/data/castle/leader/<projekt>.md --allowedTools "Bash(<castle> roster:*),
+  Bash(<castle> dispatch:*),Bash(hc ls:*),Bash(hc get:*),Bash(hc read:*),Bash(hc wait:*)" -n <Name>` (Spec 01 §5).
+  `<projekt>` ist der Projektschlüssel mit `_` für jedes Zeichen außer `[A-Za-z0-9_.-]` (`local:sp1` → `local_sp1`).
+  Höchstens eine je Projekt: Prüfen und Starten laufen unter einer exklusiven Sperre
+  (`<App-Home>/data/castle/leader/<projekt>.lock`); ein zweiter Start wird abgelehnt (Rückgabe 1), mit `--ensure` nur
+  ihre Adresse; `--ensure --task <text>` stellt den Text dann mit `hc send` zu (abgelehnt, solange sie auf eine
+  Entscheidung wartet: Rückgabe 1). Der Mod („Mit der Leitung sprechen“, Text an die Leitung) startet sie nur über
+  diesen Befehl (`--task=<text>` als ein Element), wenn `<App-Home>/data/castle/tools.json` ihn nennt; fehlt die
+  Datei, startet er sie nicht und zeigt einen Hinweis (eine Leitung ohne ihre Befehle würde die echte blockieren).
+  Während ein Leitungs-Start für einen Space läuft, startet der Mod keinen zweiten.
 - Persona-Datei: der installierte Pfad `<App-Home>/data/castle/build/characters/<id>/persona.md`.
 - Die App meldet Kinder eines Agenten nicht selbst („braucht dich“ bleibt aus). Der Mod erzeugt seine Hinweise
   immer selbst aus `terminals()`.

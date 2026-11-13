@@ -249,6 +249,10 @@ def install(home, build_dir=None, mod_dir=None, layouts_dir=None, log=print, key
     elif os.path.isdir(fonts):
         log('Hinweis: mod/castle fehlt, Schriften wurden nicht nach mods/castle/fonts/ kopiert.')
     stats['keys'] = install_keys(home, keys_file) if keys else 'off'
+    # C1: tools.json names tools/castle, so the mod can start the leader through it right after an install
+    # ("talk to the leader"); without it the mod only shows a notice (reason no_tool).
+    import cmd_dispatch
+    cmd_dispatch.Context(dict(os.environ, HERDR_APP_HOME=home)).remember_tool()
     if stats['keys'].startswith('error'):
         log('Warnung: Tasten nicht eingetragen (%s); keys.json bleibt unverändert.' % stats['keys'][7:])
     return stats

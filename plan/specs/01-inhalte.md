@@ -267,6 +267,20 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   Stammplatz, dann `spawns.default`. `activity_words`: Wort je Tätigkeit für das Namensschild, je Sprache
   (`{ "en": {…}, "de": {…} }`, Ersatz Englisch) oder eine Tabelle für alle Sprachen (ohne Sprach-Schlüssel; sie gilt
   beim Mischen mit dem Eltern-Theme als dieselbe Tabelle für jede Sprache).
+- `leader` und `orchestrator.md` (C1, 2026-11-13): `leader` ist die Figur der Leitung (Anführer oder Anführerin, je
+  nach Theme), des Orchestrator-Agenten
+  eines Projekts (`tools/castle leader start`, Label `castle.role=orchestrator`). Ihr angehängter System-Prompt
+  besteht aus drei Teilen: der `persona.md` der Figur `leader`, dann `orchestrator.md` des Themes (optional, eine Datei
+  neben `theme.json`; erbt über `extends`, die eigene vor geerbten, eine leere Datei beendet das Erben), dann dem
+  theme-neutralen Rollentext der Engine mit den Befehlen (`tools/castlelib/cmd_leader.py` `ROLE` und
+  `skills/castle-orchestrator/SKILL.md`, Englisch, mit dem absoluten Pfad von `tools/castle` und der Space-Kennung).
+  `orchestrator.md` gibt nur den Ton der Rolle in diesem Theme und nennt **keinen Namen, kein Geschlecht und keinen
+  Schauplatz** (Name, Eigenart und Umgebung kommen aus der Persona der Figur), damit ein erbendes Theme mit anderer
+  Anführer-Figur (`buero`, `leader: ethan`) sie übernehmen kann; wer das nicht will, legt eine eigene (oder leere)
+  Datei an. Wie jede Persona färbt sie nur den Ton, nie Gründlichkeit oder Arbeitsregeln. Fehlt sie in der
+  ganzen Kette, gelten Persona und Rollentext allein. Der Prompt liegt nach dem Start in
+  `<App-Home>/data/castle/leader/<Projektschlüssel>.md`, jedes Zeichen außer `[A-Za-z0-9_.-]` als `_`
+  (`local:sp1` → `local_sp1.md`).
 - `extra_name`: Name überzähliger Agenten (mehr Agenten als Bewohner, Spec 03 §4) je Sprache, `{n}` zählt je
   Projekt; Standard „Agent {n}“ (`pure/assign.js` nimmt ihn als Argument, `assets.extraName(n)`).
 - `lines`: Begrüßung und Bestätigungs-Sätze für Figuren ohne eigene (§2), je Sprache.
@@ -407,7 +421,7 @@ Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools
 | `preview character\|map <id> -o <png> [--theme <id>] [--night] [--figures] [--collision] [--areas]` | Vorschau-PNG für Menschen (Figur mit Nahansicht-Slots; Karte mit Bereichen der Dialogansicht); ohne `--theme` das Standard-Theme, sonst das erste Theme mit dieser Kennung | A1, T1 |
 | `doctor` | prüft Werkzeuge, App-Version gegen `plan/FACTS.md`, Installation | A1, C4 |
 | `hooks install\|uninstall\|status` | Claude-Code-Hook | B2 |
-| `dispatch`, `roster`, `leader` | Agenten starten, Besetzung auflisten | C1 |
+| `dispatch --char <id\|next> --task <text> [--title] [--space] [--cwd] [--mode normal\|plan\|accept-edits] [--model] [--outlive-parent] [--json] [--dry-run]`, `roster [--space] [--json]`, `leader start\|status\|stop [--space] [--cwd] [--model] [--dispatch-model] [--task] [--ensure] [--json] [--dry-run]` | Agenten als Figur starten (Spec 03 §9), Besetzung mit Zustand auflisten (`free` in der Reihenfolge von `--char next`), Leitung des Projekts (höchstens eine) starten, prüfen, beenden; schreiben `<App-Home>/data/castle/tools.json` (`{ castle, python }`, nicht bei `--dry-run`), damit der Mod die Leitung über `leader start --ensure` startet | C1 |
 | `keys install\|uninstall` | Tasten aus `keys/castle.json` in `keys.json`, mit Sicherung, auch `--real` | C4 |
 | `character new\|import\|inspect\|list\|remove\|assign` | Figuren verwalten | D1 |
 | `map new\|list\|assign\|check` | Karten verwalten | D2 |

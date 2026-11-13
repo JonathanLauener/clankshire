@@ -17,18 +17,40 @@
 //     markSeen(agent)           hc label <address> herdr.seen=<turn>: "done" seen without opening the terminal
 //     startAgent(opts)          a new agent (Spec 03 §9): herdr-app do tab.new { space, name, folder, argv, task }
 //                               (name: the short task name; task: the whole prompt, the agent's first message)
-//                               with argv = claude --append-system-prompt-file <persona> -n <Name> <prompt>, then
-//                               hc label <terminal> castle.char=<id> castle.task=<task> (castle.role=orchestrator for
-//                               the leader). opts = { char, name, task, prompt, space, folder, persona, leader }.
+//                               with argv = claude --append-system-prompt-file <persona> -n <Name>
+//                               [--permission-mode plan|acceptEdits] [--model <m>], then hc label <terminal>
+//                               castle.char=<id> castle.task=<task> (castle.role=orchestrator for the leader); then the
+//                               keyboard back to the map or the open panel's field (tab.new takes it, plan/facts/S3.md 6).
+//                               opts = { char, name, task, prompt, space, folder, persona, leader, mode (MODES key),
+//                               model }. The leader (C1) starts only through `castle leader start --ensure` (her
+//                               orchestrator prompt: persona, theme's orchestrator.md, role, commands; tools/castlelib/
+//                               cmd_leader.py; the prompt as --task=<text>, one element), with the tool named in
+//                               <appHome>/data/castle/tools.json (cmd_dispatch.remember_tool: written by castle
+//                               dispatch, roster and leader). Without that file she is not started (reason no_tool):
+//                               a leader without her commands would only block the real one. While a leader start for
+//                               a space is running, another one for that space is refused (reason leader_starting).
+//                               -> { ok, terminal, spec, via: "tab.new" | "castle" }.
 //                               Fake source: recorded as hc run tab.new <json> (a reaction "on": "run" may add the
 //                               terminal); no process is started.
 //     label(agent, pairs)       hc label <address> k=v …
 //     endAgent(agent)           hc kill <address> (only after the user confirmed)
 //     log                       the last actions [{ t, verb, address, ok, error }] (dump)
-import { exec, appHome } from "herdr";
+import { exec, appHome, readTextFile } from "herdr";
 
 const KEEP = 30;
 export const TASK_MAX = 40;          // castle.task: a short name for the tag (Spec 03 §3)
+// The modes of the command menu (Spec 04 §10) -> claude --permission-mode (tools/castlelib/cmd_dispatch.py MODES)
+export const MODES = { normal: null, plan: "plan", "accept-edits": "acceptEdits" };
+
+/** tools/castle as it named itself in <appHome>/data/castle/tools.json ({ castle, python }), or null. */
+async function castleTool() {
+  try {
+    const o = JSON.parse(await readTextFile(`${appHome()}/data/castle/tools.json`));
+    return o && typeof o.castle === "string" && o.castle ? { castle: o.castle, python: o.python || "python3" } : null;
+  } catch {
+    return null;
+  }
+}
 
 function addressOf(agent) {
   return agent && agent.address != null ? String(agent.address) : null;
@@ -108,6 +130,39 @@ export function createActions(view) {
     return note("terminal", addressOf(agent), r);
   };
 
+  /** The keyboard back where it was (tab.new moves the app's focus to the new tab): after tab.new and again after
+   *  the labels (the app's own focus change may come late). */
+  const refocus = () => {
+    const inp = view.input;
+    if (!inp || !inp.focusMap) return;
+    try { inp.focusMap(); } catch {}
+  };
+
+  /** The leader through tools/castle (her orchestrator prompt); null when the tool is unknown here. */
+  const startLeaderViaTool = async (o, spec) => {
+    const tool = await castleTool();
+    if (!tool) return null;
+    // option=value, one element each: a value starting with "-" (a task "- Goal: …") is never read as an option
+    const args = [tool.castle, "leader", "start", "--ensure", "--json", `--space=${o.space}`];
+    if (o.folder) args.push(`--cwd=${o.folder}`);
+    if (o.model) args.push(`--model=${o.model}`);
+    if (o.prompt) args.push(`--task=${o.prompt}`);
+    let r;
+    try {
+      r = await exec(tool.python, args);
+    } catch (e) {
+      return note("start", null, { ok: false, error: e && e.message ? e.message : String(e), spec, via: "castle" });
+    }
+    if (!r || r.code !== 0) return note("start", null, { ok: false, error: shortError(r).replace(/^castle leader: /, ""), reason: reasonOf(r), spec, via: "castle" });
+    let out = null;
+    try { out = JSON.parse(r.stdout); } catch {}
+    const terminal = out && out.address ? String(out.address) : null;
+    if (!terminal) return note("start", null, { ok: false, error: "castle leader gave no terminal", reason: "no_terminal", spec, via: "castle" });
+    return note("start", terminal, { ok: true, error: null, terminal, spec, via: "castle", already: !!out.already, sent: !!out.sent });
+  };
+
+  const leaderPending = new Set();     // spaces with a leader start under way (no second one meanwhile)
+
   A.startAgent = async (opts) => {
     const o = opts || {};
     const w = world();
@@ -116,6 +171,9 @@ export function createActions(view) {
     const argv = ["claude"];
     if (persona) argv.push("--append-system-prompt-file", persona);
     if (o.name) argv.push("-n", o.name);
+    const mode = o.mode && MODES[o.mode] ? MODES[o.mode] : null;
+    if (mode) argv.push("--permission-mode", mode);
+    if (o.model) argv.push("--model", String(o.model));
     // tab.new's `task` is the agent's first message (the app types it in, research/herdr-app-0.1.14/AGENTS.md):
     // the whole prompt goes there, once; the short task name names the tab and the label.
     const spec = { space: o.space || null, name: task, argv };
@@ -124,14 +182,30 @@ export function createActions(view) {
     const labels = [`castle.char=${o.char}`, `castle.task=${task}`];
     if (o.leader) labels.push("castle.role=orchestrator");
     const src = w.herdr;
+    const pendKey = o.leader ? String(o.space || "") : null;
+    if (pendKey != null && leaderPending.has(pendKey)) return note("start", null, { ok: false, error: "leader is starting", reason: "leader_starting", spec });
+    if (pendKey != null) leaderPending.add(pendKey);
+    try {
+      return await startOne(o, w, src, spec, labels);
+    } finally {
+      if (pendKey != null) leaderPending.delete(pendKey);
+    }
+  };
+
+  const startOne = async (o, w, src, spec, labels) => {
     if (src && src.fake) {
       const r = await src.hc(["run", "tab.new", JSON.stringify(Object.assign({}, spec, { labels }))]);
-      return note("start", null, r.ok ? { ok: true, error: null, spec } : { ok: false, error: shortError(r), reason: reasonOf(r), spec });
+      return note("start", null, r.ok ? { ok: true, error: null, spec, via: "tab.new" } : { ok: false, error: shortError(r), reason: reasonOf(r), spec });
     }
     if (!spec.space) return note("start", null, { ok: false, error: "no space", reason: "no_space" });
+    if (o.leader) {
+      const viaTool = await startLeaderViaTool(o, spec);
+      return viaTool || note("start", null, { ok: false, error: "no tools.json", reason: "no_tool", spec, via: "castle" });
+    }
     let out = null;
     try {
       const r = await exec("herdr-app", ["do", "tab.new", JSON.stringify(spec)]);
+      refocus();
       if (r.code !== 0) return note("start", null, { ok: false, error: shortError(r), reason: reasonOf(r), spec });
       out = JSON.parse(r.stdout);
     } catch (e) {
@@ -140,7 +214,8 @@ export function createActions(view) {
     const terminal = out && (out.terminal || (out.result && out.result.terminal));
     if (!terminal) return note("start", null, { ok: false, error: "tab.new gave no terminal", reason: "no_terminal", spec });
     const lr = await src.hc(["label", String(terminal), ...labels]);
-    if (lr && lr.ok) return note("start", String(terminal), { ok: true, error: null, terminal: String(terminal), spec });
+    refocus();
+    if (lr && lr.ok) return note("start", String(terminal), { ok: true, error: null, terminal: String(terminal), spec, via: "tab.new" });
     return note("start", String(terminal), { ok: false, error: shortError(lr), reason: reasonOf(lr), terminal: String(terminal), spec });
   };
 

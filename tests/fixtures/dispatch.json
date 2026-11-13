@@ -1,0 +1,66 @@
+{
+ "about": "C1 command menu: t1 bruno works in sp1 (Teichner); mira, anselm, till live at home without agent, edda (leader) too; sp2 is a second project. A started agent (hc run tab.new from the command menu) arrives as t9 with castle.char mira (reaction on run).",
+ "spaces": [
+  {
+   "id": "sp1",
+   "name": "Teichner",
+   "folder": "/home/user/sp1",
+   "machine": null,
+   "tabs": []
+  },
+  {
+   "id": "sp2",
+   "name": "Andere",
+   "folder": "/home/user/sp2",
+   "machine": null,
+   "tabs": []
+  }
+ ],
+ "terminals": [
+  {
+   "address": "t1",
+   "created_ms": -60000,
+   "cwd": "/home/user/sp1",
+   "labels": {
+    "herdr.space": "sp1",
+    "herdr.tab": "tb1",
+    "herdr.seen": "0",
+    "castle.task": "Karte",
+    "castle.char": "bruno",
+    "castle.act": "code"
+   },
+   "status": "working",
+   "reported": true,
+   "turn": 1,
+   "report": {
+    "app": "claude-code",
+    "state": "working",
+    "msg": "Coding"
+   }
+  }
+ ],
+ "timeline": [],
+ "react": [
+  {
+   "on": "run",
+   "add": {
+    "address": "t9",
+    "cwd": "/home/user/sp1",
+    "labels": {
+     "herdr.space": "sp1",
+     "herdr.tab": "tb9",
+     "herdr.seen": "0",
+     "castle.char": "mira",
+     "castle.task": "Karte prüfen",
+     "castle.act": "code"
+    },
+    "status": "working",
+    "report": {
+     "app": "claude-code",
+     "state": "working",
+     "msg": "Coding"
+    }
+   }
+  }
+ ]
+}

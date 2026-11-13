@@ -180,6 +180,22 @@ Aufgabenname (kurz, fürs Schild), Aufgabe (Text), Modus (normal, Plan, Änderun
 Projektordner). `Enter` auf „Losschicken“ startet den Agenten (Spec 03 §9). Die Figur läuft zur Anführerin, bleibt
 dort eine Sekunde und geht dann an die Arbeit. Scheitert der Start: Hinweis mit dem Fehlertext.
 Zweiter Reiter „Truppe“: alle Figuren des Projekts mit Zustand; Auswahl wie in §7.
+Umsetzung C1 (`ui/dispatch.js`): Zeilen Reiter · Figur · Projekt · Aufgabenname · Aufgabe · Modus · Ordner ·
+„Losschicken“; `W`/`S` wählen, `A`/`D` (←/→) ändern eine Auswahl und auf der Reiterzeile den Reiter, `E`/`Enter`
+schreibt eine Textzeile (Textfeld: `Enter` speichert, `Esc` bricht ab) oder schickt los, `Esc` schließt. Ein vergebener
+Bewohner und die Leitung stehen nicht in der Figurenauswahl; reservierte Bewohner (Shell mit ihrem `castle.char`,
+Spec 03 §4) stehen zuletzt, wie bei `castle dispatch --char next`. Der Gang zur Anführerin ist ein Zwischenziel, das die
+Regie statt ihres eigenen zeigt (`world.goalOverride`, Ereignis `dispatch.via`); die Figur steht dort eine Sekunde zu ihr
+gewandt (neben ihr oder auf der Kachel, die `besideTile` dafür wählt, nie auf der des Spielers). Truppe: `Enter`
+hingehen (wie `G`), `T` Terminal.
+**Dialogansicht, Aktionsmenü (`Tab`):** Bewohner ohne Agent „Auftrag geben“ (dieses Menü, Figur gewählt); Anführerin
+„Mit der Leitung sprechen“ / „Talk to the leader“ (ihr Terminal, vorher gestartet, falls sie nicht läuft; ein zweites
+Mal, solange der Start läuft, startet nichts) und „Befehle“; jede Figur „Folge mir“ /
+„Nicht mehr folgen“ (PLAN §13): Die Figur geht dem Spieler nach (steht höchstens drei Kacheln entfernt, sonst geht sie
+auf eine freie Kachel zwei Kacheln neben ihm), auch über Türen in die Innenräume des Projekts; ihr Agent arbeitet
+weiter, Blase und Zustand bleiben. Mehrere Figuren gleichzeitig; Dump `systems.dispatch.follow`. Folgen und der Gang
+zur Leitung gelten im Projekt, in dem sie begannen: ein Projektwechsel beendet beide.
+Engine-Texte nennen die Leitung ohne Geschlecht („Leitung“ / „leader“); Name und Eigenart kommen aus dem Theme.
 
 ## §11 Projekte und Reisen (`P` oder Tor)
 Liste aller Projekte, getrennt nach „Geteilt“ und „Lokal“ (Spec 05 §2): Name, Karte, Zähler arbeitet / wartet /

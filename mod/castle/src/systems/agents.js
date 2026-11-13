@@ -36,6 +36,8 @@
 //      is built, figures with an agent are put straight onto their target instead of walking there; not the figure
 //      of an agent that is new in this sync (agent.new after the first sync of a source): it walks there from home
 //      or the gate, also when its project becomes the current one with it.
+//   C1: world.goalOverride(world, fig, goal, env) (ui/dispatch.js escort: to the leader after a send-off, "follow
+//   me") may return a goal that is applied instead; fig.goal keeps the director's (its memory), fig.escort names it.
 //   A standing figure never ends on a tile another figure holds (its target, its waiting place, the tile it stands
 //   on; Spec 02 §6): stay stops at the next tile only when that tile is free, else walks on to the nearest free tile
 //   (grid.nearestFree, never a door), and a standing figure whose tile another figure takes steps aside (fig.aside).
@@ -565,7 +567,12 @@ const agents = {
       if (taken.get(k) === fig.id) taken.delete(k);
     }
     if (goal.target && isTile(goal.target.at)) taken.set(targetKey(goal.target, fig), fig.id);
-    this.apply(world, fig, goal, now, taken);
+    // C1 (ui/dispatch.js escort): a goal shown instead of the director's (to the leader after a send-off, "follow
+    // me"); fig.goal keeps the director's, so its memory stays right for the next call
+    const shown = typeof world.goalOverride === "function" ? world.goalOverride(world, fig, goal, env) || goal : goal;
+    fig.escort = shown !== goal ? (shown.target ? shown.target.intent || "escort" : "stand") : null;
+    if (shown !== goal && shown.target && isTile(shown.target.at)) taken.set(targetKey(shown.target, fig), fig.id);
+    this.apply(world, fig, shown, now, taken);
   },
 
   // stay: stop once at the next free tile (fig.stopping until the figure stands; a later goal that is no stay clears
