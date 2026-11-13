@@ -27,6 +27,16 @@ DEFAULT_TINT = '#2a3358'
 SKIP_DIRS = {'__pycache__', '.git'}
 
 
+# The mod reads build/manifest.json with readTextFile, which returns at most 1 MiB (herdr.d.ts, app 0.1.15): a
+# bigger file never loads and the world stays empty (T4, 2026-11-13). The manifest is written compact for that reason.
+MOD_READ_LIMIT = 1 << 20
+
+
+def manifest_bytes(manifest):
+    """build/manifest.json as written: compact JSON, UTF-8, one newline at the end."""
+    return (json.dumps(manifest, separators=(',', ':'), ensure_ascii=False) + '\n').encode('utf-8')
+
+
 class BuildError(Exception):
     def __init__(self, issues):
         super().__init__('\n'.join(str(i) for i in issues))
@@ -471,7 +481,12 @@ def build(content_root, out_dir, scales=(2, 3), force=False, log=None):
         except ValueError:
             pass
     manifest['built'] = _now(prev_built, same)
-    out.put('manifest.json', (json.dumps(manifest, indent=1, ensure_ascii=False) + '\n').encode('utf-8'))
+    data = manifest_bytes(manifest)
+    if len(data) > MOD_READ_LIMIT:
+        raise BuildError(['build/manifest.json wäre %d Bytes groß; der Mod liest Textdateien nur bis %d Bytes '
+                          '(readTextFile, herdr.d.ts). Weniger Inhalte bauen oder das Manifest aufteilen.'
+                          % (len(data), MOD_READ_LIMIT)])
+    out.put('manifest.json', data)
     out.keep.add('.cache.json')
     out.put('.cache.json', (json.dumps({'code': ch, 'valid': valid, 'entries': entries}, indent=1) + '\n').encode('utf-8'))
     out.gc()

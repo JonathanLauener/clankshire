@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "id": "noah",
+  "name": "Noah",
+  "role": {
+    "en": "Backend developer",
+    "de": "Backend-Entwickler"
+  },
+  "tag_color": "#8fa3b5",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "Headphones on, terminal open. What's broken?",
+      "ack": [
+        "On it. Back end, no small talk.",
+        "Got it. Give me a minute and some coffee.",
+        "Yep. I'll fix it properly, not prettily."
+      ]
+    },
+    "de": {
+      "greeting": "Kopfhörer auf, Terminal offen. Was ist kaputt?",
+      "ack": [
+        "Bin dran. Backend, kein Gelaber.",
+        "Verstanden. Gib mir eine Minute und einen Kaffee.",
+        "Jep. Ich mach's richtig, nicht hübsch."
+      ]
+    }
+  },
+  "closeup": {
+    "images": {
+      "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": {
+        "files": [
+          "closeup/talking.png",
+          "closeup/neutral.png"
+        ],
+        "fps": 6,
+        "loop": true
+      }
+    }
+  },
+  "sprite": {
+    "sheet": "sheet.png",
+    "cell": [
+      32,
+      32
+    ],
+    "anchor": [
+      16,
+      29
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "anims": {
+      "idle": {
+        "row": 0,
+        "col": 1,
+        "frames": 1,
+        "fps": 1
+      },
+      "walk": {
+        "cells": {
+          "down": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "left": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "right": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "up": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "fps": 6
+      }
+    }
+  }
+}

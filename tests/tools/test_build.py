@@ -43,6 +43,25 @@ class Build(Tmp):
         with open(os.path.join(out or self.out, 'manifest.json'), encoding='utf-8') as f:
             return json.load(f)
 
+    def test_manifest_compact_and_within_the_mod_read_limit(self):
+        """T4: the mod reads manifest.json with readTextFile (at most 1 MiB): written compact, and a build whose
+        manifest would be bigger stops with a clear message instead of a world that never loads."""
+        self.project()
+        manifest.build(self.content, self.out)
+        with open(os.path.join(self.out, 'manifest.json'), 'rb') as f:
+            data = f.read()
+        self.assertEqual(data, manifest.manifest_bytes(json.loads(data)))
+        self.assertNotIn(b'\n ', data)
+        old = manifest.MOD_READ_LIMIT
+        manifest.MOD_READ_LIMIT = len(data) - 1
+        try:
+            with self.assertRaises(manifest.BuildError) as cm:
+                manifest.build(self.content, self.out, force=True)
+        finally:
+            manifest.MOD_READ_LIMIT = old
+        self.assertIn('readTextFile', str(cm.exception))
+        self.assertIn(str(len(data) - 1), str(cm.exception))
+
     def test_manifest_shape(self):
         self.project()
         r = manifest.build(self.content, self.out)
@@ -331,7 +350,14 @@ class Cli(Tmp):
         with open(os.path.join(out, 'manifest.json')) as f:
             m = json.load(f)
         self.assertEqual((m['base_theme'], m['default_theme']), ('platzhalter', 'lager'))
-        self.assertEqual(sorted(m['themes']), ['lager', 'platzhalter'])
+        self.assertEqual(sorted(m['themes']), ['buero', 'lager', 'platzhalter'])
+        # T4: buero extends lager, own map and five own figures, the lager cast inherited (same bake)
+        bu = m['themes']['buero']
+        self.assertEqual((bu['leader'], bu['chain'], bu['map_template']), ('ethan', ['buero', 'lager', 'platzhalter'], 'buero'))
+        self.assertEqual((bu['maps']['buero']['from'], bu['maps']['buero']['collision_px']), ('buero', 8))
+        self.assertTrue({'maya', 'ethan', 'jade', 'nina', 'noah'} <= set(bu['characters']))
+        self.assertEqual(bu['characters']['edda'], m['themes']['lager']['characters']['edda'])
+        self.assertEqual(bu['view'], m['themes']['lager']['view'])                               # inherited min_tiles
         base, lager = m['themes']['platzhalter'], m['themes']['lager']
         self.assertEqual(sorted(base['characters']), ['platzhalter'])
         self.assertEqual(sorted(base['maps']), ['testfeld', 'testfeld/haus', 'testfeld/kollision'])   # W1: test room

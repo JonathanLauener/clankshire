@@ -35,7 +35,7 @@ def test_theme_default_and_parts(e):
     ti = info(d)
     assert d['theme'] == LAGER and ti['id'] == LAGER, (d['theme'], ti['id'])
     assert ti['by'] == 'default' and ti['chain'] == [LAGER, BASE], ti
-    assert sorted(ti['available']) == [LAGER, BASE] and (ti['default'], ti['base']) == (LAGER, BASE), ti
+    assert sorted(ti['available']) == sorted(e.manifest_raw()['themes']) and {LAGER, BASE} <= set(ti['available']) and (ti['default'], ti['base']) == (LAGER, BASE), ti
     p = ti['parts']
     want = {'maps.testfeld': BASE, 'maps.testfeld/haus': BASE, 'maps.lager': LAGER, 'maps.lager/zelt_kommando': LAGER,
             'characters.edda': LAGER, 'characters.platzhalter': BASE, 'ui': LAGER, 'cast': LAGER, 'lines': BASE,
