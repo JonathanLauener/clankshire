@@ -1,12 +1,29 @@
 # C3 Übersichtskarte, Filter, Schnellsuche
 
-**Modell:** Sonnet · **Braucht:** C2 · **Instanz:** `INST=c3`
+**Modell:** Opus · **Braucht:** C2 (in main seit #75) · **Instanz:** `INST=c3` · **Issue:** #76
 
 ## Auftrag
 In Herdr Castle arbeitet der Nutzer mit vielen KI-Agenten in mehreren Projekten. Er braucht drei Werkzeuge, um
 einen bestimmten Agenten schnell zu finden: eine aufklappbare Übersichtskarte, auf der alle Figuren in Echtzeit
 zu sehen sind, Filter (nur bestimmte Projekte, Zustände, Tätigkeiten, Figuren) und eine Schnellsuche per Text.
 Von überall führt ein Tastendruck zum Teleport, zum Wegweiser oder direkt ins Terminal. Du baust diese drei.
+
+## Stand 2026-11-13 (geht dem Rest dieses Auftrags vor)
+- **In main:** C1 (Befehle `O`, `ui/dispatch.js`, „Folge mir“ mit Zustand `follow`), C2 (Projektliste `P`,
+  `systems/projects.js`, `travel.js` mit `enter`/`place`, Ereignisse `project.travel`/`project.updated`),
+  W1 (feine Kollision `collision_px`: Marker stehen auf Kacheln, Figuren laufen frei), Themes `lager` und `buero`.
+  Reisen zu einem anderen Projekt geht über `travel.js` bzw. `project.travel`, nicht neu bauen.
+- **Tasten** aus Spec 04 §1 (Übersicht `M`, Filter `F`, Suche `-` oder `/`; K1), Belegung über
+  `keys/castle.json`/Tastenmenü, keine Kollision (Unit-Test aus K1).
+- **Mehrspieler (F1) läuft parallel** (Branch `pkg/f1-mitspieler`): Mitspieler-Marker nur vorbereiten (leere Liste aus
+  `world.players`, wenn vorhanden). Gemeinsame Dateien (`registry.js`, `strings/*.js`, `ui/hud.js`, `ui/notices.js`)
+  nur an deinen Stellen ändern.
+- **Rundgang nach Dringlichkeit** (Punkt 5): `setAgentOrder` ändert Herdrs Agentenliste für alle Fenster am Core;
+  das ist gewollt. Reihenfolge stabil halten (nicht bei jedem Takt neu setzen, nur bei Änderung).
+- Die Minikarte steht im Manifest je Karte (`mini`), Faktor ganzzahlig.
+- App-Tests nur hinter der Sperre über
+  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c3 <log> <muster>`
+  (ohne FOCUS). Echte Agenten nur mit `--model haiku`.
 
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §7, §8, §9, §3 (abgedunkelte Figuren), §4 (Filter und Hinweise).
