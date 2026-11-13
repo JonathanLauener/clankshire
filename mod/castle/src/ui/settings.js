@@ -32,10 +32,11 @@
 //             player_character), player name (client.json "name", a text field).
 //   World     (C4, Spec 04 §14) day/night on/off (client.json "daynight", default on), weather real / random / off
 //             ("weather", default random) with its place (text field, "weather_place"), life on/off ("life", default
-//             on), the three filter templates (client.json "filter_templates" of systems/filter.js): Enter on a set
-//             one clears it, on an empty one saves the active filter there. Day/night and weather take effect
-//             once their systems exist (E1: settings.changed); until then a line says so. Life acts at once (E2,
-//             systems/life.js).
+//             on), show levels on/off ("levels", default on: the level beside the name in the tag and the level-up
+//             notice, systems/stats.js, E3), the three filter templates (client.json "filter_templates" of
+//             systems/filter.js): Enter on a set one clears it, on an empty one saves the active filter there.
+//             Day/night and weather take effect once their systems exist (E1: settings.changed); until then a line
+//             says so. Life acts at once (E2, systems/life.js).
 //   Sound     sounds on/off and volume, music on/off and volume (client.json sounds_on, sounds_volume, music_on,
 //             music_volume; they take effect with package E4, saved now), reminder sound (notice_reminder, B4).
 // Width: at most PANEL_W drawing pixels and never wider than the window (skin.panelWidth); long lines wrap.
@@ -490,6 +491,7 @@ const panel = {
         { id: "weather", kind: "choice", value: weather, text: () => T.weatherNames[weather] },
         { id: "weather_place", kind: "text", value: st.weather_place || "", text: () => st.weather_place || T.noPlace },
         { id: "life", kind: "choice", value: st.life !== false, text: () => onOff(st.life !== false) },
+        { id: "levels", kind: "choice", value: st.levels !== false, text: () => onOff(st.levels !== false) },   // E3
       ].concat(tpls.map((f, i) => ({ id: `filter_tpl${i + 1}`, kind: "template", slot: i + 1, value: f ? conds(f) : null,
         text: () => (f ? T.tplSet(conds(f)) : T.tplEmpty) })));
     }
@@ -524,7 +526,7 @@ const panel = {
     else if (row.id === "sit_after") this.setClient(world, { sit_after_s: step(SIT_STEPS, v, dir) });
     else if (row.id === "n") this.setClient(world, { n: step(N_CHOICES, v, dir) });
     else if (row.id === "animations") this.setClient(world, { animations: animValue(step(ANIM_MODES, v, dir)) });
-    else if (["sounds_on", "music_on", "notice_reminder", "start_menu", "daynight", "life"].includes(row.id)) this.setClient(world, { [row.id]: !v });
+    else if (["sounds_on", "music_on", "notice_reminder", "start_menu", "daynight", "life", "levels"].includes(row.id)) this.setClient(world, { [row.id]: !v });
     else if (row.id === "weather") this.setClient(world, { weather: step(WEATHER, v, dir) });
     else if (row.kind === "template") this.template(world, row);
     else if (row.id === "sounds_volume" || row.id === "music_volume") this.setClient(world, { [row.id]: step(VOLUMES, v, dir) });

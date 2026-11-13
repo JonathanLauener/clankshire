@@ -111,6 +111,7 @@ const S = {
     hc_missing: "hc (herdr-core) was not found: quick answers and labels do not work. Check the Herdr installation.",
     core_down: (why) => `The Herdr core does not answer${why ? ` (${why})` : ""}: no agents are shown. Restart Herdr if it stays.`,
     boot: (why) => `The world could not start: ${why}`,
+    stats: (why) => `The chronicle could not be updated (${why}); it shows older numbers. tools/castle stats --update tells more.`,
   },
   // The safe screen when no world can start (main.js, package C4)
   safe: {
@@ -211,6 +212,7 @@ const S = {
       music_volume: "Music volume", notice_reminder: "Reminder sound", reset_all: "Reset all keys",
       start_menu: "Start menu at launch",
       daynight: "Day and night", weather: "Weather", weather_place: "Weather place", life: "Life of the residents",
+      levels: "Show levels",
       filter_tpl1: "Filter template 1", filter_tpl2: "Filter template 2", filter_tpl3: "Filter template 3",
     },
     weatherNames: { real: "real (place)", random: "random", off: "off" },
@@ -486,6 +488,24 @@ const S = {
       no: "No",
       failed: (e) => `The restart did not start: ${e}`,
     },
+  },
+  // The chronicle (key K, Spec 04 §13, package E3, ui/chronicle.js) and the levels (systems/stats.js, ui/tag.js)
+  stats: {
+    title: "Chronicle",
+    tabs: { troop: "Troop", projects: "Projects" },
+    ranges: { today: "Today", "7d": "7 days", all: "All time" },
+    cols: { level: "Lvl", points: "Points", rounds: "Rounds", work: "Work", wait: "Waited", chars: "Characters" },
+    tagLevel: (n) => `Lv ${n}`,
+    levelUp: (name, n) => `${name} is now level ${n}`,
+    toNext: (into, need) => `${into}/${need} to the next level`,
+    duration: (h, m) => (h > 0 ? `${h} h ${m} min` : `${m} min`),
+    empty: "Nothing done yet in this period.",
+    loading: "Reading the chronicle …",
+    error: (why) => `The chronicle could not be updated: ${why}`,
+    noData: "No chronicle yet: it fills once agents with the castle hook have finished rounds.",
+    remote: "from the shared world",
+    updated: (t) => `as of ${t}`,
+    keys: { tab: "Tab", range: "Period", scroll: "Scroll" },
   },
 };
 

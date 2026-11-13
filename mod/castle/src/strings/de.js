@@ -109,6 +109,7 @@ const S = {
     hc_missing: "hc (herdr-core) wurde nicht gefunden: Schnellantworten und Labels gehen nicht. Die Herdr-Installation prüfen.",
     core_down: (why) => `Der Herdr-Core antwortet nicht${why ? ` (${why})` : ""}: keine Agenten zu sehen. Herdr neu starten, wenn es bleibt.`,
     boot: (why) => `Die Welt konnte nicht starten: ${why}`,
+    stats: (why) => `Die Chronik ließ sich nicht aktualisieren (${why}); sie zeigt ältere Zahlen. tools/castle stats --update sagt mehr.`,
   },
   // Der Notbildschirm, wenn keine Welt starten kann (main.js, Paket C4)
   safe: {
@@ -209,6 +210,7 @@ const S = {
       music_volume: "Lautstärke Musik", notice_reminder: "Erinnerungston", reset_all: "Alle Tasten zurücksetzen",
       start_menu: "Startmenü beim Start",
       daynight: "Tag und Nacht", weather: "Wetter", weather_place: "Wetter-Ort", life: "Eigenleben der Bewohner",
+      levels: "Stufen anzeigen",
       filter_tpl1: "Filter-Vorlage 1", filter_tpl2: "Filter-Vorlage 2", filter_tpl3: "Filter-Vorlage 3",
     },
     weatherNames: { real: "echt (Ort)", random: "zufällig", off: "aus" },
@@ -484,6 +486,24 @@ const S = {
       no: "Nein",
       failed: (e) => `Der Neustart ging nicht los: ${e}`,
     },
+  },
+  // Die Chronik (Taste K, Spec 04 §13, Paket E3, ui/chronicle.js) und die Stufen (systems/stats.js, ui/tag.js)
+  stats: {
+    title: "Chronik",
+    tabs: { troop: "Truppe", projects: "Projekte" },
+    ranges: { today: "Heute", "7d": "7 Tage", all: "Gesamt" },
+    cols: { level: "St.", points: "Punkte", rounds: "Runden", work: "Arbeit", wait: "Gewartet", chars: "Figuren" },
+    tagLevel: (n) => `St. ${n}`,
+    levelUp: (name, n) => `${name} ist jetzt Stufe ${n}`,
+    toNext: (into, need) => `${into}/${need} bis zur nächsten Stufe`,
+    duration: (h, m) => (h > 0 ? `${h} h ${m} min` : `${m} min`),
+    empty: "In diesem Zeitraum noch nichts erledigt.",
+    loading: "Lese die Chronik …",
+    error: (why) => `Die Chronik ließ sich nicht aktualisieren: ${why}`,
+    noData: "Noch keine Chronik: Sie füllt sich, sobald Agenten mit dem Castle-Hook Runden beendet haben.",
+    remote: "aus der geteilten Welt",
+    updated: (t) => `Stand ${t}`,
+    keys: { tab: "Reiter", range: "Zeitraum", scroll: "Blättern" },
   },
 };
 

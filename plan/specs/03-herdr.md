@@ -135,8 +135,13 @@ Claude Code meldet Zustände selbst (OSC 7501). Welches Werkzeug gerade läuft, 
   liest daraus die ganze letzte Antwort und den Verlauf der laufenden Sitzung.
 - Jedes Ereignis als Zeile an `${CASTLE_STATE_DIR:-~/.local/state/castle}/events.jsonl` (Tests lenken
   `CASTLE_STATE_DIR` und `XDG_RUNTIME_DIR` ins Projekt um):
-  `{"ts":<unix ms>,"terminal":"t7","event":"tool"|"stop"|"prompt"|"end","act":"code","tool":"Edit"}` (Grundlage der
-  Statistik). `ToolSearch` schreibt weder Label noch Zeile.
+  `{"ts":<unix ms>,"terminal":"t7","event":"tool"|"stop"|"prompt"|"end","act":"code","tool":"Edit","hcs":"castle-x"}`
+  (Grundlage der Statistik; `hcs` = `HC_SESSION` als einfache Kennung, seit E3, weil sich Terminal-Kennungen über
+  Cores wiederholen). `ToolSearch` schreibt weder Label noch Zeile. In dieselbe Datei schreibt genau ein Client
+  (Spec 04 §13, `systems/stats.js` über `tools/castle stats --log`) Beginn und Ende jeder Blockade seiner Agenten:
+  `{"ts","terminal","event":"block"|"unblock","hcs","char","project","kind"}`; nur Agenten dieses Rechners im lokalen
+  Realm oder, mit `shared_core: "self"`, alle Agenten dieses Rechners (Spec 05 §6). Die Auswertung
+  (`tools/castle stats`) schreibt nur `stats.json`.
 - Laufzeit des Hooks unter 30 ms, keine Ausgabe, Rückgabe immer 0. Er darf Claude nie stören.
 Einbau: `tools/castle hooks install` trägt den Hook in eine Einstellungsdatei ein (Sicherung, mehrfaches
 Ausführen ändert nichts, `uninstall` entfernt genau diese Einträge). Ziel ist standardmäßig eine Datei im
