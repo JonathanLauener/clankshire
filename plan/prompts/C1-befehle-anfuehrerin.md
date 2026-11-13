@@ -1,6 +1,6 @@
 # C1 Befehle und Anführerin
 
-**Modell:** Opus · **Braucht:** G3 · **Instanz:** `INST=c1` · **Gleichzeitig erlaubt mit:** C2
+**Modell:** Opus · **Braucht:** G3 (Nutzer 2026-11-13: weiterentwickeln) · **Instanz:** `INST=c1` · **Issue:** #68
 
 ## Auftrag
 In Herdr Castle startet der Nutzer neue KI-Agenten aus der Welt heraus. Zwei Wege, beide gewünscht: ein
@@ -8,6 +8,25 @@ Befehlsmenü (Figur, Projekt, Aufgabe wählen und losschicken) und eine Anführe
 laufender Orchestrator-Agent Arbeit aufteilt und selbst Figuren losschickt. Du baust das Menü, den Befehl
 `tools/castle dispatch`, den beide Wege benutzen, und richtest die Anführerin ein. Jede gestartete Figur trägt
 ihre Persönlichkeit als angehängten System-Prompt.
+
+## Stand 2026-11-13 (geht dem Rest dieses Auftrags vor)
+- Schon da: `host/actions.js` `startAgent(opts)` (Spec 03 §9, `herdr-app do tab.new`), benutzt von
+  `ui/dialog.js` (um Zeile 743). Baue darauf auf, statt es neu zu schreiben; prüfe, was davon §10 schon abdeckt.
+- Tasten: Spec 04 §1 (Tabelle aus K1) ist maßgeblich, Befehle = `O`; neue Tasten nur aus dieser Tabelle,
+  Belegung über `keys/castle.json` und das Tastenmenü (M1/K1), keine Kollision (Unit-Test in K1).
+- Themes: `lager` (Anführerin edda) und neu `buero` (extends lager, `leader: ethan`, Paket T4 läuft
+  parallel). Die Anführer-Persona darf nicht an `lager` hängen: `orchestrator.md` je Theme **optional und
+  geerbt**; fehlt sie, gilt die `persona.md` der Figur `theme.leader` plus ein theme-neutraler Rollentext
+  (Engine-Text, Englisch, in `tools/castlelib/` oder `content/`-unabhängig). Spec 01 §5 nachziehen.
+- Die Anführerin läuft im Projektordner des Nutzers, nicht in herdr-castle: Ein Skill unter `.claude/skills/`
+  dieses Repos sieht sie dort nicht. Ihre Arbeitsanweisung (Befehle `castle roster`/`castle dispatch`, Grenzen)
+  geht deshalb in den angehängten System-Prompt; `tools/castle` muss für sie aufrufbar sein (absoluter Pfad im
+  Prompt). Kein Eingriff in `~/.claude`.
+- Personas der Figuren sind vom Nutzer so gewollt (freizügig, ohne Sprachgrenzen); sie färben den Ton, nie die
+  Gründlichkeit (Stolperfallen unten).
+- App-Tests nur hinter der Sperre über `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c1 <log> <muster>`
+  (ohne FOCUS; zeigt Arbeitsbereich 10 auf DP-1 und stellt zurück). Live-Test mit echtem Agenten nur
+  `--model haiku`.
 
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §10, §5 (Zeilen „Bewohner ohne Agent“ und „Anführerin“).

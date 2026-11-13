@@ -29,6 +29,7 @@ import dialog, { dialogSystem } from "./ui/dialog.js";
 import { terminalSystem } from "./terminal.js";
 import notices from "./systems/notices.js";
 import start, { startSystem } from "./ui/start.js";
+import dispatch, { escortSystem } from "./ui/dispatch.js";
 
 export const SYSTEMS = [
   agents,                // B1: agents as figures, fake source (debug:fake, debug:step)
@@ -36,6 +37,7 @@ export const SYSTEMS = [
   terminalSystem,        // B3: keys C (own shell) and T (nearest agent's terminal), agent.gone closes its terminal
   notices,               // B4: "needs you" notices top right, quick answers 1/2, terminal 3, N, G teleport, R waypoint, X
   startSystem,           // M2: debug:start:arm (no tick; the start menu itself is the panel below and main.js)
+  escortSystem,          // C1: key O (command menu), figures to the leader after a send-off, "follow me"
 ];
 
 export const PANELS = [
@@ -44,4 +46,5 @@ export const PANELS = [
   settings,              // M1: from the pause menu (Spec 04 §14): keys, language, movement, display, sound
   dialog,                // B3: the dialog view (Spec 04 §5)
   start,                 // M2: the start menu at the first start of the world (main.js view.start opens it)
+  dispatch,              // C1: the command menu (Spec 04 §10): send a character off, tab "Troop"
 ];
