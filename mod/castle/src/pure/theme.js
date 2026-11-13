@@ -15,7 +15,8 @@
 //                            defaultId, baseId }; order: world.json projects[project].theme ("project"), client.json
 //                            theme ("client"), world.json default_theme of older files ("world"), the content's
 //                            default theme ("default"), the base theme ("base"), the first id ("first"). An id that
-//                            does not exist is skipped and named in `unknown`.
+//                            does not exist is skipped and named in `unknown`. An entry with "auto": true (written on
+//                            first sight by systems/projects.js, C2, not set up by the user) does not choose.
 //   areaAt(areas, tile)   -> the first area whose rect [x, y, w, h] (tiles) holds the tile, or null
 //   dialogBackground(map, tile, theme) -> { kind: "image", pic, source: "area" | "map" | "theme", area, from } or
 //                            { kind: "color", color, source: "color" }: an area of the map, the map's dialog_bg,
@@ -102,7 +103,8 @@ export function pickTheme(o) {
   const ids = Array.isArray(o && o.ids) ? o.ids : [];
   const has = (id) => typeof id === "string" && ids.indexOf(id) >= 0;
   const unknown = [];
-  const project = o && o.project != null && isObj(o.projects) && isObj(o.projects[o.project]) ? o.projects[o.project].theme : null;
+  const entry = o && o.project != null && isObj(o.projects) && isObj(o.projects[o.project]) ? o.projects[o.project] : null;
+  const project = entry && !entry.auto ? entry.theme : null;
   const tries = [[project, "project"], [o && o.settings ? o.settings.theme : null, "client"], [o ? o.legacy : null, "world"],
     [o ? o.defaultId : null, "default"], [o ? o.baseId : null, "base"], [ids[0], "first"]];
   let requested = null;

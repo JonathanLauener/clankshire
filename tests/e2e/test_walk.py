@@ -80,6 +80,15 @@ def tap(e, key):
     e.castle('key:up:' + key)
 
 
+def close_projects(e):
+    """C2: a gate opens the real project list, which then takes the keys. Close it (Esc) if it is open."""
+    p = (e.dump() or {}).get('panel') or {}
+    if p.get('id') == 'projects' and p.get('open'):
+        tap(e, 'escape')
+        e.wait(lambda: (lambda x: x if not ((x.get('panel') or {}).get('id') == 'projects' and (x.get('panel') or {}).get('open')) else None)(e.dump()),
+               2, what='project list closed')
+
+
 def resting(e, timeout=6.0):
     """Waits until the player stands (no leg, nothing held) and returns that dump."""
     return e.wait(lambda: (lambda d: d if not d['player']['moving'] and not d['input']['held'] else None)(e.dump()),
@@ -515,6 +524,7 @@ def test_camera_edges(e):
         e.castle('key:up:' + key)
         want_tile = run_end(e, 'lager', t_from, step)
         assert d['player']['tile'] == want_tile, (key, d['player']['tile'], want_tile)
+        close_projects(e)                            # C2: a run up to the gate opens the project list
         d = camera_settled(e)
         assert d['camera'][axis] == edge, '%s: camera %r, edge %d' % (key, d['camera'], edge)
         assert 0 <= d['camera'][0] <= lim[0] and 0 <= d['camera'][1] <= lim[1], d['camera']
@@ -778,6 +788,7 @@ def test_interact_targets(e):
     d = e.dump()
     opens = [x['data'] for x in d['events'] if x['type'] == 'ui.open' and x['t'] >= t0]
     assert opens and opens[-1]['panel'] == 'projects', opens
+    close_projects(e)                                # C2: the list is a real panel now and would take the keys
     # Walking onto the gate sends it too.
     e.castle('debug:tp:3,5')
     resting(e)
@@ -788,6 +799,7 @@ def test_interact_targets(e):
     d = e.dump()
     assert d['player']['tile'] == [1, 5], d['player']
     assert any(x['type'] == 'ui.open' and x['data']['panel'] == 'projects' and x['t'] >= t0 for x in d['events'])
+    close_projects(e)
     # Standing on the door [16,10] (a spawn lies there): the target, but no change of map until E.
     e.castle('debug:tp:16,10')
     d = resting(e)

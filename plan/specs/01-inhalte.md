@@ -323,6 +323,10 @@ Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home s
   "projects": { "shared:sp3": { "name": "Teichner", "map": "lager", "theme": "lager", "residents": null } } }
 ```
 Der Projektschlüssel ist in Spec 05 §2 festgelegt (`<realm>:<space-id ohne Rechner-Präfix>`).
+Seit C2 trägt das System `projects` jeden Space selbst ein: `"auto": true` heißt „nie eingerichtet“ (Thema und Karte
+gelten nicht, `residents` schon; Spec 04 §11), `"gone": <ms>` heißt „Space verschwunden seit“, nach 30 Tagen fällt der
+Eintrag weg. Geschrieben wird `world.json` nur über `store.updateWorld(fn)` (`host/store.js`), das Änderungen
+nacheinander auf den Stand der Datei anwendet; danach wird `world.worldFile` erneuert.
 **Welches Theme die Welt zeigt** (`src/themes.js`, `pure/theme.js pickTheme`): `world.json projects.<key>.theme`,
 sonst `client.json theme`, sonst `world.json default_theme` (nur ältere Dateien), sonst das Standard-Theme der Inhalte
 (`content/defaults.json`, im Manifest `default_theme`), sonst das Basis-Theme. Eine unbekannte Kennung wird

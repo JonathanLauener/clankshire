@@ -15,7 +15,8 @@
 // r (render context, main.js): { world, u (units: a, dp, aLoop), N, now, assets, theme, skin, strings, camera,
 //   viewArt, animOn }. render() and layers() only describe elements: no paths, no files, no cx.notify().
 // Events (ctx.emit / onEvent): Spec 02 §8; A3 sends ui.open, ui.close, figure.arrived, player.moved,
-//   player.map, settings.changed.
+//   player.map, settings.changed. C2: project.changed (travel.js), project.travel (B4, systems/projects.js travels),
+//   project.updated { key, why } (the current project's figures anew: travel, an edited entry; systems/agents.js).
 // Test-only entries (systems/wander.js, systems/faulty.js, ui/testpanel.js) are added by debug.js, not here.
 //
 // Planned entries: systems/daynight.js and systems/weather.js
@@ -30,14 +31,18 @@ import { terminalSystem } from "./terminal.js";
 import notices from "./systems/notices.js";
 import start, { startSystem } from "./ui/start.js";
 import dispatch, { escortSystem } from "./ui/dispatch.js";
+import projects, { travelGuard } from "./systems/projects.js";
+import projectsPanel from "./ui/projects.js";
 
 export const SYSTEMS = [
+  travelGuard,           // C2: first: while a travel fades or waits black, every key of the world ends here
   agents,                // B1: agents as figures, fake source (debug:fake, debug:step)
   dialogSystem,          // B3: E on a figure opens the dialog view, agent.gone closes it, history in the logic tick
   terminalSystem,        // B3: keys C (own shell) and T (nearest agent's terminal), agent.gone closes its terminal
   notices,               // B4: "needs you" notices top right, quick answers 1/2, terminal 3, N, G teleport, R waypoint, X
   startSystem,           // M2: debug:start:arm (no tick; the start menu itself is the panel below and main.js)
   escortSystem,          // C1: key O (command menu), figures to the leader after a send-off, "follow me"
+  projects,              // C2: world.json per space, key P, gates, project.travel, the travel's fade (after agents)
 ];
 
 export const PANELS = [
@@ -47,4 +52,5 @@ export const PANELS = [
   dialog,                // B3: the dialog view (Spec 04 §5)
   start,                 // M2: the start menu at the first start of the world (main.js view.start opens it)
   dispatch,              // C1: the command menu (Spec 04 §10): send a character off, tab "Troop"
+  projectsPanel,         // C2: the project list (Spec 04 §11): travel, N new project, U map or theme
 ];

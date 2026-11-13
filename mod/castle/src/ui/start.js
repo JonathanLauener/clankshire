@@ -25,6 +25,8 @@
 //             not drawn). A map of the list visits that map (same placement): no fixed project (the agents system
 //             picks one as before), the map's theme for this run (client setting "theme", not written) and
 //             remembered as client.json "last_theme" for Continue.
+//             C2: list, write and placement are the shared building blocks of systems/projects.js (projectRows,
+//             saveProject) and travel.js (enter, place), the same as the projects panel's.
 //   join      shown, but locked: joining over the network comes with the multiplayer part (F0–F2)
 //   settings  the settings menu (ui/settings.js, args { from: "start" }); when it closes, the start menu opens
 //             again on this line (sync() in every settle)
@@ -51,11 +53,9 @@ import { div, image } from "gpui-kit";
 import { v_flex } from "gpui-base";
 import { run } from "herdr";
 import { pickTheme, dialogFit, titleOf, factorsOf, textOf } from "../pure/theme.js";
-import { projectKey, stripMachine, realmOf } from "../pure/ids.js";
+import { projectKey, stripMachine } from "../pure/ids.js";
 import { normalizeAgents } from "../pure/model.js";
-import { footBox, boxAt, boxFree } from "../pure/freemove.js";
-import { tileAt } from "../pure/motion.js";
-import { mapOf } from "../state.js";
+import { projectRows, themeMaps } from "../systems/projects.js";
 import { menuKey } from "./settings.js";
 import { getLang } from "../strings.js";
 
@@ -72,10 +72,6 @@ const RUN = { decided: false, armed: false };
 
 function isObj(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v);
-}
-
-function clone(v) {
-  return v == null ? v : JSON.parse(JSON.stringify(v));
 }
 
 function step(list, value, dir) {
@@ -224,16 +220,14 @@ export function createStart(view) {
     const m = t && t.maps ? t.maps[mapId] : null;
     return textOf(m && m.name, getLang() || "en") || mapId || "";
   };
-  /** Top-level maps a theme can show (own and inherited; interiors "a/b" left out), start map first. */
-  C.mapsOf = (themeId) => {
-    const t = raw(themeId);
-    const ids = t && t.maps ? Object.keys(t.maps).filter((id) => id.indexOf("/") < 0) : [];
-    const tpl = t && ids.indexOf(t.map_template) >= 0 ? t.map_template : null;
-    return tpl ? [tpl].concat(ids.filter((id) => id !== tpl)) : ids;
-  };
+  /** Top-level maps a theme can show (own and inherited; interiors "a/b" left out), start map first (C2: the shared
+   *  building block systems/projects.js themeMaps). */
+  C.mapsOf = (themeId) => themeMaps(A() ? A().manifest : null, themeId);
   C.templateOf = (themeId) => C.mapsOf(themeId)[0] || null;
 
-  /** The projects of the running session: one per space, with agents, theme and map (world.json or the default). */
+  /** The projects of the running session: one per space, with agents, theme and map (world.json or the default).
+   *  C2: the same list as the projects panel (systems/projects.js projectRows); an entry written on first sight
+   *  ("auto") counts as no entry: such a project still asks for theme and map here. */
   C.projects = () => {
     const w = W(), a = A();
     const snap = C.snapshot();
@@ -244,24 +238,10 @@ export function createStart(view) {
     } catch (e) {
       C.error = `agents: ${e && e.message ? e.message : e}`;
     }
-    const entries = isObj(w.worldFile && w.worldFile.projects) ? w.worldFile.projects : {};
-    const ids = a.themeIds();
-    const def = C.defaultTheme();
-    const out = [];
-    for (const sp of snap.spaces) {
-      if (!sp || sp.id == null) continue;
-      const key = projectKey(sp, w.settings);
-      const entry = isObj(entries[key]) ? entries[key] : null;
-      const theme = entry && ids.indexOf(entry.theme) >= 0 ? entry.theme : def;
-      const maps = C.mapsOf(theme);
-      const map = entry && maps.indexOf(entry.map) >= 0 ? entry.map : C.templateOf(theme);
-      out.push({
-        key, space: stripMachine(sp.id), machine: sp.machine ?? null, realm: realmOf(sp, w.settings),
-        name: (typeof sp.name === "string" && sp.name) || (entry && entry.name) || stripMachine(sp.id),
-        agents: agents.filter((x) => x.project === key).length, theme, map, entry: !!entry,
-      });
-    }
-    return out;
+    return projectRows({
+      spaces: snap.spaces, agents, projects: w.worldFile && w.worldFile.projects, client: w.settings,
+      themeIds: a.themeIds(), manifest: a.manifest, defaultTheme: C.defaultTheme(),
+    });
   };
 
   /** The maps of every theme: each theme's own top-level maps (an inherited one is listed under its own theme). */
@@ -296,34 +276,12 @@ export function createStart(view) {
   };
 
   /** The player onto mapId as Spec 04 §11 says for travel (theme already in force): the last position there
-   *  (positions.json; [x, y, dir] or, saved in free mode, [x, y, dir, px, py] as player.js placeSaved), else the
-   *  spawn "tor", else "default". Unknown map: the theme's start map. */
+   *  (positions.json), else the spawn "tor", else "default"; unknown map: the theme's start map (C2: travel.js place,
+   *  the same placement as a travel). */
   C.place = (mapId) => {
-    const w = W(), a = A(), store = view.store;
-    const target = mapId && a.map(mapId) ? mapId : [w.theme.map_template, ...a.mapIds()].find((id) => id && a.map(id));
-    const m = mapOf(w, a, target);
-    const pos = store && isObj(store.data["positions.json"]) ? store.data["positions.json"] : {};
-    const saved = isObj(pos.maps) && Array.isArray(pos.maps[target]) ? pos.maps[target] : null;
-    const T = (m && m.tile) || 1;
-    if (saved && m && m.grid) {
-      const px = saved.length >= 5 && Number.isFinite(saved[3]) && Number.isFinite(saved[4]) ? [saved[3], saved[4]] : null;
-      if (px && view.player.mode() === "free" && boxFree(m.grid, T, boxAt(px, footBox(T)))) {
-        view.player.teleport(tileAt(T, px), target, saved[2] || "down", px);
-        C.placed = { map: target, by: "pos" };
-        return target;
-      }
-      if (Number.isFinite(saved[0]) && Number.isFinite(saved[1]) && m.grid.free(saved[0], saved[1])) {
-        view.player.teleport([saved[0], saved[1]], target, saved[2] || "down");
-        C.placed = { map: target, by: "tile" };
-        return target;
-      }
-    }
-    const sp = (m && m.spawns) || {};
-    const by = Array.isArray(sp.tor) ? "tor" : Array.isArray(sp.default) ? "default" : "origin";
-    const s = by === "tor" ? sp.tor : by === "default" ? sp.default : [0, 0, "down"];
-    view.player.teleport([s[0], s[1]], target, s[2] || "down");
-    C.placed = { map: target, by };
-    return target;
+    const r = view.travel.place(mapId);
+    C.placed = r;
+    return r.map;
   };
 
   /** Where Continue goes: the world as booted, or (after a map of the list) the theme of that run with its last map
@@ -350,26 +308,17 @@ export function createStart(view) {
   };
 
   C.chooseProject = (p, themeId, mapId) => {
-    const w = W(), store = view.store;
-    const wf = clone(w.worldFile || (store && store.data["world.json"]) || { format: 1, projects: {} });
-    if (!isObj(wf.projects)) wf.projects = {};
-    const old = isObj(wf.projects[p.key]) ? wf.projects[p.key] : {};
-    wf.projects[p.key] = Object.assign({}, old, { name: p.name, map: mapId, theme: themeId, residents: old.residents ?? null });
-    if (store) {
-      store.save("world.json", wf).catch((e) => view.error("world.json", e));
-      w.worldFile = store.data["world.json"];   // store.save puts the object in place before it writes
-    } else {
-      w.worldFile = wf;
-    }
-    const from = w.projectKey ?? null;
-    w.projectKey = p.key;
+    const w = W();
+    const wf = w.worldFile || {};
+    const old = isObj(wf.projects) && isObj(wf.projects[p.key]) && !wf.projects[p.key].auto ? wf.projects[p.key] : {};
     C.restored = null;
     C.runTheme = null;
-    view.themes.sync();                          // the project's theme now (themes.js; world.json is in place)
-    const map = C.place(mapId);
-    C.saveClient({ last_project: p.key, last_theme: undefined });
-    view.engine.emit("project.changed", { from, to: p.key, auto: false, via: "start" });
-    C.finish("project", { key: p.key, theme: w.themeId, map, created: !old.map });
+    // C2: the shared change of travel.js (world.json through systems/projects.js saveProject, world.projectKey, the
+    // project's theme, placement, client.json last_project, project.changed), without the fade (the world was not drawn)
+    const r = view.travel.enter(p.key, { write: { name: p.name, map: mapId, theme: themeId }, map: mapId, via: "start" });
+    C.placed = view.travel.placed;
+    view.travel.select(p.key);                   // the space in the app too (new tabs land there)
+    C.finish("project", { key: p.key, theme: w.themeId, map: r.map, created: !old.map });
   };
 
   C.chooseMap = (themeId, mapId) => {

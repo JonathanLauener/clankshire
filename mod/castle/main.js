@@ -25,6 +25,8 @@
 // while the view covers it). A4: input.js (focus, held keys, key map), player.js (walking, E, positions), camera.js (this.camera()),
 // portals.js (doors with the fade plate in the screen layer, gates). T1: themes.js picks the theme (per project,
 // client.json "theme", the content's default) in boot() and switches in settle() (debug:set:theme:<id>).
+// C2: travel.js (view.travel, world.travel): travel between projects, used by the start menu, the projects panel and
+// systems/projects.js; its black plate is a hud layer of that system.
 // M2: ui/start.js, the start menu at the first start of the world after the app start (view.start, world.start).
 // While it waits for a choice (also while the settings opened from it are open) the world does not run: no map drawn
 // (its background covers the window), no logic timer (created in settle() only once no choice is pending), no job
@@ -56,6 +58,7 @@ import { createActions } from "./src/host/actions.js";
 import { fadeElement as dialogFade } from "./src/ui/dialog.js";
 import { initTermbar, renderTermbar, closeTermbar } from "./src/ui/termbar.js";
 import { createStart } from "./src/ui/start.js";
+import { createTravel } from "./src/travel.js";
 import { animMode, animPause, needsProbe } from "./src/pure/animclock.js";
 
 const MOD = "castle";
@@ -90,6 +93,8 @@ export default class Castle extends View {
     this.world.dialogFade = null;
     this.start = createStart(this);                 // M2: the start menu
     this.world.start = this.start;
+    this.travel = createTravel(this);               // C2: travel between projects (systems/projects.js, ui/projects.js)
+    this.world.travel = this.travel;
     this.logicTask = null;
     this.assets = null;
     this.engine = null;

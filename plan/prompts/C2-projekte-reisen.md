@@ -1,11 +1,29 @@
 # C2 Projekte und Reisen
 
-**Modell:** Sonnet · **Braucht:** G3 · **Instanz:** `INST=c2` · **Gleichzeitig erlaubt mit:** C1
+**Modell:** Opus · **Braucht:** G3 (Nutzer 2026-11-13: weiterentwickeln) · **Instanz:** `INST=c2` · **Issue:** #71
 
 ## Auftrag
 In Herdr Castle hat jedes Projekt (ein Herdr-Space) seine eigene Karte, auf Wunsch mit eigenem Thema. Der Nutzer
 reist über ein Tor auf der Karte oder über die Projektliste von Projekt zu Projekt und legt dort auch neue
 Projekte an. Du baust die Zuordnung Projekt zu Karte, die Projektliste, das Reisen und das Anlegen.
+
+## Stand 2026-11-13 (geht dem Rest dieses Auftrags vor)
+- **Schon da (M2, B4, T1):** Das Startmenü (`ui/start.js`) listet die Projekte der laufenden Sitzung und alle
+  Karten aller Themes, setzt beim Wählen `world.json` (Projekt → Theme, Karte) und `world.projectKey`;
+  `pure/ids.js` bildet die Projektschlüssel (Spec 05 §2); `teleport.js` kennt Figuren in anderen Projekten.
+  Baue darauf auf: die Projektliste der Welt (`P`) und das Tor benutzen dieselbe Liste und dieselbe Schreibfunktion
+  für `world.json` wie das Startmenü (gemeinsamer Baustein statt Kopie). Prüfe zuerst, was von Punkt 1–6 schon
+  da ist, und baue nur, was fehlt; nenne das Ergebnis im Bericht.
+- **Themes:** `lager` (Standard) und `buero` (seit T4, `extends: lager`, Kartenvorlage `buero`). „Karte oder
+  Thema ändern“ (`U`) bietet beide an.
+- **Tasten** aus Spec 04 §1 (Projekte = `P`), Belegung über `keys/castle.json`/Tastenmenü, keine Kollision.
+- **Parallel läuft C1** (Befehle, `O`, `tools/castle dispatch`; Branch `pkg/c1-befehle`): gemeinsame Dateien
+  (`registry.js`, `strings/*.js`, Spec 04) nur an deinen Stellen ändern. Der Live-Test mit `castle dispatch` geht
+  erst, wenn C1 in main ist; bis dahin den Agenten mit `herdr-app do tab.new` bzw. `actions.startAgent` starten.
+- **Mehrspieler kommt** (F0L läuft): Schlüssel strikt nach Spec 05 §2, `world.json` nur über `host/store.js`.
+- App-Tests nur hinter der Sperre über
+  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c2 <log> <muster>`
+  (ohne FOCUS; zeigt Arbeitsbereich 10 auf DP-1 und stellt zurück). Echte Agenten nur mit `--model haiku`.
 
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §11, §12. `plan/specs/01-inhalte.md` §4, §5, §6.
