@@ -319,6 +319,9 @@ weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf d
 `tools/castle build` schreibt alles nach `build/` und `tools/castle install` kopiert es nach
 `<App-Home>/data/castle/build/` (Schriften zusätzlich nach `mods/castle/fonts/`). Der Mod liest nur
 `build/manifest.json` und die dort genannten Dateien.
+- **Größe des Manifests:** Der Mod liest es mit `readTextFile`, das höchstens 1 MiB liefert (`herdr.d.ts`, App
+  0.1.15). Der Build schreibt es deshalb kompakt (ohne Einrückung) und bricht ab, wenn es größer würde (T4). Mit
+  `lager` und `buero` sind es rund 0,73 MB; vor einem weiteren großen Theme das Manifest je Theme aufteilen.
 - **Vergrößerung:** jede Bilddatei der Welt für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
 - **Bilder der Dialogansicht** (Dialog-Hintergründe, Rahmen, Titelbild): je Faktor k von 1 bis K, K = der Faktor,

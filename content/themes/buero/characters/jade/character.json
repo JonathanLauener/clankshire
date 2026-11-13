@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "id": "jade",
+  "name": "Jade",
+  "role": {
+    "en": "Frontend developer",
+    "de": "Frontend-Entwicklerin"
+  },
+  "tag_color": "#c77dff",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "Hiii! Wanna see something pretty? The UI, I mean. Mostly.",
+      "ack": [
+        "Ooh, on it! I'll make it pixel perfect. Like me.",
+        "Shipping it! Don't stare at my hoodie, stare at the diff.",
+        "Yesss, love this. I'll have it looking cute in no time."
+      ]
+    },
+    "de": {
+      "greeting": "Hiii! Willst du was Hübsches sehen? Die UI, meine ich. Hauptsächlich.",
+      "ack": [
+        "Ooh, bin dran! Wird pixelgenau. Wie ich.",
+        "Wird geshippt! Nicht auf den Hoodie starren, auf den Diff.",
+        "Jaaa, liebe ich. Sieht gleich richtig süß aus."
+      ]
+    }
+  },
+  "closeup": {
+    "images": {
+      "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": {
+        "files": [
+          "closeup/talking.png",
+          "closeup/neutral.png"
+        ],
+        "fps": 6,
+        "loop": true
+      }
+    }
+  },
+  "sprite": {
+    "sheet": "sheet.png",
+    "cell": [
+      32,
+      32
+    ],
+    "anchor": [
+      16,
+      29
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "anims": {
+      "idle": {
+        "row": 0,
+        "col": 1,
+        "frames": 1,
+        "fps": 1
+      },
+      "walk": {
+        "cells": {
+          "down": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "left": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "right": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "up": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "fps": 6
+      }
+    }
+  }
+}

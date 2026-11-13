@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "id": "ethan",
+  "name": "Ethan",
+  "role": {
+    "en": "Founder",
+    "de": "Gründer"
+  },
+  "tag_color": "#e9e4dc",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "Big day. Huge. What are we shipping?",
+      "ack": [
+        "Love it. Let's move fast and fix things.",
+        "On it. This is going to be massive.",
+        "Great call. I'll take it from zero to one."
+      ]
+    },
+    "de": {
+      "greeting": "Großer Tag. Riesig. Was shippen wir?",
+      "ack": [
+        "Liebe ich. Schnell sein und Dinge reparieren.",
+        "Bin dran. Das wird riesig.",
+        "Starke Entscheidung. Ich bring das von null auf eins."
+      ]
+    }
+  },
+  "closeup": {
+    "images": {
+      "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": {
+        "files": [
+          "closeup/talking.png",
+          "closeup/neutral.png"
+        ],
+        "fps": 6,
+        "loop": true
+      }
+    }
+  },
+  "sprite": {
+    "sheet": "sheet.png",
+    "cell": [
+      32,
+      32
+    ],
+    "anchor": [
+      16,
+      29
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "anims": {
+      "idle": {
+        "row": 0,
+        "col": 1,
+        "frames": 1,
+        "fps": 1
+      },
+      "walk": {
+        "cells": {
+          "down": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "left": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "right": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "up": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "fps": 6
+      }
+    }
+  }
+}
