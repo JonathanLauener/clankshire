@@ -377,6 +377,16 @@ Debug-Befehle von E2: `debug:life:fast:<k>` (Eigenleben-Uhr k-mal so schnell, Ge
 `debug:life:do:<figur>:<tätigkeit>[:<gastgeber>]`, `debug:life:away:<minuten>`, `debug:life:back`,
 `debug:life:update:<JSON von updates()>|off` (Ersatz für `updates()`; dann zählt „Neustart“ nur, `run("app.update")`
 läuft nie).
+Ergänzt durch E3: `systems.stats` (`tool`, `dir` Zustandsordner, `runs`, `busy`, `last` { code, ms, error, at },
+`due_in`, `adopted`, `levels` { Figur: Stufe }, `levelups` [{ char, from, to, t, shown }], `banner`, `cheer`
+(Figuren-Kennungen), `blocked` (Adressen mit offener Blockade), `logged` (geschriebene Blockade-Zeilen), `source`,
+`updated`, `terms`, `since` { Terminal: Beginn der Zuteilung }, `polls` (Abfragen der verborgenen Welt), `fake`,
+`every`, `cmd_error`); Panel `chronicle` (`tab`, `range`, `top`, `state`, `source`, `error`, `rows`, `lines`). Befehle
+`debug:stats:run` (Auswertung sofort), `debug:stats:fake:on|off` (Blockaden und Zuordnung auch mit der Fake-Quelle),
+`debug:stats:every:<ms>`, `debug:stats:poll` (die Abfrage der verborgenen Welt einmal, auch sichtbar). Ausnahme zu
+§5: Ist die Welt verborgen, liest ein Auftrag von `systems/stats.js` alle 5 s eine Momentaufnahme der Quelle, nur
+um Blockaden ins Protokoll zu schreiben (Spec 04 §13); sonst läuft dann keine Logik. Weltfelder `world.levels` { Figur: { level, xp, into, need } },
+`world.stats` { data (stats.json), source, at, error }, `world.statsApi.refresh()`.
 
 ## §12 Tests
 - `tests/unit/*.test.mjs`: `node --test`, importiert direkt aus `mod/castle/src/pure/`.

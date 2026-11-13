@@ -244,11 +244,66 @@ Punkte: 10 je abgeschlossener Runde, 1 je Werkzeugwechsel (höchstens 20 je Rund
 Arbeit. Stufe n braucht insgesamt `100 × n^1,5` Punkte (gerundet). Aufstieg: Hinweis „Mira ist jetzt Stufe 4“,
 Ton, kurzer Jubel der Figur. Die Stufe steht klein neben dem Namen im Schild.
 
+Umsetzung (E3):
+- **Auswertung** `tools/castle stats [--range today|7d|all] [--json] [--update]` (`tools/castlelib/statslib.py`):
+  liest `events.jsonl` im Zustandsordner (`CASTLE_STATE_DIR`, sonst `~/.local/state/castle`; Dev-Instanzen setzen ihn
+  über `tools/dev.sh` auf `.dev/<inst>/state`) ab der gemerkten Leseposition und schreibt nur `stats.json` daneben
+  (Format in der Kopfzeile von `statslib.py`: `ranges.<today|7d|all>.chars|projects`, `levels`, `names`, dazu
+  Leseposition, offene Runden und Blockaden, Tagessummen der letzten 7 Tage und die Tabelle Terminal → Figur unter
+  `state`/`terminals`). Zweimal Einlesen zählt nichts doppelt; ein gekürztes oder ersetztes Protokoll wird von vorn
+  gelesen, gezählt werden dann nur Zeilen, die neuer als das neueste schon gesehene Ereignis sind. Kaputte Zeilen
+  zählen in `bad`, eine halb geschriebene letzte Zeile wartet auf den nächsten Lauf. Eine Hook-Zeile, die in `ts`,
+  Terminal, Ereignis und Werkzeug einer der letzten 64 gleicht oder in Ereignis und Werkzeug der vorigen Zeile ihres
+  Terminals bei höchstens 250 ms Abstand, ist eine Kopie (Hook in zwei Einstellungsdateien, z. B. `--settings` und
+  `~/.claude/settings.json`; im Live-Test so vorgefunden; jede Kopie liest ihre eigene Uhr) und zählt einmal. Zwei
+  parallel benutzte Werkzeuge (Bash, Read, Bash in wenigen ms) bleiben echte Wechsel. Eine `stats.json` anderen
+  Formats oder mit Werten falschen Typs wird verworfen und aus dem Protokoll neu gerechnet. Kann die Auswertung
+  Protokollzeile oder `stats.json` nicht schreiben, endet sie mit Code 1. Zwei Läufe gleichzeitig sperrt ein `flock`
+  auf den Ordner.
+- **Regeln:** Runde und Werkzeugpunkte zählen am Tag ihres Ereignisses; Arbeitszeit von `prompt` (ohne `prompt` vom
+  ersten `tool`) bis `stop`, an lokaler Mitternacht auf die Tage verteilt; ein neues `prompt` beginnt die Runde neu,
+  `end` verwirft sie. Punkte eines Zeitraums = 10 × Runden + Werkzeugpunkte + 5 × volle 10 Minuten der Arbeitszeit des
+  Zeitraums; die Stufe aus den Punkten von „gesamt“ (gleiche Formel wie `pure/stats.js levelFor`, an den Grenzen
+  geprüft). Wartezeit: von `block` bis `unblock` desselben Terminals; jedes Hook-Ereignis des Terminals beendet eine
+  Blockade ebenfalls, eine Blockade zählt höchstens 12 h, ein zweites `block` behält den ersten Beginn. 7 Tage = heute
+  und die 6 Tage davor.
+- **Zuordnung:** Hook-Zeilen nennen nur Terminal und Core-Sitzung (`hcs`, `HC_SESSION` gekürzt und bereinigt wie
+  im Hook; die Auswertung bereinigt `HC_SESSION` genauso); die Figur steht in einer Tabelle `"<hcs>|<terminal>"` →
+  `[{from, char, project}]`. Ein Ereignis zählt für die Figur, die das Terminal **zum Zeitpunkt des Ereignisses**
+  hatte, auch wenn der Mod erst später läuft. Dazu übergibt der Mod bei jedem Lauf die Zuteilung seiner Agenten mit
+  `since`, dem Beginn der Zuteilung (`created_ms` des Terminals, sonst der Moment, in dem die Welt den Wechsel der
+  Figur sah; `--terms`, Spec 03 §4; Zusatzfiguren zählen nur für ihr Projekt); `tools/castle stats --update` ohne
+  `--terms` fragt `hc` (nur mit gesetztem `HC_SESSION`, `since` = `created_ms`). Ein `end` schließt die Zuteilung
+  ab seinem Zeitpunkt: Was danach im Terminal geschieht, geht an die nächste dafür genannte Figur. Punkte ohne
+  Figur warten und gehen an die nächste genannte Figur, deren `since` nicht nach ihnen liegt (älter als 7 Tage:
+  verworfen). Stufe gilt je Figur (Kennung) über alle Projekte.
+- **Mod** (`systems/stats.js`): ruft die Auswertung über `exec` auf (höchstens alle 30 s, 1,5 s nach jedem
+  `agent.turn`), liest das Ergebnis nur über `store.stats()` (`host/store.js`, im Mehrspieler vom Dienst) und hält
+  `world.levels`. Der erste Stand einer Welt (auch nach Neustart oder Layoutwechsel) und der erste Stand einer anderen
+  Quelle (Wechsel zwischen `stats.json` und Dienst beim Mitspielen, F1) werden still übernommen; ein Ergebnis ohne
+  Statistik (`updated` fehlt: noch keine `stats.json`, Lesefehler, Dienst ohne Statistik) ändert die Stufen nicht.
+  Ein fehlgeschlagener Lauf steht in der Chronik als eigene Zeile und als Störung `stats` (`alerts.js`), bis ein Lauf
+  wieder gelingt. Aufstieg:
+  Hinweis oben mittig 6 s (Ebene HUD, eigenes Band unter dem Störungsband, höchstens drei Zeilen), Ton `levelup`
+  (`ctx.sfx`), 3 s Slot `cheer` an den Figuren der Figur im aktuellen Projekt (nicht beim Laufen, nicht unter einem
+  Geleit). Blockaden schreibt der Mod über `tools/castle stats --log block|unblock` ins Protokoll; ist die Welt
+  verborgen (kein Logik-Takt, Spec 02 §5), liest ein Auftrag alle 5 s die Zustände der Agenten selbst und schreibt
+  die Blockaden ebenso. **Lücke:** Läuft der Mod gar nicht (klassische Ansicht, App geschlossen) oder steht das
+  Startmenü offen, wird keine Blockade geschrieben; deren Wartezeit fehlt in der Chronik (Hook-Ereignisse zählen
+  weiter).
+- **Schild:** „Lv 4“ / „St. 4“ gedimmt neben dem Namen, ab Stufe 1, nicht für Mitspieler- und Testfiguren.
+- **Chronik-Panel** (`ui/chronicle.js`): ←/→ Reiter, `E`/`Enter` Zeitraum (heute → 7 Tage → gesamt), ↑/↓ blättern,
+  `Esc` oder `K` schließt; je Eintrag Name mit Stufe und Balken, darunter Punkte, Runden, Arbeit, Gewartet (Projekte:
+  Anzahl Figuren); sortiert nach Punkten. Beim Öffnen läuft die Auswertung sofort.
+- **Einstellung** „Stufen anzeigen“ (§14, `client.json levels`, Standard an): aus = keine Stufe im Schild und kein
+  Aufstiegs-Hinweis, kein Ton, kein Jubel; die Chronik zeigt die Stufen weiter.
+
 ## §14 Einstellungen, Pause, Hilfe
 - `Esc` in der Welt öffnet das Pausenmenü: Weiter · Bewegung (Art wechseln, Spec 02 §6) · Einstellungen · Hilfe ·
   Klassische Ansicht.
 - Einstellungen: Spielername, eigene Figur, Vergrößerung (automatisch, 2, 3), Animationen (An, Pause wenn verborgen, Aus),
-  Tag/Nacht an/aus, Wetter (echt, zufällig, aus) mit Ort, Eigenleben an/aus, Töne und Musik mit Lautstärke,
+  Tag/Nacht an/aus, Wetter (echt, zufällig, aus) mit Ort, Eigenleben an/aus, Stufen anzeigen an/aus (E3, §13),
+  Töne und Musik mit Lautstärke,
   Erinnerungston, Tastenbelegung, Filter-Vorlagen. Gespeichert in `client.json`, wirkt sofort.
 - Hilfe: Tastenübersicht, Zeichenerklärung, Versionsangaben, Fehlerliste.
 - Klassische Ansicht: wechselt auf das normale Herdr-Layout; derselbe Akkord führt zurück.

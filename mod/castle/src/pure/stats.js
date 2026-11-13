@@ -15,6 +15,17 @@
 //         "wait":   waiting time (blocked) += ms.
 //       Every full 10 minutes of work time give 5 points (counted over all rounds). Unknown events change
 //       nothing. A round interrupted without "stop" adds no work time.
+//   levelsOf(data) -> { <char>: { level, xp, into, need } } from a stats.json (tools/castlelib/statslib.py, E3);
+//       entries without a numeric level are left out
+//   levelUps(before, after) -> [{ char, from, to }] of the characters whose level rose (a character missing in
+//       `before` was level 0), sorted by char (systems/stats.js, E3)
+//   followLevels(prev, data, source) -> { levels, adopted, source, ups }   one result of the statistics after another
+//       (systems/stats.js): prev = { levels, adopted, source } (or null at the start of a world). A result without
+//       "updated" (no stats.json yet, a failed read, a relay without statistics) changes nothing; the first result
+//       with statistics and the first of another source are taken over silently (ups []); otherwise ups = levelUps.
+//   tagLevel(fig, world) -> the level beside the name in the tag (ui/tag.js), or null: level 0 or none, no
+//       world.levels, "show levels" off (world.settings.levels false), the player's figure, another player's figure
+//       (fig.remote), a test figure (fig.test), a figure without charId
 // Pure: no side effects.
 
 export const XP_ROUND = 10;
@@ -81,4 +92,44 @@ export function applyEvent(stats, evt) {
   }
   s.level = levelFor(s.xp).level;
   return s;
+}
+
+/** The levels of a stats.json: { <char>: { level, xp, into, need } } (anything odd left out). */
+export function levelsOf(data) {
+  const out = {};
+  const l = data && typeof data === "object" && data.levels && typeof data.levels === "object" ? data.levels : {};
+  for (const [c, v] of Object.entries(l)) {
+    if (v && typeof v.level === "number" && isFinite(v.level)) {
+      out[c] = { level: v.level, xp: Number(v.xp) || 0, into: Number(v.into) || 0, need: Number(v.need) || 0 };
+    }
+  }
+  return out;
+}
+
+/** Characters whose level rose from `before` to `after` ({ char: { level } }): [{ char, from, to }]. */
+export function levelUps(before, after) {
+  const out = [];
+  for (const [c, v] of Object.entries(after || {})) {
+    const from = before && before[c] ? before[c].level : 0;
+    if (v.level > from) out.push({ char: c, from, to: v.level });
+  }
+  return out.sort((a, b) => (a.char < b.char ? -1 : a.char > b.char ? 1 : 0));
+}
+
+export function followLevels(prev, data, source) {
+  const p = prev || { levels: null, adopted: false, source: undefined };
+  const keep = { levels: p.levels || {}, adopted: !!p.adopted, source: p.source, ups: [] };
+  if (!data || typeof data !== "object" || typeof data.updated !== "number") return keep;
+  const levels = levelsOf(data);
+  const src = source == null ? null : source;
+  if (!p.adopted || src !== p.source) return { levels, adopted: true, source: src, ups: [] };
+  return { levels, adopted: true, source: src, ups: levelUps(p.levels, levels) };
+}
+
+export function tagLevel(fig, world) {
+  if (!fig || fig.isPlayer || fig.remote || fig.test || !fig.charId) return null;
+  if (!world || (world.settings && world.settings.levels === false) || !world.levels) return null;
+  const l = world.levels[fig.charId];
+  const n = l && typeof l.level === "number" ? l.level : 0;
+  return n >= 1 ? n : null;
 }
