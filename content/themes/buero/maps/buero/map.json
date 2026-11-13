@@ -1,0 +1,2259 @@
+{
+ "format": 1,
+ "id": "buero",
+ "name": {
+  "en": "Start-up loft",
+  "de": "Start-up-Loft"
+ },
+ "tile": 32,
+ "size": [
+  22,
+  15
+ ],
+ "layers": {
+  "ground": "ground.png",
+  "front": "front.png",
+  "night_ground": "night_ground.png",
+  "night_front": null
+ },
+ "collision_px": 8,
+ "collision": [
+  "########################################################################################",
+  "########################################################################################",
+  "########################################################################################",
+  "########################################################################################",
+  "########################################################################################",
+  "########################################################################################",
+  "########################################################################################",
+  "########################################################################################",
+  "#...####.............#########.....###############...#########..######.................#",
+  "#...####.............##.####..####.###############...#########..######.............###.#",
+  "#...##...............##.##.......#...#.###########....###.........###..............###.#",
+  "#.......................##................###.####.....................................#",
+  "#.......................##.............................................................#",
+  "#.............#######...##.............................................................#",
+  "#...........#########...##..####.............................###.......................#",
+  "#..........##########...########.............................##........................#",
+  "#..........#######......####...........................................................#",
+  "#..........######.......##............................#######...........#..............#",
+  "#............##.........##.....####..............###...####.........######.............#",
+  "#.......................##......#...............####....#..........########............#",
+  "#.......................##......................####...............########............#",
+  "#...##############......##........................................................######",
+  "#...##############......##.............######............########...................##.#",
+  "#...##############......##.............######............##..###.......................#",
+  "#...##############......##..........................................####...............#",
+  "#...................................................................####...............#",
+  "#...................................................................##.................#",
+  "#......................................................................................#",
+  "#......................................................................................#",
+  "#...#####..............................................................................#",
+  "#...######.............................................................................#",
+  "#...######.............................................................................#",
+  "#.....##..##############.....#############.....##############..........................#",
+  "#.........#######.#####.......###########......#######.#####...........................#",
+  "#........#####....##........####.....##..###..#####....##...................##......####",
+  "#........###.#.....#..##....##.#.....#...###..###.#.....#..##...............##..####.#.#",
+  "#.....................##..................#................##..................#####...#",
+  "#.........#############......#############......############...........................#",
+  "#.........#############......############.......############...........................#",
+  "#....####.#####...###.........####.####..........###..####.............................#",
+  "#....####....#.....#..###......#.....#....###.....#.....#......#####...................#",
+  "#.....##..............###.................##...................####....................#",
+  "#......................##........................................#.....#.#####.....#####",
+  "#.........................................................................###.......####",
+  "#....####................................................####.............#..........#.#",
+  "#.....##.................................................###...........................#",
+  "#.......................................................#################..............#",
+  "#..................................................######################..............#",
+  "#.......................#######....................######################..........#####",
+  "#.......................###########................######################..........###.#",
+  "#############.#########################.......................###########.#######......#",
+  "#############..####.###############.##....................##..............#######......#",
+  "#.###.##..##...###.####...................................##...............####........#",
+  "#............................................................................#......####",
+  "#...................................................................................####",
+  "#......................................................................................#",
+  "#...............................................#####.#######..........####............#",
+  "#..................................#.###........#####.#######...####..##############...#",
+  "########################################........########################################",
+  "########################################........########################################"
+ ],
+ "spawns": {
+  "default": [
+   10,
+   13,
+   "up"
+  ],
+  "tor": [
+   10,
+   13,
+   "up"
+  ]
+ },
+ "places": [
+  {
+   "id": "schreibtische",
+   "kind": "forge",
+   "name": {
+    "en": "Desks",
+    "de": "Schreibtische"
+   },
+   "sign": [
+    11,
+    9
+   ],
+   "spots": [
+    {
+     "at": [
+      3,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      4,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      7,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      9,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      12,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      14,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      3,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      4,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      7,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      9,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      12,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      14,
+      10
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      1,
+      8
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "whiteboard",
+   "kind": "table",
+   "name": {
+    "en": "Whiteboard",
+    "de": "Whiteboard"
+   },
+   "sign": [
+    9,
+    3
+   ],
+   "spots": [
+    {
+     "at": [
+      9,
+      3
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      10,
+      3
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      8,
+      5
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "glaskasten",
+   "kind": "command",
+   "name": {
+    "en": "Meeting box",
+    "de": "Glaskasten"
+   },
+   "sign": [
+    5,
+    5
+   ],
+   "spots": [
+    {
+     "at": [
+      2,
+      2
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      3,
+      2
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      4,
+      2
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      1,
+      4
+     ],
+     "face": "right"
+    },
+    {
+     "at": [
+      5,
+      3
+     ],
+     "face": "left"
+    }
+   ]
+  },
+  {
+   "id": "werkbank",
+   "kind": "training",
+   "name": {
+    "en": "Hardware bench",
+    "de": "Werkbank"
+   },
+   "sign": [
+    7,
+    13
+   ],
+   "spots": [
+    {
+     "at": [
+      6,
+      13
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      8,
+      13
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      16,
+      13
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      17,
+      13
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "leseecke",
+   "kind": "lookout",
+   "name": {
+    "en": "Reading nook",
+    "de": "Lese-Ecke"
+   },
+   "sign": [
+    19,
+    9
+   ],
+   "spots": [
+    {
+     "at": [
+      20,
+      9
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      17,
+      10
+     ],
+     "face": "left"
+    }
+   ]
+  },
+  {
+   "id": "server",
+   "kind": "supply",
+   "name": {
+    "en": "Server corner",
+    "de": "Server-Ecke"
+   },
+   "sign": [
+    4,
+    13
+   ],
+   "spots": [
+    {
+     "at": [
+      2,
+      13
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      3,
+      13
+     ],
+     "face": "up"
+    },
+    {
+     "at": [
+      5,
+      13
+     ],
+     "face": "up"
+    }
+   ]
+  },
+  {
+   "id": "lounge",
+   "kind": "campfire",
+   "name": {
+    "en": "Lounge",
+    "de": "Lounge"
+   },
+   "sign": [
+    17,
+    6
+   ],
+   "spots": [
+    {
+     "at": [
+      16,
+      5
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      17,
+      5
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      16,
+      8
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      18,
+      8
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      11,
+      5
+     ],
+     "face": "right"
+    },
+    {
+     "at": [
+      13,
+      5
+     ],
+     "face": "left"
+    },
+    {
+     "at": [
+      19,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      15,
+      7
+     ],
+     "face": "down"
+    }
+   ]
+  },
+  {
+   "id": "schlafplatz",
+   "kind": "bed",
+   "name": {
+    "en": "Sleeping spots",
+    "de": "Schlafplätze"
+   },
+   "sign": [
+    17,
+    7
+   ],
+   "spots": [
+    {
+     "at": [
+      16,
+      5
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      17,
+      5
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      16,
+      8
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      18,
+      8
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      17,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      19,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      16,
+      7
+     ],
+     "face": "down"
+    },
+    {
+     "at": [
+      19,
+      9
+     ],
+     "face": "down"
+    }
+   ]
+  }
+ ],
+ "portals": [
+  {
+   "at": [
+    10,
+    14
+   ],
+   "kind": "gate"
+  },
+  {
+   "at": [
+    11,
+    14
+   ],
+   "kind": "gate"
+  }
+ ],
+ "props": [
+  {
+   "id": "mini_fridge_1",
+   "image": "props/mini_fridge.png",
+   "at_px": [
+    40,
+    82
+   ],
+   "anchor": [
+    8,
+    35
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#a0e0ff",
+    "dx": 0,
+    "dy": -18
+   }
+  },
+  {
+   "id": "plant_fiddle_1",
+   "image": "props/plant_fiddle.png",
+   "at_px": [
+    176,
+    80
+   ],
+   "anchor": [
+    16,
+    57
+   ]
+  },
+  {
+   "id": "meeting_table_1",
+   "image": "props/meeting_table.png",
+   "at_px": [
+    112,
+    150
+   ],
+   "anchor": [
+    22,
+    54
+   ]
+  },
+  {
+   "id": "boxes_small_1",
+   "image": "props/boxes_small.png",
+   "at_px": [
+    56,
+    186
+   ],
+   "anchor": [
+    13,
+    28
+   ]
+  },
+  {
+   "id": "shelving_tall_1",
+   "image": "props/shelving_tall.png",
+   "at_px": [
+    214,
+    78
+   ],
+   "anchor": [
+    24,
+    82
+   ]
+  },
+  {
+   "id": "plant_small_1",
+   "image": "props/plant_small.png",
+   "at_px": [
+    246,
+    78
+   ],
+   "anchor": [
+    7,
+    19
+   ]
+  },
+  {
+   "id": "trash_bin_1",
+   "image": "props/trash_bin.png",
+   "at_px": [
+    266,
+    80
+   ],
+   "anchor": [
+    7,
+    17
+   ]
+  },
+  {
+   "id": "cabinet_low_1",
+   "image": "props/cabinet_low.png",
+   "at_px": [
+    300,
+    82
+   ],
+   "anchor": [
+    18,
+    38
+   ]
+  },
+  {
+   "id": "rolling_wb_1",
+   "image": "props/rolling_wb.png",
+   "at_px": [
+    260,
+    156
+   ],
+   "anchor": [
+    20,
+    46
+   ]
+  },
+  {
+   "id": "old_monitors_1",
+   "image": "props/old_monitors.png",
+   "at_px": [
+    210,
+    134
+   ],
+   "anchor": [
+    19,
+    33
+   ]
+  },
+  {
+   "id": "boxes_small_2",
+   "image": "props/boxes_small.png",
+   "at_px": [
+    240,
+    126
+   ],
+   "anchor": [
+    13,
+    28
+   ]
+  },
+  {
+   "id": "kitchen_counter_1",
+   "image": "props/kitchen_counter.png",
+   "at_px": [
+    376,
+    92
+   ],
+   "anchor": [
+    75,
+    54
+   ]
+  },
+  {
+   "id": "coffee_station_1",
+   "image": "props/coffee_station.png",
+   "at_px": [
+    446,
+    86
+   ],
+   "anchor": [
+    20,
+    46
+   ]
+  },
+  {
+   "id": "fridge_1",
+   "image": "props/fridge.png",
+   "at_px": [
+    482,
+    78
+   ],
+   "anchor": [
+    16,
+    62
+   ]
+  },
+  {
+   "id": "water_cooler_1",
+   "image": "props/water_cooler.png",
+   "at_px": [
+    466,
+    188
+   ],
+   "anchor": [
+    9,
+    35
+   ]
+  },
+  {
+   "id": "recycling_1",
+   "image": "props/recycling.png",
+   "at_px": [
+    334,
+    190
+   ],
+   "anchor": [
+    21,
+    17
+   ]
+  },
+  {
+   "id": "high_table_1",
+   "image": "props/high_table.png",
+   "at_px": [
+    400,
+    164
+   ],
+   "anchor": [
+    17,
+    46
+   ]
+  },
+  {
+   "id": "bar_stool_1",
+   "image": "props/bar_stool.png",
+   "at_px": [
+    368,
+    186
+   ],
+   "anchor": [
+    8,
+    19
+   ]
+  },
+  {
+   "id": "bar_stool_2",
+   "image": "props/bar_stool.png",
+   "at_px": [
+    432,
+    186
+   ],
+   "anchor": [
+    8,
+    19
+   ]
+  },
+  {
+   "id": "snack_shelf_1",
+   "image": "props/snack_shelf.png",
+   "at_px": [
+    452,
+    152
+   ],
+   "anchor": [
+    14,
+    49
+   ]
+  },
+  {
+   "id": "tv_console_1",
+   "image": "props/tv_console.png",
+   "at_px": [
+    540,
+    86
+   ],
+   "anchor": [
+    23,
+    48
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#9fc8ff",
+    "dx": 0,
+    "dy": -25
+   }
+  },
+  {
+   "id": "plant_palm_1",
+   "image": "props/plant_palm.png",
+   "at_px": [
+    676,
+    84
+   ],
+   "anchor": [
+    16,
+    48
+   ]
+  },
+  {
+   "id": "bookshelf_tall_1",
+   "image": "props/bookshelf_tall.png",
+   "at_px": [
+    678,
+    180
+   ],
+   "anchor": [
+    18,
+    74
+   ]
+  },
+  {
+   "id": "plant_monstera_1",
+   "image": "props/plant_monstera.png",
+   "at_px": [
+    496,
+    122
+   ],
+   "anchor": [
+    17,
+    43
+   ]
+  },
+  {
+   "id": "sofa_1",
+   "image": "props/sofa.png",
+   "at_px": [
+    556,
+    186
+   ],
+   "anchor": [
+    21,
+    44
+   ]
+  },
+  {
+   "id": "coffee_table_1",
+   "image": "props/coffee_table.png",
+   "at_px": [
+    556,
+    214
+   ],
+   "anchor": [
+    12,
+    25
+   ]
+  },
+  {
+   "id": "sleeping_mats_1",
+   "image": "props/sleeping_mats.png",
+   "at_px": [
+    500,
+    190
+   ],
+   "anchor": [
+    15,
+    22
+   ]
+  },
+  {
+   "id": "beanbag_a_1",
+   "image": "props/beanbag_a.png",
+   "at_px": [
+    528,
+    282
+   ],
+   "anchor": [
+    13,
+    24
+   ]
+  },
+  {
+   "id": "beanbag_b_1",
+   "image": "props/beanbag_b.png",
+   "at_px": [
+    592,
+    282
+   ],
+   "anchor": [
+    13,
+    24
+   ]
+  },
+  {
+   "id": "armchair_1",
+   "image": "props/armchair.png",
+   "at_px": [
+    656,
+    314
+   ],
+   "anchor": [
+    21,
+    37
+   ]
+  },
+  {
+   "id": "floor_lamp_1",
+   "image": "props/floor_lamp.png",
+   "at_px": [
+    684,
+    280
+   ],
+   "anchor": [
+    7,
+    53
+   ],
+   "light": {
+    "radius": 4,
+    "color": "#ffd59a",
+    "dx": 0,
+    "dy": -27
+   }
+  },
+  {
+   "id": "side_table_1",
+   "image": "props/side_table.png",
+   "at_px": [
+    614,
+    284
+   ],
+   "anchor": [
+    9,
+    21
+   ]
+  },
+  {
+   "id": "bookshelf_low_1",
+   "image": "props/bookshelf_low.png",
+   "at_px": [
+    524,
+    336
+   ],
+   "anchor": [
+    15,
+    38
+   ]
+  },
+  {
+   "id": "desk_back_1",
+   "image": "props/desk_back.png",
+   "at_px": [
+    105,
+    280
+   ],
+   "anchor": [
+    21,
+    38
+   ]
+  },
+  {
+   "id": "desk_back_b_1",
+   "image": "props/desk_back_b.png",
+   "at_px": [
+    155,
+    280
+   ],
+   "anchor": [
+    15,
+    38
+   ]
+  },
+  {
+   "id": "desk_front_1",
+   "image": "props/desk_front.png",
+   "at_px": [
+    105,
+    320
+   ],
+   "anchor": [
+    23,
+    38
+   ]
+  },
+  {
+   "id": "desk_front_b_1",
+   "image": "props/desk_front_b.png",
+   "at_px": [
+    155,
+    320
+   ],
+   "anchor": [
+    16,
+    38
+   ]
+  },
+  {
+   "id": "desk_back_b_2",
+   "image": "props/desk_back_b.png",
+   "at_px": [
+    253,
+    280
+   ],
+   "anchor": [
+    15,
+    38
+   ]
+  },
+  {
+   "id": "desk_back_2",
+   "image": "props/desk_back.png",
+   "at_px": [
+    303,
+    280
+   ],
+   "anchor": [
+    21,
+    38
+   ]
+  },
+  {
+   "id": "desk_front_b_2",
+   "image": "props/desk_front_b.png",
+   "at_px": [
+    253,
+    320
+   ],
+   "anchor": [
+    16,
+    38
+   ]
+  },
+  {
+   "id": "desk_front_2",
+   "image": "props/desk_front.png",
+   "at_px": [
+    303,
+    320
+   ],
+   "anchor": [
+    23,
+    38
+   ]
+  },
+  {
+   "id": "desk_back_3",
+   "image": "props/desk_back.png",
+   "at_px": [
+    401,
+    280
+   ],
+   "anchor": [
+    21,
+    38
+   ]
+  },
+  {
+   "id": "desk_back_b_3",
+   "image": "props/desk_back_b.png",
+   "at_px": [
+    451,
+    280
+   ],
+   "anchor": [
+    15,
+    38
+   ]
+  },
+  {
+   "id": "desk_front_b_3",
+   "image": "props/desk_front_b.png",
+   "at_px": [
+    401,
+    320
+   ],
+   "anchor": [
+    16,
+    38
+   ]
+  },
+  {
+   "id": "desk_front_3",
+   "image": "props/desk_front.png",
+   "at_px": [
+    451,
+    320
+   ],
+   "anchor": [
+    23,
+    38
+   ]
+  },
+  {
+   "id": "pc_tower_1",
+   "image": "props/pc_tower.png",
+   "at_px": [
+    84,
+    286
+   ],
+   "anchor": [
+    7,
+    21
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#b080ff",
+    "dx": 0,
+    "dy": -11
+   }
+  },
+  {
+   "id": "pc_tower_2",
+   "image": "props/pc_tower.png",
+   "at_px": [
+    232,
+    286
+   ],
+   "anchor": [
+    7,
+    21
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#b080ff",
+    "dx": 0,
+    "dy": -11
+   }
+  },
+  {
+   "id": "pc_tower_3",
+   "image": "props/pc_tower.png",
+   "at_px": [
+    380,
+    286
+   ],
+   "anchor": [
+    7,
+    21
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#b080ff",
+    "dx": 0,
+    "dy": -11
+   }
+  },
+  {
+   "id": "trash_bin_2",
+   "image": "props/trash_bin.png",
+   "at_px": [
+    186,
+    290
+   ],
+   "anchor": [
+    7,
+    17
+   ]
+  },
+  {
+   "id": "backpack_1",
+   "image": "props/backpack.png",
+   "at_px": [
+    184,
+    330
+   ],
+   "anchor": [
+    8,
+    17
+   ]
+  },
+  {
+   "id": "backpack_2",
+   "image": "props/backpack.png",
+   "at_px": [
+    344,
+    330
+   ],
+   "anchor": [
+    8,
+    17
+   ]
+  },
+  {
+   "id": "pizza_tower_1",
+   "image": "props/pizza_tower.png",
+   "at_px": [
+    338,
+    288
+   ],
+   "anchor": [
+    11,
+    26
+   ]
+  },
+  {
+   "id": "trash_bin_3",
+   "image": "props/trash_bin.png",
+   "at_px": [
+    478,
+    292
+   ],
+   "anchor": [
+    7,
+    17
+   ]
+  },
+  {
+   "id": "standing_desk_1",
+   "image": "props/standing_desk.png",
+   "at_px": [
+    56,
+    258
+   ],
+   "anchor": [
+    23,
+    58
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#9fc8ff",
+    "dx": 0,
+    "dy": -30
+   }
+  },
+  {
+   "id": "dog_bed_1",
+   "image": "props/dog_bed.png",
+   "at_px": [
+    54,
+    328
+   ],
+   "anchor": [
+    15,
+    24
+   ]
+  },
+  {
+   "id": "plant_stand_1",
+   "image": "props/plant_stand.png",
+   "at_px": [
+    56,
+    366
+   ],
+   "anchor": [
+    17,
+    38
+   ]
+  },
+  {
+   "id": "cactus_shelf_1",
+   "image": "props/cactus_shelf.png",
+   "at_px": [
+    470,
+    366
+   ],
+   "anchor": [
+    16,
+    36
+   ]
+  },
+  {
+   "id": "plant_small_2",
+   "image": "props/plant_small.png",
+   "at_px": [
+    190,
+    340
+   ],
+   "anchor": [
+    7,
+    19
+   ]
+  },
+  {
+   "id": "rack_a_1",
+   "image": "props/rack_a.png",
+   "at_px": [
+    26,
+    418
+   ],
+   "anchor": [
+    17,
+    53
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#60ff90",
+    "dx": 0,
+    "dy": -27
+   }
+  },
+  {
+   "id": "rack_b_1",
+   "image": "props/rack_b.png",
+   "at_px": [
+    56,
+    418
+   ],
+   "anchor": [
+    13,
+    64
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#60a0ff",
+    "dx": 0,
+    "dy": -33
+   }
+  },
+  {
+   "id": "net_cabinet_1",
+   "image": "props/net_cabinet.png",
+   "at_px": [
+    88,
+    418
+   ],
+   "anchor": [
+    15,
+    41
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#60ff90",
+    "dx": 0,
+    "dy": -21
+   }
+  },
+  {
+   "id": "parts_shelf_1",
+   "image": "props/parts_shelf.png",
+   "at_px": [
+    132,
+    416
+   ],
+   "anchor": [
+    19,
+    47
+   ]
+  },
+  {
+   "id": "crash_cart_1",
+   "image": "props/crash_cart.png",
+   "at_px": [
+    174,
+    418
+   ],
+   "anchor": [
+    14,
+    34
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#9fc8ff",
+    "dx": 0,
+    "dy": -18
+   }
+  },
+  {
+   "id": "ups_1",
+   "image": "props/ups.png",
+   "at_px": [
+    30,
+    422
+   ],
+   "anchor": [
+    11,
+    24
+   ]
+  },
+  {
+   "id": "cable_mess_1",
+   "image": "props/cable_mess.png",
+   "at_px": [
+    134,
+    422
+   ],
+   "anchor": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "cat_sleeping_1",
+   "image": "props/cat_sleeping.png",
+   "at_px": [
+    158,
+    423
+   ],
+   "anchor": [
+    7,
+    12
+   ]
+  },
+  {
+   "id": "hw_bench_1",
+   "image": "props/hw_bench.png",
+   "at_px": [
+    222,
+    414
+   ],
+   "anchor": [
+    24,
+    46
+   ]
+  },
+  {
+   "id": "printer_3d_1",
+   "image": "props/printer_3d.png",
+   "at_px": [
+    262,
+    412
+   ],
+   "anchor": [
+    16,
+    39
+   ]
+  },
+  {
+   "id": "boxes_small_3",
+   "image": "props/boxes_small.png",
+   "at_px": [
+    296,
+    412
+   ],
+   "anchor": [
+    13,
+    28
+   ]
+  },
+  {
+   "id": "floor_fan_1",
+   "image": "props/floor_fan.png",
+   "at_px": [
+    500,
+    392
+   ],
+   "anchor": [
+    9,
+    25
+   ]
+  },
+  {
+   "id": "umbrella_stand_1",
+   "image": "props/umbrella_stand.png",
+   "at_px": [
+    282,
+    466
+   ],
+   "anchor": [
+    6,
+    15
+   ]
+  },
+  {
+   "id": "coat_rack_1",
+   "image": "props/coat_rack.png",
+   "at_px": [
+    300,
+    468
+   ],
+   "anchor": [
+    4,
+    31
+   ]
+  },
+  {
+   "id": "shoe_pile_1",
+   "image": "props/shoe_pile.png",
+   "at_px": [
+    314,
+    470
+   ],
+   "anchor": [
+    10,
+    14
+   ]
+  },
+  {
+   "id": "parcel_stack_1",
+   "image": "props/parcel_stack.png",
+   "at_px": [
+    402,
+    466
+   ],
+   "anchor": [
+    14,
+    29
+   ]
+  },
+  {
+   "id": "scooter_1",
+   "image": "props/scooter.png",
+   "at_px": [
+    436,
+    468
+   ],
+   "anchor": [
+    7,
+    42
+   ]
+  },
+  {
+   "id": "lockers_1",
+   "image": "props/lockers.png",
+   "at_px": [
+    418,
+    392
+   ],
+   "anchor": [
+    18,
+    42
+   ]
+  },
+  {
+   "id": "pallet_1",
+   "image": "props/pallet.png",
+   "at_px": [
+    470,
+    392
+   ],
+   "anchor": [
+    22,
+    34
+   ]
+  },
+  {
+   "id": "skateboard_1",
+   "image": "props/skateboard.png",
+   "at_px": [
+    470,
+    420
+   ],
+   "anchor": [
+    5,
+    12
+   ]
+  },
+  {
+   "id": "bike_floor_1",
+   "image": "props/bike_floor.png",
+   "at_px": [
+    470,
+    466
+   ],
+   "anchor": [
+    35,
+    36
+   ]
+  },
+  {
+   "id": "pingpong_1",
+   "image": "props/pingpong.png",
+   "at_px": [
+    540,
+    402
+   ],
+   "anchor": [
+    41,
+    58
+   ]
+  },
+  {
+   "id": "mini_fridge_2",
+   "image": "props/mini_fridge.png",
+   "at_px": [
+    520,
+    470
+   ],
+   "anchor": [
+    8,
+    35
+   ],
+   "light": {
+    "radius": 1,
+    "color": "#a0e0ff",
+    "dx": 0,
+    "dy": -18
+   }
+  },
+  {
+   "id": "bean_table_1",
+   "image": "props/bean_table.png",
+   "at_px": [
+    580,
+    472
+   ],
+   "anchor": [
+    14,
+    33
+   ]
+  },
+  {
+   "id": "drone_shelf_1",
+   "image": "props/drone_shelf.png",
+   "at_px": [
+    596,
+    352
+   ],
+   "anchor": [
+    25,
+    52
+   ]
+  },
+  {
+   "id": "merch_pile_1",
+   "image": "props/merch_pile.png",
+   "at_px": [
+    684,
+    352
+   ],
+   "anchor": [
+    14,
+    26
+   ]
+  },
+  {
+   "id": "foosball_1",
+   "image": "props/foosball.png",
+   "at_px": [
+    618,
+    428
+   ],
+   "anchor": [
+    20,
+    38
+   ]
+  },
+  {
+   "id": "arcade_1",
+   "image": "props/arcade.png",
+   "at_px": [
+    680,
+    398
+   ],
+   "anchor": [
+    18,
+    46
+   ],
+   "light": {
+    "radius": 2,
+    "color": "#ff70ff",
+    "dx": 0,
+    "dy": -24
+   }
+  },
+  {
+   "id": "guitar_1",
+   "image": "props/guitar.png",
+   "at_px": [
+    684,
+    436
+   ],
+   "anchor": [
+    9,
+    33
+   ]
+  },
+  {
+   "id": "hammock_1",
+   "image": "props/hammock.png",
+   "at_px": [
+    662,
+    474
+   ],
+   "anchor": [
+    53,
+    46
+   ]
+  },
+  {
+   "id": "glass_h_left_1",
+   "image": "props/glass_h_left.png",
+   "at_px": [
+    88,
+    195
+   ],
+   "anchor": [
+    56,
+    43
+   ]
+  },
+  {
+   "id": "glass_v_1",
+   "image": "props/glass_v.png",
+   "at_px": [
+    195,
+    195
+   ],
+   "anchor": [
+    3,
+    171
+   ]
+  },
+  {
+   "id": "chair_front_1",
+   "image": "props/chair_front.png",
+   "at_px": [
+    112,
+    250
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_front_2",
+   "image": "props/chair_front.png",
+   "at_px": [
+    144,
+    250
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_back_1",
+   "image": "props/chair_back.png",
+   "at_px": [
+    112,
+    353
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_back_2",
+   "image": "props/chair_back.png",
+   "at_px": [
+    144,
+    353
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_front_3",
+   "image": "props/chair_front.png",
+   "at_px": [
+    240,
+    250
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_front_4",
+   "image": "props/chair_front.png",
+   "at_px": [
+    304,
+    250
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_back_3",
+   "image": "props/chair_back.png",
+   "at_px": [
+    240,
+    353
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_back_4",
+   "image": "props/chair_back.png",
+   "at_px": [
+    304,
+    353
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_front_5",
+   "image": "props/chair_front.png",
+   "at_px": [
+    400,
+    250
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_front_6",
+   "image": "props/chair_front.png",
+   "at_px": [
+    464,
+    250
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_back_5",
+   "image": "props/chair_back.png",
+   "at_px": [
+    400,
+    353
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_back_6",
+   "image": "props/chair_back.png",
+   "at_px": [
+    464,
+    353
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_front_7",
+   "image": "props/chair_front.png",
+   "at_px": [
+    80,
+    90
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_front_8",
+   "image": "props/chair_front.png",
+   "at_px": [
+    112,
+    90
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_front_9",
+   "image": "props/chair_front.png",
+   "at_px": [
+    144,
+    90
+   ],
+   "anchor": [
+    9,
+    28
+   ]
+  },
+  {
+   "id": "chair_back_7",
+   "image": "props/chair_back.png",
+   "at_px": [
+    80,
+    193
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_back_8",
+   "image": "props/chair_back.png",
+   "at_px": [
+    112,
+    193
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  },
+  {
+   "id": "chair_back_9",
+   "image": "props/chair_back.png",
+   "at_px": [
+    144,
+    193
+   ],
+   "anchor": [
+    9,
+    27
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "at": [
+    4,
+    7
+   ],
+   "radius": 3,
+   "color": "#ffd59a"
+  },
+  {
+   "at": [
+    8,
+    7
+   ],
+   "radius": 3,
+   "color": "#ffd59a"
+  },
+  {
+   "at": [
+    13,
+    7
+   ],
+   "radius": 3,
+   "color": "#ffd59a"
+  },
+  {
+   "at": [
+    16,
+    10
+   ],
+   "radius": 3,
+   "color": "#ffd59a"
+  },
+  {
+   "at": [
+    3,
+    3
+   ],
+   "radius": 2,
+   "color": "#ffd59a"
+  },
+  {
+   "at": [
+    17,
+    2
+   ],
+   "radius": 2,
+   "color": "#ffd27a"
+  },
+  {
+   "at": [
+    19,
+    2
+   ],
+   "radius": 2,
+   "color": "#ffd27a"
+  },
+  {
+   "at": [
+    21,
+    2
+   ],
+   "radius": 2,
+   "color": "#ffd27a"
+  }
+ ],
+ "points": {
+  "stroll": [
+   [
+    5,
+    6
+   ],
+   [
+    11,
+    6
+   ],
+   [
+    11,
+    9
+   ],
+   [
+    8,
+    11
+   ],
+   [
+    15,
+    8
+   ],
+   [
+    17,
+    3
+   ],
+   [
+    20,
+    10
+   ]
+  ]
+ },
+ "residents": [
+  "maya",
+  "jade",
+  "nina",
+  "noah",
+  "ethan",
+  "edda",
+  "mira",
+  "selma",
+  "runa",
+  "kaja",
+  "ilse",
+  "nadia",
+  "freya",
+  "liv",
+  "ottilie",
+  "henrike",
+  "mei",
+  "bruno",
+  "till",
+  "gerold",
+  "kofi",
+  "lars",
+  "rafael",
+  "jun"
+ ],
+ "homes": {
+  "maya": [
+   12,
+   13
+  ],
+  "ethan": [
+   10,
+   4
+  ],
+  "edda": [
+   5,
+   6
+  ]
+ },
+ "dialog_bg": "dlg_loft.png",
+ "areas": [
+  {
+   "id": "katze",
+   "name": {
+    "en": "The server cat",
+    "de": "Die Server-Katze"
+   },
+   "rect": [
+    4,
+    12,
+    2,
+    2
+   ],
+   "dialog_bg": "dlg_katze.png"
+  },
+  {
+   "id": "pizza",
+   "name": {
+    "en": "Pizza tower",
+    "de": "Pizza-Turm"
+   },
+   "rect": [
+    10,
+    8,
+    1,
+    2
+   ],
+   "dialog_bg": "dlg_pizza.png"
+  },
+  {
+   "id": "haengematte",
+   "name": {
+    "en": "Hammock corner",
+    "de": "Hängematten-Ecke"
+   },
+   "rect": [
+    19,
+    13,
+    3,
+    2
+   ],
+   "dialog_bg": "dlg_haengematte.png"
+  },
+  {
+   "id": "isomatten",
+   "name": {
+    "en": "Nap spot",
+    "de": "Schlafecke"
+   },
+   "rect": [
+    15,
+    5,
+    1,
+    2
+   ],
+   "dialog_bg": "dlg_isomatten.png"
+  },
+  {
+   "id": "leseecke",
+   "name": {
+    "en": "Reading nook",
+    "de": "Lese-Ecke"
+   },
+   "rect": [
+    18,
+    8,
+    4,
+    3
+   ],
+   "dialog_bg": "dlg_leseecke.png"
+  },
+  {
+   "id": "glaskasten",
+   "name": {
+    "en": "Meeting box",
+    "de": "Glaskasten"
+   },
+   "rect": [
+    1,
+    2,
+    5,
+    4
+   ],
+   "dialog_bg": "dlg_besprechung.png"
+  },
+  {
+   "id": "whiteboard",
+   "name": {
+    "en": "Whiteboard",
+    "de": "Whiteboard"
+   },
+   "rect": [
+    6,
+    2,
+    4,
+    4
+   ],
+   "dialog_bg": "dlg_whiteboard.png"
+  },
+  {
+   "id": "kueche",
+   "name": {
+    "en": "Kitchen",
+    "de": "Küche"
+   },
+   "rect": [
+    10,
+    2,
+    5,
+    4
+   ],
+   "dialog_bg": "dlg_kueche.png"
+  },
+  {
+   "id": "lounge",
+   "name": {
+    "en": "Lounge",
+    "de": "Lounge"
+   },
+   "rect": [
+    15,
+    2,
+    7,
+    6
+   ],
+   "dialog_bg": "dlg_lounge.png"
+  },
+  {
+   "id": "server",
+   "name": {
+    "en": "Server corner",
+    "de": "Server-Ecke"
+   },
+   "rect": [
+    0,
+    11,
+    6,
+    3
+   ],
+   "dialog_bg": "dlg_server.png"
+  },
+  {
+   "id": "werkbank",
+   "name": {
+    "en": "Hardware bench",
+    "de": "Werkbank"
+   },
+   "rect": [
+    6,
+    12,
+    3,
+    2
+   ],
+   "dialog_bg": "dlg_werkbank.png"
+  },
+  {
+   "id": "eingang",
+   "name": {
+    "en": "Entrance",
+    "de": "Eingang"
+   },
+   "rect": [
+    9,
+    12,
+    4,
+    3
+   ],
+   "dialog_bg": "dlg_eingang.png"
+  },
+  {
+   "id": "spielecke",
+   "name": {
+    "en": "Games corner",
+    "de": "Spielecke"
+   },
+   "rect": [
+    13,
+    11,
+    9,
+    4
+   ],
+   "dialog_bg": "dlg_spielecke.png"
+  },
+  {
+   "id": "schreibtische",
+   "name": {
+    "en": "Desks",
+    "de": "Schreibtische"
+   },
+   "rect": [
+    1,
+    6,
+    14,
+    5
+   ],
+   "dialog_bg": "dlg_schreibtische.png"
+  }
+ ]
+}

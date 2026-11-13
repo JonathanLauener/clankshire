@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "id": "nina",
+  "name": "Nina",
+  "role": {
+    "en": "Data analyst",
+    "de": "Data-Analystin"
+  },
+  "tag_color": "#4aa8e8",
+  "persona": "persona.md",
+  "lines": {
+    "en": {
+      "greeting": "Statistically, you came here for me. What do you need?",
+      "ack": [
+        "Running the numbers. Yours look promising, by the way.",
+        "On it. Correlation isn't causation, but I like where this is going.",
+        "Give me a sec, I'll find the signal in the noise."
+      ]
+    },
+    "de": {
+      "greeting": "Statistisch gesehen bist du wegen mir hier. Was brauchst du?",
+      "ack": [
+        "Ich rechne das durch. Deine Werte sehen übrigens vielversprechend aus.",
+        "Bin dran. Korrelation ist keine Kausalität, aber mir gefällt, wohin das führt.",
+        "Gib mir eine Sekunde, ich finde das Signal im Rauschen."
+      ]
+    }
+  },
+  "closeup": {
+    "images": {
+      "dialog.idle": "closeup/neutral.png",
+      "dialog.talk": {
+        "files": [
+          "closeup/talking.png",
+          "closeup/neutral.png"
+        ],
+        "fps": 6,
+        "loop": true
+      }
+    }
+  },
+  "sprite": {
+    "sheet": "sheet.png",
+    "cell": [
+      32,
+      32
+    ],
+    "anchor": [
+      16,
+      29
+    ],
+    "directions": [
+      "down",
+      "left",
+      "right",
+      "up"
+    ],
+    "anims": {
+      "idle": {
+        "row": 0,
+        "col": 1,
+        "frames": 1,
+        "fps": 1
+      },
+      "walk": {
+        "cells": {
+          "down": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "left": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "right": [
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "up": [
+            [
+              0,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "fps": 6
+      }
+    }
+  }
+}

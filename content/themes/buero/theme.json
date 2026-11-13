@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "buero",
+  "name": {
+    "en": "Start-up loft",
+    "de": "Start-up-Loft"
+  },
+  "extends": "lager",
+  "cast": [
+    "maya",
+    "ethan",
+    "jade",
+    "nina",
+    "noah",
+    "edda",
+    "bruno",
+    "mira",
+    "till",
+    "freya",
+    "henrike",
+    "ilse",
+    "kaja",
+    "liv",
+    "mei",
+    "nadia",
+    "ottilie",
+    "runa",
+    "selma",
+    "gerold",
+    "jun",
+    "kofi",
+    "lars",
+    "rafael"
+  ],
+  "leader": "ethan",
+  "map_template": "buero",
+  "activity_words": {
+    "en": {
+      "code": "Code",
+      "read": "reading",
+      "plan": "planning",
+      "test": "Tests",
+      "research": "Research",
+      "shell": "Commands",
+      "delegate": "delegating",
+      "rest": "Coffee break"
+    },
+    "de": {
+      "code": "Code",
+      "read": "liest",
+      "plan": "plant",
+      "test": "Tests",
+      "research": "Recherche",
+      "shell": "Befehle",
+      "delegate": "verteilt",
+      "rest": "Kaffeepause"
+    }
+  },
+  "extra_name": {
+    "en": "Intern {n}",
+    "de": "Praktikant {n}"
+  },
+  "weather": {
+    "kinds": [
+      "clear"
+    ]
+  }
+}
