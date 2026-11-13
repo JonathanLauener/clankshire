@@ -503,7 +503,18 @@ def theme_files(data):
         for i, v in enumerate(mu.get(k) or [] if isinstance(mu.get(k), list) else []):
             if isinstance(v, str):
                 out.append(('music.%s[%d]' % (k, i), v))
+    for k, v in weather_layers(data):
+        if isinstance(v.get('image'), str) and v['image']:
+            out.append(('weather.layers.%s.image' % k, v['image']))
     return out
+
+
+def weather_layers(data):
+    """[(kind, spec)] of the theme's weather pictures (E1: "weather": {"layers": {"rain": {"image", "frames", ...}}}),
+    only entries that are objects."""
+    w = data.get('weather') if isinstance(data.get('weather'), dict) else {}
+    ly = w.get('layers') if isinstance(w.get('layers'), dict) else {}
+    return [(k, v) for k, v in sorted(ly.items()) if isinstance(v, dict)]
 
 
 def _localize(data, tid):
@@ -534,6 +545,9 @@ def _localize(data, tid):
         for k in ('day', 'night'):
             if isinstance(mu.get(k), list):
                 mu[k] = [loc(v) for v in mu[k]]
+    for _, v in weather_layers(d):
+        if 'image' in v:
+            v['image'] = loc(v['image'])
     return d
 
 

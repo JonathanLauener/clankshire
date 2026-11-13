@@ -2,7 +2,8 @@
 //   1. viewport (the root in main.js: relative, size_full, overflow_hidden) with the world layer in two nested
 //      layers (camera.js): div().id("world").absolute() at a(-camera layer) and inside it div().id("world-wait")
 //      at a(-wait layer); the camera is their sum. Each declares its own transition per axis in every render.
-//   2. ground chunks, at night night_ground on top with opacity world.night
+//   2. ground chunks, at night night_ground on top with opacity world.night (E1: systems/daynight.js sets it, with a
+//      native opacity transition of world.nightFadeMs, 60 s; 0 on a map change or a debug jump)
 //   3. depth layer: props, figures, player, sorted by the y of the anchor point (pure/sort.js), fixed ids
 //   4. front chunks, at night night_front
 //   5. overWorld layers of the systems
@@ -49,14 +50,15 @@ export function drawnFigures(world) {
   return out;
 }
 
-function chunkElements(world, r, layer, rect, opacity) {
+function chunkElements(world, r, layer, rect, opacity, fadeMs) {
   const list = r.assets.chunks(world.map, layer, r.N);
   const out = [];
   for (const c of list) {
     if (!c.file || !meets(rect, c.x, c.y, c.x + c.w, c.y + c.h)) continue;
     let el = image(c.file).id(`${layer}-${c.x}_${c.y}`).absolute()
       .left(r.u.a(c.x)).top(r.u.a(c.y)).w(r.u.a(c.w)).h(r.u.a(c.h));
-    if (opacity < 1) el = el.opacity(opacity);
+    if (fadeMs != null) el = el.opacity(opacity).transition("opacity", { duration: Math.max(0, fadeMs), easing: "linear" });
+    else if (opacity < 1) el = el.opacity(opacity);
     out.push(el);
   }
   return out;
@@ -68,6 +70,7 @@ export function worldLayer(world, r, overWorld) {
   const rect = viewRect(world, r);
   const now = r.now;
   const night = Math.max(0, Math.min(1, Number(world.night) || 0));
+  const fade = Number(world.nightFadeMs) || 0;      // E1: native opacity transition of the night layers (daynight)
   const cam = r.camera;
   const lin = (d) => ({ duration: Math.max(0, d || 0), easing: "linear" });
   const camV = cam.cam || [cam.x, cam.y], camD = cam.camDur || [cam.dur, cam.dur];
@@ -109,10 +112,10 @@ export function worldLayer(world, r, overWorld) {
   const inner = div().id("world-wait").absolute().left(a(-waitV[0])).top(a(-waitV[1])).w(a(w)).h(a(h))
     .transition("left", lin(waitD[0])).transition("top", lin(waitD[1]))
     .children(chunkElements(world, r, "ground", rect, 1))
-    .children(night > 0 ? chunkElements(world, r, "night_ground", rect, night) : [])
+    .children(night > 0 ? chunkElements(world, r, "night_ground", rect, night, fade) : [])
     .children(depthEls)
     .children(chunkElements(world, r, "front", rect, 1))
-    .children(night > 0 ? chunkElements(world, r, "night_front", rect, night) : [])
+    .children(night > 0 ? chunkElements(world, r, "night_front", rect, night, fade) : [])
     .children(overWorld || [])
     .children(tags);
   const el = div().id("world").absolute().left(a(-camV[0])).top(a(-camV[1])).w(a(w)).h(a(h))

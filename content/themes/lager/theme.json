@@ -45,5 +45,8 @@
     "night_tint": "#2a3358",
     "dusk_tint": "#a2603c"
   },
-  "weather": { "kinds": ["clear", "rain", "fog", "snow"] }
+  "weather": { "kinds": ["clear", "rain", "fog", "snow"],
+               "layers": { "rain": { "image": "weather/rain.png", "frames": 4, "fps": 8 },
+                           "snow": { "image": "weather/snow.png", "frames": 4, "fps": 4 },
+                           "fog": { "image": "weather/fog.png", "frames": 2, "fps": 2, "drift": [[4, 0], [-3, 1]] } } }
 }

@@ -507,6 +507,10 @@ const S = {
     updated: (t) => `as of ${t}`,
     keys: { tab: "Tab", range: "Period", scroll: "Scroll" },
   },
+  // Weather sign in the HUD (Spec 04 §2, §15, package E1, systems/weather.js): the weather shown now
+  weather: {
+    sign: { clear: "Clear", rain: "Rain", fog: "Fog", snow: "Snow" },
+  },
 };
 
 export default S;

@@ -531,6 +531,11 @@ export default class Castle extends View {
       any = true;
       key += `${propFrame(p, now, true)},`;
     }
+    const sys = this.engine ? this.engine.animKey(now) : "";     // E1: frames of the systems (weather)
+    if (sys) {
+      any = true;
+      key += `|${sys}`;
+    }
     return { key, any };
   }
 

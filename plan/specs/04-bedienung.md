@@ -316,6 +316,33 @@ klar, Regen, Nebel, Schnee als Ebene über der Welt, im Animations-Takt (keine D
 Bildrate). Echtes Wetter: Abfrage höchstens alle 30 Minuten bei einem freien Wetterdienst ohne Schlüssel für den
 eingetragenen Ort. In Innenräumen kein Wetter.
 
+Umsetzung E1 (`systems/daynight.js`, `systems/weather.js`, `pure/daynight.js`, `pure/weather.js`):
+- **Helligkeit:** Phase und Mischwert (`phaseAt`, 0 Tag, 0,5 Morgen und Abend, 1 Nacht) im Logik-Takt. Gezeichnet
+  wird in Stufen von 1/8 des Mischwerts (ein Übergang von 30 Minuten bewegt ihn um 0,5: vier Stufen, alle 7,5 Minuten
+  ein neuer Wert; Abendfläche und Nacht hängen am selben gestuften Wert und wechseln im selben Takt), jede Stufe
+  mit nativem Deckkraft-Übergang von 60 s: Nachtfassung der Kacheln (Deckkraft = Mischwert), eine Fläche in
+  `night_tint` über der ganzen Karte (Figuren leicht dunkler, eine Fläche, nicht je Figur), die Lichtschein-Bilder
+  des Builds an `lights` und an Props mit `light` (nur nachts; weiß mit weichem Rand, ohne Färbung, es gibt keine
+  Mischmodi), am Abend (Phasen Abend und Nacht) eine Fläche in `dusk_tint`, am stärksten bei Mischwert 0,5. Kartenwechsel,
+  Themenwechsel, der Schalter und `debug:time` springen ohne Übergang. Steht der Wert, wird nichts neu gezeichnet.
+- **Innenräume** (Kennung `<karte>/<innenraum>`): eigene, konstante Helligkeit: keine Nachtfassung, keine Flächen,
+  kein Lichtschein, kein Wetter.
+- **Wetter-Quelle** (`client.json` `weather`, Einstellungen): `random` (Standard): gewichtete Art aus
+  `weather.kinds` des Themas (klar 6, Regen 2, Nebel 1, Schnee 1,5, Schnee nur November bis März), gehalten 20 bis
+  90 Minuten (fester Startwert ergibt dieselbe Folge); `real`: Open-Meteo ohne Schlüssel, der Ort aus
+  `weather_place` einmal je Ort geokodiert, dann der aktuelle WMO-Wettercode (0–3 klar, 45/48 Nebel, Niesel, Regen,
+  Schauer, Gewitter → Regen, Schnee und Schneeschauer → Schnee); ein Versuch höchstens alle 30 Minuten oder wenn sich
+  der Ort ändert, nur im Logik-Takt über `curl` (8 s Zeitlimit), nie im Render; jeder Fehler (kein Ort, kein Netz,
+  falsche Antwort) fällt still auf `random` zurück (nichts in `world.errors`); `off`: kein Wetter. Eine Art, die das
+  Theme nicht hat, zeigt klar.
+- **Wetter-Ebene:** das Bild der Art aus dem Theme (Spec 01 §5 `weather.layers`) über das sichtbare Rechteck
+  gekachelt und auf die Karte beschnitten; Regen und Schnee wechseln ihre vier Bilder, Nebel verschiebt zwei
+  Flächen in Schritten; der Schritt kommt aus der Uhr und wechselt nur im gemeinsamen Animations-Takt (Spec 02 §5).
+  „Animationen aus“: die Ebene steht, die Helligkeit folgt weiter der Uhr.
+- **HUD:** das Wort des gezeigten Wetters am Ende des Schilds oben links (`strings` `weather.sign`), nur wenn Wetter
+  gezeigt wird (nicht klar, nicht aus, nicht im Innenraum).
+- **Schalter** (Spec 04 §14, wirken sofort): Tag/Nacht aus zeichnet nichts davon; Wetter aus zeichnet keine Ebene.
+
 ## §16 Eigenleben
 Nur für Figuren im Zustand `home` und für Agenten-Figuren in `rest`. Entscheidungen im Logik-Takt, gestaffelt
 (je Figur höchstens alle 8 bis 20 s): am Feuer sitzen, zu einem Spazierpunkt gehen, eine andere freie Figur
