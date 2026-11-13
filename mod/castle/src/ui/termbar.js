@@ -2,6 +2,10 @@
 // this mod in the dialog's first block (34 px). Portrait, name, task, state, the number of waiting notices
 // (shared("castle.notices"), written by the notices of package B4; without it nothing is shown), the key that closes
 // and a close button.
+//   - The key that closes is the one the world's hints name (ui/dialog.js leaveKey, W2): the first chord of
+//     castle.close-terminal in client.json "keys" (the settings' copy of keys.json, M1; read once at the start, the
+//     menu cannot be open while the dialog is), else keys/castle.json's Ctrl+Q; an emptied list: the fixed
+//     Ctrl+Shift+W (pure/keys.js GUARD).
 //   - It announces itself at its start and on the command "hello" with run("castle.termbar:<overlay>:<terminal>"),
 //     so a new map can close a dialog it does not know (hot reload). Every other command is the world's (each shown
 //     copy gets every command, Spec 02 §11).
@@ -15,6 +19,8 @@
 //
 //   initTermbar(view, cx) / renderTermbar(view) / closeTermbar(view)   main.js, role "termbar"
 //   hasWorld(layoutTree)  -> whether the layout shows this mod as the world
+//   closeKey(keys)        -> the keystroke that closes ("ctrl-q") from client.json "keys"
+//   closeKeyLabel(k, S)   -> its name as the dialog view writes it ("Ctrl+Q", "Strg+Q")
 import { div, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { props, run, nextCommand, closeOverlay, layout, terminals, shared } from "herdr";
@@ -22,12 +28,25 @@ import S, { setLang, keyName } from "../strings.js";
 import { loadManifest, makeAssets } from "../host/assets.js";
 import { agentStatus } from "../pure/model.js";
 import { detectScale, readZoom } from "../host/units.js";
+import { makeStore } from "../host/store.js";
+import { CHORDS, GUARD, keystrokeLabel } from "../pure/keys.js";
 
 const MOD = "castle";
 const POLL_MS = 500;
 const BAR_PX = 34;           // the bar's block (terminal.js BAR_PX), logical pixels
 const PORTRAIT_PAD = 4;      // logical pixels above and below the portrait
 const FALLBACK = { panel: "#000000", panel_border: "#ffffff", text: "#ffffff", dim: "#a0a0a0", accent: "#ffffff", warn: "#ffffff", ok: "#ffffff" };
+
+export function closeKey(keys) {
+  const v = keys && typeof keys === "object" ? keys.close_terminal : undefined;
+  const list = Array.isArray(v) ? v.filter((k) => typeof k === "string" && k).map((k) => k.toLowerCase()) : CHORDS.close_terminal;
+  return list[0] || GUARD[0];
+}
+
+export function closeKeyLabel(k, T = S) {
+  const n = T.dialog && T.dialog.keyNames ? T.dialog.keyNames[k] : null;
+  return n || keystrokeLabel(k, T.settings && T.settings.mods, (x) => keyName(x, T));
+}
 
 export function hasWorld(node) {
   if (!node || typeof node !== "object") return false;
@@ -62,9 +81,19 @@ function readState(terminal) {
 
 export function initTermbar(view, cx) {
   const p = props() || {};
-  view.bar = { assets: null, state: readState(p.terminal), waiting: waitingCount(), key: "", scale: 1 };
+  view.bar = { assets: null, state: readState(p.terminal), waiting: waitingCount(), key: "", scale: 1, close: closeKey(null) };
   setLang(p.lang);
   if (p.owner !== MOD) return;
+  cx.spawn(async (cx) => {
+    try {
+      const client = await makeStore().load("client.json");
+      const k = closeKey(client && client.keys);
+      if (k !== view.bar.close) {
+        view.bar.close = k;
+        cx.notify();
+      }
+    } catch {}
+  });
   const announce = () => {
     const q = props() || {};
     if (q.overlay) run(`${MOD}.termbar:${q.overlay}:${q.terminal ?? ""}`);
@@ -139,7 +168,7 @@ export function renderTermbar(view) {
   }
   row = row.child(div().flex_1());
   if (Number.isFinite(bar.waiting) && bar.waiting > 0) row = row.child(div().text_color(c.warn).child(D.waiting(bar.waiting)));
-  row = row.child(div().text_color(c.dim).child(D.closeHint(keyName("ctrl-q"))));
+  row = row.child(div().text_color(c.dim).child(D.closeHint(closeKeyLabel(bar.close || closeKey(null)))));
   row = row.child(div().id("termbar-close").px(8).py(2).cursor_pointer().border_1().border_color(c.panel_border)
     .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
     .on_click(() => {

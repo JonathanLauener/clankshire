@@ -2,7 +2,8 @@
 // notices (systems/notices.js layers). At most four notices (pure noticeView), below them "+ n more". Each: portrait,
 // title ("Mira needs you", "Mira is done", "Mira has a problem", "Message"), project and task, one line of detail
 // (the prompt's title from strings noticeTitles looked up now, the command cut in the middle so both ends show), the
-// state ("Sent…", "Did not work…"); the top notice carries the keys of its kind and a frame in the accent colour.
+// state ("Sent…", "Did not work…"); the top notice carries the keys of its kind (up to two per action, as the world's
+// key map has them: "1/Z Yes · 2/U No · 3/I Terminal", W2) and a frame in the accent colour.
 // Every text is looked up when drawing (Spec 04 §18): a language switch shows at once. Colours, font and portrait come
 // from the theme (skin.js); nothing here assumes a picture size. The portrait keeps its size (flex_none); the text
 // column takes the rest (min width 0) and wraps, so a long command shows its start and its end (clipMiddle) inside
@@ -12,6 +13,9 @@
 //                               1 2 3 G; question, login, error and a confirmation without quick answer 3 G R; done
 //                               3 G X; after an answer that did not work 3 G; a message X
 //   noticeTitle(n, name, S)  -> the title line
+//   hintKeys(keys, act, S)   -> the key text of an action's hint: up to HINT_KEYS of its keys in world.keys (client.json
+//                               "keys" over input.js DEFAULT_KEYS), joined with "/" ("1/Z"), or null without a key
+//   noticeHints(n, keys, S)  -> [{ action, keys, label }] of the hints the top notice shows
 //   noticeLine(n, S)         -> the detail line ("Run Bash? npm test", "Welche Farbe? (Rot · Grün)", the error, the
 //                               last words of a done agent, the message), or null
 //   noticeText(t, S)         -> one of the system's own texts kept as { key, ...values } (an answer's error, a message:
@@ -29,6 +33,7 @@ const EDGE = 4;              // distance from the window edge, drawing pixels (a
 export const DETAIL_MAX = 64;
 const WIDTH_FONTS = 26;      // width of the column in multiples of the theme's font size
 const LABELS = { answer1: "yes", answer2: "no", answer3: "terminal", teleport: "go", waypoint: "way", mark_read: "read" };
+export const HINT_KEYS = 2;  // keys shown per action (K1: every answer has two, 1/Z, 2/U, 3/I)
 
 export function noticeKeys(n) {
   if (!n) return [];
@@ -37,6 +42,20 @@ export function noticeKeys(n) {
   if (n.kind === "permission") return n.quick ? ["answer1", "answer2", "answer3", "teleport"] : ["answer3", "teleport", "waypoint"];
   if (n.kind === "done") return ["answer3", "teleport", "mark_read"];
   return ["answer3", "teleport", "waypoint"];
+}
+
+export function hintKeys(keys, act, S) {
+  const list = keys && Array.isArray(keys[act]) ? keys[act].filter((k) => typeof k === "string" && k) : [];
+  return list.length ? list.slice(0, HINT_KEYS).map((k) => keyName(k, S)).join("/") : null;
+}
+
+export function noticeHints(n, keys, S) {
+  return noticeKeys(n).map((act) => {
+    const k = hintKeys(keys, act, S);
+    if (!k) return null;
+    const label = n.kind === "message" && act === "mark_read" ? S.notices.keys.dismiss : S.notices.keys[LABELS[act]];
+    return { action: act, keys: k, label };
+  }).filter(Boolean);
 }
 
 export function noticeTitle(n, name, S) {
@@ -82,13 +101,7 @@ function card(world, r, n, top) {
   if (n.state === "sent") lines.push(s.text(S.notices.sent, { color: c.ok }));
   else if (n.state === "failed") lines.push(s.text(noticeText(n.error, S) || S.notices.stillBlocked, { color: c.warn }));
   if (top) {
-    const keys = world.keys || {};
-    const hints = noticeKeys(n).map((act) => {
-      const k = (keys[act] || [])[0];
-      if (!k) return null;
-      const label = n.kind === "message" && act === "mark_read" ? S.notices.keys.dismiss : S.notices.keys[LABELS[act]];
-      return s.keyHint(keyName(k, S), label);
-    }).filter(Boolean);
+    const hints = noticeHints(n, world.keys || {}, S).map((h) => s.keyHint(h.keys, h.label));
     if (hints.length) lines.push(h_flex().flex_wrap().gap(a(s.fontPx / 2)).children(hints));
   }
   const pic = n.char ? s.portrait(n.char) : (ag && ag.char ? s.portrait(ag.char) : null);
