@@ -19,8 +19,9 @@
 //   project.updated { key, why } (the current project's figures anew: travel, an edited entry; systems/agents.js).
 // Test-only entries (systems/wander.js, systems/faulty.js, ui/testpanel.js) are added by debug.js, not here.
 //
-// Planned entries: systems/daynight.js and systems/weather.js
-// (E1), …; panels ui/overview.js (C3), …
+// C3: systems/filter.js (keys M, F, -: the panels below; the filter's dims, notices and counters; the agent order),
+//   events filter.changed { why, active }.
+// Planned entries: systems/daynight.js and systems/weather.js (E1), …
 
 import pause from "./ui/pause.js";
 import help from "./ui/help.js";
@@ -34,6 +35,10 @@ import dispatch, { escortSystem } from "./ui/dispatch.js";
 import projects, { travelGuard } from "./systems/projects.js";
 import projectsPanel from "./ui/projects.js";
 import presence from "./systems/presence.js";
+import filter from "./systems/filter.js";
+import overview from "./ui/overview.js";
+import filterPanel from "./ui/filterpanel.js";
+import finder from "./ui/finder.js";
 
 export const SYSTEMS = [
   travelGuard,           // C2: first: while a travel fades or waits black, every key of the world ends here
@@ -45,6 +50,7 @@ export const SYSTEMS = [
   escortSystem,          // C1: key O (command menu), figures to the leader after a send-off, "follow me"
   projects,              // C2: world.json per space, key P, gates, project.travel, the travel's fade (after agents)
   presence,              // F1: other players through the relay (world.players, figures, talk, answer guard)
+  filter,                // C3: keys M, F, - (overview, filter, quick search), dims, agent order (after agents)
 ];
 
 export const PANELS = [
@@ -55,4 +61,7 @@ export const PANELS = [
   start,                 // M2: the start menu at the first start of the world (main.js view.start opens it)
   dispatch,              // C1: the command menu (Spec 04 §10): send a character off, tab "Troop"
   projectsPanel,         // C2: the project list (Spec 04 §11): travel, N new project, U map or theme
+  overview,              // C3: the overview map (Spec 04 §7): mini map with markers, every agent by project
+  filterPanel,           // C3: the filter (Spec 04 §8): projects, state, activity, character, text, templates 1-3
+  finder,                // C3: the quick search (Spec 04 §9): text field, at most eight hits
 ];

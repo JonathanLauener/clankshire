@@ -253,7 +253,8 @@ Ereignisse (`ctx.emit(type, data)`): `agent.new`, `agent.gone`, `agent.status` (
 `agent.turn`, `figure.arrived`, `player.moved` (Kachel), `player.map`, `project.changed`, `project.updated` (C2: Eintrag
 in `world.json` geändert oder Reise fertig, `why`), `project.travel` (B4/C2: zu einer Figur in einem anderen Projekt
 reisen), `notice.new`,
-`notice.resolved`, `time.phase`, `ui.open`, `ui.close`, `settings.changed`.
+`notice.resolved`, `time.phase`, `ui.open`, `ui.close`, `settings.changed`, `filter.changed` (C3: `why`, `active`;
+Hinweise, Zähler und Abdunkeln folgen sofort).
 `ctx.sfx(key)` spielt einen Ton des Themas. Bis Paket E4 ist es eine leere Funktion.
 `ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
 walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }`. `notify` ist der App-Toast (Spec 04 §4),

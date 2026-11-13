@@ -198,8 +198,12 @@ const notices = {
       delete this.recent[id];
     }
     world.notices = list;
-    if (fresh.length) this.announce(world, fresh, now);
-    this.remind(world, list, now);
+    // C3: sound, toast and reminder only for notices the filter shows (visible): a notice the user can neither see nor
+    // reach with N or 1/2/3 makes no noise. The events above and share() (the termbar's "2 waiting") stay unfiltered.
+    const seen = this.visible(world);
+    const loud = fresh.filter((n) => seen.indexOf(n) >= 0);
+    if (loud.length) this.announce(world, loud, now);
+    this.remind(world, seen, now);
     this.refresh(world, now);
     this.share(list);
     this.checkWaypoint(world, now);
@@ -271,9 +275,17 @@ const notices = {
     } catch {}
   },
 
+  /** C3: the notices the filter shows (world.agentShown, systems/filter.js; messages always): the view, the keys and
+   *  N see only these, so a key never answers an agent the filter hides. */
+  visible(world) {
+    const list = world.notices || [];
+    const shown = world.agentShown;
+    return typeof shown === "function" ? list.filter((n) => n.agent == null || shown(n.address)) : list;
+  },
+
   /** The view (pure noticeView) and the time the top notice last changed (TOP_MS). Redraws when the view changed. */
   refresh(world, now) {
-    const list = world.notices || [];
+    const list = this.visible(world);
     if (this.pick != null && !list.some((n) => n.id === this.pick)) this.pick = null;
     this.view = noticeView(list, { pick: this.pick, now });
     const top = this.view.top;
@@ -326,6 +338,7 @@ const notices = {
   onEvent(evt, world) {
     if (AGENT_EVENTS.indexOf(evt.type) >= 0) this.rebuild(world, Date.now());
     else if (evt.type === "player.moved" || evt.type === "player.map") this.checkWaypoint(world, Date.now());
+    else if (evt.type === "filter.changed") this.refresh(world, Date.now());      // C3: the filter's notices at once
   },
 
   key(e, world) {
@@ -348,7 +361,7 @@ const notices = {
       return true;
     }
     if (act === "next_notice") {
-      const list = world.notices || [];
+      const list = this.visible(world);
       if (!list.length) {
         note("empty");
         return false;

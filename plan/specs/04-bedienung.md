@@ -163,16 +163,24 @@ Aufgabe, Tätigkeit, Ort. Auswahl mit Pfeilen hebt den Marker hervor.
 ## §8 Filter (`F`)
 Felder: Projekte (mehrfach), Zustand (braucht mich = `blocked` oder `error`, arbeitet, fertig, frei), Tätigkeit, Figur, Text, Schalter
 „Blockierte immer zeigen“ (Standard an). Wirkung: Liste der Übersichtskarte, Marker, Hinweise und Zähler zeigen
-nur Treffer; in der Welt werden Nicht-Treffer abgedunkelt (§3). Drei speicherbare Vorlagen (`1`–`3` im Panel),
-`0` löscht den Filter. Aktiver Filter steht im HUD.
+nur Treffer; in der Welt werden Nicht-Treffer abgedunkelt (§3). Drei speicherbare Vorlagen: Laden mit `1`–`3` im
+Panel, zusätzlich mit den Tasten von `answer1`–`answer3` (Standard `Z`/`U`/`I`, K1: Ziffern liegen nur auf Ebene 1);
+Speichern über die Zeile „Als Vorlage speichern“ (←/→ wählt den Platz, `Enter` speichert). `0` löscht den Filter,
+zusätzlich die Taste von `mark_read` (Standard `X`). Aktiver Filter steht im HUD. Ton, App-Hinweis und Erinnerung
+kommen nur für Hinweise, die der Filter zeigt; die Zahl „N warten“ in der Terminal-Leiste bleibt ungefiltert
+(Festlegung Orchestrator, 2026-11-13: dort arbeitet man an einem Agenten, nicht in der gefilterten Welt). Die
+Übersichtskarte und die Schnellsuche ordnen wie der Rundgang (wartet → fertig → folgt dir → zuletzt aktiv).
 ```
 filter = { projects: [], states: [], activities: [], chars: [], text: "", keepBlocked: true }
 ```
 Leere Liste = keine Einschränkung.
 
 ## §9 Schnellsuche (`/`)
-Textfeld oben mittig, darunter höchstens acht Treffer über Name, Aufgabe, Projekt, Ort (unscharfe Suche).
-`Enter` teleportieren · `T` Terminal · `R` Weg zeigen · `Esc` schließen.
+Textfeld oben mittig, darunter höchstens acht Treffer über Name, Aufgabe, Projekt, Ort (unscharfe Suche, ein
+vertauschtes Buchstabenpaar findet noch; der Filter gilt hier nicht). Zwei Zustände: Beim Tippen geht jeder
+Buchstabe ins Feld (auch `T` und `R`); `Enter` teleportiert zum ersten Treffer, `↑`/`↓` geben die Tastatur an die
+Trefferliste. In der Liste: `Enter` teleportieren · `T` Terminal · `R` Weg zeigen · `-` zurück ins Feld. `Esc`
+schließt; danach hat die Karte die Tastatur.
 
 ## §10 Befehle (`O` oder über die Anführerin)
 Formular: Figur (freie Bewohner des Projekts, erste Zeile „nächste freie“), Projekt (Standard: aktuelles),

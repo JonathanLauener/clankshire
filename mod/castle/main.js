@@ -261,7 +261,10 @@ export default class Castle extends View {
     this.syncLogic(cx);
     if (w.dirty) {
       w.dirty = false;
-      cx.notify();
+      // C3: under an opaque panel (covers(), the overview map) a change of the world shows nothing; only the panel's
+      // own changes (w.coverDirty: its logic-tick snapshot, a key) redraw (Spec 02 §13). Closing it redraws as usual.
+      if (!this.panelCovers() || w.coverDirty) cx.notify();
+      w.coverDirty = false;
     }
     // An input, an agent change or the window shown again lifts the pause (N1): the timer starts here at once, not
     // only with the next render, because a window no monitor shows gets no render (G4, .dev/coord.md 13:15).
@@ -423,11 +426,21 @@ export default class Castle extends View {
       quiet_ms: Math.max(0, st.quietMs), paused: animPause(st), running: !!this.animTask };
   }
 
+  /** C3: an opaque panel other than the dialog view (covers(), e.g. the overview map) hides the world: out of the
+   *  tree and no animation timer for it (Spec 02 §13). */
+  panelCovers() {
+    const w = this.world, eng = this.engine;
+    if (!w.panel || w.panel.id === "dialog" || !eng) return false;
+    const p = eng.panels.get(w.panel.id);
+    return !!(p && typeof p.covers === "function" && p.covers());
+  }
+
   /** Frames of everything drawn that animates: a key that changes when a shown frame changes. */
   animKey(now) {
     let key = "", any = false;
     if (!this.assets) return { key, any };
     if (this.start && this.start.active()) return { key: "start", any };   // M2: the menu covers the world
+    if (this.panelCovers()) return { key: "covered", any };                // C3: the overview map covers the world
     const w = this.world;
     // The dialog view covers the world: only its close-up animates (B3).
     const d = w.dialogPanel;
@@ -604,7 +617,7 @@ export default class Castle extends View {
     // B3: once the dialog view covers the window, the world stays out of the tree: its loops (hopping figures,
     // bobbing bubbles) would keep redrawing the window under the opaque view (Spec 02 §13).
     const dlg = w.dialogPanel;
-    const covered = !!(w.panel && w.panel.id === "dialog" && dlg && dlg.covers && dlg.covers());
+    const covered = !!(w.panel && w.panel.id === "dialog" && dlg && dlg.covers && dlg.covers()) || this.panelCovers();
     this.worldHidden = covered;
     if (!covered) {
       const drawn = worldLayer(w, r, layers.overWorld);

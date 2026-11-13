@@ -353,6 +353,65 @@ const S = {
     here: (names) => `${names} ${names.indexOf(", ") >= 0 ? "are" : "is"} here`,   // projects list (C2, ui/projects.js)
     player: "Player",
   },
+  // The overview map (key M, Spec 04 §7, package C3, ui/overview.js)
+  overview: {
+    title: "Overview",
+    here: (name) => `${name} (you are here)`,
+    signs: { needs_you: "!", working: "»", done: "✓", idle: "·" },
+    none: "No agents in this session.",
+    noneFiltered: "No agent matches the filter.",
+    noMini: "This map has no overview image.",
+    keys: { teleport: "Go there", way: "Show way", terminal: "Terminal", filter: "Filter" },
+    msgs: {
+      nobody: "Nobody selected.",
+      no_agent: (name) => `${name} is gone.`,
+      no_figure: (name) => `${name} is not in this world.`,
+      no_tile: (name) => `No free spot next to ${name}.`,
+      no_space: (name) => `The project of ${name} is gone.`,
+      busy: "Travelling already.",
+      no_travel: "Travel is not possible here.",
+      failed: (name) => `That did not work (${name}).`,
+    },
+  },
+  // The filter (key F, Spec 04 §8, package C3, ui/filterpanel.js, systems/filter.js)
+  filter: {
+    title: "Filter",
+    badge: (p) => {
+      const parts = [];
+      if (p.projects) parts.push(p.projects === 1 ? "1 project" : `${p.projects} projects`);
+      if (p.states) parts.push(p.states === 1 ? "1 state" : `${p.states} states`);
+      if (p.activities) parts.push(p.activities === 1 ? "1 activity" : `${p.activities} activities`);
+      if (p.chars) parts.push(p.chars === 1 ? "1 character" : `${p.chars} characters`);
+      if (p.text) parts.push(`"${p.text}"`);
+      return `Filter: ${parts.join(", ")}`;
+    },
+    states: { needs_you: "needs me", working: "working", done: "done", idle: "free" },
+    rows: { projects: "Projects", states: "State", activities: "Activity", chars: "Character", text: "Text",
+      keepBlocked: "Show blocked always", template: "Save as template" },
+    textEmpty: "(any)",
+    on: "on",
+    off: "off",
+    slot: (n, saved) => (saved ? `${n} ✓` : `${n} –`),
+    noOptions: "(none)",
+    // load: the keys that load a template ("1–3 or Z/U/I"), clear: the keys that clear the filter ("0 or X")
+    hint: (load, clear) => `Nothing chosen in a line means everything. ${load} load a template, ${clear} clears the filter.`,
+    activeHint: (load, clear) => `Characters that do not match are dimmed in the world. ${load} load a template, ${clear} clears the filter.`,
+    or: (a, b) => `${a} or ${b}`,
+    editHint: "Enter keeps · Esc cancels",
+    keys: { option: "Option", toggle: "On/off", load: "Load template", clear: "Clear" },
+    msgs: {
+      loaded: (n) => `Template ${n} loaded.`,
+      empty: (n) => `Template ${n} is empty: save one first.`,
+      cleared: "Filter cleared.",
+      saved: (n) => `Saved as template ${n}.`,
+    },
+  },
+  // The quick search (key - or /, Spec 04 §9, package C3, ui/finder.js)
+  finder: {
+    placeholder: "Name, task, project or place",
+    none: "No match.",
+    keys: { teleport: "Go there", list: "To the list", terminal: "Terminal", way: "Show way", type: "Type" },
+  },
 };
 
 export default S;
