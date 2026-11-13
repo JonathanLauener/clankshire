@@ -36,19 +36,33 @@ Die Oberfläche ist standardmäßig Englisch und lässt sich auf Deutsch umschal
 - **Dialogansicht.** Ansprechen (`E`) zeigt eine Nahansicht, ein Eingabefeld und die Optionen der aktuellen
   Abfrage, mit dem Tätigkeits-Hook auch die letzte Antwort (seitenweise, mit dem Verlauf der Sitzung). `Strg+T`
   öffnet das echte Terminal über der Karte, `Strg+Q` schließt es. Nichts wird je von selbst bestätigt.
-- **Einstellungsmenü** (Pausenmenü, `Esc`): jede Taste und jeden Akkord umbelegen, Sprache, Bewegungsart, Ruheplatz,
-  Vergrößerung, Animationen, eigene Figur. Die Schalter für Töne und Musik sind schon da und werden gespeichert,
-  wirken aber erst, wenn Töne gebaut sind.
+- **Befehle** (`O`): eine freie Figur mit einer Aufgabe losschicken (sie geht erst zur Leitung, dann an die Arbeit),
+  Reiter „Truppe“ mit dem Stand aller, eine Leitung je Projekt zum Ansprechen und „Folge mir“.
+- **Projekte und Reisen** (`P` oder ein Tor): jeder Herdr-Space ist ein Projekt mit eigener Karte und eigenem Theme;
+  zwischen ihnen reisen, ein neues anlegen (`N`), Karte oder Theme ändern (`U`).
+- **Übersicht, Filter, Schnellsuche**: Minikarte mit jeder Figur und Liste aller Agenten aller Projekte (`M`), Filter
+  nach Projekt, Zustand, Tätigkeit, Figur oder Text mit drei Vorlagen (`F`), unscharfe Schnellsuche (`-` oder `/`),
+  die zu einer Figur springt.
+- **Mitspieler** (optional): 2 bis 4 Personen in einer Welt über einen kleinen Dienst (`relay/`), mit Namen,
+  „abwesend“ und Antworten, die nie zusammenstoßen.
+- **Einstellungsmenü** (Pausenmenü, `Esc`): jede Taste und jeden Akkord umbelegen (doppelte Belegungen werden
+  abgelehnt oder getauscht), Sprache, Bewegungsart, Ruheplatz, Vergrößerung, Animationen, eigene Figur,
+  Filter-Vorlagen. Die Schalter für Tag und Nacht, Wetter, Eigenleben, Töne und Musik sind schon da, werden
+  gespeichert und wirken, sobald diese Teile gebaut sind.
+- **Hilfe** (`H`): die Tasten, wie sie gerade belegt sind, was die Zeichen bedeuten, Versionen und jedes Problem in
+  Worten.
 - **Startmenü** beim ersten Start der Welt: dort weitermachen, wo du warst, Projekt oder Karte wählen, Einstellungen
-  oder zurück zur klassischen Herdr-Ansicht.
+  oder zurück zur klassischen Herdr-Ansicht. `Strg+Esc` wechselt jederzeit in die klassische Ansicht und zurück; die
+  Welt behält Projekt, Position und Hinweise.
+- **Robust**: fehlende oder kaputte Inhalte, eine fehlende Karte oder Figur, eine kaputte Einstellungsdatei, kein
+  `hc`, ein Core, der nicht antwortet: Die Welt sagt, was los ist und was zu tun ist; Hilfe und klassische Ansicht
+  gehen weiter.
 - **Englisch und Deutsch**, jederzeit umschaltbar.
 - **Themes.** Alles Sichtbare ist ein Theme: Karten, Figuren mit Nahansicht und Persona, Dialog-Hintergründe,
   Farben und Schriften der Oberfläche. Die Engine enthält keine Grafik.
 
-Geplant, noch nicht gebaut: ein Befehlsmenü und eine Anführerin, die Arbeit verteilt, Reisen zwischen Projekten, eine
-Übersichtskarte mit Filtern und Schnellsuche, Tag und Nacht, Wetter, Stufen und Chronik, Töne und Musik sowie
-Mehrspieler für 2 bis 4 Personen über einen Heimserver. Die Tasten `M`, `F`, `/`, `O`, `P` und `K` sind dafür
-reserviert.
+Geplant, noch nicht gebaut: Tag und Nacht, Wetter, Eigenleben, Stufen und Chronik (`K`), Töne und Musik sowie die
+Einrichtung eines Laptops als zweiter Rechner.
 
 ## Voraussetzungen
 
@@ -67,15 +81,23 @@ Kein npm, kein pip, nichts zu kompilieren. macOS und Windows sind ungeprüft.
 ```sh
 git clone https://github.com/JonathanLauener/herdr-castle.git
 cd herdr-castle
-tools/castle build            # prüft die Themes und backt die Grafik nach build/ (beim ersten Mal einige Minuten)
-tools/castle install --real   # kopiert Mod, Layout und build/ nach ~/.config/herdr-app
+tools/castle build                      # prüft die Themes und backt die Grafik nach build/ (beim ersten Mal einige Minuten)
+tools/castle install --real --dry-run   # zeigt jede Datei, die es schreiben würde, schreibt nichts
+tools/castle install --real             # installiert nach ~/.config/herdr-app
+tools/castle doctor --real              # prüft die Installation (liest nur)
 ```
 
-`tools/castle install` ohne `--real` installiert stattdessen in eine Entwicklungs-Instanz unter `.dev/` (siehe
-„Entwickeln und testen“). Dateien werden kopiert, nie verlinkt; ein erneutes install nach `git pull` aktualisiert sie.
+`install --real` sichert zuerst jede vorhandene Datei, die es ersetzen oder entfernen würde, nach
+`~/.config/herdr-app/castle-backup/<Datum>-<Zeit>/`, kopiert dann (nie verlinkt) Mod, Layout, `build/` und Schriften,
+trägt die Akkorde in `~/.config/herdr-app/keys.json` ein (mit Sicherung daneben; deine eigenen Einträge bleiben),
+schreibt `~/.local/bin/castle` (ein Startskript, das `tools/castle` aufruft) und nennt den Schritt für den Hook. Sonst wird außerhalb von
+`~/.config/herdr-app` nichts angefasst. Nach `git pull` aktualisiert ein erneuter Aufruf, was sich geändert hat. Ohne
+`--real` installiert es in eine Entwicklungs-Instanz unter `.dev/` (siehe „Entwickeln und testen“).
 
-**Akkorde.** `install --real` ändert deine `~/.config/herdr-app/keys.json` nicht. Übernimm die Einträge aus
-[`keys/castle.json`](keys/castle.json) dorthin (Abschnitte `global`, `layout:castle` und `mod:castle`). Sie bringen:
+**Akkorde.** `tools/castle keys install|uninstall|status [--real] [--dry-run]` trägt nur die Einträge von Herdr Castle
+aus [`keys/castle.json`](keys/castle.json) ein oder aus (Abschnitte `global`, `layout:castle` und `mod:castle`), mit
+Sicherung; zweimal ausgeführt ändert es nichts, und `uninstall` stellt die Datei genau wieder her, solange sie
+unverändert ist. Sie bringen:
 
 | Akkord | Wirkung |
 |---|---|
@@ -87,9 +109,10 @@ Ohne die Akkorde öffnet `herdr-app do layout.switch '{"name":"castle"}'` die We
 dass Terminal-Programme ihre Tasten behalten: `Strg+Esc` steht in `global` und wirkt in jeder Ansicht, aber kein
 Terminal-Programm braucht es (`Strg+G` bleibt bei Claude Codes „Eingabe im Editor bearbeiten“).
 
-`tools/castle doctor` prüft Werkzeuge, App-Version (gegen die in `plan/FACTS.md` festgehaltene Version), Inhalte und
-eine Installation. Ohne Angabe ist das die Entwicklungs-Instanz unter `.dev/`; die echte Installation prüft
-`HERDR_APP_HOME=~/.config/herdr-app tools/castle doctor` (liest dort nur).
+`tools/castle doctor` schreibt eine Zeile je Punkt: Werkzeuge, App-Version (eine neuere App als die in
+`plan/FACTS.md` festgehaltene warnt), Mod, Layout, Build, Schriften, Akkorde und Hook der Installation, `client.json`,
+ob der Build zu `content/` passt, und die Inhalte selbst; Rückgabe 1, wenn etwas fehlt, das castle braucht. Ohne
+Angabe prüft es die Entwicklungs-Instanz unter `.dev/`, `--real` prüft `~/.config/herdr-app` (liest dort nur).
 
 ### Tätigkeits-Hook (optional)
 
@@ -128,9 +151,15 @@ Herdr andockt: [docs/HERDR-INTEGRATION.md](docs/HERDR-INTEGRATION.md) (Englisch)
 | `G` | zum dringendsten Hinweis springen |
 | `R` | den Weg zum Hinweis zeigen |
 | `X` | Hinweis als gelesen markieren |
+| `M` | Übersichtskarte |
+| `F` | Filter |
 | `-` oder `/` | Schnellsuche |
-| `H` | Hilfe |
+| `O` | Befehle (Figur losschicken) |
+| `P` | Projekte (in der Liste: `N` neues Projekt, `U` Karte oder Theme) |
+| `H` | Hilfe (Tasten, Zeichen, Versionen und Probleme) |
 | `Esc` | zurück, Pausenmenü (Einstellungen, Hilfe, klassische Ansicht) |
+| `Strg+Esc` | klassische Herdr-Ansicht und zurück (überall) |
+| `Strg+Leertaste` | Notfall: Tastatur zurück auf die Karte |
 
 In der Dialogansicht: `Enter` sendet, `Shift+Enter` oder `Alt+Enter` beginnt eine neue Zeile, `Strg+R` / `Strg+F`
 blättern Seiten und Verlauf, `↑` / `↓` oder `Strg+W` / `Strg+S` wählen eine Option, `Tab` öffnet die Aktionen,
@@ -144,6 +173,23 @@ Einstellungsmenü warnt, wenn eine selbst gewählte Taste das tut).
 Alle Tasten lassen sich im Einstellungsmenü ändern (`Esc`, dann Einstellungen). Einzelne Tasten wirken nur, solange
 die Karte die Tastatur hat; `Strg+Leertaste` holt sie zurück.
 
+Alles zum täglichen Gebrauch, von den ersten Schritten über jede Taste bis zur Fehlersuche und Deinstallation:
+[`docs/bedienung.md`](docs/bedienung.md).
+
+## Fehlersuche und Deinstallation
+
+- Tasten bewegen die Figur nicht mehr: `Strg+Leertaste`. `Strg+Esc` tut nichts: `tools/castle keys status --real`.
+- Ein Band oben in der Welt nennt ein Problem und was zu tun ist; die Hilfe (`H`, Seite „Über“) listet alle.
+- Statt der Welt sagt eine Textseite, dass sie nicht starten kann: die Inhalte fehlen oder sind kaputt.
+  `tools/castle build` und `tools/castle install --real`, dann zweimal `Strg+Esc`. Auf der Seite zeigt `H` die Hilfe
+  und `Enter` die klassische Ansicht.
+- Sonst: `tools/castle doctor --real` und `herdr-app status`.
+
+Deinstallation: `tools/castle keys uninstall --real`, `tools/castle hooks uninstall --real` (wenn der Hook global
+eingetragen war), dann `~/.config/herdr-app/mods/castle`, `~/.config/herdr-app/data/castle`,
+`~/.config/herdr-app/layouts/castle.json`, `~/.local/bin/castle` und, wenn nicht mehr nötig, die Sicherungen in
+`~/.config/herdr-app/castle-backup/` entfernen (Einzelheiten in [docs/bedienung.md](docs/bedienung.md)).
+
 ## Themes
 
 Ein Theme ist ein Ordner `content/themes/<id>/` mit `theme.json`, Karten, Figuren (Laufblätter, Nahansichten,
@@ -154,6 +200,7 @@ ersetzt. Ein neues Theme braucht keine Code-Änderung.
 Mitgeliefert:
 - `platzhalter`: das schlichte Basis-Theme mit einer Platzhalter-Figur, für Theme-Bauer.
 - `lager`: ein Söldnerlager im Wald mit den Karten `lager` und `lager2` und 21 Figuren.
+- `buero`: ein Start-up-Loft, das `lager` erweitert, mit eigener Karte, Leitung und fünf weiteren Figuren.
 
 Anleitung: [`docs/themes.md`](docs/themes.md). Prüfen und backen mit `tools/castle validate` und
 `tools/castle build`; `tools/castle preview` zeichnet eine Figur oder Karte in ein PNG.

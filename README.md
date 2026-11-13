@@ -33,18 +33,31 @@ key further, the real terminal over the map.
 - **Dialog view.** Talking to a character (`E`) shows a close-up, an input box and the options of the current
   prompt; with the activity hook also its last reply (paged, with the history of the session). `Ctrl+T` opens the
   real terminal over the map, `Ctrl+Q` closes it. Nothing is ever confirmed on its own.
-- **Settings menu** (pause menu, `Esc`): rebind every key and chord, language, movement mode, rest behaviour, zoom,
-  animations, your own character. The sound and music switches are already there and saved, but have no effect
-  until sounds are built.
+- **Commands** (`O`): send a free character off with a task (it walks to the leader first, then to work), a "Troop"
+  tab with everyone's state, a leader agent per project you can talk to, and "follow me".
+- **Projects and travel** (`P` or a gate): every Herdr space is a project with its own map and theme; travel between
+  them, create a new one (`N`), change its map or theme (`U`).
+- **Overview, filter, quick search**: a mini map with every character and a list of every agent in every project
+  (`M`), a filter by project, state, activity, character or text with three templates (`F`), and a fuzzy quick
+  search (`-` or `/`) that jumps to a character.
+- **Co-players** (optional): 2 to 4 people in one world through a small relay service (`relay/`), with names,
+  "away" and answers that never collide.
+- **Settings menu** (pause menu, `Esc`): rebind every key and chord (double bindings are refused or swapped),
+  language, movement mode, rest behaviour, zoom, animations, your own character, filter templates. The switches for
+  day and night, weather, life of the residents, sounds and music are already there and saved, and take effect once
+  those parts are built.
+- **Help** (`H`): the keys as they are bound now, what the signs mean, versions, and every problem in plain words.
 - **Start menu** at the first start of the world: continue where you left off, choose a project or map, settings,
-  or back to the classic Herdr view.
+  or back to the classic Herdr view. `Ctrl+Esc` switches to the classic view and back at any time; the world keeps
+  project, position and notices.
+- **Robust**: missing or broken content, a missing map or character, a broken settings file, no `hc`, a core that
+  does not answer: the world says what is wrong and what to do, and help and the classic view keep working.
 - **English and German** interface, switchable at any time.
 - **Themes.** Everything you see is a theme: maps, characters with close-ups and personas, dialog backgrounds, UI
   colours and fonts. The engine contains no art.
 
-Planned, not built yet: a command menu and a leader agent that hands out work, travelling between projects, an
-overview map with filters and quick search, day and night, weather, levels and a chronicle, sounds and music, and
-multiplayer for 2 to 4 people on a home server. The keys `M`, `F`, `/`, `O`, `P` and `K` are reserved for these.
+Planned, not built yet: day and night, weather, life of the residents, levels and a chronicle (`K`), sounds and
+music, and the setup of a laptop as a second machine.
 
 ## Requirements
 
@@ -63,15 +76,23 @@ No npm, no pip, nothing to compile. macOS and Windows are untested.
 ```sh
 git clone https://github.com/JonathanLauener/herdr-castle.git
 cd herdr-castle
-tools/castle build            # checks the themes and bakes the art into build/ (a few minutes the first time)
-tools/castle install --real   # copies the mod, the layout and build/ into ~/.config/herdr-app
+tools/castle build                      # checks the themes and bakes the art into build/ (a few minutes the first time)
+tools/castle install --real --dry-run   # lists every file it would write, writes nothing
+tools/castle install --real             # installs into ~/.config/herdr-app
+tools/castle doctor --real              # checks the installation (reads only)
 ```
 
-`tools/castle install` without `--real` installs into a development instance under `.dev/` instead (see
-"Develop and test"). Files are copied, never linked; running the install again after `git pull` updates them.
+`install --real` first copies every existing file it would replace or remove to
+`~/.config/herdr-app/castle-backup/<date>-<time>/`, then copies (never links) the mod, the layout, `build/` and the
+fonts, enters the key chords into `~/.config/herdr-app/keys.json` (with a backup next to it; your own entries stay),
+writes `~/.local/bin/castle` (a start script that runs `tools/castle`) and names the step for the hook. Nothing else outside
+`~/.config/herdr-app` is touched. Running it again after `git pull` updates what changed. Without `--real` it
+installs into a development instance under `.dev/` (see "Develop and test").
 
-**Key chords.** `install --real` does not change your `~/.config/herdr-app/keys.json`. Copy the entries of
-[`keys/castle.json`](keys/castle.json) into it (sections `global`, `layout:castle` and `mod:castle`). They give you:
+**Key chords.** `tools/castle keys install|uninstall|status [--real] [--dry-run]` enters or removes only Herdr Castle's
+entries of [`keys/castle.json`](keys/castle.json) (sections `global`, `layout:castle` and `mod:castle`), with a
+backup; running it twice changes nothing, and `uninstall` brings back the exact file while it is unchanged. They
+give you:
 
 | Chord | Action |
 |---|---|
@@ -83,9 +104,10 @@ Without the chords you can open the world with `herdr-app do layout.switch '{"na
 chosen so that terminal programs keep their keys: `Ctrl+Esc` sits in `global`, so it acts in every view, but no
 terminal program needs it (`Ctrl+G` stays with Claude Code's "edit prompt in editor").
 
-`tools/castle doctor` checks the tools, the app version (against the version recorded in `plan/FACTS.md`), the
-content and an installation. By default it looks at the development instance under `.dev/`; for the real
-installation run `HERDR_APP_HOME=~/.config/herdr-app tools/castle doctor` (it only reads there).
+`tools/castle doctor` prints one line per point: tools, the app version (a newer app than the one recorded in
+`plan/FACTS.md` warns), mod, layout, build, fonts, chords and hook of the installation, `client.json`, whether the
+build matches `content/`, and the content itself; it returns 1 when something castle needs is missing. By default it
+looks at the development instance under `.dev/`; `--real` checks `~/.config/herdr-app` (it only reads there).
 
 ### Activity hook (optional)
 
@@ -124,9 +146,15 @@ More on installing, updating and removing: [docs/INSTALL.md](docs/INSTALL.md). H
 | `G` | jump to the most urgent notice |
 | `R` | show the way to the notice |
 | `X` | mark the notice as read |
+| `M` | overview map |
+| `F` | filter |
 | `-` or `/` | quick search |
-| `H` | help |
+| `O` | commands (send a character off) |
+| `P` | projects (in the list: `N` new project, `U` map or theme) |
+| `H` | help (keys, signs, versions and problems) |
 | `Esc` | back, pause menu (settings, help, classic view) |
+| `Ctrl+Esc` | classic Herdr view and back (anywhere) |
+| `Ctrl+Space` | emergency: keyboard back to the map |
 
 In the dialog view: `Enter` sends, `Shift+Enter` or `Alt+Enter` starts a new line, `Ctrl+R` / `Ctrl+F` turn pages
 and the history, `↑` / `↓` or `Ctrl+W` / `Ctrl+S` move through the options, `Tab` opens the actions, `Ctrl+T` opens
@@ -140,6 +168,23 @@ warns when a key you pick does).
 All keys can be changed in the settings menu (`Esc`, then Settings). Single keys only act while the map has the
 keyboard; `Ctrl+Space` takes it back.
 
+Everything about daily use in German, from the first steps to every key, troubleshooting and uninstalling:
+[`docs/bedienung.md`](docs/bedienung.md).
+
+## Troubleshooting and uninstall
+
+- Keys stop moving the character: `Ctrl+Space`. `Ctrl+Esc` does nothing: `tools/castle keys status --real`.
+- A banner at the top of the world names a problem and what to do; the help (`H`, page "About") lists every one.
+- Instead of the world a text page says it cannot start: the content is missing or broken. Run `tools/castle build`
+  and `tools/castle install --real`, then `Ctrl+Esc` twice. On that page `H` shows the help and `Enter` the classic
+  view.
+- Anything else: `tools/castle doctor --real` and `herdr-app status`.
+
+Uninstall: `tools/castle keys uninstall --real`, `tools/castle hooks uninstall --real` (if you registered the hook
+globally), then remove `~/.config/herdr-app/mods/castle`, `~/.config/herdr-app/data/castle`,
+`~/.config/herdr-app/layouts/castle.json`, `~/.local/bin/castle` and, when you no longer need them, the backups in
+`~/.config/herdr-app/castle-backup/` (details in [docs/INSTALL.md](docs/INSTALL.md)).
+
 ## Themes
 
 A theme is a folder `content/themes/<id>/` with `theme.json`, maps, characters (walk sheets, close-ups, personas),
@@ -150,6 +195,7 @@ A new theme needs no code change.
 Bundled themes:
 - `platzhalter`: the plain base theme with one placeholder character, for theme makers.
 - `lager`: a mercenary camp in the woods, with the maps `lager` and `lager2` and 21 characters.
+- `buero`: a start-up loft that extends `lager`, with its own map, leader and five more characters.
 
 Guide (German): [`docs/themes.md`](docs/themes.md). Check and bake with `tools/castle validate` and
 `tools/castle build`; `tools/castle preview` renders a character or map to a PNG.

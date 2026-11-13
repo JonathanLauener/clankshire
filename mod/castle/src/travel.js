@@ -36,6 +36,7 @@
 //     busy()           true while the screen fades or is black
 //     fadeElement(r)   the black plate (always drawn, fixed id, transition in every render)
 //     dump()
+import { raise } from "./alerts.js";
 import { div } from "gpui-kit";
 import { exec } from "herdr";
 import { mapOf } from "./state.js";
@@ -94,6 +95,7 @@ export function createTravel(view) {
   T.place = (mapId) => {
     const w = W(), a = A(), store = view.store;
     const target = mapId && a.map(mapId) ? mapId : [w.theme.map_template, ...a.mapIds()].find((id) => id && a.map(id));
+    if (mapId && target !== mapId) raise(w, "map_missing", mapId);   // C4: the project's map is gone: say so
     const m = mapOf(w, a, target);
     const pos = store && isObj(store.data["positions.json"]) ? store.data["positions.json"] : {};
     const saved = isObj(pos.maps) && Array.isArray(pos.maps[target]) ? pos.maps[target] : null;

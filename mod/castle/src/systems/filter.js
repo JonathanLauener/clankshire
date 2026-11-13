@@ -235,6 +235,7 @@ const filter = {
       clear: () => this.setFilter(world, EMPTY_FILTER, "clear"),
       templates: () => this.templates.map((t) => (t ? normFilter(t) : null)),
       save: (slot) => this.saveTemplate(world, slot),
+      drop: (slot) => this.dropTemplate(world, slot),            // C4: the settings clear a template
       load: (slot) => this.loadTemplate(world, slot),
       figureShown: (fig) => this.figureShown(world, fig),
       agentShown: (address) => this.isShown(world, address),
@@ -278,6 +279,15 @@ const filter = {
     const i = Number(slot) - 1;
     if (!(i >= 0 && i < TEMPLATES)) return false;
     this.templates[i] = normFilter(world.filter);
+    this.saveClient(world, { filter_templates: this.templates.map((t) => (t ? normFilter(t) : null)) });
+    world.dirty = true;
+    return true;
+  },
+
+  dropTemplate(world, slot) {
+    const i = Number(slot) - 1;
+    if (!(i >= 0 && i < TEMPLATES) || !this.templates[i]) return false;
+    this.templates[i] = null;
     this.saveClient(world, { filter_templates: this.templates.map((t) => (t ? normFilter(t) : null)) });
     world.dirty = true;
     return true;

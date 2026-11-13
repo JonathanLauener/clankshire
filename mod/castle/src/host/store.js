@@ -7,6 +7,8 @@
 //     store.save(name, obj)  writes JSON through <name>.tmp and mv (a reader never sees half a file)
 //     store.writeAtomic(path, text)  the same for any file under the state folder (the dump uses it)
 //     store.loadAll()        client.json, world.json, positions.json
+//     store.broken           { name: text } of files that were there but no JSON object (C4: main.js copies the text
+//                            to <name>.broken before anything writes the file again, and raises an alert)
 //   world.json (package C2; the only writer of the file, later shared through the relay, Spec 05):
 //     store.updateWorld(fn)  fn(copy) changes a copy of world.json (or returns a new object). Applied at once to the
 //                            copy in memory (store.data["world.json"] is replaced, so a caller sets world.worldFile to
@@ -74,7 +76,7 @@ function clone(v) {
 }
 
 export function makeStore() {
-  const S = { data: {}, errors: [], remote: null, remoteV: null, remoteSets: 0, dirty: new Set(), lastShared: null };
+  const S = { data: {}, errors: [], broken: {}, remote: null, remoteV: null, remoteSets: 0, dirty: new Set(), lastShared: null };
   S.dir = () => `${appHome()}/data/castle/state`;
 
   S.ensureDir = async () => {
@@ -96,9 +98,13 @@ export function makeStore() {
       try {
         const parsed = JSON.parse(text);
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) obj = Object.assign(base, parsed);
-        else S.errors.push(`${name}: not a JSON object`);
+        else {
+          S.errors.push(`${name}: not a JSON object`);
+          S.broken[name] = text;
+        }
       } catch (e) {
         S.errors.push(`${name}: ${e}`);
+        S.broken[name] = text;                         // C4: main.js keeps a copy (<name>.broken) and says so
       }
     }
     S.data[name] = obj;
