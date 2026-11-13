@@ -722,7 +722,7 @@ def test_dialog_menu_help(e):
     open_dialog(e, mira)
     e.castle('tab')
     p = panel(e.dump())
-    assert p['box']['mode'] == 'menu' and p['box']['options'] == ['terminal', 'interrupt', 'dismiss'], p['box']
+    assert p['box']['mode'] == 'menu' and p['box']['options'] == ['terminal', 'interrupt', 'dismiss', 'follow'], p['box']
     e.castle('key:down:down')
     e.castle('key:down:enter')
     p = panel(e.dump())

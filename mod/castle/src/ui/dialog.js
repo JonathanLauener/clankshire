@@ -50,7 +50,7 @@
 //     (Spec 03 §9, with the figure's persona); the figure acknowledges and goes.
 //   - Keys (pure/dialog.js KEYS, client.json "keys" overrides them): Enter send, Shift+Enter/Alt+Enter new line, Ctrl+R/Ctrl+F
 //     pages, ↑/↓ (or Ctrl+W/Ctrl+S) and Enter options, Ctrl+T the real terminal, Tab the action menu (open terminal · interrupt · mark
-//     read · dismiss; interrupt and dismiss ask), Ctrl+G help, Ctrl+Q leave (keys.json castle.close-terminal). Esc does
+//     read · dismiss; interrupt and dismiss ask; C1: give a task, commands, talk to her, follow me, ui/dispatch.js), Ctrl+G help, Ctrl+Q leave (keys.json castle.close-terminal). Esc does
 //     nothing here, ever (a double Esc interrupts Claude Code). Letters always go into the text field. Key repeats
 //     (is_held) only page and move the selection (Spec 02 §10). The keys are read on the view's own element (an
 //     ancestor of the text field: it sees them before the map) and, when the map handle has the keyboard, through
@@ -74,6 +74,7 @@ import { keyName } from "../strings.js";
 import { alpha } from "./skin.js";
 import { createHistory } from "../host/history.js";
 import { taskName } from "../host/actions.js";
+import { dialogMenu } from "./dispatch.js";
 import {
   situation, boxOptions, menuItems, keymap, actionOf, bookOf, stepPage, composeText, floatLift, nineSlice, ACK_MS, FAIL_MS,
 } from "../pure/dialog.js";
@@ -557,9 +558,13 @@ const panel = {
   list(world) {
     const s = this.s;
     if (!s) return null;
-    const { agent, sit } = this.situationOf(world);
+    const { fig, agent, sit } = this.situationOf(world);
     if (s.confirm) return { kind: "confirm", items: ["yes", "no"] };
-    if (s.menu) return { kind: "menu", items: menuItems(agent) };
+    if (s.menu) {
+      const leader = !!(fig && world.theme && fig.charId === world.theme.leader);
+      const following = !!(fig && world.escort && world.escort.following(fig.id));
+      return { kind: "menu", items: menuItems(agent, { leader, following }) };
+    }
     const items = boxOptions(sit);
     return items.length ? { kind: "options", items, sit } : null;
   },
@@ -630,6 +635,7 @@ const panel = {
       return;
     }
     if (l.kind === "menu") {
+      if (dialogMenu(this, world, item, fig, agent, e)) return;     // C1: order, commands, talk, follow (ui/dispatch.js)
       if (item === "terminal") {
         s.menu = false;
         this.openTerminal(world, e);

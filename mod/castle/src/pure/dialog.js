@@ -12,8 +12,11 @@
 //       unknown prompt, start-up), [] when the box is a text field. Questions of AskUserQuestion are not answered
 //       with keys: the report shows only the first question, a digit answers one question of several and moves on
 //       (plan/facts/S3.md 4d), so a key is not a sure answer.
-//   menuItems(agent) -> the action menu (Tab): "terminal" · "interrupt" (working or blocked) · "seen" (done) ·
-//       "dismiss"; [] without agent. Interrupt and dismiss ask first (confirm).
+//   menuItems(agent, o) -> the action menu (Tab): "terminal" · "interrupt" (working or blocked) · "seen" (done) ·
+//       "dismiss", for the leader also "commands"; without agent "order" (a resident: the command menu with the figure
+//       chosen) or "talk" and "commands" (the leader: her terminal, started first; the command menu); last "follow"
+//       or "unfollow" (C1, Spec 04 §10, PLAN §13). o = { leader: the figure is the theme's leader, following }.
+//       Interrupt and dismiss ask first (confirm).
 //   KEYS / keymap(override) -> { action: [keystrokes] } of the dialog view (Spec 04 §5, overridable with client.json
 //       "keys" under the same action names), and actionOf(map, keystroke).
 //   safeId(s)              -> the file name part the hook writes (hooks/castle-hook.sh id(): [A-Za-z0-9_.:-], at most
@@ -96,12 +99,20 @@ export function boxOptions(sit) {
   return [];
 }
 
-export function menuItems(agent) {
-  if (!agent) return [];
-  const out = ["terminal"];
-  if (agent.status === "working" || agent.status === "blocked") out.push("interrupt");
-  if (agent.status === "done") out.push("seen");
-  out.push("dismiss");
+export function menuItems(agent, o) {
+  const opts = o || {};
+  const out = [];
+  if (!agent) {
+    if (opts.leader) out.push("talk", "commands");
+    else out.push("order");
+  } else {
+    out.push("terminal");
+    if (agent.status === "working" || agent.status === "blocked") out.push("interrupt");
+    if (agent.status === "done") out.push("seen");
+    out.push("dismiss");
+    if (opts.leader) out.push("commands");
+  }
+  out.push(opts.following ? "unfollow" : "follow");
   return out;
 }
 
