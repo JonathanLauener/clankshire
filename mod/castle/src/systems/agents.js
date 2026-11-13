@@ -51,7 +51,8 @@
 //   world.json entry changed: residents, map): the figures are built anew at once (residents of world.json, else the
 //   map's; Spec 04 §11, "Änderungen wirken ohne Neustart"). A travel (project.updated why "travel", also to the
 //   project picked here) and project.changed { auto: false } pin the current project: autoKey is cleared.
-// Debug commands: debug:fake:<scenario>[:paused] (tests/fixtures/<scenario>.json; paused: the fake clock moves only
+// Debug commands: debug:fake:<scenario>[:paused][:carry] (C4 carry: the fake outlives one world, host/herdr.js carried)
+//   (tests/fixtures/<scenario>.json; paused: the fake clock moves only
 //   with debug:step), debug:fake:off|pause|play, debug:step:<ms> (fake time on, then a sync at once),
 //   debug:act:<verb>:<terminal>[:<arg>…] (an hc action through the fake source: recorded, reactions apply).
 //   While a scenario loads (debug:fake reads its file asynchronously), debug:step, debug:act and debug:fake:pause|play
@@ -62,7 +63,7 @@
 //   ({ byAgent, byAddress, write, extras }) for names of agents of every project.
 // Dump (systems.agents): source, fake, loading, project, project_name, auto, counts, cast, extras, wrote, figures,
 //   cmd_error, syncs, timing.
-import { createHerdr } from "../host/herdr.js";
+import { createHerdr, carried } from "../host/herdr.js";
 import { normalizeAgents, endedTerminals } from "../pure/model.js";
 import { assignCharacters } from "../pure/assign.js";
 import { nextGoal } from "../pure/director.js";
@@ -118,7 +119,7 @@ const agents = {
     this.ctx = ctx;
     this.src = createHerdr();
     ctx.world.herdr = this.src;
-    ctx.world.fakeLog = null;
+    ctx.world.fakeLog = this.src.fake ? this.src.fake.log : null;    // C4: a carried fake (host/herdr.js carried)
     ctx.world.cast = { byAgent: {}, byAddress: {}, write: [], extras: {} };
     this.prev = null;             // Agent[] of the last sync (same source)
     this.byAddr = {};
@@ -791,6 +792,7 @@ const agents = {
       const now = Date.now();
       if (!name) return this.cmdFail(world, "debug:fake", "needs <scenario>[:paused], off, pause or play");
       if (name === "off") {
+        carried.fake = null;
         this.loadSeq++;
         this.loading = null;
         this.pending = [];
@@ -808,11 +810,13 @@ const agents = {
       this.loading = name;
       this.loadError = null;
       this.pending = [];
-      const paused = parts[1] === "paused";
+      const paused = parts.slice(1).includes("paused");
+      const carry = parts.slice(1).includes("carry");     // C4: the fake outlives this world once (host/herdr.js)
       this.src.loadScenario(decodeURIComponent(name)).then((scenario) => {
         if (seq !== this.loadSeq) return;
         this.loading = null;
         this.useSource(world, { scenario, name, paused });   // the next logic tick builds the world from it
+        carried.fake = carry ? this.src.fake : null;
         this.replay(world);
       }).catch((e) => {
         if (seq !== this.loadSeq) return;

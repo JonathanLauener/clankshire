@@ -29,6 +29,7 @@ _N = _load('test_notice')
 
 GRID = {'format': 1, 'movement': 'grid', 'sit_after_s': 0, 'free_drift_after_s': 0}
 CHORDS = {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-escape']}
+PANEL = {'project_new': ['n'], 'project_change': ['u']}     # C4: N/U of the project list (pure/keys.js PANEL_KEYS)
 # Spec 04 §1/§5 after K1: every default (world and menus, dialog view)
 WORLD = {
     'up': ['w', 'up'], 'down': ['s', 'down'], 'left': ['a', 'left'], 'right': ['d', 'right'], 'run': ['shift'],
@@ -64,7 +65,7 @@ def test_k1_defaults_without_warnings(e):
         _S.section(e, 'keys')
         p = _S.sp(e.dump())
         rows = [r for r in p['rows'] if r['id'] != 'reset_all']
-        want = dict(WORLD, **DIALOG, **CHORDS)
+        want = dict(WORLD, **PANEL, **DIALOG, **CHORDS)
         assert {r['id']: r['keys'] for r in rows} == want, {r['id']: r['keys'] for r in rows}
         warned = {r['id']: r['warn'] for r in rows if r['warn']}
         assert warned == {}, 'defaults with a warning: %r' % warned

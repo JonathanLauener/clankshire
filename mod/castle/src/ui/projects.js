@@ -7,8 +7,9 @@
 //           waiting / done, "here" for the current project, "new" for one nobody set up yet (default theme), "X is
 //           here" for the other players in a shared project who are not away (F1, world.players of systems/presence.js).
 //           Enter/E travel there (travel.js; the current project: the panel just closes), N new project, U map or
-//           theme of the selected project, Esc closes. The keys N and U are fixed keys of this panel (not in the key
-//           menu); up/down/interact/back are the actions of the key map (Spec 04 §1) and are checked first, so a key
+//           theme of the selected project, Esc closes. N and U are the panel actions project_new and project_change
+//           (C4: pure/keys.js PANEL_KEYS, rebindable in the key menu, client.json "keys"); up/down/interact/back are
+//           the actions of the key map (Spec 04 §1) and are checked first, so a key
 //           bound to one of them does that action, not N or U. Travelling from a gate: the player steps out of the
 //           gate first (stepBack), so the position saved for the map is in front of the gate.
 //   new     Name (text field), Folder (text field; empty: the space starts in the home folder), Theme (←/→), Create:
@@ -33,14 +34,15 @@ import { DIRS } from "../pure/grid.js";
 import { mapOf, posOf } from "../state.js";
 import { besideTile, doorTiles, takenTiles } from "../teleport.js";
 import { rowsOf, themeMaps, templateOf, saveProject } from "../systems/projects.js";
+import { panelKeys, PANEL_KEYS } from "../pure/keys.js";
 
 export const PANEL_W = 340;          // drawing pixels
 export const VISIBLE = 12;           // rows of the list shown at once
 export const NEW_ROWS = ["name", "folder", "theme", "create"];
 export const CHANGE_ROWS = ["theme", "map", "save"];
 const INPUT_ROWS = ["name", "folder"];
-export const KEY_NEW = "n";          // panel keys of the list (Spec 04 §11)
-export const KEY_CHANGE = "u";
+export const KEY_NEW = PANEL_KEYS.project_new[0];          // default panel keys of the list (Spec 04 §11)
+export const KEY_CHANGE = PANEL_KEYS.project_change[0];
 
 /** Who of the other players is in which project (F1): the list is built again when this changes. */
 function playersSig(world) {
@@ -269,11 +271,12 @@ const panel = {
       return true;
     }
     const k = String(e.key || "").toLowerCase();
-    if (k === KEY_NEW) {
+    const pk = panelKeys(world.settings && world.settings.keys);      // C4: N/U as the key menu maps them
+    if (pk.project_new.indexOf(k) >= 0) {
       this.toNew(world);
       return true;
     }
-    if (k === KEY_CHANGE) {
+    if (pk.project_change.indexOf(k) >= 0) {
       if (cur) this.toChange(world, cur.p);
       return true;
     }
@@ -478,8 +481,8 @@ const panel = {
         sk.keyHints([
           sk.keyHint(menuKey(world, S, "updown"), S.keySelect),
           sk.keyHint(menuKey(world, S, "interact"), P.keyTravel),
-          sk.keyHint(keyName(KEY_NEW, S), P.keyNew),
-          sk.keyHint(keyName(KEY_CHANGE, S), P.keyChange),
+          sk.keyHint(keyName(panelKeys(world.settings && world.settings.keys).project_new[0] || KEY_NEW, S), P.keyNew),
+          sk.keyHint(keyName(panelKeys(world.settings && world.settings.keys).project_change[0] || KEY_CHANGE, S), P.keyChange),
           sk.keyHint(menuKey(world, S, "back"), S.keyClose),
         ]),
       ], { id: "panel-projects", title: P.title, w });

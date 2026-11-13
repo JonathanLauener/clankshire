@@ -9,9 +9,10 @@
 //   GUARD, TAB           fixed keys.json entries (ctrl-shift-w/x close the terminal instead of a tab or pane; tab and
 //                        shift-tab -> castle.tab in mod:castle): written always, never editable
 //   TERMINAL_KEYS        keys programs in a terminal need (Claude Code and the shell): a chord on one of them warns
-//   actionList(world, dialog, chords) -> [{ id, scope: "world" | "dialog" | "chord", defaults }] from the tables the
-//                        engine has at run time (input.js DEFAULT_KEYS, pure/dialog.js KEYS, CHORDS): an action added
-//                        to one of them shows up without a change here
+//   actionList(world, dialog, chords, panel = PANEL_KEYS) -> [{ id, scope: "world" | "panel" | "dialog" | "chord",
+//                        defaults }] from the tables the engine has at run time (input.js DEFAULT_KEYS, PANEL_KEYS,
+//                        pure/dialog.js KEYS, CHORDS): an action added to one of them shows up without a change here
+//   PANEL_KEYS, panelKeys(override) -> the keys of panel actions (C4: N/U of the project list), current keys
 //   currentKeys(list, override) -> { id: [keys] }: client.json "keys" over the defaults
 //   keyFor(scope, keystroke) -> what a captured keystroke means in that scope: world and menus take the plain key
 //                        (Shift ignored: it is the run key), dialog and chord the whole keystroke
@@ -21,9 +22,12 @@
 //                        leaves those to keys.json), "fixed" (a fixed keys.json entry), "fcitx" (ctrl-shift-u)
 //   conflictOf(list, keys, id, ks) -> the id of another action that already has ks where both would clash, or null
 //                        (world with world, dialog with dialog, chord with chord and with dialog: a keys.json chord
-//                        never reaches the dialog view)
+//                        never reaches the dialog view; panel with panel and with the world actions of PANEL_SHARED)
+//   conflictsOf(list, keys, id, ks) -> every such id (a panel key can clash with a world and a panel action at once)
+//   clashPairs(list, keys) -> every clash a key table holds ("a|b|key", sorted): the menu refuses a change adding one
 //   assign(list, keys, id, slot, ks, swap) -> new { id: [keys] } with ks at slot of id (slot = length: added);
-//                        swap: the other action gets the key id had at that slot (or loses ks)
+//                        swap: every action holding ks gets the key id had at that slot when that adds no clash of
+//                        its own, else it only loses ks
 //   TEXT_KEYS            keys the dialog view's text field edits with: a dialog key or chord on one of them warns
 //   warnings(scope, ks, binds, hypr) -> [{ kind: "claude" | "input" | "herdr" | "hypr", action? }]
 //   parseJson(text)      -> ordered JSON tree ({ t: "obj", e: [[key, node]] }, { t: "arr", a: [] }, { t: "str", v },
@@ -52,6 +56,11 @@ const KEY_ALIAS = { esc: "escape", return: "enter", " ": "space", del: "delete",
 // K1 (2026-11-12): classic is Ctrl+Esc (right outer thumb + left thumb, nothing in the terminal needs it); Ctrl+G
 // was Claude Code's "open the prompt in the editor" and reached it from the global section.
 export const CHORDS = { focus: ["ctrl-space"], close_terminal: ["ctrl-q"], classic: ["ctrl-escape"] };
+// C4: keys of a panel's own actions (scope "panel"; the project list, Spec 04 §11: N new project, U map or theme).
+// They act only inside their panel, so they clash with each other and with the world actions panels use first
+// (PANEL_SHARED), never with the other world keys (N is also "next notice" in the world, U also "answer 2").
+export const PANEL_KEYS = { project_new: ["n"], project_change: ["u"] };
+export const PANEL_SHARED = ["up", "down", "left", "right", "interact", "back", "help"];
 export const GUARD = ["ctrl-shift-w", "ctrl-shift-x"];
 export const TAB = ["tab", "shift-tab"];
 // Programs in a terminal need these: Claude Code (code.claude.com/docs/en/interactive-mode, keyboard shortcuts, read
@@ -106,7 +115,7 @@ function printable(key) {
 }
 
 /** The actions of the key list in the order of the tables: world (and menus), dialog view, chords. */
-export function actionList(world, dialog, chords) {
+export function actionList(world, dialog, chords, panel) {
   const out = [];
   const add = (table, scope) => {
     for (const id of Object.keys(table || {})) {
@@ -115,6 +124,7 @@ export function actionList(world, dialog, chords) {
     }
   };
   add(world, "world");
+  add(panel || PANEL_KEYS, "panel");
   add(dialog, "dialog");
   add(chords || CHORDS, "chord");
   return out;
@@ -133,7 +143,7 @@ export function currentKeys(list, override) {
 export function keyFor(scope, keystroke) {
   const p = parseKeystroke(keystroke);
   if (!p.key) return "";
-  if (scope === "world") return chordMods(p) ? normKeystroke(keystroke) : p.key;
+  if (scope === "world" || scope === "panel") return chordMods(p) ? normKeystroke(keystroke) : p.key;
   return normKeystroke(keystroke);
 }
 
@@ -161,14 +171,50 @@ function clash(a, b) {
   return (a === "chord" && b === "dialog") || (a === "dialog" && b === "chord");
 }
 
-export function conflictOf(list, keys, id, ks) {
+/** Whether two actions would fight over one key: by scope, and a panel action only with the world actions a panel
+ *  uses (PANEL_SHARED). */
+function clashes(me, a) {
+  if (me.scope === "panel" && a.scope === "world") return PANEL_SHARED.indexOf(a.id) >= 0;
+  if (me.scope === "world" && a.scope === "panel") return PANEL_SHARED.indexOf(me.id) >= 0;
+  return clash(me.scope, a.scope);
+}
+
+/** The current keys of the panel actions (client.json "keys" over PANEL_KEYS): { project_new: [..], … }. */
+export function panelKeys(override) {
+  return currentKeys(actionList({}, {}, {}, PANEL_KEYS).filter((a) => a.scope === "panel"), override);
+}
+
+/** Every other action that already has ks where it would clash with id (a panel key can clash with a world and a
+ *  panel action at once). */
+export function conflictsOf(list, keys, id, ks) {
   const me = list.find((a) => a.id === id);
-  if (!me) return null;
+  if (!me) return [];
+  const out = [];
   for (const a of list) {
-    if (a.id === id || !clash(me.scope, a.scope)) continue;
-    if ((keys[a.id] || []).indexOf(ks) >= 0) return a.id;
+    if (a.id === id || !clashes(me, a)) continue;
+    if ((keys[a.id] || []).indexOf(ks) >= 0) out.push(a.id);
   }
-  return null;
+  return out;
+}
+
+export function conflictOf(list, keys, id, ks) {
+  return conflictsOf(list, keys, id, ks)[0] || null;
+}
+
+/** Every clash a key table holds, as "a|b|key" (a before b in list order), sorted: the menu refuses a change that
+ *  adds one. */
+export function clashPairs(list, keys) {
+  const order = list.map((a) => a.id);
+  const out = [];
+  for (const a of list) {
+    for (const ks of keys[a.id] || []) {
+      for (const b of conflictsOf(list, keys, a.id, ks)) {
+        const pair = order.indexOf(a.id) < order.indexOf(b) ? `${a.id}|${b}|${ks}` : `${b}|${a.id}|${ks}`;
+        if (out.indexOf(pair) < 0) out.push(pair);
+      }
+    }
+  }
+  return out.sort();
 }
 
 export function assign(list, keys, id, slot, ks, swap) {
@@ -176,13 +222,17 @@ export function assign(list, keys, id, slot, ks, swap) {
   for (const k of Object.keys(keys)) out[k] = keys[k].slice();
   const mine = out[id] || [];
   const old = slot < mine.length ? mine[slot] : null;
-  const other = conflictOf(list, out, id, ks);
-  if (other && swap) {
-    const scope = list.find((a) => a.id === other).scope;
-    const l = out[other];
-    const i = l.indexOf(ks);
-    if (old && old !== ks && !checkKey(scope, old) && l.indexOf(old) < 0) l[i] = old;
-    else l.splice(i, 1);
+  if (swap) {
+    // every action that holds ks gives it up; each gets the key id had at that slot when that adds no clash of its own
+    for (const other of conflictsOf(list, out, id, ks)) {
+      const scope = list.find((a) => a.id === other).scope;
+      const l = out[other];
+      const i = l.indexOf(ks);
+      const free = old && old !== ks && !checkKey(scope, old) && l.indexOf(old) < 0
+        && conflictsOf(list, out, other, old).every((x) => x === id);
+      if (free) l[i] = old;
+      else l.splice(i, 1);
+    }
   }
   const without = mine.filter((k, i) => k !== ks || i === slot);
   const at = Math.min(slot, without.length);

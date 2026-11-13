@@ -418,8 +418,30 @@ def sim_player(port, n, row, stop, stats):
     s.close()
 
 
+def inactive_window(e):
+    """C4: the measurement in a defined state: the test window visible but not active. An earlier test that focused
+    it (e.focus_window, test_settings, test_walk, …) leaves it active, and an active window draws its transitions at
+    the display's rate (60 per second here) instead of about 26 (plan/FACTS.md "Inaktives Fenster"): the same world
+    then costs 10-12 % instead of 6.6 %. The keyboard goes to another monitor (the one the user works on). Returns
+    whether the window was active."""
+    if not e.window_active():
+        return False
+    try:
+        mons = json.loads(e.hypr('monitors', '-j') or '[]')
+        me = json.loads(e.hypr('activewindow', '-j') or '{}').get('workspace', {}).get('id')
+        other = next((m['name'] for m in mons if (m.get('activeWorkspace') or {}).get('id') != me), None)
+    except ValueError:
+        other = None
+    if other:
+        e.hypr('dispatch', 'hl.dsp.focus({ monitor = "%s" })' % other)
+        e.wait(lambda: not e.window_active(), 2, what='test window inactive')
+        time.sleep(0.5)
+    return True
+
+
 def test_presence_three_walking_players_performance(e):
-    """Spec 02 §13 with three other players walking in A's view: frame time under 4 ms, CPU under 10 % of a core."""
+    """Spec 02 §13 with three other players walking in A's view: frame time under 4 ms, CPU under 10 % of a core.
+    Measured with the window visible and inactive (inactive_window), as it is when the test runs alone."""
     b = setup(e)
     a_id, b_id = ids()
     if not pres(e.dump())['connected']:
@@ -442,14 +464,16 @@ def test_presence_three_walking_players_performance(e):
         until(e, lambda d: len([f for f in pres(d)['figures'] if not f['away']]) == 3 and not
               any(p['away'] for p in d['players'].values()), 5, 'A draws three walking players')
         assert all(isinstance(x, str) for x in got), got
+        was_active = inactive_window(e)
         m = e.measure(6)
         d = e.dump()
     finally:
         stop.set()
         for t in th:
             t.join(3)
-    print('      3 walking players: %.2f draws/s, frame %.3f ms (max %.3f), CPU %.2f %%' % (
-        m['draws_per_s'], m['frame_ms_avg'], m['frame_ms_max_s'], m['cpu_pct']))
+    print('      3 walking players: %.2f draws/s, frame %.3f ms (max %.3f), CPU %.2f %% (window active before: %s, '
+          'while measuring: %s)' % (m['draws_per_s'], m['frame_ms_avg'], m['frame_ms_max_s'], m['cpu_pct'], was_active,
+                                    m['active']))
     assert m['frame_ms_avg'] < 4.0, m
     assert m['cpu_pct'] < 10.0, m
     no_errors(e, d)

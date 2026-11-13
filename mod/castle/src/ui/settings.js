@@ -30,6 +30,11 @@
 //             "on", "hidden", false; pure/animclock.js, N1), default theme (client.json "theme": the themes of the
 //             build), own character (client.json "char": the characters of the current theme, default the theme's
 //             player_character), player name (client.json "name", a text field).
+//   World     (C4, Spec 04 §14) day/night on/off (client.json "daynight", default on), weather real / random / off
+//             ("weather", default random) with its place (text field, "weather_place"), life on/off ("life", default
+//             on), the three filter templates (client.json "filter_templates" of systems/filter.js): Enter on a set
+//             one clears it, on an empty one saves the active filter there. Day/night, weather and life take effect
+//             once their systems exist (E1, E2: settings.changed); until then a line says so.
 //   Sound     sounds on/off and volume, music on/off and volume (client.json sounds_on, sounds_volume, music_on,
 //             music_volume; they take effect with package E4, saved now), reminder sound (notice_reminder, B4).
 // Width: at most PANEL_W drawing pixels and never wider than the window (skin.panelWidth); long lines wrap.
@@ -39,7 +44,7 @@ import { h_flex, v_flex, Input, InputState } from "gpui-base";
 import { DEFAULT_KEYS, buildKeymap, trackInput } from "../input.js";
 import { KEYS as DIALOG_KEYS } from "../pure/dialog.js";
 import {
-  CHORDS, GUARD, actionList, currentKeys, keyFor, checkKey, conflictOf, assign, warnings, normKeystroke,
+  CHORDS, GUARD, actionList, currentKeys, keyFor, checkKey, conflictsOf, clashPairs, assign, warnings, normKeystroke,
   parseKeystroke, keystrokeLabel, sameJson, takenBy,
 } from "../pure/keys.js";
 import { readKeys, writeChords, hyprBinds } from "../host/keysfile.js";
@@ -49,7 +54,12 @@ import { ANIM_MODES, animMode, animValue } from "../pure/animclock.js";
 
 export const PANEL_W = 300;            // drawing pixels
 export const VISIBLE = 10;             // rows of a section shown at once
-export const SECTIONS = ["keys", "language", "movement", "display", "sound"];
+export const SECTIONS = ["keys", "language", "movement", "display", "world", "sound"];
+export const WEATHER = ["real", "random", "off"];     // C4: client.json "weather" (Spec 04 §14, §15)
+const TEXT_MAX = { name: 40, weather_place: 60 };     // text rows and their longest value
+// C4: switches of systems that may not exist yet (Spec 04 §15, §16): saved now, settings.changed tells the system
+// once it is registered (registry.js); the line below the section names those still missing (world.systemIds).
+const LATER = { daynight: "daynight", weather: "weather", weather_place: "weather", life: "life" };
 const N_CHOICES = ["auto", 2, 3];
 const VOLUMES = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const DRIFT_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 30, 45, 60];
@@ -305,12 +315,20 @@ const panel = {
     return null;
   },
 
-  /** Rejects a key table that leaves a menu action without a key (message); true when it is fine. */
-  allowed(keys) {
-    const id = this.lockout(keys);
-    if (!id) return true;
+  /** Rejects a key table that leaves a menu action without a key, or that adds a clash `before` did not have (two
+   *  actions on one key where both act; message); true when it is fine. */
+  allowed(keys, before) {
     const T = this.ctx.strings.settings;
-    this.say("error", "required", () => T.errors.required(this.label(id)));
+    const id = this.lockout(keys);
+    if (id) {
+      this.say("error", "required", () => T.errors.required(this.label(id)));
+      return false;
+    }
+    const had = before ? clashPairs(this.list, before) : [];
+    const added = clashPairs(this.list, keys).filter((p) => had.indexOf(p) < 0);
+    if (!added.length) return true;
+    const [a, b, ks] = added[0].split("|");
+    this.say("error", "duplicate", () => T.errors.duplicate(this.keyText(ks), this.label(a), this.label(b)));
     return false;
   },
 
@@ -340,10 +358,10 @@ const panel = {
       return true;
     }
     const keys = this.keys(world);
-    const other = conflictOf(this.list, keys, id, ks);
-    if (other) {
-      s.pending = { id, slot, ks, other };
-      this.say("warn", "conflict", () => T.conflict(this.keyText(ks), this.label(other)));
+    const others = conflictsOf(this.list, keys, id, ks);
+    if (others.length) {
+      s.pending = { id, slot, ks, other: others[0], others };
+      this.say("warn", "conflict", () => T.conflict(this.keyText(ks), others.map((o) => this.label(o))));
       return true;
     }
     this.apply(world, id, slot, ks, false);
@@ -356,7 +374,7 @@ const panel = {
     const p = s.pending;
     s.pending = null;
     if (e.action === "interact" || e.key === "enter") {
-      if (this.apply(world, p.id, p.slot, p.ks, true)) this.say("info", "swapped", () => T.swapped(this.keyText(p.ks), this.label(p.other)));
+      if (this.apply(world, p.id, p.slot, p.ks, true)) this.say("info", "swapped", () => T.swapped(this.keyText(p.ks), p.others.map((o) => this.label(o))));
     } else {
       this.say("info", "cancelled", () => T.cancelled);
     }
@@ -367,7 +385,7 @@ const panel = {
     const T = this.ctx.strings.settings;
     const before = this.keys(world);
     const keys = assign(this.list, before, id, slot, ks, swap);
-    if (!this.allowed(keys)) return false;
+    if (!this.allowed(keys, before)) return false;
     const chordsChanged = Object.keys(CHORDS).some((c) => !sameJson(before[c], keys[c]));
     this.saveKeys(world, keys, chordsChanged);
     const a = this.action(id);
@@ -383,11 +401,12 @@ const panel = {
   removeKey(world, row) {
     const T = this.ctx.strings.settings;
     const keys = this.keys(world);
+    const before = this.keys(world);
     const l = keys[row.id];
     if (this.s.slot >= l.length) return;
     const k = l[this.s.slot];
     keys[row.id] = l.filter((_, i) => i !== this.s.slot);
-    if (!this.allowed(keys)) return;
+    if (!this.allowed(keys, before)) return;
     this.saveKeys(world, keys, row.scope === "chord");
     this.say("info", "removed", () => T.removed(this.keyText(k), this.label(row.id)));
     this.s.msg.chord = row.scope === "chord";
@@ -400,10 +419,9 @@ const panel = {
     keys[row.id] = row.defaults.slice();
     // a default key another action holds now: that one gives it up (the defaults never clash with each other)
     for (const k of row.defaults) {
-      const other = conflictOf(this.list, keys, row.id, k);
-      if (other) keys[other] = keys[other].filter((x) => x !== k);
+      for (const other of conflictsOf(this.list, keys, row.id, k)) keys[other] = keys[other].filter((x) => x !== k);
     }
-    if (!this.allowed(keys)) return;
+    if (!this.allowed(keys, before)) return;
     const chordsChanged = Object.keys(CHORDS).some((c) => !sameJson(keys[c], before[c]));
     this.saveKeys(world, keys, chordsChanged || row.scope === "chord");
     this.say("info", "reset", () => T.resetOne(this.label(row.id)));
@@ -461,6 +479,19 @@ const panel = {
         { id: "start_menu", kind: "choice", value: st.start_menu !== false, text: () => onOff(st.start_menu !== false) },   // M2
       ];
     }
+    if (view === "world") {
+      const weather = WEATHER.includes(st.weather) ? st.weather : "random";
+      const tpls = world.filterApi ? world.filterApi.templates() : [null, null, null];
+      const conds = (f) => (f.projects || []).length + (f.states || []).length + (f.activities || []).length
+        + (f.chars || []).length + (f.text ? 1 : 0);
+      return [
+        { id: "daynight", kind: "choice", value: st.daynight !== false, text: () => onOff(st.daynight !== false) },
+        { id: "weather", kind: "choice", value: weather, text: () => T.weatherNames[weather] },
+        { id: "weather_place", kind: "text", value: st.weather_place || "", text: () => st.weather_place || T.noPlace },
+        { id: "life", kind: "choice", value: st.life !== false, text: () => onOff(st.life !== false) },
+      ].concat(tpls.map((f, i) => ({ id: `filter_tpl${i + 1}`, kind: "template", slot: i + 1, value: f ? conds(f) : null,
+        text: () => (f ? T.tplSet(conds(f)) : T.tplEmpty) })));
+    }
     if (view === "sound") {
       const vol = (k, d) => (Number.isFinite(Number(st[k])) ? Number(st[k]) : d);
       const sOn = st.sounds_on !== false, mOn = st.music_on !== false;
@@ -492,7 +523,9 @@ const panel = {
     else if (row.id === "sit_after") this.setClient(world, { sit_after_s: step(SIT_STEPS, v, dir) });
     else if (row.id === "n") this.setClient(world, { n: step(N_CHOICES, v, dir) });
     else if (row.id === "animations") this.setClient(world, { animations: animValue(step(ANIM_MODES, v, dir)) });
-    else if (["sounds_on", "music_on", "notice_reminder", "start_menu"].includes(row.id)) this.setClient(world, { [row.id]: !v });
+    else if (["sounds_on", "music_on", "notice_reminder", "start_menu", "daynight", "life"].includes(row.id)) this.setClient(world, { [row.id]: !v });
+    else if (row.id === "weather") this.setClient(world, { weather: step(WEATHER, v, dir) });
+    else if (row.kind === "template") this.template(world, row);
     else if (row.id === "sounds_volume" || row.id === "music_volume") this.setClient(world, { [row.id]: step(VOLUMES, v, dir) });
     else if (row.id === "theme") {
       const ids = A ? A.themeIds() : [];
@@ -504,6 +537,24 @@ const panel = {
       const t = world.theme || {};
       world.player.charId = next || t.player_character || t.fallback_character || world.player.charId;
     }
+  },
+
+  /** A filter template row (C4): a set one is cleared, an empty one takes the active filter. */
+  template(world, row) {
+    const T = this.ctx.strings.settings, api = world.filterApi;
+    if (!api) return;
+    if (row.value != null) {
+      api.drop(row.slot);
+      this.say("info", "tpl_cleared", () => T.tplCleared(row.slot));
+    } else if (api.active()) {
+      api.save(row.slot);
+      this.say("info", "tpl_saved", () => T.tplSaved(row.slot));
+    } else {
+      this.say("info", "tpl_nofilter", () => T.tplNoFilter);
+    }
+    if (this.s) this.s.changes++;
+    this.ctx.emit("settings.changed", { key: "filter_templates", value: api.templates() });
+    world.dirty = true;
   },
 
   // ---- player name (text field, Spec 02 §9) -------------------------------------------------------------------
@@ -519,12 +570,13 @@ const panel = {
     });
   },
 
-  startEdit(world) {
+  startEdit(world, id) {
     this.ensureInput();
     const s = this.s;
     s.editing = true;
+    s.editId = id || "name";
     try {
-      this.inp.set_value((world.settings && world.settings.name) || "");
+      this.inp.set_value((world.settings && world.settings[s.editId]) || "");
       this.inp.focus();
     } catch {}
     this.ctx.after(50, () => {
@@ -540,9 +592,9 @@ const panel = {
     s.lastEnter = Date.now();
     let v = "";
     try {
-      v = String(this.inp.value() || "").replace(/\s+/g, " ").trim().slice(0, 40);
+      v = String(this.inp.value() || "").replace(/\s+/g, " ").trim().slice(0, TEXT_MAX[s.editId] || 40);
     } catch {}
-    this.setClient(world, { name: v });
+    this.setClient(world, { [s.editId || "name"]: v });
     s.msg = null;
     this.ctx.focusMap();
   },
@@ -562,6 +614,12 @@ const panel = {
 
   focusTarget() {
     return this.s && this.s.editing ? this.field : null;
+  },
+
+  /** debug:type: replaces the text of the open text field (tests without real keys); Enter then saves it. */
+  typeText(text) {
+    if (!this.s || !this.s.editing || !this.inp) throw new Error("settings: no text field open");
+    this.inp.set_value(String(text));
   },
 
   // ---- keys of the menu --------------------------------------------------------------------------------------
@@ -624,7 +682,7 @@ const panel = {
       return true;
     }
     if (row.kind === "text") {
-      if (act === "interact") this.startEdit(world);
+      if (act === "interact") this.startEdit(world, row.id);
       return true;
     }
     if (act === "left") this.change(world, row, -1);
@@ -670,6 +728,11 @@ const panel = {
         kids.push(sk.text(T.slotHint, { dim: true, wrap: true }));
       }
       if (s.view === "sound") kids.push(sk.text(T.later, { dim: true, wrap: true }));
+      if (s.view === "world") {
+        const have = world.systemIds || [];
+        const missing = [...new Set(Object.values(LATER))].filter((id) => have.indexOf(id) < 0);
+        if (missing.length) kids.push(sk.text(T.worldLater(missing.map((id) => T.systemNames[id] || id).join(", ")), { dim: true, wrap: true }));
+      }
       if (s.view === "movement" && row && (row.id === "drift_after" || row.id === "drift_s")) kids.push(sk.text(T.driftOnlyTile, { dim: true, wrap: true }));
       if (s.view === "keys" && s.file.state !== "ok") {
         kids.push(sk.text(s.file.state === "loading" ? T.keysFile.loading : T.keysFile.missing(s.file.error), { dim: true, wrap: true }));
@@ -742,7 +805,7 @@ const panel = {
     const out = {
       open: true, from: s.from, view: s.view, title: T.title, sections: SECTIONS.slice(),
       section_labels: SECTIONS.map((id) => T.sections[id]), sel: s.view === "sections" ? s.sel.sections || 0 : s.sel[s.view] || 0,
-      slot: s.slot, capture: s.capture, pending: s.pending, editing: s.editing, changes: s.changes,
+      slot: s.slot, capture: s.capture, pending: s.pending, editing: s.editing, edit_id: s.editing ? s.editId : null, changes: s.changes,
       message: s.msg ? { kind: s.msg.kind, code: s.msg.code, text: this.messageText() } : null,
       last_set: s.lastSet || null, width: s.width ?? null, capture_flag: !!(world.panel && world.panel.capture),
       hint_keys: { updown: menuKey(world, this.ctx.strings, "updown"), interact: menuKey(world, this.ctx.strings, "interact"),
@@ -759,7 +822,7 @@ const panel = {
       out.item = row ? row.id : null;
       out.rows = rows.map((x) => (x.kind === "action"
         ? { id: x.id, scope: x.scope, keys: x.keys, warn: [].concat(...x.keys.map((k) => this.warnsOf(x.scope, k).map((w) => w.kind))) }
-        : x.kind === "reset_all" ? { id: x.id } : { id: x.id, value: x.value, text: x.text(), label: T.rows[x.id] }));
+        : x.kind === "reset_all" ? { id: x.id } : { id: x.id, kind: x.kind, value: x.value, text: x.text(), label: T.rows[x.id] }));
     }
     return out;
   },
