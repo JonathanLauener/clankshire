@@ -204,6 +204,24 @@ Spawn `tor`, sonst `default`. `N` neues Projekt: Name, Ordner, Thema; legt den S
 ihn mit der Kartenvorlage des Themas in `world.json` ein. `U` Karte oder Thema des Projekts ändern.
 Ein Space ohne Eintrag in `world.json` bekommt beim ersten Sehen das Standard-Thema. Die Welt zeigt immer die
 Figuren des aktuellen Projekts; Hinweise und Zähler gelten für alle.
+**Umsetzung C2** (`systems/projects.js`, `ui/projects.js`, `travel.js`): Das System `projects` trägt jeden Space mit
+`"auto": true` ein (Name, Standard-Thema, dessen Kartenvorlage, `residents: null`). **Festgelegt (Orchestrator,
+2026-11-13, statt „Standard-Thema beim ersten Sehen“ oben):** ein solcher Eintrag wählt weder Thema noch Karte (`pickTheme`, `agents`); ein Projekt ohne Einrichtung
+folgt damit dem jeweils geltenden Standard-Thema (ändert sich mit `client.json theme`), statt das Standard-Thema beim
+ersten Sehen festzuhalten. `residents` eines `auto`-Eintrags gelten dagegen. Erst die Wahl im Startmenü, `U` oder `N`
+schreiben einen eingerichteten Eintrag (ohne `auto`); das Startmenü fragt bei `auto`-Einträgen weiter nach Thema und
+Karte. Die Reise zu einem Projekt beendet ein Thema nur für den Lauf. Verschwundene Spaces bekommen `"gone": <ms>`, nach
+30 Tagen fällt der Eintrag weg; kommt der Space wieder, fällt `gone` weg. Ohne jeden Space wird nichts als verschwunden
+markiert. Liste, Schreiben und Platzierung teilen sich Startmenü, Panel und Reise. `N` und `U` sind feste Tasten des
+Panels (nicht im Tastenmenü, daher ohne Kollisionsprüfung; Abweichung C2); Auswahl, Bestätigen, Zurück und Hilfe sind die
+Aktionen der Tastenbelegung und gehen vor `N`/`U`. Während einer Reise (Abblenden, schwarz) wirkt keine Taste der Welt.
+Im Formular von `N` wechseln nur die Pfeiltasten die Zeile (Buchstaben gehen ins Feld). Reise: Abblenden 150 ms, Wechsel,
+Aufblenden 150 ms, Ton `travel`; in der App `space.select` des Space, danach holt die Karte die Tastatur zurück.
+Zum aktuellen Projekt schreibt `U` den Eintrag im schwarzen Moment einer Reise an den neuen Ort. Tor: Abbrechen der
+Liste setzt den Spieler eine Kachel zurück (Blick zum Tor), wenn er im Tor steht; reist er durchs Tor, tritt er vorher
+ebenso zurück (die gespeicherte Position liegt vor dem Tor). Teleport zu einer Figur in einem
+anderen Projekt (`project.travel`, B4): reisen, schwarz bleiben, bis die Figuren stehen (höchstens 1,5 s), dann neben
+die Figur. Die letzte Position gilt je Karte (`positions.json`, Spec 01 §6), nicht je Projekt.
 
 ## §12 Innenräume
 Tür-Kachel betreten wechselt die Karte (Spec 02 §6). Im Innenraum gelten alle Tasten gleich. Hinweise und
