@@ -250,7 +250,9 @@ export default {
 };
 ```
 Ereignisse (`ctx.emit(type, data)`): `agent.new`, `agent.gone`, `agent.status` (alt, neu), `agent.activity`,
-`agent.turn`, `figure.arrived`, `player.moved` (Kachel), `player.map`, `project.changed`, `notice.new`,
+`agent.turn`, `figure.arrived`, `player.moved` (Kachel), `player.map`, `project.changed`, `project.updated` (C2: Eintrag
+in `world.json` geändert oder Reise fertig, `why`), `project.travel` (B4/C2: zu einer Figur in einem anderen Projekt
+reisen), `notice.new`,
 `notice.resolved`, `time.phase`, `ui.open`, `ui.close`, `settings.changed`.
 `ctx.sfx(key)` spielt einen Ton des Themas. Bis Paket E4 ist es eine leere Funktion.
 `ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,

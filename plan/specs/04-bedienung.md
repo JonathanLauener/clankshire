@@ -205,8 +205,8 @@ ihn mit der Kartenvorlage des Themas in `world.json` ein. `U` Karte oder Thema d
 Ein Space ohne Eintrag in `world.json` bekommt beim ersten Sehen das Standard-Thema. Die Welt zeigt immer die
 Figuren des aktuellen Projekts; Hinweise und Zähler gelten für alle.
 **Umsetzung C2** (`systems/projects.js`, `ui/projects.js`, `travel.js`): Das System `projects` trägt jeden Space mit
-`"auto": true` ein (Name, Standard-Thema, dessen Kartenvorlage, `residents: null`). **Offen, wartet auf Freigabe
-(Abweichung C2):** ein solcher Eintrag wählt weder Thema noch Karte (`pickTheme`, `agents`); ein Projekt ohne Einrichtung
+`"auto": true` ein (Name, Standard-Thema, dessen Kartenvorlage, `residents: null`). **Festgelegt (Orchestrator,
+2026-11-13, statt „Standard-Thema beim ersten Sehen“ oben):** ein solcher Eintrag wählt weder Thema noch Karte (`pickTheme`, `agents`); ein Projekt ohne Einrichtung
 folgt damit dem jeweils geltenden Standard-Thema (ändert sich mit `client.json theme`), statt das Standard-Thema beim
 ersten Sehen festzuhalten. `residents` eines `auto`-Eintrags gelten dagegen. Erst die Wahl im Startmenü, `U` oder `N`
 schreiben einen eingerichteten Eintrag (ohne `auto`); das Startmenü fragt bei `auto`-Einträgen weiter nach Thema und
