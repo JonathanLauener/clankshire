@@ -1,0 +1,3 @@
+{ "id": "root", "type": "column", "toast": "f0ltoast",
+  "children": [
+    { "id": "net", "type": "block", "content": { "mod": "f0lnet" } } ] }

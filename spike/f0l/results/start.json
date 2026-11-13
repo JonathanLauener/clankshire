@@ -1,0 +1,34 @@
+{
+ "f0a": {
+  "env": "HC_SESSION=castle-f0\nHERDR_APP_BENCH=~/herdr-castle/.worktrees/f0l/.dev/f0a/bench.jsonl\nHERDR_APP_HOME=~/herdr-castle/.worktrees/f0l/.dev/f0a/home\nHERDR_APP_NO_SOUND=1\nHERDR_BIN_PATH=/usr/bin/herdr\nHERDR_ENV=1\nHERDR_PANE_ID=w1:p8\nHERDR_SOCKET_PATH=~/.config/herdr/herdr.sock\nHERDR_TAB_ID=w1:t2\nHERDR_TELEMETRY=0\nHERDR_WORKSPACE_ID=w1\n",
+  "status": {
+   "zoom": 1.0,
+   "font_size": 14.0,
+   "ui_font_size": 13.0,
+   "space": "sp1ebb17ef087035b2fb479e641a4f07b2",
+   "tab": "tb37317ebf4773d3233ba190490a060d57",
+   "focused_pane": "p58f9a1bac286ee8aa6f418656d7c1eb0",
+   "layout": "f0lnet",
+   "agent": null,
+   "floats": {},
+   "overlays": [],
+   "errors": []
+  }
+ },
+ "f0b": {
+  "env": "HC_SESSION=castle-f0\nHERDR_APP_BENCH=~/herdr-castle/.worktrees/f0l/.dev/f0b/bench.jsonl\nHERDR_APP_HOME=~/herdr-castle/.worktrees/f0l/.dev/f0b/home\nHERDR_APP_NO_SOUND=1\nHERDR_BIN_PATH=/usr/bin/herdr\nHERDR_ENV=1\nHERDR_PANE_ID=w1:p8\nHERDR_SOCKET_PATH=~/.config/herdr/herdr.sock\nHERDR_TAB_ID=w1:t2\nHERDR_TELEMETRY=0\nHERDR_WORKSPACE_ID=w1\n",
+  "status": {
+   "zoom": 1.0,
+   "font_size": 14.0,
+   "ui_font_size": 13.0,
+   "space": "spcd726943d37167eca013cecbd566cbdb",
+   "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+   "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e",
+   "layout": "f0lnet",
+   "agent": null,
+   "floats": {},
+   "overlays": [],
+   "errors": []
+  }
+ }
+}

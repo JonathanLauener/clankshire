@@ -1,0 +1,96 @@
+{
+ "transport": "tcp",
+ "t_kill": 1794533330414.361,
+ "t_up": 1794533342973.167,
+ "f0a": {
+  "drop_detect_ms": 0.638916015625,
+  "drop_event": {
+   "t": 1794533330415,
+   "type": "conn_end",
+   "ms": 70
+  },
+  "players_during": {},
+  "connected_during": false,
+  "reconnect_after_up_ms": 2445.8330078125,
+  "retry_errors": [
+   {
+    "t": 1794533335417,
+    "type": "conn_error",
+    "e": "Error: connecting to 127.0.0.1:47802 failed: Connection refused (os error 111)",
+    "ms": 1
+   },
+   {
+    "t": 1794533340418,
+    "type": "conn_error",
+    "e": "Error: connecting to 127.0.0.1:47802 failed: Connection refused (os error 111)",
+    "ms": 0
+   }
+  ],
+  "connects": 2,
+  "players_after": {
+   "p2": {
+    "name": "f0b",
+    "char": "platzhalter",
+    "to": null,
+    "dur": 0
+   }
+  },
+  "offline_sends": [
+   {
+    "t": "move",
+    "type": "send_offline"
+   }
+  ]
+ },
+ "f0b": {
+  "drop_detect_ms": 0.638916015625,
+  "drop_event": {
+   "t": 1794533330415,
+   "type": "conn_end",
+   "ms": 53
+  },
+  "players_during": {},
+  "connected_during": false,
+  "reconnect_after_up_ms": 2445.8330078125,
+  "retry_errors": [
+   {
+    "t": 1794533335417,
+    "type": "conn_error",
+    "e": "Error: connecting to 127.0.0.1:47802 failed: Connection refused (os error 111)",
+    "ms": 0
+   },
+   {
+    "t": 1794533340418,
+    "type": "conn_error",
+    "e": "Error: connecting to 127.0.0.1:47802 failed: Connection refused (os error 111)",
+    "ms": 0
+   }
+  ],
+  "connects": 2,
+  "players_after": {
+   "p1": {
+    "name": "f0a",
+    "char": "platzhalter",
+    "to": [
+     185,
+     129
+    ],
+    "dur": 420,
+    "dir": "left",
+    "t": 1794533345665
+   }
+  },
+  "offline_sends": []
+ },
+ "move_after_reconnect_seen_by_f0b": [
+  {
+   "seq": 1000,
+   "from": "p1",
+   "ts": 1794533345664,
+   "rt": 1794533345665.72,
+   "recv": 1794533345665,
+   "drawn": 1794533345666
+  }
+ ],
+ "wait_players_ms": 2686.2255859375
+}

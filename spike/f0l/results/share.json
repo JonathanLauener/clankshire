@@ -1,0 +1,209 @@
+{
+ "space_new": {
+  "space": "sp366d25c265df97a4c5afa793f90cc4ba",
+  "tab": "tbd97f056bf107d02da9521b90065fb08f",
+  "terminal": "t1"
+ },
+ "ls": {
+  "f0a": {
+   "spaces": [
+    {
+     "id": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "name": "shared",
+     "folder": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+     "machine": null,
+     "active": true,
+     "tabs": [
+      {
+       "id": "tbd97f056bf107d02da9521b90065fb08f",
+       "name": "sh1",
+       "active": true,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1",
+         "pane": "p39bb789c40537b6ab6ddbc852303801a",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "recent": []
+  },
+  "f0b": {
+   "spaces": [
+    {
+     "id": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "name": "shared",
+     "folder": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+     "machine": null,
+     "active": true,
+     "tabs": [
+      {
+       "id": "tbd97f056bf107d02da9521b90065fb08f",
+       "name": "sh1",
+       "active": true,
+       "settled": false,
+       "terminals": [
+        {
+         "terminal": "t1",
+         "pane": "p39bb789c40537b6ab6ddbc852303801a",
+         "status": null,
+         "app": null,
+         "name": null,
+         "sub_agents": []
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "recent": []
+  }
+ },
+ "hc_ls": {
+  "f0a": {
+   "hidden_finished": 0,
+   "terminals": [
+    {
+     "address": "t1",
+     "agent": "bash",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+     "state": "live",
+     "turn": 0,
+     "where": "shared / sh1"
+    }
+   ]
+  },
+  "f0b": {
+   "hidden_finished": 0,
+   "terminals": [
+    {
+     "address": "t1",
+     "agent": "bash",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+     "state": "live",
+     "turn": 0,
+     "where": "shared / sh1"
+    }
+   ]
+  }
+ },
+ "mod_spaces": {
+  "f0a": [
+   {
+    "id": "sp366d25c265df97a4c5afa793f90cc4ba",
+    "index": 1,
+    "name": "shared",
+    "named": true,
+    "folder": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+    "machine": null,
+    "branch": "pkg/f0l-mehrspieler-lokal",
+    "active": true,
+    "status": null,
+    "tabs": [
+     {
+      "id": "tbd97f056bf107d02da9521b90065fb08f",
+      "index": 1,
+      "name": "sh1",
+      "named": true,
+      "active": true,
+      "status": null,
+      "panes": 1,
+      "zoomed": false,
+      "settled": false,
+      "settled_at": null,
+      "changed_at": null,
+      "working_since": null
+     }
+    ]
+   }
+  ],
+  "f0b": [
+   {
+    "id": "sp366d25c265df97a4c5afa793f90cc4ba",
+    "index": 1,
+    "name": "shared",
+    "named": true,
+    "folder": "~/herdr-castle/.worktrees/f0l/spike/f0l/work",
+    "machine": null,
+    "branch": "pkg/f0l-mehrspieler-lokal",
+    "active": true,
+    "status": null,
+    "tabs": [
+     {
+      "id": "tbd97f056bf107d02da9521b90065fb08f",
+      "index": 1,
+      "name": "sh1",
+      "named": true,
+      "active": true,
+      "status": null,
+      "panes": 1,
+      "zoomed": false,
+      "settled": false,
+      "settled_at": null,
+      "changed_at": null,
+      "working_since": null
+     }
+    ]
+   }
+  ]
+ },
+ "mod_terminals": {
+  "f0a": [
+   {
+    "address": "t1",
+    "name": null,
+    "status": null,
+    "cols": 120,
+    "rows": 40,
+    "labels": {
+     "herdr.seen": "0",
+     "herdr.space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "herdr.tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "where": "shared / sh1"
+    },
+    "program": "shell",
+    "state": "live"
+   }
+  ],
+  "f0b": [
+   {
+    "address": "t1",
+    "name": null,
+    "status": null,
+    "cols": 120,
+    "rows": 40,
+    "labels": {
+     "herdr.seen": "0",
+     "herdr.space": "sp366d25c265df97a4c5afa793f90cc4ba",
+     "herdr.tab": "tbd97f056bf107d02da9521b90065fb08f",
+     "where": "shared / sh1"
+    },
+    "program": "shell",
+    "state": "live"
+   }
+  ]
+ },
+ "mod_machines": {
+  "f0a": [
+   {
+    "name": null,
+    "layout": "ready"
+   }
+  ],
+  "f0b": [
+   {
+    "name": null,
+    "layout": "ready"
+   }
+  ]
+ },
+ "same_ls": true,
+ "same_terminals": true
+}

@@ -1,0 +1,63 @@
+{
+ "rows": [
+  {
+   "inst": "f0a",
+   "label": "f0lnet, keine Verbindung",
+   "seconds": 10,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 10
+  },
+  {
+   "inst": "f0a",
+   "label": "f0lnet, WebSocket offen, Ruhe",
+   "seconds": 10,
+   "cpu_percent": 0.9,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 10
+  },
+  {
+   "inst": "f0a",
+   "label": "f0lnet, WebSocket offen, at alle 5 s von beiden",
+   "seconds": 20,
+   "cpu_percent": 1.0,
+   "draws_per_s": 0.2,
+   "scripts_per_s": 0.2,
+   "bench_rows": 20
+  },
+  {
+   "inst": "f0a",
+   "label": "Layout main (Vergleich, Mod nicht gezeigt)",
+   "seconds": 10,
+   "cpu_percent": 0.6,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 10
+  }
+ ],
+ "idle_95s_no_ping": {
+  "f0a": {
+   "connected": true,
+   "connects": 1,
+   "errors": []
+  },
+  "f0b": {
+   "connected": true,
+   "connects": 7,
+   "errors": []
+  },
+  "move_after_idle_seen_by_f0b": [
+   {
+    "seq": 5000,
+    "from": "p1",
+    "ts": 1794531484206,
+    "rt": 1794531484207.86,
+    "recv": 1794531484215,
+    "drawn": 1794531484215
+   }
+  ]
+ },
+ "active": "1749294"
+}

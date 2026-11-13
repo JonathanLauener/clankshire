@@ -1,6 +1,9 @@
 # Spec 05: Mehrspieler und Nur-lokal
 
-Grundlage: `research/tech-input-data-multiplayer.md` Abschnitt 4. Geprüfte Werte: `plan/facts/F0.md`.
+Grundlage: `research/tech-input-data-multiplayer.md` Abschnitt 4. Geprüfte Werte: `plan/facts/F0.md` (Teil „lokal“,
+F0L, 2026-11-13; der Teil mit Laptop folgt). Entscheidungen des Nutzers (2026-11-13): erst lokal, Laptop später;
+eigenes Konto; LAN-Port mit ufw-Regel und zufälligem Geheimnis, **kein SSH-Tunnel**; wer die Welt verlässt, bleibt
+für die anderen als „abwesend“ stehen.
 
 ## §1 Aufbau
 - Die geteilte Welt läuft auf dem Heimserver: Dort läuft ein herdr-core mit allen geteilten Spaces und Agenten.
@@ -11,6 +14,11 @@ Grundlage: `research/tech-input-data-multiplayer.md` Abschnitt 4. Geprüfte Wert
   `relay/` (§3).
 - Mod, Layout und gebaute Inhalte müssen auf jedem Client installiert sein (gleicher Stand aus Git).
 - Der Hook (Spec 03 §5) muss auf dem Server installiert sein, weil die Agenten dort laufen.
+- Gleichzeitige Layout-Änderungen zweier Clients zeigen „Layout changed elsewhere“ und können Tab-Namen verlieren
+  (F0: 8 von 9 Runden bei ≤ 200 ms Abstand, 0 von 6 bei ≥ 500 ms), nie Terminals oder Tabs. Die Welt erkennt Agenten an
+  Labels, nie an Tab-Namen.
+- Zwei App-Fenster an einem Core (lokal: `CORE=<name> tools/dev.sh start`) teilen Spaces, Tabs, Terminals, Zustände
+  und Labels; ein Label braucht von Mod zu Mod im Median 264 ms, höchstens 471 ms (F0 Nr 1).
 
 ## §2 Realm und Projektschlüssel
 - `client.json` nennt, wo die geteilte Welt liegt: `"shared_core": "self"` (dieser Rechner ist der Server),
@@ -24,37 +32,63 @@ Grundlage: `research/tech-input-data-multiplayer.md` Abschnitt 4. Geprüfte Wert
 
 ## §3 Der Dienst `relay/`
 - Ein Python-Programm ohne Abhängigkeiten (`asyncio`), Protokoll: JSON-Zeilen über TCP. Mods verbinden sich mit
-  `net.connect` (prüfen in F0; Ersatz: WebSocket).
-- Lauscht nur auf `127.0.0.1:<port>` des Servers. Laptops erreichen ihn über einen SSH-Tunnel, den
-  `tools/castle remote up` aufbaut und hält. So gibt es keinen offenen Port und keine eigene Anmeldung.
-  Alternative nach Wunsch des Nutzers: Bindung an die LAN-Adresse mit ufw-Regel für `192.168.178.0/24` und
-  gemeinsamem Kennwort in `client.json`.
-- Läuft als systemd-Benutzerdienst auf dem Server (`relay/castle-relay.service`), Zustand in
-  `~/.local/state/castle/`.
+  `import { connect } from "net"` (geprüft in F0: `read()` liefert Bytes, `null` am Ende, wirft nach 30 s ohne Daten
+  `os error 11` und liest danach weiter; Zeilen erst nach dem Trennen an `\n` dekodieren). WebSocket (`import
+  { WebSocket } from "websocket"`) geht auch, ist aber langsamer (Median 32 statt 0 ms) und kostet dauerhaft ≈ 0,7
+  Punkte CPU. Im Mod gibt es kein `setTimeout` (wirft); Zeitgeber über `cx.timer`.
+- Lauscht auf `127.0.0.1:<port>` und, wenn `relay.json` eine `lan`-Adresse nennt, zusätzlich genau auf dieser Adresse
+  (z. B. `192.168.178.10`), nie auf `0.0.0.0`. Zugang nur mit gemeinsamem Geheimnis (§4 `challenge`). Der Nutzer gibt
+  dafür selbst eine ufw-Regel frei:
+  `sudo ufw allow from 192.168.178.0/24 to any port <port> proto tcp comment 'herdr-castle relay'`.
+  Das Geheimnis ist **zufällig** (mindestens 128 Bit, `secrets.token_hex(16)`), erzeugt von
+  `tools/castle remote serve --install`, nie ein gewähltes Wort; auf dem Server in `~/.local/state/castle/relay.json`
+  (Rechte 0600), auf Clients in `client.json` (`"relay": {"host": …, "port": …, "secret": …}`). Der Verkehr ist
+  unverschlüsselt und nach der Anmeldung nicht geschützt (Positionen, `talk`, `stats`, `world.set`); TLS ist in der App
+  nicht eingebaut (F0 Nr 3c). Der Nutzer hat das für sein Heimnetz angenommen (2026-11-13). Kein SSH-Tunnel.
+- Läuft als systemd-Benutzerdienst auf dem Server (`relay/castle-relay.service`, Einrichtung nur nach Freigabe des
+  Nutzers), Zustand in `~/.local/state/castle/`.
 - Höchstens vier Spieler gleichzeitig.
 
 ## §4 Protokoll (eine JSON-Zeile je Nachricht)
 | Richtung | Nachricht | Zweck |
 |---|---|---|
-| Client → Dienst | `{"t":"hello","name":"Lau","char":"du","v":1}` | anmelden |
+| Dienst → Client | `{"t":"challenge","nonce":"<32 hex>","v":1}` | erste Zeile nach dem Verbinden |
+| Client → Dienst | `{"t":"hello","name":"Lau","char":"du","v":1,"cid":"<Geräte-Kennung>","auth":"<hex HMAC-SHA256(secret, nonce)>"}` | anmelden; falsch: `{"t":"error","reason":"auth"}` und Schließen, nach 5 Fehlversuchen je Adresse und Minute 60 s Sperre; fünfter Spieler: `{"t":"error","reason":"full"}` |
 | Dienst → Client | `{"t":"welcome","id":"p1","players":[…],"world":{…},"world_v":7}` | Stand |
 | Client → Dienst | `{"t":"move","project":"shared:sp3","map":"lager","from":[x,y],"to":[x,y],"dur":420,"dir":"left"}` | ein Wegstück, in Zeichenpixeln |
 | Client → Dienst | `{"t":"at","project":…,"map":…,"pos":[x,y],"dir":"down"}` | Stand nach Teleport, Reise, alle 5 s |
 | Client → Dienst | `{"t":"talk","agent":"t7"}` / `{"t":"talk","agent":null}` | spricht mit Figur |
+| Client → Dienst | `{"t":"answer","agent":"t7","prompt":"<Dialog-Hash>"}` | vor einer Schnellantwort (§5) |
+| Dienst → Client | `{"t":"answer.ok"}` / `{"t":"answer.taken","id":"p2"}` | nur der erste je (Agent, Hash) bekommt `ok` |
+| Dienst → Client | `{"t":"ka"}` alle 15 s | Lebenszeichen |
 | Client → Dienst | `{"t":"world.set","v":7,"world":{…}}` | `world.json` ändern; abgelehnt, wenn `v` veraltet |
 | Client → Dienst | `{"t":"stats.get","range":"7d"}` | Statistik |
-| Dienst → alle | dieselben `move`, `at`, `talk` mit `"id"`, dazu `{"t":"join",…}`, `{"t":"leave","id":…}`, `{"t":"world","v":8,"world":{…}}`, `{"t":"stats",…}` | Verteilung |
+| Dienst → alle | dieselben `move`, `at`, `talk` mit `"id"`, dazu `{"t":"join",…}`, `{"t":"away","id":…}`, `{"t":"leave","id":…}`, `{"t":"world","v":8,"world":{…}}`, `{"t":"stats",…}` | Verteilung |
 Wegstücke statt Einzelpositionen: Der Empfänger setzt eine native `transition` und bekommt flüssige Bewegung
-ohne Dauerverkehr. Verbindung weg: Mitspieler verschwinden, die Welt läuft weiter, Wiederaufbau alle 5 s.
+ohne Dauerverkehr. Zeilen nur ASCII (Umlaute als `\u00fc`). Gleiche `cid` wie ein eingetragener Spieler: der Dienst
+schließt die alte Verbindung, die neue übernimmt deren `id` (kein `leave`).
+**Abwesend (Nutzer 2026-11-13):** Die Verbindung lebt nur, solange der Welt-Mod gezeigt wird. Endet sie (Wechsel ins
+Haupt-Layout, App zu, Netz weg), sendet der Dienst `away` und behält Figur, Karte und letzte Position 30 Minuten; erst
+dann `leave`. Meldet sich dieselbe `cid` wieder, ist der Spieler zurück (`join` mit derselben `id`). Der Client
+verbindet neu, wenn 45 s nichts kam (F0: tote Verbindung nach 30–46 s erkannt), Wiederaufbau alle 5 s.
 
 ## §5 Anzeige
 - Mitspieler sind Figuren mit ihrer gewählten Figur und Namensschild, nur sichtbar auf derselben Karte desselben
   Projekts, in der Tiefen-Ebene. Auf der Übersichtskarte als eigene Marker, in der Projektliste als Zusatz
   „Lau ist hier“.
+- Abwesende Mitspieler (§4) stehen an ihrer letzten Position, ausgegraut, mit „away“/„abwesend“ am Namensschild.
 - „X ist dran“: Öffnet jemand Dialogbox oder Terminal eines Agenten, sehen es die anderen am Schild der Figur und
-  im Hinweis. Antworten bleibt möglich; die erste Antwort gilt, die zweite bekommt „bereits beantwortet“.
-- Zwei Personen im selben Terminal: Die zuletzt aktive Ansicht bestimmt die Terminal-Größe. Die Leiste zeigt
-  dann „auch geöffnet von Lau“.
+  im Hinweis. Antworten bleibt möglich. Beim Öffnen merkt sich die Welt den Hash des Rückfrage-Dialogs (Kasten bis
+  „Esc to cancel“). Vor jeder Schnellantwort fragt sie frisch ab (`hc get <t> --json` und `hc read`); nur bei
+  `blocked` **und** gleichem Dialog-Hash geht die Taste raus, sonst Hinweis „bereits beantwortet“ bzw. „neue
+  Rückfrage“. Mit Verbindung zum Dienst fragt sie vorher `answer` (§4) und sendet nur bei `answer.ok`. Ohne Dienst gilt
+  nur der Wächter (F0: stoppt späte und ungesehene Antworten, nicht gleichzeitige ≤ 20 ms; eine Zweitantwort mit Esc
+  bricht den Zug ab). Die Entscheidung im Dienst ist in F0 nicht geprüft (Abnahme F1).
+- Zwei Personen im selben Terminal, **Haupt-Layout**: Die Größe setzt der Client, der seine Ansicht zuletzt neu
+  auslegt (Tab gewählt, Zoom geändert); der andere setzt nicht zurück. Kein Eingriff; die Leiste zeigt „auch geöffnet
+  von Lau“ (aus `talk`). **Terminal-Dialog der Welt:** offen, bis ein fokussierter Dialog geprüft ist (F0 Nr 2c:
+  unfokussiert ändert er die Größe nie). Die Prüfung braucht einen fokussierten Test und läuft, wenn der Nutzer nicht
+  am Platz ist (Nutzer 2026-11-13).
 
 ## §6 Nur-lokal
 - Lokale Spaces eines Laptops (Realm `local`) sieht nur dieser Laptop. Für sie gibt es keine Mitspieler und
@@ -63,15 +97,17 @@ ohne Dauerverkehr. Verbindung weg: Mitspieler verschwinden, die Welt läuft weit
 - Ganz ohne Server: Startbefehl `tools/castle remote down` beziehungsweise `"shared_core": null`. Dann zeigt
   die Welt nur lokale Projekte und baut keine Verbindung auf.
 
-## §7 Sicherheit (dem Nutzer vor F1 vorlegen)
-- Herdr kennt keine Rechte je Person. Wer per SSH auf das Konto kommt, das den Server-Core führt, hat dessen
-  volle Shell, alle Dateien und alle Terminals samt Claude-Anmeldung.
-- Empfehlung: ein eigenes Unix-Konto auf dem Server nur für die geteilte Welt, Projekte dort hineingeklont.
-  Nur für voll vertraute Personen das eigene Konto.
-- Der Dienst ist nur über den SSH-Tunnel erreichbar und führt keine Befehle aus: Er verteilt Positionen und
-  verwaltet `world.json` und Statistik.
+## §7 Sicherheit
+- Die geteilte Welt läuft unter dem eigenen Konto des Nutzers (Entscheid 2026-11-13). Wer per SSH auf dieses Konto
+  kommt (`hc machine add`), hat dessen volle Shell, alle Dateien und alle Terminals samt Claude-Anmeldung; das passt nur
+  für voll vertraute Personen.
+- Der Dienst lauscht auf `127.0.0.1` und der LAN-Adresse (§3), nur aus `192.168.178.0/24` (ufw), Zugang nur mit dem
+  zufälligen Geheimnis. Restrisiko: Wer im LAN mithört, sieht und fälscht den Verkehr nach der Anmeldung (Positionen,
+  `talk`, `world.set`); keine Verschlüsselung. Der Dienst führt keine Befehle aus.
 
 ## §8 Einrichtung (liefert F2)
 `tools/castle remote setup --server <konto>@<host> --name burg`: prüft SSH, ruft `hc machine add`, klont oder
-aktualisiert das Projekt-Repository, baut und installiert, trägt `shared_core` ein. `remote up` / `down` /
-`status` für den Tunnel. Auf dem Server: `tools/castle remote serve --install` richtet den Dienst ein.
+aktualisiert das Projekt-Repository, baut und installiert, trägt `shared_core` ein. Kein Tunnel: `remote setup` trägt
+`relay.host`, `relay.port` und `relay.secret` in `client.json` ein; `remote status` zeigt Core-Verbindung und Dienst;
+`remote down` setzt `shared_core` auf `null` (§6). Auf dem Server richtet `tools/castle remote serve --install` den Dienst ein, erzeugt das Geheimnis und nennt dem
+Nutzer die ufw-Regel (§3), die er selbst freigibt.

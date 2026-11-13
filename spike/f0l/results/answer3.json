@@ -1,0 +1,581 @@
+{
+ "terminal": "t2y",
+ "screens": {
+  "state": "blocked",
+  "reads": 39,
+  "full_variants": 2,
+  "region_variants": 1,
+  "first_diff_lines": [
+   [
+    8,
+    "  Creating empty file f0l-answer-50.txt",
+    "● Creating empty file f0l-answer-50.txt"
+   ]
+  ],
+  "region_example": "────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n Bash command\n Tip: auto mode handles these prompts for you — choose \"switch to auto mode\" below\n Create empty file f0l-answer-50.txt\n╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n touch f0l-answer-50.txt\n╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n Do you want to proceed?\n ❯ 1. Yes\n   2. Yes, and always allow access to ~/herdr-castle/.worktrees/f0l/spike/f0l/work from this project\n   3. Yes, and switch to auto mode · auto mode handles these prompts for you\n   4. No\n\n Esc to cancel · Tab to amend"
+ },
+ "race_region": [
+  {
+   "k": 51,
+   "verb": "guardkeys2",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 0,
+   "real_gap_ms": 0,
+   "through": {
+    "f0a": true,
+    "f0b": true
+   },
+   "both_through": true,
+   "refusals": {
+    "f0a": [],
+    "f0b": []
+   },
+   "events": {
+    "f0a": [
+     {
+      "t": 1794538450734,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "452e3339"
+     },
+     {
+      "t": 1794538451046,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "452e3339",
+      "t0": 1794538451035,
+      "ms": 11
+     },
+     {
+      "t": 1794538451116,
+      "type": "keys",
+      "term": "t2y",
+      "key": "enter",
+      "t0": 1794538451035,
+      "done": 1794538451116,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794538450739,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "452e3339"
+     },
+     {
+      "t": 1794538451046,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "452e3339",
+      "t0": 1794538451035,
+      "ms": 11
+     },
+     {
+      "t": 1794538451086,
+      "type": "keys",
+      "term": "t2y",
+      "key": "esc",
+      "t0": 1794538451035,
+      "done": 1794538451086,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "states": [
+    [
+     3,
+     "blocked"
+    ],
+    [
+     208,
+     "idle"
+    ]
+   ],
+   "file_made": false,
+   "screen_tail": "\n\n● I ran touch f0l-answer-50.txt once in ~/herdr-castle/.worktrees/f0l/spike/f0l/work. It finished with no\n  output, so the empty file should now exist there.\n\n✻ Brewed for 3s · done 3:54 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-51.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Crunched for 1s · done 3:54 AM\n\n\n\n\n\n\n\n\n\n\n\n\n\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.3k / 1.00M                                                   ⏱ 4s · ~5s übrig\n  ⏸ manual mode on"
+  },
+  {
+   "k": 52,
+   "verb": "guardkeys2",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 20,
+   "real_gap_ms": 21,
+   "through": {
+    "f0a": true,
+    "f0b": true
+   },
+   "both_through": true,
+   "refusals": {
+    "f0a": [],
+    "f0b": []
+   },
+   "events": {
+    "f0a": [
+     {
+      "t": 1794538465350,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "5f59cb9"
+     },
+     {
+      "t": 1794538465661,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "5f59cb9",
+      "t0": 1794538465650,
+      "ms": 11
+     },
+     {
+      "t": 1794538465702,
+      "type": "keys",
+      "term": "t2y",
+      "key": "enter",
+      "t0": 1794538465650,
+      "done": 1794538465702,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794538465355,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "5f59cb9"
+     },
+     {
+      "t": 1794538465681,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "5f59cb9",
+      "t0": 1794538465671,
+      "ms": 10
+     },
+     {
+      "t": 1794538465732,
+      "type": "keys",
+      "term": "t2y",
+      "key": "esc",
+      "t0": 1794538465671,
+      "done": 1794538465732,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "states": [
+    [
+     4,
+     "working"
+    ],
+    [
+     208,
+     "idle"
+    ]
+   ],
+   "file_made": true,
+   "screen_tail": "ould now exist there.\n\n✻ Brewed for 3s · done 3:54 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-51.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Crunched for 1s · done 3:54 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-52.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n\n\n\n\n\n\n\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.6k / 1.00M                                                   ⏱ 3s · ~5s übrig\n  ⏸ manual mode on"
+  },
+  {
+   "k": 53,
+   "verb": "guardkeys2",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 0,
+   "real_gap_ms": 0,
+   "through": {
+    "f0a": true,
+    "f0b": true
+   },
+   "both_through": true,
+   "refusals": {
+    "f0a": [],
+    "f0b": []
+   },
+   "events": {
+    "f0a": [
+     {
+      "t": 1794538479956,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "6b0bc939"
+     },
+     {
+      "t": 1794538480268,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "6b0bc939",
+      "t0": 1794538480257,
+      "ms": 11
+     },
+     {
+      "t": 1794538480308,
+      "type": "keys",
+      "term": "t2y",
+      "key": "enter",
+      "t0": 1794538480257,
+      "done": 1794538480308,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794538479962,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "6b0bc939"
+     },
+     {
+      "t": 1794538480268,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "6b0bc939",
+      "t0": 1794538480257,
+      "ms": 11
+     },
+     {
+      "t": 1794538480339,
+      "type": "keys",
+      "term": "t2y",
+      "key": "esc",
+      "t0": 1794538480257,
+      "done": 1794538480339,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "states": [
+    [
+     3,
+     "blocked"
+    ],
+    [
+     207,
+     "idle"
+    ]
+   ],
+   "file_made": true,
+   "screen_tail": " command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Crunched for 1s · done 3:54 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-52.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-53.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n\n\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  55.8k / 1.00M                                                   ⏱ 4s · ~5s übrig\n  ⏸ manual mode on"
+  },
+  {
+   "k": 54,
+   "verb": "guardkeys2",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 20,
+   "real_gap_ms": 19,
+   "through": {
+    "f0a": true,
+    "f0b": true
+   },
+   "both_through": true,
+   "refusals": {
+    "f0a": [],
+    "f0b": []
+   },
+   "events": {
+    "f0a": [
+     {
+      "t": 1794538494565,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "36d104b9"
+     },
+     {
+      "t": 1794538494876,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "36d104b9",
+      "t0": 1794538494866,
+      "ms": 10
+     },
+     {
+      "t": 1794538494917,
+      "type": "keys",
+      "term": "t2y",
+      "key": "enter",
+      "t0": 1794538494866,
+      "done": 1794538494917,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794538494570,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "36d104b9"
+     },
+     {
+      "t": 1794538494896,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "36d104b9",
+      "t0": 1794538494885,
+      "ms": 11
+     },
+     {
+      "t": 1794538494947,
+      "type": "keys",
+      "term": "t2y",
+      "key": "esc",
+      "t0": 1794538494885,
+      "done": 1794538494947,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "states": [
+    [
+     4,
+     "working"
+    ],
+    [
+     208,
+     "idle"
+    ]
+   ],
+   "file_made": true,
+   "screen_tail": "ouch f0l-answer-52.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-53.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-54.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  56.0k / 1.00M                                                   ⏱ 3s · ~5s übrig\n  ⏸ manual mode on"
+  },
+  {
+   "k": 55,
+   "verb": "guardkeys2",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 0,
+   "real_gap_ms": 0,
+   "through": {
+    "f0a": true,
+    "f0b": true
+   },
+   "both_through": true,
+   "refusals": {
+    "f0a": [],
+    "f0b": []
+   },
+   "events": {
+    "f0a": [
+     {
+      "t": 1794538509170,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "813f3239"
+     },
+     {
+      "t": 1794538509481,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "813f3239",
+      "t0": 1794538509470,
+      "ms": 11
+     },
+     {
+      "t": 1794538509551,
+      "type": "keys",
+      "term": "t2y",
+      "key": "enter",
+      "t0": 1794538509470,
+      "done": 1794538509551,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794538509174,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "813f3239"
+     },
+     {
+      "t": 1794538509481,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "813f3239",
+      "t0": 1794538509470,
+      "ms": 11
+     },
+     {
+      "t": 1794538509521,
+      "type": "keys",
+      "term": "t2y",
+      "key": "esc",
+      "t0": 1794538509470,
+      "done": 1794538509521,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "states": [
+    [
+     4,
+     "blocked"
+    ],
+    [
+     208,
+     "idle"
+    ]
+   ],
+   "file_made": false,
+   "screen_tail": "ll command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-54.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-55.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Cogitated for 1s · done 3:55 AM\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  56.2k / 1.00M                                                   ⏱ 3s · ~5s übrig\n  ⏸ manual mode on"
+  },
+  {
+   "k": 56,
+   "verb": "guardkeys2",
+   "first": "enter",
+   "second": "esc",
+   "gap_ms": 20,
+   "real_gap_ms": 20,
+   "through": {
+    "f0a": true,
+    "f0b": true
+   },
+   "both_through": true,
+   "refusals": {
+    "f0a": [],
+    "f0b": []
+   },
+   "events": {
+    "f0a": [
+     {
+      "t": 1794538523281,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "f328c7b9"
+     },
+     {
+      "t": 1794538523593,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "f328c7b9",
+      "t0": 1794538523582,
+      "ms": 11
+     },
+     {
+      "t": 1794538523633,
+      "type": "keys",
+      "term": "t2y",
+      "key": "enter",
+      "t0": 1794538523582,
+      "done": 1794538523633,
+      "code": 0,
+      "err": ""
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794538523287,
+      "type": "seen",
+      "term": "t2y",
+      "hash": "f328c7b9"
+     },
+     {
+      "t": 1794538523613,
+      "type": "guard_ok",
+      "term": "t2y",
+      "status": "blocked",
+      "hash": "f328c7b9",
+      "t0": 1794538523602,
+      "ms": 11
+     },
+     {
+      "t": 1794538523664,
+      "type": "keys",
+      "term": "t2y",
+      "key": "esc",
+      "t0": 1794538523602,
+      "done": 1794538523664,
+      "code": 0,
+      "err": ""
+     }
+    ]
+   },
+   "states": [
+    [
+     4,
+     "working"
+    ],
+    [
+     208,
+     "idle"
+    ]
+   ],
+   "file_made": true,
+   "screen_tail": "ll command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-55.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Cogitated for 1s · done 3:55 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-56.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n                                                       ◐ medium · /effort · Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  56.5k / 1.00M                                                   ⏱ 3s · ~5s übrig\n  ⏸ manual mode on"
+  }
+ ],
+ "late_enter": {
+  "first_done": [
+   "done",
+   1.03
+  ],
+  "before": {
+   "state": "done",
+   "suggestion": "❯ touch f0l-answer-61.txt",
+   "after_done_s": 3.1,
+   "files": [
+    "f0l-answer-50.txt",
+    "f0l-answer-52.txt",
+    "f0l-answer-53.txt",
+    "f0l-answer-54.txt",
+    "f0l-answer-56.txt",
+    "f0l-answer-60.txt"
+   ]
+  },
+  "states_after_second": [
+   [
+    4,
+    "done"
+   ]
+  ],
+  "after": {
+   "state": "done",
+   "screen": "▝▜██████▀  Haiku 5.5 · Claude Ultra\n ▝▝   ▝▝   ~/herdr-castle/.worktrees/f0l/spike/f0l/work\n\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-50.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-50.txt once in ~/herdr-castle/.worktrees/f0l/spike/f0l/work. It finished with no\n  output, so the empty file should now exist there.\n\n✻ Brewed for 3s · done 3:54 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-51.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Crunched for 1s · done 3:54 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-52.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-53.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-54.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-55.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n✻ Cogitated for 1s · done 3:55 AM\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-56.txt\n\n  Ran 1 shell command\n  ⎿  Interrupted · What should Claude do instead?\n\n❯ Run exactly this one bash command and nothing else: touch f0l-answer-60.txt\n\n  Ran 1 shell command\n\n● I ran touch f0l-answer-60.txt once, as requested. It finished with no output.\n\n✻ Brewed for 1s · done 3:55 AM\n                                                                            Update available! Run: mise upgrade claude\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n❯ touch f0l-answer-61.txt\n────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n  Haiku 5.5  █░░░░░░░░░░░░░░░░░░░ 5%  56.9k / 1.00M                                                     ✓ fertig in 2s\n  ⏸ manual mode on",
+   "files": [
+    "f0l-answer-50.txt",
+    "f0l-answer-52.txt",
+    "f0l-answer-53.txt",
+    "f0l-answer-54.txt",
+    "f0l-answer-56.txt",
+    "f0l-answer-60.txt"
+   ]
+  },
+  "new_turn": false
+ },
+ "summary": {
+  "race_rounds": 6,
+  "both_through": 6,
+  "f0a_through": 6,
+  "f0a_false_refusals": 0,
+  "real_gaps_ms": [
+   0,
+   21,
+   0,
+   19,
+   0,
+   20
+  ]
+ }
+}
