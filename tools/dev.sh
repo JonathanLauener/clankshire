@@ -6,6 +6,8 @@
 # UPDATES=0 (tools/e2e.py sets it): the started window looks for no updates. Its update checks go to an address that
 # refuses at once, so no "herdr-core <v> is ready" pill shows over the map (plan/facts/W2-update-toast.md). Without
 # it (the user's instance) the app checks as usual.
+# CORE=<name> makes the instance a client of core session castle-<name> instead of castle-<INST>: two instances
+# with the same CORE are two windows (two people) on one shared core (plan/facts/F0.md).
 set -eu
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -14,7 +16,7 @@ dev="$root/.dev/$INST"
 mkdir -p "$dev/home"
 
 export HERDR_APP_HOME="$dev/home"
-export HC_SESSION="castle-$INST"
+export HC_SESSION="castle-${CORE:-$INST}"
 export HERDR_APP_BENCH="$dev/bench.jsonl"
 export HERDR_TELEMETRY=0
 [ "${SOUND:-0}" = 1 ] || export HERDR_APP_NO_SOUND=1

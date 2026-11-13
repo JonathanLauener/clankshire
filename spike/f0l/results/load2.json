@@ -1,0 +1,456 @@
+{
+ "tick_percent": 0.05,
+ "placed": {
+  "sichtbar": {
+   "ws": 10,
+   "shown": [
+    9,
+    10
+   ]
+  },
+  "verborgen": {
+   "ws": 19,
+   "shown": [
+    9,
+    10
+   ]
+  },
+  "zurück": {
+   "ws": 10,
+   "shown": [
+    9,
+    10
+   ]
+  }
+ },
+ "summary": [
+  {
+   "vis": "sichtbar",
+   "case": "keine Verbindung",
+   "n": 3,
+   "cpu": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "cpu_mean": 0.4,
+   "cpu_min": 0.4,
+   "cpu_max": 0.4,
+   "draws_per_s": [
+    0.05,
+    0.0,
+    0.0
+   ],
+   "renders": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "vis": "sichtbar",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "n": 3,
+   "cpu": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cpu_mean": 0.5,
+   "cpu_min": 0.5,
+   "cpu_max": 0.5,
+   "draws_per_s": [
+    0.6,
+    0.55,
+    0.6
+   ],
+   "renders": [
+    12,
+    12,
+    12
+   ]
+  },
+  {
+   "vis": "sichtbar",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "n": 3,
+   "cpu": [
+    1.15,
+    1.15,
+    1.2
+   ],
+   "cpu_mean": 1.17,
+   "cpu_min": 1.15,
+   "cpu_max": 1.2,
+   "draws_per_s": [
+    0.6,
+    0.6,
+    0.65
+   ],
+   "renders": [
+    12,
+    12,
+    13
+   ]
+  },
+  {
+   "vis": "verborgen",
+   "case": "keine Verbindung",
+   "n": 3,
+   "cpu": [
+    0.4,
+    0.45,
+    0.4
+   ],
+   "cpu_mean": 0.42,
+   "cpu_min": 0.4,
+   "cpu_max": 0.45,
+   "draws_per_s": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "renders": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "vis": "verborgen",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "n": 3,
+   "cpu": [
+    0.4,
+    0.45,
+    0.4
+   ],
+   "cpu_mean": 0.42,
+   "cpu_min": 0.4,
+   "cpu_max": 0.45,
+   "draws_per_s": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "renders": [
+    -1,
+    -1,
+    -1
+   ]
+  },
+  {
+   "vis": "verborgen",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "n": 3,
+   "cpu": [
+    1.1,
+    1.1,
+    1.1
+   ],
+   "cpu_mean": 1.1,
+   "cpu_min": 1.1,
+   "cpu_max": 1.1,
+   "draws_per_s": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "renders": [
+    -1,
+    -1,
+    -1
+   ]
+  }
+ ],
+ "rows": [
+  {
+   "inst": "f0a",
+   "label": "sichtbar: keine Verbindung",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.05,
+   "scripts_per_s": 0.05,
+   "bench_rows": 20,
+   "sample": 1,
+   "vis": "sichtbar",
+   "case": "keine Verbindung",
+   "connected": false,
+   "renders": 0,
+   "notifies": 0,
+   "ka": 0
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 0.5,
+   "draws_per_s": 0.6,
+   "scripts_per_s": 0.65,
+   "bench_rows": 20,
+   "sample": 1,
+   "vis": "sichtbar",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": 12,
+   "notifies": 12,
+   "ka": 2
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 1.15,
+   "draws_per_s": 0.6,
+   "scripts_per_s": 0.65,
+   "bench_rows": 20,
+   "sample": 1,
+   "vis": "sichtbar",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": 12,
+   "notifies": 12,
+   "ka": 1
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: keine Verbindung",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.05,
+   "bench_rows": 20,
+   "sample": 2,
+   "vis": "sichtbar",
+   "case": "keine Verbindung",
+   "connected": false,
+   "renders": 0,
+   "notifies": 0,
+   "ka": 0
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 0.5,
+   "draws_per_s": 0.55,
+   "scripts_per_s": 0.65,
+   "bench_rows": 20,
+   "sample": 2,
+   "vis": "sichtbar",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": 12,
+   "notifies": 12,
+   "ka": 2
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 1.15,
+   "draws_per_s": 0.6,
+   "scripts_per_s": 0.65,
+   "bench_rows": 20,
+   "sample": 2,
+   "vis": "sichtbar",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": 12,
+   "notifies": 12,
+   "ka": 1
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: keine Verbindung",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.05,
+   "bench_rows": 20,
+   "sample": 3,
+   "vis": "sichtbar",
+   "case": "keine Verbindung",
+   "connected": false,
+   "renders": 0,
+   "notifies": 0,
+   "ka": 0
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 0.5,
+   "draws_per_s": 0.6,
+   "scripts_per_s": 0.6,
+   "bench_rows": 20,
+   "sample": 3,
+   "vis": "sichtbar",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": 12,
+   "notifies": 12,
+   "ka": 1
+  },
+  {
+   "inst": "f0a",
+   "label": "sichtbar: WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 1.2,
+   "draws_per_s": 0.65,
+   "scripts_per_s": 0.65,
+   "bench_rows": 20,
+   "sample": 3,
+   "vis": "sichtbar",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": 13,
+   "notifies": 13,
+   "ka": 1
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: keine Verbindung",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 1,
+   "vis": "verborgen",
+   "case": "keine Verbindung",
+   "connected": false,
+   "renders": -1,
+   "notifies": 0,
+   "ka": 0
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 1,
+   "vis": "verborgen",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": -1,
+   "notifies": 12,
+   "ka": 1
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 1.1,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 1,
+   "vis": "verborgen",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": -1,
+   "notifies": 12,
+   "ka": 2
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: keine Verbindung",
+   "seconds": 20,
+   "cpu_percent": 0.45,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 2,
+   "vis": "verborgen",
+   "case": "keine Verbindung",
+   "connected": false,
+   "renders": -1,
+   "notifies": 0,
+   "ka": 0
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 0.45,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 2,
+   "vis": "verborgen",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": -1,
+   "notifies": 12,
+   "ka": 1
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 1.1,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 2,
+   "vis": "verborgen",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": -1,
+   "notifies": 13,
+   "ka": 2
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: keine Verbindung",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 3,
+   "vis": "verborgen",
+   "case": "keine Verbindung",
+   "connected": false,
+   "renders": -1,
+   "notifies": 0,
+   "ka": 0
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 0.4,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 3,
+   "vis": "verborgen",
+   "case": "TCP offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": -1,
+   "notifies": 12,
+   "ka": 2
+  },
+  {
+   "inst": "f0a",
+   "label": "verborgen: WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "seconds": 20,
+   "cpu_percent": 1.1,
+   "draws_per_s": 0.0,
+   "scripts_per_s": 0.0,
+   "bench_rows": 20,
+   "sample": 3,
+   "vis": "verborgen",
+   "case": "WebSocket offen, ka 15 s, at alle 5 s von 3 anderen und selbst",
+   "connected": true,
+   "renders": -1,
+   "notifies": 12,
+   "ka": 1
+  }
+ ]
+}

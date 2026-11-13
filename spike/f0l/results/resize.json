@@ -1,0 +1,580 @@
+{
+ "terminal": "t1v",
+ "focus": "kein Fenster fokussiert (Nutzer am Rechner)",
+ "seq": [
+  {
+   "t": 1794536004603.0557,
+   "label": "vorher (kein Fenster zeigt es)",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [],
+    "f0b": []
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [],
+    "f0b": []
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-0-f0a.png",
+     "mean_size": "0.324877 940 1023",
+     "diff_pixels_vs_base": "24.4029"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-0-f0b.png",
+     "mean_size": "0.324884 940 1023",
+     "diff_pixels_vs_base": "34.3294"
+    }
+   }
+  },
+  {
+   "t": 1794536006533.3157,
+   "label": "f0a öffnet groß (0.95)",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [
+     ""
+    ],
+    "f0b": []
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [
+     {
+      "t": 1794536004965,
+      "type": "term_open",
+      "id": "o36",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     }
+    ],
+    "f0b": []
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-1-f0a.png",
+     "mean_size": "0.36113 940 1023",
+     "diff_pixels_vs_base": "40727.8"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-1-f0b.png",
+     "mean_size": "0.324882 940 1023",
+     "diff_pixels_vs_base": "37.4431"
+    }
+   }
+  },
+  {
+   "t": 1794536008472.5393,
+   "label": "f0b öffnet klein (0.5)",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [
+     ""
+    ],
+    "f0b": [
+     ""
+    ]
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [
+     {
+      "t": 1794536004965,
+      "type": "term_open",
+      "id": "o36",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794536006905,
+      "type": "term_open",
+      "id": "o40",
+      "term": "t1v",
+      "w": "0.5",
+      "h": "0.5"
+     }
+    ]
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-2-f0a.png",
+     "mean_size": "0.36113 940 1023",
+     "diff_pixels_vs_base": "40726.6"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-2-f0b.png",
+     "mean_size": "0.3176 940 1023",
+     "diff_pixels_vs_base": "26599.3"
+    }
+   }
+  },
+  {
+   "t": 1794536010430.2434,
+   "label": "Taste über hc",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [
+     ""
+    ],
+    "f0b": [
+     ""
+    ]
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [
+     {
+      "t": 1794536004965,
+      "type": "term_open",
+      "id": "o36",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794536006905,
+      "type": "term_open",
+      "id": "o40",
+      "term": "t1v",
+      "w": "0.5",
+      "h": "0.5"
+     }
+    ]
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-3-f0a.png",
+     "mean_size": "0.361127 940 1023",
+     "diff_pixels_vs_base": "40729.5"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-3-f0b.png",
+     "mean_size": "0.317602 940 1023",
+     "diff_pixels_vs_base": "26600.6"
+    }
+   }
+  },
+  {
+   "t": 1794536012370.7915,
+   "label": "f0a öffnet erneut groß",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [
+     ""
+    ],
+    "f0b": [
+     ""
+    ]
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [
+     {
+      "t": 1794536004965,
+      "type": "term_open",
+      "id": "o36",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     },
+     {
+      "t": 1794536010802,
+      "type": "term_open",
+      "id": "o37",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794536006905,
+      "type": "term_open",
+      "id": "o40",
+      "term": "t1v",
+      "w": "0.5",
+      "h": "0.5"
+     }
+    ]
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-4-f0a.png",
+     "mean_size": "0.361129 940 1023",
+     "diff_pixels_vs_base": "40723.5"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-4-f0b.png",
+     "mean_size": "0.317591 940 1023",
+     "diff_pixels_vs_base": "26592.5"
+    }
+   }
+  },
+  {
+   "t": 1794536014304.5273,
+   "label": "f0b schließt",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [
+     ""
+    ],
+    "f0b": []
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [
+     {
+      "t": 1794536004965,
+      "type": "term_open",
+      "id": "o36",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     },
+     {
+      "t": 1794536010802,
+      "type": "term_open",
+      "id": "o37",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794536006905,
+      "type": "term_open",
+      "id": "o40",
+      "term": "t1v",
+      "w": "0.5",
+      "h": "0.5"
+     }
+    ]
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-5-f0a.png",
+     "mean_size": "0.361135 940 1023",
+     "diff_pixels_vs_base": "40733.7"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-5-f0b.png",
+     "mean_size": "0.324888 940 1023",
+     "diff_pixels_vs_base": "39.4265"
+    }
+   }
+  },
+  {
+   "t": 1794536016228.989,
+   "label": "f0a schließt",
+   "hc_get": [
+    49,
+    35
+   ],
+   "mods": {
+    "f0a": [
+     49,
+     35
+    ],
+    "f0b": [
+     49,
+     35
+    ]
+   },
+   "overlays": {
+    "f0a": [],
+    "f0b": []
+   },
+   "focused_pane": {
+    "f0a": "p11a501705bc8798b3e50541f6d57ff2e",
+    "f0b": "p11a501705bc8798b3e50541f6d57ff2e"
+   },
+   "term_events": {
+    "f0a": [
+     {
+      "t": 1794536004965,
+      "type": "term_open",
+      "id": "o36",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     },
+     {
+      "t": 1794536010802,
+      "type": "term_open",
+      "id": "o37",
+      "term": "t1v",
+      "w": "0.95",
+      "h": "0.95"
+     }
+    ],
+    "f0b": [
+     {
+      "t": 1794536006905,
+      "type": "term_open",
+      "id": "o40",
+      "term": "t1v",
+      "w": "0.5",
+      "h": "0.5"
+     }
+    ]
+   },
+   "mod_focused": {
+    "f0a": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    },
+    "f0b": {
+     "space": "spcd726943d37167eca013cecbd566cbdb",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "terminal": "t1v",
+     "shown": null,
+     "pane": "p11a501705bc8798b3e50541f6d57ff2e",
+     "agent": "t1v",
+     "cwd": "~/herdr-castle/.worktrees/f0l/spike/f0l/work"
+    }
+   },
+   "shots": {
+    "f0a": {
+     "file": "spike/f0l/results/shots/resize-6-f0a.png",
+     "mean_size": "0.324897 940 1023",
+     "diff_pixels_vs_base": "58.2833"
+    },
+    "f0b": {
+     "file": "spike/f0l/results/shots/resize-6-f0b.png",
+     "mean_size": "0.324904 940 1023",
+     "diff_pixels_vs_base": "36.099"
+    }
+   }
+  }
+ ],
+ "source": "hc get --json, terminals() beider Mods, herdr-app status, herdr-app shot"
+}

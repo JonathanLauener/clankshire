@@ -1,0 +1,379 @@
+{
+ "terminal": "t1v",
+ "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+ "seq": [
+  {
+   "t": 1794535987516.24,
+   "label": "vorher",
+   "actor": null,
+   "sent": null,
+   "cols": 120,
+   "rows": 40,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "f0lnet",
+     "tab": "tb23089e99e1a43cfae6b91b4cc4df64e3",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p37ec2d0ba1fe6a31937967f796a0b37a"
+    },
+    "f0b": {
+     "layout": "f0lnet",
+     "tab": "tb82064e6e2ddbbe5807f638382424e3f9",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p31738201ed0a31949d2de739be0b9251"
+    }
+   }
+  },
+  {
+   "t": 1794535989108.7073,
+   "label": "f0a: Layout main, Tab gewählt",
+   "actor": "f0a",
+   "sent": [
+    {
+     "cmd": "layout.switch",
+     "args": {
+      "name": "main"
+     },
+     "result": {
+      "ok": true
+     }
+    },
+    {
+     "cmd": "tab.select",
+     "args": {
+      "id": "tbe530af0b4d261df5c2c63d008020ca27"
+     },
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "f0lnet",
+     "tab": "tb82064e6e2ddbbe5807f638382424e3f9",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p31738201ed0a31949d2de739be0b9251"
+    }
+   }
+  },
+  {
+   "t": 1794535990705.8813,
+   "label": "f0b: Layout main, Tab gewählt",
+   "actor": "f0b",
+   "sent": [
+    {
+     "cmd": "layout.switch",
+     "args": {
+      "name": "main"
+     },
+     "result": {
+      "ok": true
+     }
+    },
+    {
+     "cmd": "tab.select",
+     "args": {
+      "id": "tbe530af0b4d261df5c2c63d008020ca27"
+     },
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794535992226.2524,
+   "label": "f0a: zoom.in (kein Befehl der App)",
+   "actor": "f0a",
+   "sent": [
+    {
+     "cmd": "zoom.in",
+     "args": null,
+     "result": {
+      "error": "unknown command \"zoom.in\": see `herdr-app commands`; a mod's are <mod>.<command> and need the mod loaded"
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794535993776.265,
+   "label": "Taste über hc",
+   "actor": "hc",
+   "sent": null,
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794535995298.8076,
+   "label": "f0a: app.zoom_in",
+   "actor": "f0a",
+   "sent": [
+    {
+     "cmd": "app.zoom_in",
+     "args": null,
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 42,
+   "rows": 33,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.1,
+     "font_size": 15.4,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794535996821.2905,
+   "label": "f0b: app.zoom_in",
+   "actor": "f0b",
+   "sent": [
+    {
+     "cmd": "app.zoom_in",
+     "args": null,
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 42,
+   "rows": 33,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.1,
+     "font_size": 15.4,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.1,
+     "font_size": 15.4,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794535998342.9358,
+   "label": "f0a: app.zoom_reset",
+   "actor": "f0a",
+   "sent": [
+    {
+     "cmd": "app.zoom_reset",
+     "args": null,
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.1,
+     "font_size": 15.4,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794535999865.8916,
+   "label": "f0b: app.zoom_reset",
+   "actor": "f0b",
+   "sent": [
+    {
+     "cmd": "app.zoom_reset",
+     "args": null,
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794536001389.3328,
+   "label": "f0b: zurück auf f0lnet (zeigt es nicht mehr)",
+   "actor": "f0b",
+   "sent": [
+    {
+     "cmd": "layout.switch",
+     "args": {
+      "name": "f0lnet"
+     },
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "main",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "f0lnet",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  },
+  {
+   "t": 1794536002912.59,
+   "label": "f0a: zurück auf f0lnet (keiner zeigt es)",
+   "actor": "f0a",
+   "sent": [
+    {
+     "cmd": "layout.switch",
+     "args": {
+      "name": "f0lnet"
+     },
+     "result": {
+      "ok": true
+     }
+    }
+   ],
+   "cols": 49,
+   "rows": 35,
+   "source": "hc get --json",
+   "status": {
+    "f0a": {
+     "layout": "f0lnet",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    },
+    "f0b": {
+     "layout": "f0lnet",
+     "tab": "tbe530af0b4d261df5c2c63d008020ca27",
+     "zoom": 1.0,
+     "font_size": 14.0,
+     "focused_pane": "p11a501705bc8798b3e50541f6d57ff2e"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+{
+ "f0a": {
+  "globals": {
+   "WebSocket": "undefined",
+   "net": "undefined",
+   "fetch": "function",
+   "TextDecoder": "undefined",
+   "TextEncoder": "undefined",
+   "setTimeout": "function",
+   "XMLHttpRequest": "undefined",
+   "EventSource": "undefined"
+  },
+  "modules": {
+   "websocket": {
+    "ok": true,
+    "keys": [
+     "WebSocket"
+    ],
+    "def": null,
+    "ws_keys": [
+     "connect"
+    ]
+   },
+   "net": {
+    "ok": true,
+    "keys": [
+     "connect",
+     "default"
+    ],
+    "def": [
+     "connect"
+    ]
+   },
+   "buffer": {
+    "ok": true,
+    "keys": [
+     "Buffer",
+     "atob",
+     "btoa",
+     "constants",
+     "default"
+    ],
+    "def": [
+     "Buffer",
+     "atob",
+     "btoa",
+     "constants"
+    ]
+   },
+   "process": {
+    "ok": true,
+    "keys": [
+     "arch",
+     "default",
+     "exit",
+     "nextTick",
+     "platform",
+     "run"
+    ],
+    "def": [
+     "arch",
+     "exit",
+     "nextTick",
+     "platform",
+     "run"
+    ]
+   },
+   "crypto": {
+    "ok": true,
+    "keys": [
+     "Crc32",
+     "Crc32c",
+     "Md5",
+     "Sha1",
+     "Sha256",
+     "Sha384",
+     "Sha512",
+     "createHash",
+     "createHmac",
+     "crypto",
+     "default",
+     "getRandomValues",
+     "randomBytes",
+     "randomFill",
+     "randomFillSync",
+     "randomInt",
+     "randomUUID",
+     "webcrypto"
+    ],
+    "def": [
+     "Crc32",
+     "Crc32c",
+     "Md5",
+     "Sha1",
+     "Sha256",
+     "Sha384",
+     "Sha512",
+     "createHash",
+     "createHmac",
+     "crypto",
+     "getRandomValues",
+     "randomBytes",
+     "randomFill",
+     "randomFillSync",
+     "randomInt",
+     "randomUUID",
+     "webcrypto"
+    ]
+   },
+   "url": {
+    "ok": true,
+    "keys": [
+     "URL",
+     "URLSearchParams",
+     "default",
+     "domainToASCII",
+     "domainToUnicode",
+     "fileURLToPath",
+     "format",
+     "pathToFileURL",
+     "urlToHttpOptions"
+    ],
+    "def": [
+     "URL",
+     "URLSearchParams",
+     "domainToASCII",
+     "domainToUnicode",
+     "fileURLToPath",
+     "format",
+     "pathToFileURL",
+     "urlToHttpOptions"
+    ]
+   },
+   "os": {
+    "ok": true,
+    "keys": [
+     "EOL",
+     "arch",
+     "default",
+     "platform"
+    ],
+    "def": [
+     "EOL",
+     "arch",
+     "platform"
+    ]
+   }
+  },
+  "static_imports": {
+   "net_connect": "function",
+   "websocket_connect": "function"
+  }
+ },
+ "f0b": {
+  "globals": {
+   "WebSocket": "undefined",
+   "net": "undefined",
+   "fetch": "function",
+   "TextDecoder": "undefined",
+   "TextEncoder": "undefined",
+   "setTimeout": "function",
+   "XMLHttpRequest": "undefined",
+   "EventSource": "undefined"
+  },
+  "modules": {
+   "websocket": {
+    "ok": true,
+    "keys": [
+     "WebSocket"
+    ],
+    "def": null,
+    "ws_keys": [
+     "connect"
+    ]
+   },
+   "net": {
+    "ok": true,
+    "keys": [
+     "connect",
+     "default"
+    ],
+    "def": [
+     "connect"
+    ]
+   },
+   "buffer": {
+    "ok": true,
+    "keys": [
+     "Buffer",
+     "atob",
+     "btoa",
+     "constants",
+     "default"
+    ],
+    "def": [
+     "Buffer",
+     "atob",
+     "btoa",
+     "constants"
+    ]
+   },
+   "process": {
+    "ok": true,
+    "keys": [
+     "arch",
+     "default",
+     "exit",
+     "nextTick",
+     "platform",
+     "run"
+    ],
+    "def": [
+     "arch",
+     "exit",
+     "nextTick",
+     "platform",
+     "run"
+    ]
+   },
+   "crypto": {
+    "ok": true,
+    "keys": [
+     "Crc32",
+     "Crc32c",
+     "Md5",
+     "Sha1",
+     "Sha256",
+     "Sha384",
+     "Sha512",
+     "createHash",
+     "createHmac",
+     "crypto",
+     "default",
+     "getRandomValues",
+     "randomBytes",
+     "randomFill",
+     "randomFillSync",
+     "randomInt",
+     "randomUUID",
+     "webcrypto"
+    ],
+    "def": [
+     "Crc32",
+     "Crc32c",
+     "Md5",
+     "Sha1",
+     "Sha256",
+     "Sha384",
+     "Sha512",
+     "createHash",
+     "createHmac",
+     "crypto",
+     "getRandomValues",
+     "randomBytes",
+     "randomFill",
+     "randomFillSync",
+     "randomInt",
+     "randomUUID",
+     "webcrypto"
+    ]
+   },
+   "url": {
+    "ok": true,
+    "keys": [
+     "URL",
+     "URLSearchParams",
+     "default",
+     "domainToASCII",
+     "domainToUnicode",
+     "fileURLToPath",
+     "format",
+     "pathToFileURL",
+     "urlToHttpOptions"
+    ],
+    "def": [
+     "URL",
+     "URLSearchParams",
+     "domainToASCII",
+     "domainToUnicode",
+     "fileURLToPath",
+     "format",
+     "pathToFileURL",
+     "urlToHttpOptions"
+    ]
+   },
+   "os": {
+    "ok": true,
+    "keys": [
+     "EOL",
+     "arch",
+     "default",
+     "platform"
+    ],
+    "def": [
+     "EOL",
+     "arch",
+     "platform"
+    ]
+   }
+  },
+  "static_imports": {
+   "net_connect": "function",
+   "websocket_connect": "function"
+  }
+ }
+}

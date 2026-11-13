@@ -1,0 +1,55 @@
+{
+ "source": "f0lnet events (tcp_timeout = read() threw os error 11; Leseschleife liest weiter)",
+ "no_ka": {
+  "relay_ka_s": 0,
+  "t0": 1794538597439.2795,
+  "t_end": 1794538667439.6772,
+  "idle_s": 70.0,
+  "f0a": {
+   "connected": true,
+   "connects": 3,
+   "ka_received": 0,
+   "tcp_timeout_at_s": [
+    29.9,
+    60.1
+   ],
+   "errors": []
+  },
+  "f0b": {
+   "connected": true,
+   "connects": 3,
+   "ka_received": 0,
+   "tcp_timeout_at_s": [
+    29.9,
+    60.1
+   ],
+   "errors": []
+  },
+  "move_after_idle_seen_by_f0b": [
+   70058.72045898438
+  ]
+ },
+ "ka_15s": {
+  "relay_ka_s": 15,
+  "t0": 1794538670135.0798,
+  "t_end": 1794538740135.1516,
+  "idle_s": 70.0,
+  "f0a": {
+   "connected": true,
+   "connects": 4,
+   "ka_received": 4,
+   "tcp_timeout_at_s": [],
+   "errors": []
+  },
+  "f0b": {
+   "connected": true,
+   "connects": 4,
+   "ka_received": 4,
+   "tcp_timeout_at_s": [],
+   "errors": []
+  },
+  "move_after_idle_seen_by_f0b": [
+   70057.92016601562
+  ]
+ }
+}
