@@ -267,6 +267,41 @@ Nur für Figuren im Zustand `home` und für Agenten-Figuren in `rest`. Entscheid
 besuchen (beide Slot `talk`, Blase `…`), nachts an einen `bed`-Platz gehen und schlafen, die Anführerin geht
 ihre Runde. Kommt der Spieler näher als 2 Kacheln, dreht sich die Figur zu ihm. Ein Agent mit Arbeit geht immer vor.
 
+Umsetzung E2 (`systems/life.js`, Entscheidung rein in `pure/life.js`, 2026-11-13):
+- **Wahl** `nextIdle(fig, env)`: Gewichte je Tagesphase (`pure/daynight.js` `phaseAt` mit `daynight.hours` des
+  Themes, selbst gelesen, unabhängig vom System `daynight`) mal einer Eigenart je Figur und Tätigkeit (0,6 bis 1,4 aus
+  einem Hash). Nachts überwiegt Schlafen, am Tag schläft niemand. Dieselbe Tätigkeit wie zuletzt zählt ein Viertel,
+  ein drittes Mal in Folge nie (Schlafen in der Nacht ausgenommen). Besuch nur mit einer zweiten freien, stehenden
+  Figur; Runde nur für die Figur `leader` des Themes, über drei verschiedene Orte (Ortsschilder, sonst erster Platz,
+  dazu `points.stroll` der Hauptkarte). Gleicher Startwert, gleiche Wahl. Die erste Entscheidung je Figur fällt
+  gestaffelt in den ersten 6 s, danach nie früher als 8 s nach der letzten.
+- **Ziele:** Sitzen an einem `campfire`-Platz, Schlafen an einem `bed`-Platz (Slot `sleep`, Blase `z`), jeweils mit
+  der Ersatzkette von `pure/spots.js` (`campfire`, Stammplatz, `spawns.default`); Spaziergang zu einem freien Feld
+  an einem Spazierpunkt der eigenen Karte (sonst der Hauptkarte); Besuch: der Gast geht neben den Gastgeber, der
+  stehen bleibt, beide reden 6 bis 15 s und bleiben dann stehen; kommt der Gast nicht binnen 30 s an, endet der
+  Besuch. „Zuhause“ heißt: kein eigenes Ziel, die Regie schickt die Figur an ihren Stammplatz. Belegt sind dabei
+  alle Kacheln, auf denen Figuren stehen oder zu denen sie gehen, die Ziele der Regie, die Ziele der anderen Pläne,
+  der Bote, der Spieler und jede Portalkachel: zwei Figuren enden nie auf derselben Kachel. Gibt die Regie ein Ziel
+  währenddessen einer anderen Figur, wird sofort neu gewählt.
+- **Vorrang:** Arbeit (Agent nicht mehr `idle`), Dialogansicht, Geleit und „Folge mir“ (C1) beenden das Eigenleben
+  der Figur sofort und geben ihren Platz frei, ein Besuch endet dann für beide. In der Dialogansicht bleibt eine
+  freie Figur stehen, wo sie ist, und schaut zum Spieler, bis die Ansicht schließt. Eingehängt über `world.goalOverride` (C1): das System legt sich
+  um den vorhandenen Einhängepunkt, das Geleit wird zuerst gefragt; `systems/agents.js` bleibt unverändert.
+- **Jubel:** Wird ein Agent fertig (`agent.status` nach `done`), zeigen alle stehenden freien Figuren derselben Karte
+  in höchstens 8 Kacheln Abstand 2 s den Slot `cheer`, höchstens einmal je 30 s.
+- **Schalter** „Eigenleben“ (§14, `client.json` `life`, Standard an): aus = alle Pläne, Wartezeiten am Tor und Jubel
+  enden, alle gehen an ihren Stammplatz.
+- **Willkommen am Tor** (PLAN §13): War das Fenster mindestens 10 min inaktiv (`window().active`), warten die in der
+  Zeit fertig gewordenen, noch ungesehenen Agenten-Figuren des aktuellen Projekts am Tor (Portal `gate` der
+  Hauptkarte, sonst Spawn `tor`), oben steht 15 s lang eine Begrüßung mit ihrer Zahl. Ansprechen (E oder
+  Dialogansicht) beendet das Warten; die Figur geht zum Feuer (ihr Ruheplatz, als nächste Entscheidung Sitzen).
+- **Bote von Herdr** (PLAN §13): Liegt ein heruntergeladenes Update bereit (`updates().app.ready`, alle 15 s gelesen)
+  und ist diese Version nicht weggeklickt (`client.json` `news_seen`), kommt die Figur des Theme-Slots `messenger`
+  (Spec 01 §5; Name aus den Texten: „Builder of Herdr“ / „Erbauer von Herdr“, keine echte Person) vom Tor ans Feuer.
+  E auf ihr öffnet das Panel „Neues von Herdr“ (`ui/news.js`): Überschriften der Versionshinweise dieser Version,
+  „Neustart ins Update“ mit Rückfrage (Nein vorgewählt; erst Ja ruft `run("app.update")`) und „Später“ (Version in
+  `news_seen`, der Bote geht zurück zum Tor und verschwindet). Der Bote hängt nicht am Schalter Eigenleben.
+
 ## §17 Töne und Musik
 Ton-Schlüssel des Themas: `notify.permission`, `notify.question`, `notify.done`, `notify.error`, `ui.open`,
 `ui.close`, `ui.move`, `ui.confirm`, `ui.deny`, `door`, `travel`, `levelup`, `dispatch`, `step` (Standard aus).

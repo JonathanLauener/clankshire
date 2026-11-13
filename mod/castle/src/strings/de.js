@@ -468,6 +468,23 @@ const S = {
     none: "Kein Treffer.",
     keys: { teleport: "hingehen", list: "zur Liste", terminal: "Terminal öffnen", way: "Weg zeigen", type: "tippen" },
   },
+  // Eigenleben der Bewohner (Paket E2, Spec 04 §16, systems/life.js; das Panel des Boten ui/news.js)
+  life: {
+    welcome: (n) => (n === 1 ? "Willkommen zurück! Eine deiner Leute ist fertig und wartet am Tor auf dich."
+      : `Willkommen zurück! ${n} deiner Leute sind fertig und warten am Tor auf dich.`),
+    messengerName: "Erbauer von Herdr",
+    news: {
+      title: "Neues von Herdr",
+      ready: (v) => `Herdr ${v} liegt bereit. Das ist neu:`,
+      none: "Keine Versionshinweise.",
+      restart: "Neustart ins Update",
+      later: "Später",
+      confirm: "Herdr jetzt ins Update neu starten?",
+      yes: "Ja, jetzt neu starten",
+      no: "Nein",
+      failed: (e) => `Der Neustart ging nicht los: ${e}`,
+    },
+  },
 };
 
 export default S;

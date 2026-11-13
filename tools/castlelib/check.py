@@ -836,6 +836,10 @@ class Checker:
                 e(f, 'Pflichtfeld fehlt', '"%s": "<figur>" eintragen' % f)
             elif val not in chars:
                 e(f, 'Figur "%s" existiert nicht' % val, 'characters/%s/character.json anlegen oder eine vorhandene Figur nennen' % val)
+        msg = d.get('messenger')               # E2: optional, the messenger from Herdr (Spec 01 §5)
+        if msg is not None and (not isinstance(msg, str) or msg not in chars):
+            e('messenger', 'Figur "%s" existiert nicht' % msg,
+              'eine vorhandene Figur nennen (im Platzhalter-Theme "platzhalter") oder den Eintrag weglassen')
         fb = d.get('fallback_character')
         if fb in chars and chars[fb]['data'] is not None:
             try:

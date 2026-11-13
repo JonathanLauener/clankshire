@@ -69,7 +69,11 @@ def test_settings_c4_world_section(e):
     """Day/night, weather, life take effect at once (world.settings, settings.changed for the systems) and survive
     a restart; a filter template is cleared and saved from the settings."""
     e.write_state('world.json', EMPTY)
-    d, _ = e.fresh('testfeld', client={'format': 1})
+    # E2: tools/e2e.py fresh() writes "life": false unless asked; None leaves the key out of client.json, so the switch
+    # starts from its default (on) for a client.json without it
+    d, _ = e.fresh('testfeld', client={'format': 1, 'life': None})
+    assert 'life' not in client(e), client(e)
+    assert d['settings'].get('life') is not False and d['systems']['life']['on'], (d['settings'], d['systems']['life'])
     open_settings(e)
     p = section(e, 'world')
     ids = [r['id'] for r in p['rows']]

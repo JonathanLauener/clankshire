@@ -47,7 +47,7 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | D2 |  | offen | | |
 | G5 |  | offen | | |
 | E1 |  | offen | | |
-| E2 |  | offen | | |
+| E2 | #84 | abgenommen | | Eigenleben: `pure/life.js nextIdle` (Feuer/Sitzen, Spazierpunkte, Besuch mit `talk` und Blase 6–15 s, nachts Bett mit `z`, Runde der Anführerin über drei Orte; Gewichte je Tagesphase und Figur, fester Startwert je Figur, Entscheidungen alle 8–20 s gestaffelt), `systems/life.js` über `world.goalOverride` (C1; `agents.js` unverändert, Geleit und „Folge mir“ gehen vor), Arbeit oder Ansprechen bricht sofort ab und gibt den Platz frei, Blick zum Spieler unter 2 Kacheln, Jubel höchstens alle 30 s; Willkommen am Tor nach ≥ 10 min Abwesenheit mit Zahl; Bote „Builder of Herdr / Erbauer von Herdr“ (neuer Theme-Slot `messenger`, Platzhalter) mit Überschriften der Release Notes, `app.update` nur nach Bestätigung und nie mit Test-Ersatz oder Fake-Quelle (Panel `ui/news.js`); Schalter `life`; App-Tests schreiben `life: false`, wenn sie nichts anderes sagen; 5 freie Figuren 6,2 % CPU bei inaktivem Fenster; 11 Befunde behoben |
 | E3 |  | offen | | |
 | E4 |  | offen | | |
 | G6 |  | offen | | |
@@ -69,6 +69,9 @@ Repo: https://github.com/JonathanLauener/herdr-castle (privat). Pro Paket ein Br
 | Akkorde, Menüs (G2) | 2026-11-10 | `ctrl-space`/`ctrl-q`/`ctrl-g`; Tastenmenü und Startmenü (mit Beitreten) nach B4, vor G3 |
 | Standardtasten (K1) | 2026-11-12 | `Strg+Esc` ersetzt `Strg+G`; Tabelle aus Spec 04 §1 ganz übernommen; `curl` erlaubt; Git-Historie erst beim Öffentlichschalten entscheiden |
 | Mehrspieler, Umfang (F0L) | 2026-11-13 | große Pakete wieder erlaubt („continue with the big developments as well. Like multiplayer etc.“); Mehrspieler und C1–C4 parallel; erst lokal, Laptop später; geteilte Welt unter dem eigenen Konto; LAN-Port mit ufw-Regel (Regel gibt der Nutzer selbst frei) und zufälligem Geheimnis, unverschlüsselt im Heimnetz angenommen, kein SSH-Tunnel; Abwesende bleiben 30 min als „abwesend“ sichtbar; fokussierter Test nur, wenn der Nutzer nicht am Platz ist |
+| D1/D2 (Skills Figur, Karte) | 2026-11-13 | vorerst nicht bauen: der Skill `castle-theme` (T1, ComfyUI) reicht; erst nach G4/G5, falls etwas fehlt |
+| `~/.local/bin/castle` (C4) | 2026-11-13 | Startskript `exec <repo>/tools/castle "$@"` statt Symlink ist in Ordnung (nur bei `install --real`, das weiter eine eigene Freigabe braucht) |
+| Bote (E2) | 2026-11-13 | vom Orchestrator: kommt auch bei ausgeschaltetem Eigenleben (Neuigkeit, nicht Eigenleben); Name „Builder of Herdr / Erbauer von Herdr“ nach dem Wunsch in PLAN §13 |
 | Testbildschirm | 2026-11-13 | App-Tests dürfen den rechten Monitor (DP-1) auf Arbeitsbereich 10 schalten, Fokus geht auf den linken; danach zurück |
 
 ## Wünsche und Mängel aus den Gates

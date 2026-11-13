@@ -153,6 +153,8 @@ function figureDump(view, f, now) {
     spot: f.spot ?? null, target: targetDump(f), stay: f.goal ? !!f.goal.stay : null, hop: f.hop ? f.hop.to : null,
     // B1 rework 1: what the figure's element declared (ui/figure.js figureMotion; the player has player.drawn)
     drawn: f.isPlayer ? null : (f.declLog || []).slice(),
+    // E2: the figure's own life (systems/life.js): { act, until (life clock ms), phase } or null
+    life: f.life ?? null,
   };
 }
 
