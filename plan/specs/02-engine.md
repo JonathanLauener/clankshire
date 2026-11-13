@@ -254,7 +254,9 @@ Ereignisse (`ctx.emit(type, data)`): `agent.new`, `agent.gone`, `agent.status` (
 in `world.json` geändert oder Reise fertig, `why`), `project.travel` (B4/C2: zu einer Figur in einem anderen Projekt
 reisen), `notice.new`,
 `notice.resolved`, `time.phase`, `ui.open`, `ui.close`, `settings.changed`, `filter.changed` (C3: `why`, `active`;
-Hinweise, Zähler und Abdunkeln folgen sofort).
+Hinweise, Zähler und Abdunkeln folgen sofort). E2 (`systems/life.js`, Spec 04 §16): `life.act` (`fig`, `act`, `from`),
+`life.cheer` (`for`, `figs`), `life.welcome` (`n`, `figs`), `life.messenger` (`state`: `come`, `wait`, `leave`, `gone`;
+`version`), `life.update` (`ok`, `stub`).
 `ctx.sfx(key)` spielt einen Ton des Themas. Bis Paket E4 ist es eine leere Funktion.
 `ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
 walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }`. `notify` ist der App-Toast (Spec 04 §4),
@@ -365,6 +367,16 @@ Element der Figur zuletzt erklärt hat, je Änderung ein Eintrag `{ t, frame, x,
 Spieler hat `player.drawn`); unter `systems.agents` `project_name` (Name des Spaces des aktuellen Projekts),
 `cmd_error` (letzte falsche Eingabe eines Debug-Befehls) und `waiting` (Befehle, die auf ein ladendes Szenario
 warten).
+Ergänzt durch E2: je Figur `life` (`{ act, until, phase }`: Tätigkeit des Eigenlebens, bis wann in Millisekunden der
+Eigenleben-Uhr, Abschnitt etwa `go`/`talk` eines Besuchs; `null` ohne Eigenleben); unter `systems.life` `on`,
+`hooked`, `clock`, `time`, `factor`, `phase`, `seed`, `decisions`, `figures` (Pläne mit Ziel), `mem`, `history` (je
+Figur die letzten Tätigkeiten), `cheers`, `away`, `gate`, `greet` (`n`, `text`), `messenger`, `update` (`ready`, `stub`,
+`applied`, `dismissed`), `log`, `last_error`; Panel `news`: `version`, `headlines`, `items`, `sel`, `item`, `confirm`.
+Debug-Befehle von E2: `debug:life:fast:<k>` (Eigenleben-Uhr k-mal so schnell, Gehen bleibt echt),
+`debug:life:time:<HH:MM>|real` (Tageszeit der Eigenleben-Uhr; `debug:time` gehört E1), `debug:life:seed:<n>`,
+`debug:life:do:<figur>:<tätigkeit>[:<gastgeber>]`, `debug:life:away:<minuten>`, `debug:life:back`,
+`debug:life:update:<JSON von updates()>|off` (Ersatz für `updates()`; dann zählt „Neustart“ nur, `run("app.update")`
+läuft nie).
 
 ## §12 Tests
 - `tests/unit/*.test.mjs`: `node --test`, importiert direkt aus `mod/castle/src/pure/`.

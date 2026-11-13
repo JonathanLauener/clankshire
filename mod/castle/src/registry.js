@@ -21,6 +21,7 @@
 //
 // C3: systems/filter.js (keys M, F, -: the panels below; the filter's dims, notices and counters; the agent order),
 //   events filter.changed { why, active }.
+// E2: systems/life.js (events life.act, life.cheer, life.welcome, life.messenger, life.update) and ui/news.js.
 // Planned entries: systems/daynight.js and systems/weather.js (E1), …
 
 import pause from "./ui/pause.js";
@@ -39,10 +40,14 @@ import filter from "./systems/filter.js";
 import overview from "./ui/overview.js";
 import filterPanel from "./ui/filterpanel.js";
 import finder from "./ui/finder.js";
+import life from "./systems/life.js";
+import news from "./ui/news.js";
 
 export const SYSTEMS = [
   travelGuard,           // C2: first: while a travel fades or waits black, every key of the world ends here
   agents,                // B1: agents as figures, fake source (debug:fake, debug:step)
+  life,                  // E2: life of the free figures (world.goalOverride over the escort), welcome, messenger; before
+                         //     dialogSystem: E on the messenger opens its panel "news" first
   dialogSystem,          // B3: E on a figure opens the dialog view, agent.gone closes it, history in the logic tick
   terminalSystem,        // B3: keys C (own shell) and T (nearest agent's terminal), agent.gone closes its terminal
   notices,               // B4: "needs you" notices top right, quick answers 1/2, terminal 3, N, G teleport, R waypoint, X
@@ -64,4 +69,5 @@ export const PANELS = [
   overview,              // C3: the overview map (Spec 04 §7): mini map with markers, every agent by project
   filterPanel,           // C3: the filter (Spec 04 §8): projects, state, activity, character, text, templates 1-3
   finder,                // C3: the quick search (Spec 04 §9): text field, at most eight hits
+  news,                  // E2: the messenger's news (Herdr update ready: headlines, restart after a confirmation)
 ];

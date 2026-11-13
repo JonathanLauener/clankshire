@@ -4,6 +4,7 @@
   "name": { "en": "Placeholder", "de": "Platzhalter" },
   "cast": ["platzhalter"],
   "leader": "platzhalter",
+  "messenger": "platzhalter",
   "fallback_character": "platzhalter",
   "player_character": "platzhalter",
   "map_template": "testfeld",

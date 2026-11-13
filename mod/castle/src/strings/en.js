@@ -470,6 +470,23 @@ const S = {
     none: "No match.",
     keys: { teleport: "Go there", list: "To the list", terminal: "Terminal", way: "Show way", type: "Type" },
   },
+  // Life of the residents (package E2, Spec 04 §16, systems/life.js; the messenger's panel ui/news.js)
+  life: {
+    welcome: (n) => (n === 1 ? "Welcome back! One of your people is done and waits for you at the gate."
+      : `Welcome back! ${n} of your people are done and wait for you at the gate.`),
+    messengerName: "Builder of Herdr",
+    news: {
+      title: "News from Herdr",
+      ready: (v) => `Herdr ${v} is ready. What is new:`,
+      none: "No release notes.",
+      restart: "Restart into the update",
+      later: "Later",
+      confirm: "Restart Herdr now into the update?",
+      yes: "Yes, restart now",
+      no: "No",
+      failed: (e) => `The restart did not start: ${e}`,
+    },
+  },
 };
 
 export default S;
