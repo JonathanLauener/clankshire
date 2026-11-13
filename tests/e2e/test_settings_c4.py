@@ -77,8 +77,8 @@ def test_settings_c4_world_section(e):
     open_settings(e)
     p = section(e, 'world')
     ids = [r['id'] for r in p['rows']]
-    assert ids[:4] == ['daynight', 'weather', 'weather_place', 'life'], ids
-    assert ids[4:] == ['filter_tpl1', 'filter_tpl2', 'filter_tpl3'], ids
+    assert ids[:5] == ['daynight', 'weather', 'weather_place', 'life', 'levels'], ids     # E3: levels
+    assert ids[5:] == ['filter_tpl1', 'filter_tpl2', 'filter_tpl3'], ids
     r = change(e, 'daynight')
     assert r['value'] is False and e.dump()['settings']['daynight'] is False, r
     r = change(e, 'weather')

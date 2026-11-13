@@ -24,8 +24,10 @@ Unter-Agenten. Der gewünschte Stand liegt unter `$XDG_RUNTIME_DIR/castle/<HC_SE
 Ordnern). Weil `hc`-Aufrufe sich überholen können, liest der Schreiber im Hintergrund nach jedem Aufruf diesen
 Stand und schreibt nach, wenn ein neuerer Aufruf ihn geändert hat. Jedes Ereignis steht zusätzlich als Zeile
 in `~/.local/state/castle/events.jsonl` (umlenken mit `CASTLE_STATE_DIR`), zum Beispiel
-`{"ts":1794310037506,"terminal":"t12","event":"tool","act":"read","tool":"Read"}`; `event` ist `prompt`,
-`tool`, `stop` oder `end`.
+`{"ts":1794310037506,"terminal":"t12","event":"tool","act":"read","tool":"Read","hcs":"default"}`; `event` ist
+`prompt`, `tool`, `stop` oder `end`, `hcs` die Core-Sitzung (`HC_SESSION`). Daraus rechnet `tools/castle stats` die
+Chronik (Stufen, Runden, Arbeits- und Wartezeit, Spec 04 §13); die Welt ergänzt die Blockaden ihrer Agenten
+(`block`/`unblock`).
 
 ## Verlauf für die Dialogansicht
 Jede Eingabe (`UserPromptSubmit`, Feld `prompt`) und jede ganze Antwort (`Stop`, `last_assistant_message`,

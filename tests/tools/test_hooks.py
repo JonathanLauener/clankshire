@@ -309,8 +309,9 @@ class TestWrites(HookBase):
                          [('prompt', 'plan', ''), ('tool', 'code', 'Edit'), ('tool', 'code', 'Write'),
                           ('tool', 'delegate', 'Bash'), ('stop', 'rest', ''), ('end', '', '')])
         for e in ev:
-            self.assertEqual(sorted(e), ['act', 'event', 'terminal', 'tool', 'ts'])
+            self.assertEqual(sorted(e), ['act', 'event', 'hcs', 'terminal', 'tool', 'ts'])
             self.assertEqual(e['terminal'], 't7')
+            self.assertEqual(e['hcs'], 'castle-test')        # E3: the core session (statistics, terminal ids repeat)
             self.assertIsInstance(e['ts'], int)
             self.assertTrue(before - 1000 <= e['ts'] <= time.time() * 1000 + 1000, e['ts'])
 
@@ -321,6 +322,7 @@ class TestWrites(HookBase):
         ev = self.events()
         self.assertEqual(len(ev), 1)  # still valid JSON
         self.assertEqual(ev[0]['act'], 'shell')
+        self.assertEqual(ev[0]['hcs'], '.._.._evil')  # E3: the core session as a plain id
         files = []
         for base, _, names in os.walk(self.tmp):
             files += [os.path.join(base, n) for n in names]

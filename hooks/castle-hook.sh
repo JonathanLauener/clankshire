@@ -8,7 +8,7 @@
 #   - labels are written only when the class changes, by a background writer that the hook never waits for,
 #   - it never prints and always exits 0, whatever the input or the environment.
 # Locations (tests redirect both): CASTLE_STATE_DIR holds events.jsonl and history/, XDG_RUNTIME_DIR the wanted
-# label state.
+# label state. An events.jsonl line names the core session (hcs, E3): terminal ids repeat across cores.
 [ -n "${HC_TERMINAL_ID:-}" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 # With stdin closed, the command substitution below would get fd 0 and jq would wait for its own output.
@@ -154,8 +154,8 @@ esac
 
 [ -d "$state" ] || mkdir -p "$state"
 if [ ! -e "$state/events.jsonl" ] || [ -f "$state/events.jsonl" ]; then
-  printf '{"ts":%s,"terminal":"%s","event":"%s","act":"%s","tool":"%s"}\n' \
-    "$ts" "$term" "$kind" "$act" "$tool" >>"$state/events.jsonl"
+  printf '{"ts":%s,"terminal":"%s","event":"%s","act":"%s","tool":"%s","hcs":"%s"}\n' \
+    "$ts" "$term" "$kind" "$act" "$tool" "$hcs" >>"$state/events.jsonl"
 fi
 
 # History limits: at most HIST_MAX entries and HIST_BYTES bytes per file (the oldest go). A side file

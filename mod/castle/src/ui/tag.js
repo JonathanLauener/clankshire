@@ -8,6 +8,9 @@
 //       away, "away"; a figure whose agent another player talks to gets a third line "Lau is on it".
 //   talkersOf(world, address) -> names of the other players (world.players) talking to that agent now (F1); only for
 //       an agent of the shared realm (the relay's ids have no machine prefix: a laptop's local "t3" is not "burg/t3")
+//   tagLevel(fig, world) -> the character's level for the tag (E3, Spec 04 §13: small beside the name), or null: level 0,
+//       no statistics yet (world.levels of systems/stats.js), "show levels" off (client.json levels: false), the
+//       player's own figure and other players' figures (fig.remote), test figures (fig.test); pure/stats.js
 //   tagProgress(fig, world) -> 0..1 or null: agent.progress (a fraction, or a percentage above 1)
 //   tagElement(fig, r) -> element with the fixed id "tag-<id>", or null (player, dimmed figure but an away player, no
 //       sprite).
@@ -17,10 +20,13 @@
 //       transparent plate with a 2 px stripe in the character's tag_color on the left; bubble above it
 //       (fig.bubble: "!", "?", "✓", "×", "z"), bobbing with .loop("top").
 import { div } from "gpui-kit";
-import { v_flex } from "gpui-base";
+import { v_flex, h_flex } from "gpui-base";
 import { figureMotion, askNextRender } from "./figure.js";
 import { alpha } from "./skin.js";
 import { stripMachine } from "../pure/ids.js";
+import { tagLevel } from "../pure/stats.js";
+
+export { tagLevel };
 
 const GAP = 4;          // drawing pixels between the head and the tag (Spec 04 §3)
 const STRIPE = 2;       // width of the colour stripe (Spec 04 §3)
@@ -99,7 +105,14 @@ export function tagElement(fig, r) {
   const lin = mo.lin;
 
   const progress = tagProgress(fig, r.world);
-  const text = v_flex().children(lines.filter(Boolean).map((l) => div().child(l)))
+  const level = tagLevel(fig, r.world);
+  const rows = lines.filter(Boolean).map((l) => div().child(l));
+  // E3: the level beside the name, dimmed (one font size only: whole multiples of font_px, Spec 04 §3)
+  if (level != null && r.strings.stats) {
+    rows[0] = h_flex().gap(a(fp / 2)).child(div().child(lines[0]))
+      .child(div().text_color(skin.colors.dim).child(r.strings.stats.tagLevel(level)));
+  }
+  const text = v_flex().children(rows)
     .when(progress != null, (el) => el.child(skin.bar(progress, { w: fp * 8 })));
   const plate = skin.textBase(div().relative().bg(alpha(skin.colors.panel, 0.7)).pl(a(STRIPE + 2)).pr(a(2)))
     .whitespace_nowrap()

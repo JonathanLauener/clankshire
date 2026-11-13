@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { levelFor, applyEvent, xpForLevel, EMPTY_STATS } from "../../mod/castle/src/pure/stats.js";
+import { levelFor, applyEvent, xpForLevel, EMPTY_STATS, levelsOf, levelUps } from "../../mod/castle/src/pure/stats.js";
 
 test("level formula: level n needs round(100 * n^1.5) points", () => {
   assert.deepEqual([1, 2, 3, 4, 5, 10].map(xpForLevel), [100, 283, 520, 800, 1118, 3162]);
@@ -85,4 +85,58 @@ test("level-up is visible in stats.level; input is never changed; unknown events
   const lone = applyEvent(null, { type: "stop", ts: 999 });
   assert.equal(lone.rounds, 1);
   assert.equal(lone.workMs, 0);
+});
+
+test("E3 levelsOf: the levels of a stats.json, odd entries left out", () => {
+  assert.deepEqual(levelsOf(null), {});
+  assert.deepEqual(levelsOf({}), {});
+  assert.deepEqual(levelsOf({ levels: { mira: { level: 4, xp: 812, into: 12, need: 318 }, bad: { level: "x" }, nil: null } }),
+    { mira: { level: 4, xp: 812, into: 12, need: 318 } });
+  // the Python side writes the same numbers as levelFor (tests/tools/test_stats.py compares them)
+  const l = levelFor(812);
+  assert.deepEqual(levelsOf({ levels: { mira: Object.assign({ xp: 812 }, l) } }).mira, { level: 4, xp: 812, into: 12, need: 318 });
+});
+
+test("E3 levelUps: only rises, a new character counts from level 0", () => {
+  const before = { mira: { level: 3 }, bruno: { level: 2 } };
+  assert.deepEqual(levelUps(before, { mira: { level: 4 }, bruno: { level: 2 }, ada: { level: 1 }, zed: { level: 0 } }),
+    [{ char: "ada", from: 0, to: 1 }, { char: "mira", from: 3, to: 4 }]);
+  assert.deepEqual(levelUps(before, { mira: { level: 2 } }), [], "a fall (cut log) is no level-up");
+  assert.deepEqual(levelUps(before, { mira: { level: 6 } }), [{ char: "mira", from: 3, to: 6 }], "a jump is one level-up");
+  assert.deepEqual(levelUps(null, {}), []);
+});
+
+test("followLevels: silent at the start and on another source, an empty result changes nothing", async () => {
+  const { followLevels } = await import("../../mod/castle/src/pure/stats.js");
+  const local = (b, f) => ({ updated: 1, levels: { bruno: { level: b, xp: 0 }, freya: { level: f, xp: 0 } } });
+  let s = followLevels(null, {}, "local");                        // no stats.json yet
+  assert.deepEqual([s.adopted, s.levels, s.ups], [false, {}, []]);
+  s = followLevels(s, local(3, 2), "local");                      // the first statistics: silently
+  assert.deepEqual([s.adopted, s.source, s.ups, s.levels.bruno.level], [true, "local", [], 3]);
+  s = followLevels(s, {}, "relay");                               // a relay without statistics: nothing changes
+  assert.deepEqual([s.source, s.levels.bruno.level, s.ups], ["local", 3, []]);
+  s = followLevels(s, local(3, 2), "local");                      // back: no level-up after the fact
+  assert.deepEqual(s.ups, []);
+  s = followLevels(s, { updated: 2, levels: { bruno: { level: 5 } } }, "relay");   // another source: silently
+  assert.deepEqual([s.source, s.ups, s.levels.bruno.level], ["relay", [], 5]);
+  s = followLevels(s, local(3, 2), "local");                      // and back to the local one: silently
+  assert.deepEqual([s.source, s.ups], ["local", []]);
+  s = followLevels(s, { updated: 3, levels: { bruno: { level: 4 }, freya: { level: 2 } } }, "local");
+  assert.deepEqual(s.ups, [{ char: "bruno", from: 3, to: 4 }]);
+  s = followLevels(s, null, "local");                             // a failed read
+  assert.deepEqual([s.levels.bruno.level, s.ups], [4, []]);
+});
+
+test("tagLevel: the level beside the name, only where it belongs", async () => {
+  const { tagLevel } = await import("../../mod/castle/src/pure/stats.js");
+  const world = { settings: { levels: true }, levels: { mira: { level: 4 }, bruno: { level: 0 } } };
+  assert.equal(tagLevel({ charId: "mira" }, world), 4);
+  assert.equal(tagLevel({ charId: "bruno" }, world), null, "level 0 shows nothing");
+  assert.equal(tagLevel({ charId: "freya" }, world), null, "no level");
+  assert.equal(tagLevel({ charId: "mira" }, { ...world, settings: { levels: false } }), null, "show levels off");
+  assert.equal(tagLevel({ charId: "mira" }, { ...world, settings: {} }), 4, "on by default");
+  assert.equal(tagLevel({ charId: "mira" }, { settings: {}, levels: null }), null, "no statistics yet");
+  for (const k of ["remote", "test", "isPlayer"]) assert.equal(tagLevel({ charId: "mira", [k]: true }, world), null, k);
+  assert.equal(tagLevel({}, world), null, "no character");
+  assert.equal(tagLevel(null, world), null);
 });

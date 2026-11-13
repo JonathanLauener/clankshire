@@ -17,7 +17,7 @@ import { keyName } from "./strings.js";
 import { panelKeys } from "./pure/keys.js";
 
 export const BANNER_MS = 15000;
-export const CODES = ["manifest", "map_missing", "char_missing", "file_broken", "hc_missing", "core_down", "boot"];
+export const CODES = ["manifest", "map_missing", "char_missing", "file_broken", "hc_missing", "core_down", "boot", "stats"];
 
 export function raise(world, code, arg) {
   if (!world) return false;
