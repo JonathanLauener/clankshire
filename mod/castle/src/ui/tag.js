@@ -107,10 +107,11 @@ export function tagElement(fig, r) {
     .child(text);
   let box = v_flex().size_full().items_center().justify_end();
   if (fig.bubble) {
-    const b = skin.textBase(div().relative().px(a(2)).mb(a(1)).bg(alpha(skin.colors.panel, 0.85))
-      .text_color(bubbleColour(fig.bubble, skin.colors)))
-      .loop("top", { from: 0, to: r.u.aLoop(-2), period: 900 })
-      .child(fig.bubble);
+    let b = skin.textBase(div().relative().px(a(2)).mb(a(1)).bg(alpha(skin.colors.panel, 0.85))
+      .text_color(bubbleColour(fig.bubble, skin.colors)));
+    // C4: the bubble bobs only while animations run (r.animOn): "Animationen aus" brings the load to about zero
+    if (r.animOn !== false) b = b.loop("top", { from: 0, to: r.u.aLoop(-2), period: 900 });
+    b = b.child(fig.bubble);
     box = box.child(b);
   }
   box = box.child(plate);

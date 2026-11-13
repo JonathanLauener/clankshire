@@ -139,19 +139,22 @@ class InstallKeys(Tmp):
         self.assertFalse(os.path.exists(os.path.join(home, 'keys.json')))
 
     def test_real_never_touches_keys(self):
-        """--real installs without keys (C4 builds keys install with a backup); a dev home gets them."""
-        calls = []
+        """--real goes through install_real (C4: keys through tools/castle keys with a backup, tests/tools/
+        test_keys_c4.py); install() itself never writes keys there; a dev home gets them from install()."""
+        calls, real = [], []
         fake_home = os.path.join(self.tmp, 'h')
         with mock.patch.object(cmd_install, 'build'), \
                 mock.patch.object(cmd_install, 'resolve_home', lambda home, real: fake_home), \
+                mock.patch.object(cmd_install, 'install_real', lambda home, **kw: real.append(kw) or []), \
                 mock.patch.object(cmd_install, 'install', lambda home, **kw: calls.append(kw) or
                                   {'copied': 0, 'deleted': 0, 'keys': 'off' if kw.get('keys') is False else 'written'}):
             with contextlib.redirect_stdout(io.StringIO()):
-                args = types.SimpleNamespace(home=None, real=True, scales='2,3')
+                args = types.SimpleNamespace(home=None, real=True, scales='2,3', dry_run=False)
                 self.assertEqual(cmd_install.run(args), 0)
-                args = types.SimpleNamespace(home=fake_home, real=False, scales='2,3')
+                args = types.SimpleNamespace(home=fake_home, real=False, scales='2,3', dry_run=False)
                 self.assertEqual(cmd_install.run(args), 0)
-        self.assertEqual([c.get('keys') for c in calls], [False, True])
+        self.assertEqual([c.get('keys') for c in calls], [True])
+        self.assertEqual([r.get('link') for r in real], [True])
 
     def test_cli_twice_into_a_test_home(self):
         """The real command: tools/castle install --home <h> twice."""

@@ -185,7 +185,7 @@ def test_settings_from_pause_menu(e):
     d = e.dump()
     p = sp(d)
     assert p and p['from'] == 'pause' and p['view'] == 'sections', d['panel']
-    assert p['sections'] == ['keys', 'language', 'movement', 'display', 'sound'], p['sections']
+    assert p['sections'] == ['keys', 'language', 'movement', 'display', 'world', 'sound'], p['sections']   # C4: world
     for name in p['sections']:
         q = section(e, name)
         assert q['rows'], (name, q)
@@ -222,6 +222,7 @@ def test_settings_rebind_every_action(e):
                                + [',', '.', ';', "'", '[', ']', '='])
         dialog_pool = ['f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12', 'home', 'end', 'insert', 'ctrl-y', 'ctrl-b']
         chord_pool = {'focus': 'ctrl-alt-f', 'close_terminal': 'ctrl-alt-q', 'classic': 'ctrl-alt-g'}
+        panel_pool = ['x', 'r']           # C4: N/U of the project list; they only clash with the menu actions
         new = {}
         defaults = {a['id']: a['defaults'] for a in p['actions']}
         for r in p['rows']:
@@ -231,6 +232,8 @@ def test_settings_rebind_every_action(e):
                 k = world_pool.pop(0)
             elif r['scope'] == 'dialog':
                 k = dialog_pool.pop(0)
+            elif r['scope'] == 'panel':
+                k = panel_pool.pop(0)
             else:
                 k = chord_pool[r['id']]
             q = capture(e, r['id'], k)

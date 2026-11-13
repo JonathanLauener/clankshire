@@ -35,7 +35,7 @@
 // reaches the systems), debug:step / debug:act held until the choice; the choice starts the world as after an app
 // start.
 import { View, div } from "gpui-kit";
-import { props, nextCommand, run, layout, exec, notify as appNotify, window as appWindow } from "herdr";
+import { props, nextCommand, run, layout, exec, notify as appNotify, window as appWindow, updates as appUpdates } from "herdr";
 import S, { setLang } from "./src/strings.js";
 import { SYSTEMS, PANELS } from "./src/registry.js";
 import { makeUnits, chooseN, detectScale, readZoom, deviceSize } from "./src/host/units.js";
@@ -62,6 +62,10 @@ import { createStart } from "./src/ui/start.js";
 import { createTravel } from "./src/travel.js";
 import { animMode, animPause, needsProbe } from "./src/pure/animclock.js";
 import { createNet } from "./src/host/net.js";
+import { raise, clear as clearAlert, banner, alertText } from "./src/alerts.js";
+import { MOD_VERSION } from "./src/version.js";
+import { keyName } from "./src/strings.js";
+import { keystrokeLabel } from "./src/pure/keys.js";
 
 const MOD = "castle";
 const ANIM_MS = 125;       // shared animation timer (plan/FACTS.md: 8 Hz)
@@ -179,12 +183,26 @@ export default class Castle extends View {
     try {
       await this.storeReady;
       for (const e of this.store.errors) w.errors.push({ t: Date.now(), where: "store", msg: e });
+      // C4: a state file that is there but no JSON object: the world runs with the defaults, the text is kept as
+      // <name>.broken (the next save would overwrite it) and an alert says so
+      for (const name of Object.keys(this.store.broken || {})) {
+        raise(w, "file_broken", name);
+        this.store.writeAtomic(`${this.store.dir()}/${name}.broken`, this.store.broken[name]).catch(() => {});
+      }
       w.settings = Object.assign({}, this.store.data["client.json"]);
       this.syncLang();
       w.worldFile = this.store.data["world.json"];
       this.start.boot();                     // M2: start menu or not; the last project before the theme is picked
-      const manifest = await loadManifest();
+      let manifest;
+      try {
+        manifest = await loadManifest();
+      } catch (e) {
+        const why = e && e.message ? e.message : String(e);
+        raise(w, "manifest", /manifest/.test(why) ? why : `manifest.json: ${why}`);   // C4: the safe screen says it
+        throw e;
+      }
       this.assets = makeAssets(manifest);
+      w.versionsOf = () => this.versions();
       this.themes.boot();                    // theme (themes.js): w.theme, w.themeId, w.manifest, this.skin
       this.engine = new Engine(w, {
         assets: this.assets, store: this.store, strings: S, units: this.units,
@@ -198,9 +216,12 @@ export default class Castle extends View {
       for (const pnl of PANELS) this.engine.addPanel(pnl);
       this.startMap();
       for (const sys of SYSTEMS) this.engine.addSystem(sys);
+      w.systemIds = SYSTEMS.map((x) => x.id);   // C4: the settings say which switches wait for a later system
       this.start.afterBoot();                // M2: opens the start menu, or the world runs at once
+      if (w.herdr && w.herdr.probeHc) w.herdr.probeHc().then(() => { w.dirty = true; }, () => {});   // C4: hc there?
     } catch (e) {
       this.bootError = e && e.message ? e.message : String(e);
+      if (!(w.alerts || []).some((a) => a.code === "manifest")) raise(w, "boot", this.bootError);
       this.error("boot", e);
     }
     w.dirty = true;
@@ -213,6 +234,10 @@ export default class Castle extends View {
     const candidates = [pos.last, w.theme.map_template, A.mapIds()[0]];
     const mapId = candidates.find((id) => id && A.map(id));
     if (!mapId || !setMap(w, A, mapId)) throw new Error("no map in the manifest");
+    // C4: the map of the last position or of the restored project (world.json) is gone: say so, as travel.js place
+    // does on a travel
+    const wp = w.worldFile && w.worldFile.projects && w.projectKey != null ? w.worldFile.projects[w.projectKey] : null;
+    for (const id of [pos.last, wp && wp.map]) if (typeof id === "string" && id && !A.map(id)) raise(w, "map_missing", id);
     w.player.charId = w.settings.char || w.theme.player_character || w.theme.fallback_character;
     const saved = pos.maps && pos.maps[mapId];
     const spawn = (w.map.spawns && w.map.spawns.default) || [0, 0, "down"];
@@ -319,8 +344,55 @@ export default class Castle extends View {
     this.checkVisible(cx, now);
     this.engine.tick(now);
     this.player.tick(now);
+    this.syncAlerts(now);
     if (this.ready && clockText(now, S) !== this.hudMinute) this.world.dirty = true;
     this.settle(cx);
+  }
+
+  // ---- alerts and versions (package C4) ---------------------------------------------------------
+  /** Logic tick: hc and the core (host/herdr.js flags), characters the content lacks, the banner's end (alerts.js). */
+  syncAlerts(now) {
+    const w = this.world, src = w.herdr;
+    if (src) {
+      if (src.hcMissing) raise(w, "hc_missing");
+      else clearAlert(w, "hc_missing");
+      if (src.coreDown) raise(w, "core_down", src.coreError || "");
+      else clearAlert(w, "core_down");
+    }
+    // a character no theme of the content has (a typo in client.json "char", a castle.char label, world.json
+    // residents) or one without any sprite: the figure shows the fallback or nothing, the alert names it
+    if (this.assets) {
+      if (!this.allChars) {
+        this.allChars = new Set();
+        for (const t of Object.values(this.assets.manifest.themes || {})) for (const id of Object.keys(t.characters || {})) this.allChars.add(id);
+      }
+      this.charsSeen = this.charsSeen || new Set();
+      const figs = [w.player, ...w.figures.values()];
+      for (const f of figs) {
+        const id = f && f.charId;
+        if (!id || f.remote || this.charsSeen.has(`${w.themeId}|${id}`)) continue;
+        this.charsSeen.add(`${w.themeId}|${id}`);
+        const ch = this.assets.character(id, w.theme);
+        if (!this.allChars.has(id) || !ch.sprite) raise(w, "char_missing", id);
+      }
+    }
+    const b = banner(w, now);
+    const key = b ? b.key + b.t : null;
+    if (key !== this.bannerKey) {
+      this.bannerKey = key;
+      w.dirty = true;
+    }
+  }
+
+  /** Versions for the help (Spec 04 §14): app and core from herdr updates(), the mod's, the build's date. */
+  versions() {
+    let u = null;
+    try {
+      u = appUpdates();
+    } catch {}
+    const m = this.assets ? this.assets.manifest : null;
+    return { app: (u && u.app && u.app.version) || null, core: (u && u.core && u.core.version) || null,
+      mod: MOD_VERSION, build: (m && m.built) || null };
   }
 
   /** Whether the shown layout shows this mod as the world (not hidden, not a background stack child). */
@@ -513,6 +585,10 @@ export default class Castle extends View {
     d.anim_clock = this.animDump(Date.now());                             // N1
     if (this.net) d.net = this.net.dump();                                // F1: the relay connection
     d.players = this.world.players || {};                                 // F1: the other players (presence)
+    d.alerts = (this.world.alerts || []).map((a) => ({ code: a.code, arg: a.arg, text: alertText(a, S, this.world), t: a.t }));   // C4
+    d.banner = (() => { const b = banner(this.world, Date.now()); return b ? b.code : null; })();
+    d.safe = this.bootError && !this.world.map ? Object.assign({ help: false, keys: 0 }, this.safe || {}, { hint: this.safeHint || null }) : null;
+    d.versions = this.versions();
     return d;
   }
 
@@ -527,7 +603,12 @@ export default class Castle extends View {
     if (verb === "hello") return;                   // for the terminal bars (Spec 02 §11)
     this.lastActivity = Date.now();                 // N1: every command but dumps counts as input
     await this.booting;
-    if (!this.engine) throw new Error(`not started: ${this.bootError}`);
+    if (!this.engine) {
+      // C4: no world (content missing): keys from outside still reach the safe screen (help, classic view)
+      if (this.input.command(verb, rest, cx)) return;
+      if (verb === "debug" && rest[0] === "classic") return this.classic();
+      throw new Error(`not started: ${this.bootError}`);
+    }
     if (this.terminal.command(verb, rest, cx)) return;      // close-terminal, termbar (B3)
     const dlg = this.world.dialogPanel;
     if (verb === "tab" && dlg && dlg.s && this.world.mode === "dialog") {
@@ -581,9 +662,7 @@ export default class Castle extends View {
     let root = div().id("root").relative().size_full().overflow_hidden().bg(backdrop)
       .on_size_change((size, cx) => this.sizeChanged(size, cx));
     root = this.input.decorate(root);
-    if (this.bootError && !w.map) {
-      return root.child(div().absolute().left(16).top(16).text_color("#ffffff").child(S.manifestMissing));
-    }
+    if (this.bootError && !w.map) return this.renderSafe(root);
     if (!this.size || !this.scale || !w.map || !this.engine) {
       this.syncAnim(cx, false);
       return root;
@@ -642,6 +721,59 @@ export default class Castle extends View {
       this.readyMs = now - this.t0;
     }
     return root;
+  }
+
+  // ---- safe screen (package C4) -------------------------------------------------------------------
+  /** No world could start (content missing or broken, boot failed): a plain screen in the window's own pixels with
+   *  what went wrong and what to do; H shows the keys, the versions and the errors, Enter/E switches to the classic
+   *  view (the chord of keys.json works anyway). Keys come from input.js (safeKey). */
+  renderSafe(root) {
+    const w = this.world, T = S.safe;
+    const a = (w.alerts || []).find((x) => x.code === "manifest" || x.code === "boot");
+    const line = (t, opts) => div().text_color((opts && opts.color) || "#e8e8e8").text_size(opts && opts.big ? 22 : 15).child(t);
+    const classic = this.chordText("classic");
+    const kids = [line(S.title, { big: true }), line(a ? alertText(a, S, w) : this.bootError || "", { color: "#ffcc66" }), line(T.what)];
+    // the keys safeKey acts on: the user's own key map (client.json "keys"), not the defaults
+    const km = (this.input && this.input.map ? this.input.map().keys : null) || {};
+    const names = (l, d) => (l && l.length ? l : [d]).map((k) => keyName(k, S)).join("/");
+    const help = names(km.help, "h"), enter = names(km.interact, "enter");
+    this.safeHint = { help, interact: enter };
+    kids.push(line(T.keys(help, enter, classic), { color: "#aaaaaa" }));
+    if (this.safe && this.safe.help) {
+      const v = this.versions();
+      kids.push(line(T.helpTitle, { color: "#ffffff" }));
+      kids.push(line(T.classic(classic)), line(T.focus(this.chordText("focus"))), line(T.doctor));
+      kids.push(line(T.versions(v.app || "?", v.core || "?", v.mod, v.build || "–"), { color: "#aaaaaa" }));
+      for (const e of (w.errors || []).slice(-5)) kids.push(line(`${e.where}: ${e.msg}`, { color: "#aaaaaa" }));
+    }
+    this.syncAnim(null, false);
+    return root.child(div().id("castle-safe").absolute().left(24).top(24).right(24).flex().flex_col().gap(10).children(kids));
+  }
+
+  /** The name of a chord as the user reads it ("Ctrl+Esc"): client.json's copy of keys.json, else the default. */
+  chordText(id) {
+    const l = (this.world.chords && this.world.chords[id]) || (this.input.chords && this.input.chords[id]) || [];
+    const ks = l[0] || ({ classic: "ctrl-escape", focus: "ctrl-space", close_terminal: "ctrl-q" })[id];
+    return keystrokeLabel(ks, S.settings.mods, (k) => (S.settings.keyNames && S.settings.keyNames[k]) || keyName(k, S));
+  }
+
+  /** A key on the safe screen (input.js, only while no world runs): help toggles the help, interact the classic view. */
+  safeKey(key, action) {
+    this.safe = this.safe || { help: false, keys: 0 };
+    this.safe.keys++;
+    if (action === "help") this.safe.help = !this.safe.help;
+    else if (action === "back") this.safe.help = false;
+    else if (action === "interact") this.classic();
+    this.world.dirty = true;
+  }
+
+  /** The classic view (the normal Herdr layout), also without a world. */
+  classic() {
+    try {
+      run("layout.switch", { name: "main" });
+    } catch (e) {
+      this.error("classic", e);
+    }
   }
 
   /** M2: while the start menu waits for a choice only its background and the open panel (the start menu, or the

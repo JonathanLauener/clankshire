@@ -270,8 +270,10 @@ Folgen: `ctrl-escape` erreicht in Herdr kein Programm im Terminal mehr; keines b
 Akkord, öffnet in Claude Code den Prompt im Editor und bleibt dort). `ctrl-space` ist die Standard-Umschalttaste von fcitx5; ob die echte Taste die App erreicht, prüft der
 Nutzer (`wtype` geht an fcitx5 vorbei). „Terminal schließen“ steht in `layout:castle`, nicht in `global`. `F1` wird
 nicht gebunden (Hilfe, Spec 04 §1). Nie `ctrl-shift-u` (fcitx5). Umbelegen im Menü: Paket M1.
-`tools/castle install --home <h>` trägt `keys/castle.json` in `<h>/keys.json` ein (nicht bei `--real`);
-`tools/castle keys install|uninstall` mit Sicherung und `--real` baut C4 auf derselben Zusammenführung auf.
+`tools/castle install` trägt `keys/castle.json` in `<home>/keys.json` ein, auch bei `--real` (mit Sicherung);
+`tools/castle keys install|uninstall|status` (C4) nutzt dieselbe Zusammenführung: die Akkorde aus `client.json`
+des Menüs gehen vor, fremde Einträge bleiben, auch einer auf einer Akkord-Taste (der Akkord fällt dann weg wie im
+Menü); `uninstall` entfernt nur castles Einträge. Befehlszeile: Spec 01 §8.
 
 ## §12 Fake-Quelle (`src/host/fake.js`)
 Für Entwicklung und Tests ohne echte Sitzungen. Ein Szenario ist eine Datei `tests/fixtures/<name>.json`:

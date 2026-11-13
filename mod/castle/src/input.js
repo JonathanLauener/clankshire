@@ -455,7 +455,11 @@ export function createInput(view) {
       const key = String(e.key || "").toLowerCase();
       if (via === "key") this.note("down", { key, held: !!e.is_held });
       if (!e.is_held) this.logPress("down", key, via, false);
-      if (!eng || !w.map) return;
+      if (!eng || !w.map) {
+        // C4: no world could start (main.js safe screen): help and the classic view still work
+        if (!e.is_held && view.bootError && view.safeKey && !hasChordMods(e.modifiers)) view.safeKey(key, this.actionOf(key));
+        return;
+      }
       if (!e.is_held && view.player) view.player.activity(Date.now());   // a sitting figure stands up (G2)
       if (key === "shift") {                          // a modifier as a key (key:down:shift, some platforms)
         if (via === "command") this.shiftCmd = true;

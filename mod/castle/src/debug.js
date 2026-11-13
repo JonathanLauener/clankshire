@@ -20,6 +20,8 @@
 //   debug:fake:<scenario>[:paused], debug:fake:off|pause|play, debug:step:<ms>, debug:act:<verb>:<terminal>[:<arg>…]
 //                                 fake agent source (systems/agents.js, B1)
 //   debug:clear[:errors]          empties world.errors (and the error counters of the systems)
+//   debug:fault:hc|core|off       C4: pretend hc is missing or the core does not answer (alerts.js), off ends it
+//   debug:type:<text>             C4: the text (URI-encoded) into the open panel's text field (settings: name, place)
 //   anything else                 commands of the systems (engine.command), else an error in the dump
 //
 //   writeDump(view, req)  -> the dump object (also written to disk)
@@ -102,6 +104,26 @@ export async function debugCommand(view, what, arg, cx) {
   } else if (what === "system") {
     if (arg === "faulty") eng.addSystem(faulty);
     else throw new Error(`unknown test system ${arg}`);
+  } else if (what === "fault") {
+    // C4: pretend that hc cannot be started or the core does not answer (host/herdr.js H.fault; main.js shows the
+    // alert in the next logic tick); "off" ends both
+    const src = w.herdr;
+    if (!src || !src.fault) throw new Error("debug:fault needs the agent source");
+    if (arg === "off") {
+      src.fault = { hc: false, core: false };
+      src.hcMissing = false;
+      src.coreDown = false;
+    } else if (arg === "hc" || arg === "core") {
+      src.fault[arg] = true;
+      if (arg === "hc") await src.probeHc();
+    } else throw new Error(`debug:fault:hc|core|off, not ${arg}`);
+    w.dirty = true;
+  } else if (what === "type") {
+    // C4: text into the open panel's text field without real keys (panel.typeText; the settings' name and place)
+    const p = w.panel && eng.panels.get(w.panel.id);
+    if (!p || typeof p.typeText !== "function") throw new Error("debug:type needs an open panel with a text field");
+    p.typeText(decodeURIComponent(arg));
+    w.dirty = true;
   } else if (what === "clear") {
     w.errors = [];
     for (const s of eng.systems) s.errors = s.on ? 0 : s.errors;

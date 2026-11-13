@@ -22,13 +22,17 @@ No npm, no pip, no compiler. macOS and Windows are untested.
 git clone https://github.com/JonathanLauener/herdr-castle.git
 cd herdr-castle
 tools/castle build
+tools/castle install --real --dry-run   # optional: lists every write and backup, writes nothing
 tools/castle install --real
+tools/castle doctor --real
 ```
 
 1. `tools/castle build` validates every theme under `content/themes/` and bakes it into `build/`: whole-number
    scaled images, map tiles and a `manifest.json`. The first build takes a few minutes; later builds only redo what
    changed.
-2. `tools/castle install --real` copies into `~/.config/herdr-app` (copies, never links):
+2. `tools/castle install --real` first copies every existing file it would replace or remove to
+   `~/.config/herdr-app/castle-backup/<date>-<time>/` (same paths below it), then copies into `~/.config/herdr-app`
+   (copies, never links):
 
    | From the repository | To |
    |---|---|
@@ -37,11 +41,21 @@ tools/castle install --real
    | `build/` | `~/.config/herdr-app/data/castle/build/` |
    | `build/fonts/` | `~/.config/herdr-app/mods/castle/fonts/` |
 
-   Herdr picks the files up while it runs; no restart is needed.
-3. **Chords.** `install --real` leaves `~/.config/herdr-app/keys.json` alone. Add the entries of
-   [`keys/castle.json`](../keys/castle.json) to it by hand, section by section (`global`, `layout:castle`,
-   `mod:castle`). If you have no `keys.json` yet, start from a copy of the app's defaults
-   ([`research/herdr-app-0.1.14/keys.json`](../research/herdr-app-0.1.14/keys.json)) and add the entries. The chords:
+   It also writes `~/.config/herdr-app/data/castle/tools.json` (where `tools/castle` is, for the leader agent),
+   writes `~/.local/bin/castle`, a two-line start script that runs this checkout's `tools/castle` (a different file
+   there is backed up first), and prints the step for the hook. The files Herdr itself writes into the mod folder
+   (`jsconfig.json`, `*.d.ts`) are left alone. An unreadable `keys.json` stays as it is: everything else is
+   installed, a warning names it and the command returns 1. `--real` always means the real home; together with
+   `--home` it is refused. Nothing else outside `~/.config/herdr-app` is written. Herdr picks the files up while it runs; no
+   restart is needed.
+3. **Chords.** `install --real` enters the entries of [`keys/castle.json`](../keys/castle.json) into
+   `~/.config/herdr-app/keys.json` (sections `global`, `layout:castle`, `mod:castle`), the same way as
+   `tools/castle keys install --real`: a backup `keys.json.castle-backup-<date>-<time>` first, only castle's entries
+   change, a foreign entry on one of the chord keys stays (that chord is then left out), running it again changes
+   nothing. Without a `keys.json` it starts from the app's defaults
+   ([`research/herdr-app-0.1.14/keys.json`](../research/herdr-app-0.1.14/keys.json)). `tools/castle keys status
+   --real` says whether every chord is there, `tools/castle keys uninstall --real` removes castle's entries again
+   (and brings back the backup byte for byte while the file is unchanged since). The chords:
 
    | Section | Key | Action |
    |---|---|---|
@@ -55,9 +69,10 @@ tools/castle install --real
    can change the chords later; it edits only these entries. `ctrl-escape` sits in `global` and acts in every view;
    no terminal program needs it (`ctrl-g` stays with Claude Code's "edit prompt in editor"). If an older install put
    `ctrl-g` entries for `layout.switch` into your `keys.json`, remove them.
-4. Check everything with `HERDR_APP_HOME=~/.config/herdr-app tools/castle doctor`. Without `HERDR_APP_HOME`,
-   `doctor` checks the development instance under `.dev/` instead of your real installation. It compares
-   `herdr-app --version` with the version recorded in `plan/FACTS.md` and only reads files.
+4. Check everything with `tools/castle doctor --real`: one line per point (tools, `herdr-app --version` against the
+   version recorded in `plan/FACTS.md` with a warning for a newer app, mod, layout, build, fonts, chords, the hook
+   on this machine, `client.json`, build up to date with `content/`, content), exit code 1 on errors. Without
+   `--real` (or `--home <dir>`) it checks the development instance under `.dev/`. It only reads files.
 
 The world keeps its own state in `~/.config/herdr-app/data/castle/state/` (settings, last position).
 
@@ -94,20 +109,21 @@ The install mirrors the repository: files that are gone from it are removed from
 ## Uninstall
 
 ```sh
-rm -r ~/.config/herdr-app/mods/castle ~/.config/herdr-app/data/castle
-rm ~/.config/herdr-app/layouts/castle.json
+tools/castle keys uninstall --real    # castle's chords out of keys.json; foreign entries stay
 tools/castle hooks uninstall --real   # only if you registered the hook globally
+rm -r ~/.config/herdr-app/mods/castle ~/.config/herdr-app/data/castle
+rm ~/.config/herdr-app/layouts/castle.json ~/.local/bin/castle
+rm -r ~/.config/herdr-app/castle-backup   # the install's backups, once you no longer need them
 rm -r ~/.local/state/castle           # prompts, replies and events the hook kept (or your $CASTLE_STATE_DIR)
 ```
-
-Then remove the entries of `keys/castle.json` from `~/.config/herdr-app/keys.json` if you added them.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `Ctrl+Esc` does nothing | check that the chords are in `~/.config/herdr-app/keys.json`; `herdr-app do layout.switch '{"name":"castle"}'` must work in any case |
-| black window or no map | the build is missing or old: `tools/castle build` and `tools/castle install --real`; `herdr-app status` lists mod errors |
+| `Ctrl+Esc` does nothing | `tools/castle keys status --real`; `herdr-app do layout.switch '{"name":"castle"}'` must work in any case |
+| a banner at the top of the world | it names the problem (a project's map or a character missing, `client.json` broken and kept as `client.json.broken`, `hc` not found, the core not answering) and what to do; the help (`H`, page "About") lists every one |
+| a text page "The world cannot start" instead of the map | the build is missing or broken: `tools/castle build` and `tools/castle install --real`, then `Ctrl+Esc` twice; on that page `H` shows the help and `Enter` the classic view; `herdr-app status` lists mod errors |
 | art is blurry or the wrong size | the display scale was not detected (non-Hyprland desktop): set it in `~/.config/herdr-app/data/castle/state/client.json`, e.g. `{ "format": 1, "scale": 1.25, "scale_via": "client" }` (keep any other keys already in the file) |
 | keys stop moving the character | press `ctrl-space` |
 | characters never walk to the forge | the hook is not active in that Claude session: `tools/castle hooks status`, start Claude with `--settings`, check that `jq` and `hc` are in `PATH` |

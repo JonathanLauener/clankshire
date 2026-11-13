@@ -1,6 +1,6 @@
 # C4 Alltagstauglichkeit
 
-**Modell:** Opus · **Braucht:** C1, C3 · **Instanz:** `INST=c4`
+**Modell:** Opus · **Braucht:** C1, C3 · **Instanz:** `INST=c4` · **Issue:** #80
 
 ## Auftrag
 Herdr Castle soll das tägliche Werkzeug des Nutzers werden, nicht eine Vorführung. Alle Kernfunktionen stehen.
@@ -9,6 +9,35 @@ Tastendatei, Installation ins echte Programm, Prüfbefehl, Leistung nach Plan un
 diesem Paket arbeitet der Nutzer einige Tage damit. Was ihn dann stört, sind Kleinigkeiten wie eine Sekunde
 Verzögerung oder eine Taste, die einmal nicht reagiert. Such gezielt danach.
 
+## Stand 2026-11-13 (geht dem Rest dieses Auftrags vor)
+- **Schon da, nicht neu bauen, nur vervollständigen:** Einstellungen (M1: jede Aktion umbelegbar, Doppelbelegung mit
+  Tausch, Akkorde in `keys.json` der Instanz, Sprache, Bewegung, Anzeige, Ton), Pausenmenü und Hilfe (A4/K1), Akkord
+  Welt ↔ klassisch `Strg+Esc` (K1, `pure/keys.js CHORDS`), `tools/castle install` (ohne `--real`, Tasten-Einbau
+  `install_keys`), `tools/castle doctor` (Grundgerüst), README englisch/deutsch mit `docs/INSTALL.md` und
+  `docs/HERDR-INTEGRATION.md` (R1). Erst lesen, was fehlt, dann nur das bauen.
+- **Neu seit dem Auftrag:** C1 (Befehle `O`, Leitung, „Folge mir“), C2 (Projekte `P`, Tore, Reisen, `N`/`U` in der
+  Liste), C3 (Übersicht `M`, Filter `F`, Suche `-`), F1 (Mitspieler über `relay/`), T4 (Theme `buero`), W1/W2
+  (feine Kollision, Sicht). Hilfe, Tastenübersicht, README und `docs/bedienung.md` müssen all das abdecken.
+- **Lücke aus C2:** Die Tasten `N`/`U` der Projektliste stehen nicht im Tastenmenü und sind nicht umbelegbar. Ins
+  Tastenmenü aufnehmen (Panel-Aktionen wie `answer1`–`3`), ohne Kollision (Unit-Test aus K1).
+- **README-Bilder:** Die Bildschirmfotos in `docs/screenshots/` zeigen noch den Stand vor K1/W1 (alte Tasten, alte
+  Sicht). Neu aufnehmen über `INST=c4 tools/dev.sh shot` (Fake-Szenario, kein echter Nutzername oder Pfad im Bild),
+  gleiche Dateinamen.
+- **Leistungs-Spur aus C3/F1:** `test_presence_three_walking_players_performance` misst allein 25 Zeichnungen/s und
+  6,6 % CPU, in der ganzen Suite aber 60 Zeichnungen/s und 10–12 % (über der Grenze 10 %). Ein früherer Test lässt
+  das Fenster schneller zeichnen (Vermutung: aktives Fenster, laufende Animation oder ein nicht beendeter Zustand).
+  Ursache finden; entweder beheben (falls die Welt wirklich unnötig schneller zeichnet) oder den Test vor der
+  Messung in einen definierten Zustand bringen.
+- **Start:** Messung „unter 1,5 s bis die Welt steht“ mit dem aufgeteilten Manifest, falls T5 schon in main ist.
+- **Klassische Ansicht:** F1 hält die Verbindung zum Dienst nur, solange die Welt gezeigt wird (`away`); beim
+  Wechsel nichts daran ändern, nur Zeitgeber und Musik der Welt anhalten.
+- `tools/castle install --real` und `keys install --real` führst du **nie** aus (nur `--dry-run`); das echte
+  `~/.config/herdr-app`, `~/.local/bin` und `~/.claude` fasst du nicht an.
+- App-Tests nur hinter der Sperre über
+  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c4 <log> <muster>`
+  (ohne FOCUS; zeigt Arbeitsbereich 10 auf DP-1 und stellt zurück). Tests, die ein aktives Fenster brauchen, werden
+  übersprungen; das ist in Ordnung.
+
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §14, §1, §2. `plan/specs/02-engine.md` §5, §13. `plan/specs/03-herdr.md` §11.
 - `plan/specs/01-inhalte.md` §6, §8. `plan/FACTS.md` (Akkorde, Layoutwechsel, Kopie oder Symlink).
@@ -16,8 +45,8 @@ Verzögerung oder eine Taste, die einmal nicht reagiert. Such gezielt danach.
 
 ## Dir gehören
 `mod/castle/src/ui/settings.js`, `ui/pause.js`, `ui/help.js`, `tools/castlelib/cmd_keys.py`,
-`tools/castlelib/cmd_doctor.py`, `tools/castlelib/cmd_install.py` (Teil `--real`), `README.md`,
-`docs/bedienung.md`, `tests/e2e/test_settings*.py`, `tests/tools/test_keys*.py`.
+`tools/castlelib/cmd_doctor.py`, `tools/castlelib/cmd_install.py` (Teil `--real`), `README.md`, `README.de.md`,
+`docs/bedienung.md`, `docs/INSTALL.md`, `docs/screenshots/`, Tastenmenü-Einträge für `N`/`U` (`ui/settings.js`, `pure/keys.js`, `ui/projects.js` nur die Tastenabfrage), `tests/e2e/test_settings*.py`, `tests/tools/test_keys*.py`.
 Für Leistungs- und Robustheitsmängel darfst du in jeder Datei unter `mod/castle/src/` gezielt korrigieren;
 nenne jede solche Änderung in der Rückmeldung.
 

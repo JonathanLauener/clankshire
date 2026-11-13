@@ -288,8 +288,9 @@ export function figureElement(fig, r) {
   let clip = div().absolute().left(0).top(0).w(a(cw)).h(a(chh)).overflow_hidden()
     .child(image(sheet).id(`${fid}-sheet`).absolute()
       .left(a(-fr.col * cw)).top(a(-fr.row * chh)).w(a(sw)).h(a(sh)));
-  if (fig.state === "needs_you") {
-    // Hop while the agent needs the user (Spec 04 §3): wrapper with .loop("top").
+  if (fig.state === "needs_you" && r.animOn !== false) {
+    // Hop while the agent needs the user (Spec 04 §3): wrapper with .loop("top"). C4: not while animations are off
+    // or paused (r.animOn): a native loop redraws the window at the display's rate whatever the animation timer does.
     const hop = Math.max(1, Math.round(chh / 16));
     clip = clip.loop("top", { from: 0, to: r.u.aLoop(-hop), period: 600 });
   }

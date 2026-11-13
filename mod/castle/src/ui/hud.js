@@ -2,6 +2,7 @@
 // A3 draws: top left project, map and clock; bottom right the counters over all projects and the error sign.
 // Later packages add their parts here: weather sign (E1), filter badge (C3), key hints (A4). B4: the waypoint's line
 // under the top left plate (ui/waypoint.js waypointBadge: arrow, name, distance in tiles).
+// C4: the newest alert (alerts.js) as a banner at the top centre for its first seconds, with the help key.
 // C3: while a filter is active (systems/filter.js) its badge stands under the top left plate ("Filter: 2 projects") and
 // the counters count only the agents it shows (world.agentShown; "show blocked always" keeps the waiting ones).
 //
@@ -15,6 +16,7 @@ import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { keyName } from "../strings.js";
 import { waypointBadge } from "./waypoint.js";
+import { banner, alertText } from "../alerts.js";
 
 const EDGE = 4;     // distance from the window edge, drawing pixels
 
@@ -71,6 +73,15 @@ export function hudElements(world, r) {
     : null;
   out.push(br.children([err, skin.plate(div().child(S.counter(c.working, c.waiting, c.done)))].filter(Boolean)));
   world.hudDrawn = { counts: c, badge };   // C3: what the HUD last drew (dump systems.filter.hud), for the tests
+
+  // C4: the newest problem in words (alerts.js) as a banner at the top for BANNER_MS; the help lists every one
+  const b = banner(world, r.now);
+  if (b) {
+    const help = (world.keys && world.keys.help && world.keys.help[0]) || "h";
+    out.push(div().id("hud-alert").absolute().left(0).right(0).top(a(EDGE + skin.fontPx * 2)).flex().justify_center()
+      .child(skin.plate(v_flex().max_w(a(360)).child(div().text_color(skin.colors.warn).child(alertText(b, S, world)))
+        .child(div().text_color(skin.colors.dim).child(S.alertHint(keyName(help, S)))))));
+  }
 
   if (world.hints && world.hints.length) {
     out.push(h_flex().id("hud-bl").absolute().left(a(EDGE)).bottom(a(EDGE)).gap(a(skin.fontPx))
