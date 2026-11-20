@@ -37,6 +37,25 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 - **Git.** Unteragenten committen nicht. Der Orchestrator committet nach bestandener Abnahme, ein Commit pro Paket:
   Branch `pkg/<id>-<kurz>`, PR gegen `main` mit `Closes #<Issue>`, Squash-Merge. Repo: `JonathanLauener/herdr-castle` (privat).
 
+## Arbeitsweise mit dem Nutzer
+- Lokale, nicht committete Regeln (Figuren, Personas, Historie vor dem Öffentlich-Machen): `CLAUDE.local.md`.
+- **Effort:** Unteragenten standardmäßig `high` (abweichend von der globalen Vorgabe medium). Modell und Effort wählt der
+  Orchestrator je Aufgabe: Engine, Timing, Fokus, GPUI und harte Fehlersuche Opus high; Reviewer und Korrekturrunde Opus
+  medium oder high; mechanische Inhaltsarbeit und einfache Doku-Änderungen Sonnet oder Opus low/medium. Einen laufenden
+  Workflow nie nur für einen Modellwechsel neu starten. Echte Claude-Sitzungen in Tests: kleinstes Modell (haiku).
+- **Lieber zu viele Fragen als zu wenige:** vor Paketen mit sichtbarem Verhalten (Dialoge, Menüs, Steuerung) offene
+  Designfragen gesammelt mit Optionen und Empfehlung stellen. Ist der Nutzer unsicher, umschaltbare Varianten zum
+  Ausprobieren anbieten.
+- An Gates (G2, G3 …) anhalten und dem Nutzer auf Deutsch sagen, was er ausprobieren soll. Messungen von Bildrate, Fokus
+  und Tasten brauchen eine entsperrte Sitzung (gesperrt drosselt das Zeichnen und blockiert den Fokus): vorher fragen.
+- **Tasten:** Der Nutzer tippt auf einer geteilten Tastatur (Vial, deutsches QWERTZ, Export `.dev/keyboard.vil`), Hände
+  bleiben in der Grundstellung. Standardtasten und Akkorde von dort erreichbar (schlecht: Ctrl+Shift+N, alles unten
+  rechts), keine Konflikte mit Claude Code, Herdr und Hyprland; Konfliktwarnungen im Einstellungsmenü immer sichtbar.
+  Esc nie in der Dialogansicht oder in Menüs über einem Terminal (doppeltes Esc unterbricht Claude Code).
+- **Bilder:** Ergebnisse sind Entwürfe in `drafts/`, nie live in `content/themes/`, außer auf Wunsch. Lieferung als Zip in
+  `export/` plus Befehl `scp desktop:~/herdr-castle/export/<zip> ~/Downloads/`. Referenzbilder des Nutzers mit fremden
+  Figuren nur ausmessen, nie als `--ref` oder Trainingsdaten. Nicht am Zeichenstil iterieren, außer auf Wunsch.
+
 ## Regeln für Unteragenten
 - Lies zuerst deinen Auftrag in `plan/prompts/<ID>.md` und nur die dort genannten Dateien und Abschnitte.
   Große Dateien (`research/herdr-app-0.1.14/AGENTS.md`, 63 KB; `gpui-kit.d.ts`, 790 KB) mit `grep` durchsuchen, nicht ganz lesen.

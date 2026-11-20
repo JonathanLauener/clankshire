@@ -36,3 +36,4 @@ hooks/settings.castle.json
 mod/**/gpui-kit.d.ts
 mod/**/herdr.d.ts
 mod/**/jsconfig.json
+CLAUDE.local.md
