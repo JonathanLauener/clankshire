@@ -1,5 +1,5 @@
 // Agents as figures outside the app (B1): host/fake.js, host/herdr.js and systems/agents.js with the real engine,
-// walk.js, state.js and the baked content (build/manifest.json; run tools/castle build first), driven with a fake
+// walk.js, state.js and the baked content (build/manifest.json; run tools/clankshire build first), driven with a fake
 // clock. Covers the fake source (timeline, set paths, add/remove, actions, reactions, clock) and the fixtures of
 // tests/fixtures/ end to end: assignment and labels, places per activity, inertia, blocked/error/done, the crowd with
 // the leader and the extra figures, two projects, doors into interiors, the real source and the rule "beendet".
@@ -37,7 +37,7 @@ registerHooks({
 globalThis.__herdrStub = { terminals: [], spaces: [], focused: null, calls: [], code: 0 };
 const STUB = globalThis.__herdrStub;
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const ROOT = new URL("../../", import.meta.url);
 const { makeFake } = await import(SRC + "host/fake.js");
 const { createHerdr } = await import(SRC + "host/herdr.js");
@@ -63,12 +63,12 @@ const ACTS = ["code", "read", "plan", "test", "research", "shell", "delegate", "
 // ---- the fake source alone ------------------------------------------------------------------------
 const SC = () => ({
   spaces: [{ id: "sp1", name: "Teichner" }],
-  terminals: [{ address: "t1", labels: { "herdr.space": "sp1", "castle.task": "Sortierbot" }, status: "working",
+  terminals: [{ address: "t1", labels: { "herdr.space": "sp1", "clankshire.task": "Sortierbot" }, status: "working",
     report: { state: "working", msg: "…" } }],
   timeline: [
     { at: 9000, terminal: "t1", set: { status: "blocked", report: { state: "blocked", kind: "permission", msg: "approve Bash: npm test" } } },
-    { at: 2000, terminal: "t1", set: { "labels.castle.act": "code", "foreground.name": "claude" } },
-    { at: 2000, terminal: "t1", set: { "labels.castle.act": "read" } },
+    { at: 2000, terminal: "t1", set: { "labels.clankshire.act": "code", "foreground.name": "claude" } },
+    { at: 2000, terminal: "t1", set: { "labels.clankshire.act": "read" } },
     { at: 12000, add: { address: "t2", labels: { "herdr.space": "sp1" }, status: "idle" } },
     { at: 15000, terminal: "t1", remove: true },
   ],
@@ -91,7 +91,7 @@ test("fake: real form, timeline in time and file order, set paths, add and remov
   assert.deepEqual(s.spaces[0].tabs, []);
   f.step(2000);
   s = f.snapshot(1_000_000);
-  assert.equal(s.terminals[0].labels["castle.act"], "read", "equal times keep the file order");
+  assert.equal(s.terminals[0].labels["clankshire.act"], "read", "equal times keep the file order");
   assert.equal(s.terminals[0].status, "working");
   f.step(7000);
   s = f.snapshot(1_000_000);
@@ -128,13 +128,13 @@ test("fake: clock plays in real time, step adds, pause holds", () => {
 test("fake: actions are recorded, labels and kill act like the core, send to blocked is refused, reactions", () => {
   const f = makeFake(SC(), { wall: 0, paused: true });
   f.snapshot(0);
-  let r = f.act(["label", "t1", "castle.char=mira", "castle.task="], 0);
+  let r = f.act(["label", "t1", "clankshire.char=mira", "clankshire.task="], 0);
   assert.equal(r.code, 0);
   let t = f.snapshot(0).terminals[0];
-  assert.equal(t.labels["castle.char"], "mira");
-  assert.equal(t.labels["castle.task"], undefined, "an empty value removes the label");
-  assert.deepEqual(f.log[0], { t: 0, at: 0, verb: "label", terminal: "t1", args: ["castle.char=mira", "castle.task="],
-    key: "label:castle.char=mira castle.task=" });
+  assert.equal(t.labels["clankshire.char"], "mira");
+  assert.equal(t.labels["clankshire.task"], undefined, "an empty value removes the label");
+  assert.deepEqual(f.log[0], { t: 0, at: 0, verb: "label", terminal: "t1", args: ["clankshire.char=mira", "clankshire.task="],
+    key: "label:clankshire.char=mira clankshire.task=" });
   f.step(9000);
   f.snapshot(0);
   r = f.act(["send", "t1", "hallo"], 0);
@@ -150,7 +150,7 @@ test("fake: actions are recorded, labels and kill act like the core, send to blo
   assert.equal(f.act(["keys", "t9", "enter"], 0).code, 1, "unknown terminal");
   f.act(["kill", "t1"], 0);
   assert.deepEqual(f.snapshot(0).terminals.map((x) => x.address), []);
-  assert.deepEqual(f.log.map((e) => e.key), ["label:castle.char=mira castle.task=", "send:hallo", "send:--force x",
+  assert.deepEqual(f.log.map((e) => e.key), ["label:clankshire.char=mira clankshire.task=", "send:hallo", "send:--force x",
     "keys:enter", "interrupt", "keys:enter", "kill"]);
 });
 
@@ -187,13 +187,13 @@ test("herdr.js: real snapshot, hc through the app; with the fake source hc is re
   assert.deepEqual(s.terminals, [{ address: "t1" }]);
   assert.equal(s.fake, null);
   assert.deepEqual(s.settings, { zoom: 1 });
-  const r = await H.label("t1", { "castle.char": "mira" });
+  const r = await H.label("t1", { "clankshire.char": "mira" });
   assert.equal(r.ok, true);
-  assert.deepEqual(STUB.calls, [["label", "t1", "castle.char=mira"]]);
+  assert.deepEqual(STUB.calls, [["label", "t1", "clankshire.char=mira"]]);
   H.useFake(SC(), "sc", { paused: true });
   s = H.snapshot(Date.now());
   assert.equal(s.fake, "sc");
-  assert.equal(s.terminals[0].labels["castle.task"], "Sortierbot");
+  assert.equal(s.terminals[0].labels["clankshire.task"], "Sortierbot");
   assert.deepEqual(s.settings, { zoom: 1 }, "settings come from the app also with the fake source");
   await H.hc(["keys", "t1", "enter"]);
   assert.equal(STUB.calls.length, 1, "not run");
@@ -268,7 +268,7 @@ function makeSim({ theme = "lager", map = "lager", settings = {}, worldFile = la
     fig(id) { return world.figures.get(id); },
     figOf(addr) { return [...world.figures.values()].find((f) => f.agentId === addr) || null; },
     agent(addr) { return world.agents.find((a) => a.address === addr); },
-    labelWrites() { return (world.fakeLog || []).filter((e) => e.verb === "label" && e.args.some((a) => a.startsWith("castle.char="))); },
+    labelWrites() { return (world.fakeLog || []).filter((e) => e.verb === "label" && e.args.some((a) => a.startsWith("clankshire.char="))); },
     events(type) { return eng.events.filter((e) => e.type === type).map((e) => e.data); },
     kindOf(mapId, placeId) {
       const m = world.maps[mapId] || A.map(mapId);
@@ -326,7 +326,7 @@ test("a space without agents: the five residents stand at home (Spec 03 §4), be
   }
   const fresh = atHome(sim);
   // The same snapshot after agents came and went gives the same world (places, view and slot).
-  STUB.terminals.push({ address: "t2", state: "live", labels: { "herdr.space": "spA", "castle.act": "code" }, status: "working",
+  STUB.terminals.push({ address: "t2", state: "live", labels: { "herdr.space": "spA", "clankshire.act": "code" }, status: "working",
     turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } });
   sim.advance(1000);
   assert.equal(sim.fig("bruno").agentId, "t2");
@@ -401,7 +401,7 @@ test("after a crowd left (leader in her tent, extra figures), the residents stan
   sim.advance(1000);
   let c = 0;
   const ag = (address, act, role) => ({ address, state: "live",
-    labels: Object.assign({ "herdr.space": "spA", "castle.act": act }, role ? { "castle.role": role } : {}),
+    labels: Object.assign({ "herdr.space": "spA", "clankshire.act": act }, role ? { "clankshire.role": role } : {}),
     status: "working", turn: 0, created_ms: Date.now() + (c++), foreground: { name: "claude" }, report: { state: "working" } });
   STUB.terminals = [ag("t1", "delegate", "orchestrator"), ag("t2", "delegate"), ag("t3", "code"), ag("t4", "read"),
     ag("t5", "plan"), ag("t6", "test"), ag("t7", "research"), ag("t8", "shell")];
@@ -425,7 +425,7 @@ test("a new agent in another space: its project becomes the current one and its 
   sim.advance(1000);
   assert.equal(sim.world.projectKey, "local:spA", "no agents: the first space, its residents at home");
   assert.equal(sim.world.figures.size, 5);
-  STUB.terminals = [{ address: "t3", state: "live", labels: { "herdr.space": "spB", "castle.act": "read" }, status: "working",
+  STUB.terminals = [{ address: "t3", state: "live", labels: { "herdr.space": "spB", "clankshire.act": "read" }, status: "working",
     turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } }];
   sim.advance(500);
   assert.equal(sim.world.projectKey, "local:spB", "the project with the agent");
@@ -443,7 +443,7 @@ test("a new agent in another space: its project becomes the current one and its 
 test("a figure out of a door walks on at once, a new extra figure walks in from the gate at once (no hold)", () => {
   const sim = makeSim();
   const sc = fixture("crowd");               // plus a thirteenth agent at 60 s (an extra figure from the gate)
-  sc.timeline.push({ at: 60000, add: { address: "t20", labels: { "herdr.space": "sp1", "castle.act": "code" },
+  sc.timeline.push({ at: 60000, add: { address: "t20", labels: { "herdr.space": "sp1", "clankshire.act": "code" },
     status: "working", report: { state: "working", msg: "x" } } });
   sim.sys.useSource(sim.world, { scenario: sc, name: "crowd+" });
   sim.eng.flush();
@@ -468,15 +468,15 @@ test("a figure out of a door walks on at once, a new extra figure walks in from 
   assert.ok(x.leg, "walks at once from the gate");
 });
 
-test("an ended terminal keeps its castle.char reserved: a new agent gets another resident, claude again gets it back", async () => {
+test("an ended terminal keeps its clankshire.char reserved: a new agent gets another resident, claude again gets it back", async () => {
   STUB.calls = [];
   STUB.spaces = [{ id: "spX", name: "Echt", machine: null, tabs: [] }];
   const term = (address, patch) => Object.assign({
-    address, state: "live", labels: { "herdr.space": "spX", "herdr.seen": "0", "castle.act": "code" },
+    address, state: "live", labels: { "herdr.space": "spX", "herdr.seen": "0", "clankshire.act": "code" },
     status: "working", turn: 0, created_ms: Date.now() - 100000, foreground: { name: "claude" }, program: { key: "claude" },
     report: { state: "working" },
   }, patch);
-  const labels = (char, act = "code") => ({ "herdr.space": "spX", "herdr.seen": "0", "castle.char": char, "castle.act": act });
+  const labels = (char, act = "code") => ({ "herdr.space": "spX", "herdr.seen": "0", "clankshire.char": char, "clankshire.act": act });
   const ended = (address, char) => term(address, { status: null, turn: 1, report: null, foreground: { name: "bash" },
     program: { key: "shell" }, labels: labels(char, "rest") });
   const sim = makeSim();
@@ -489,7 +489,7 @@ test("an ended terminal keeps its castle.char reserved: a new agent gets another
   sim.advance(1000);
   await new Promise((r) => setImmediate(r));
   assert.equal(sim.world.cast.byAddress.t5, "anselm");
-  assert.deepEqual(STUB.calls, [["label", "t5", "castle.char=anselm"]]);
+  assert.deepEqual(STUB.calls, [["label", "t5", "clankshire.char=anselm"]]);
   STUB.terminals[2] = term("t5", { created_ms: STUB.terminals[2].created_ms, labels: labels("anselm") });
   // t1 starts claude again: bruno by rule 1, nothing is written.
   STUB.terminals[0] = term("t1", { labels: labels("bruno") });
@@ -509,7 +509,7 @@ test("standing residents play their idle of several frames in one phase (few red
   const sim = makeSim();
   sim.advance(1000);
   // Residents that came home at different times (an agent came and went for two of them).
-  const live = (address) => ({ address, state: "live", labels: { "herdr.space": "spA", "castle.act": "code" }, status: "working",
+  const live = (address) => ({ address, state: "live", labels: { "herdr.space": "spA", "clankshire.act": "code" }, status: "working",
     turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } });
   STUB.terminals = [live("t1")];
   sim.advance(700);
@@ -548,7 +548,7 @@ test("basic: assignment written once per agent, places of the right kind with th
   sim.advance(5000);
   const writes = sim.labelWrites();
   assert.deepEqual(writes.map((e) => e.terminal + "=" + e.args[0]).sort(),
-    ["t1=castle.char=bruno", "t2=castle.char=mira", "t3=castle.char=anselm"], "exactly once per agent");
+    ["t1=clankshire.char=bruno", "t2=clankshire.char=mira", "t3=clankshire.char=anselm"], "exactly once per agent");
   assert.equal(sim.agent("t1").char, "bruno", "the fake applied the label: rule 1 holds now");
   const words = w.theme.activity_words;
   const places = w.theme.activity_places;
@@ -741,7 +741,7 @@ test("real source: labels written once through hc, exited agent gone, its figure
   STUB.calls = [];
   STUB.spaces = [{ id: "spX", name: "Echt", machine: null, tabs: [] }];
   const term = (patch) => Object.assign({
-    address: "t5", state: "live", labels: { "herdr.space": "spX", "herdr.seen": "0", "castle.act": "code" },
+    address: "t5", state: "live", labels: { "herdr.space": "spX", "herdr.seen": "0", "clankshire.act": "code" },
     status: "working", turn: 0, created_ms: Date.now() - 100000, foreground: { name: "claude" }, program: { key: "claude" },
     report: { state: "working" },
   }, patch);
@@ -749,20 +749,20 @@ test("real source: labels written once through hc, exited agent gone, its figure
   STUB.terminals = [term({})];
   for (let i = 0; i < 6; i++) sim.advance(500);
   await new Promise((r) => setImmediate(r));
-  assert.deepEqual(STUB.calls, [["label", "t5", "castle.char=bruno"]], "one write, though the label shows up late");
-  STUB.terminals = [term({ labels: { "herdr.space": "spX", "castle.char": "bruno", "castle.act": "code" } })];
+  assert.deepEqual(STUB.calls, [["label", "t5", "clankshire.char=bruno"]], "one write, though the label shows up late");
+  STUB.terminals = [term({ labels: { "herdr.space": "spX", "clankshire.char": "bruno", "clankshire.act": "code" } })];
   sim.advance(1000);
   assert.equal(STUB.calls.length, 1);
   assert.equal(sim.fig("bruno").agentId, "t5");
   // Claude ends in a tab.new terminal: back at the shell, labels stay.
   STUB.terminals = [term({ status: null, turn: 1, report: null, foreground: { name: "bash" }, program: { key: "shell" },
-    labels: { "herdr.space": "spX", "castle.char": "bruno", "castle.act": "rest" } })];
+    labels: { "herdr.space": "spX", "clankshire.char": "bruno", "clankshire.act": "rest" } })];
   sim.advance(600);
   assert.deepEqual(sim.world.agents, []);
   assert.equal(sim.fig("bruno").agentId, null);
   assert.equal(sim.fig("bruno").state === "walking" || sim.fig("bruno").state === "home", true);
   // claude again in that shell: the same figure.
-  STUB.terminals = [term({ status: "working", labels: { "herdr.space": "spX", "castle.char": "bruno", "castle.act": "read" } })];
+  STUB.terminals = [term({ status: "working", labels: { "herdr.space": "spX", "clankshire.char": "bruno", "clankshire.act": "read" } })];
   sim.advance(600);
   assert.equal(sim.fig("bruno").agentId, "t5");
   assert.equal(STUB.calls.length, 1, "no new write: the label holds");
@@ -782,7 +782,7 @@ test("a failed label write is recorded once and not repeated", async () => {
   await new Promise((r) => setImmediate(r));
   assert.equal(STUB.calls.length, 1);
   assert.equal(sim.world.errors.length, 1);
-  assert.match(sim.world.errors[0].msg, /castle.char=bruno on t5/);
+  assert.match(sim.world.errors[0].msg, /clankshire.char=bruno on t5/);
   STUB.code = 0;
   STUB.terminals = [];
   STUB.spaces = [];
@@ -790,7 +790,7 @@ test("a failed label write is recorded once and not repeated", async () => {
 
 // ---- review findings (B1 rework) ---------------------------------------------------------------------
 const AGENT = (address, space, act, extra) => Object.assign({
-  address, labels: { "herdr.space": space, "castle.task": "Task " + address, "castle.act": act }, status: "working",
+  address, labels: { "herdr.space": space, "clankshire.task": "Task " + address, "clankshire.act": act }, status: "working",
   turn: 0, report: { state: "working", msg: "x" },
 }, extra || {});
 const BLOCK = { status: "blocked", report: { state: "blocked", kind: "permission", msg: "approve Bash: ls" } };
@@ -800,7 +800,7 @@ test("a second block while walking stops the figure again (stopping is cleared b
   const sc = fixture("blocked");
   sc.terminals = sc.terminals.slice(0, 1);
   sc.timeline = [
-    { at: 10000, terminal: "t1", set: { "labels.castle.act": "shell" } },
+    { at: 10000, terminal: "t1", set: { "labels.clankshire.act": "shell" } },
     { at: 20000, terminal: "t1", set: Object.assign({ turn: 1 }, BLOCK) },
     { at: 20100, terminal: "t1", set: { status: "working", report: { state: "working" } } },
     { at: 30000, terminal: "t1", set: BLOCK },
@@ -843,7 +843,7 @@ test("a figure that stops never ends on a tile another figure holds (Spec 02 §6
   const mover = figs.find((f) => f.tile[0] === 9 && f.tile[1] === 10);
   assert.ok(mover, "one stands at (9,10): " + figs.map((f) => f.tile.join(",")).join(" "));
   const others = figs.filter((f) => f !== mover);
-  sim.eng.command(`debug:act:label:${mover.agentId}:castle.act=research`);   // to the lookout, along row 10
+  sim.eng.command(`debug:act:label:${mover.agentId}:clankshire.act=research`);   // to the lookout, along row 10
   const held = () => others.some((o) => o.tile[0] === sim.sys.nextStop(sim.world, mover, sim.now)[0]
     && o.tile[1] === sim.sys.nextStop(sim.world, mover, sim.now)[1]);
   assert.ok(sim.until(() => mover.leg && held(), 15000), "the way passes a forge spot");
@@ -891,7 +891,7 @@ test("bad debug commands are reported, never switch the system off; commands wai
 test("the chosen project changes when it has no agents left and another one has; the HUD shows the space name", () => {
   STUB.spaces = [{ id: "spA", name: "Teich", machine: null, tabs: [] }, { id: "spB", name: "Zweit", machine: null, tabs: [] }];
   const shell = { address: "t1", state: "live", labels: { "herdr.space": "spA" }, status: null, turn: 0, foreground: { name: "bash" } };
-  const live = (address, space) => ({ address, state: "live", labels: { "herdr.space": space, "castle.act": "code" },
+  const live = (address, space) => ({ address, state: "live", labels: { "herdr.space": space, "clankshire.act": "code" },
     status: "working", turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } });
   STUB.terminals = [shell, live("t4", "spB")];
   const sim = makeSim();
@@ -924,7 +924,7 @@ test("the first agent of a world without agents: its resident walks from home, i
   const sim = makeSim();
   sim.advance(1500);
   assert.equal(sim.world.figures.size, 5, "the residents stand at home before");
-  STUB.terminals = [{ address: "t5", state: "live", labels: { "herdr.space": "spX", "castle.act": "read" }, status: "working",
+  STUB.terminals = [{ address: "t5", state: "live", labels: { "herdr.space": "spX", "clankshire.act": "read" }, status: "working",
     turn: 0, created_ms: Date.now(), foreground: { name: "claude" }, report: { state: "working" } }];
   sim.advance(500);
   const f = sim.fig("bruno");

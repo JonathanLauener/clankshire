@@ -3,22 +3,22 @@
 **Modell:** Sonnet · **Braucht:** F1 · **Instanz:** `INST=f2`
 
 ## Auftrag
-Herdr Castle läuft im Mehrspieler auf dem Heimserver, die Mitspieler verbinden sich von Laptops. Du machst die
+Clankshire läuft im Mehrspieler auf dem Heimserver, die Mitspieler verbinden sich von Laptops. Du machst die
 Einrichtung eines Laptops zu einem einzigen Befehl, baut den Tunnel zum Dienst auf und ab, richtet den Dienst
 auf dem Server ein und stellt sicher, dass der rein lokale Modus sauber getrennt bleibt. Zielgruppe ist auch
 eine zweite Person, die das Projekt nicht kennt: Meldungen und Anleitung müssen ohne Vorwissen verständlich sein.
 
 ## Lies zuerst
 - `plan/specs/05-mehrspieler.md` §2, §3, §6, §7, §8. `plan/facts/F0.md` (Befehlsfolge der Einrichtung).
-- `plan/specs/01-inhalte.md` §8. `tools/castlelib/cmd_install.py`, `cmd_doctor.py`, `cmd_hooks.py` (Kopfzeilen).
-- `relay/castle-relay.service`.
+- `plan/specs/01-inhalte.md` §8. `tools/clankshirelib/cmd_install.py`, `cmd_doctor.py`, `cmd_hooks.py` (Kopfzeilen).
+- `relay/clankshire-relay.service`.
 
 ## Dir gehören
-`tools/castlelib/cmd_remote.py`, `tests/tools/test_remote*.py`, `docs/mehrspieler.md`. In `cmd_doctor.py` die
+`tools/clankshirelib/cmd_remote.py`, `tests/tools/test_remote*.py`, `docs/mehrspieler.md`. In `cmd_doctor.py` die
 Prüfpunkte für Mehrspieler.
 
 ## Was zu bauen ist
-1. **`tools/castle remote setup --server <konto>@<host> --name <name> [--dry-run]`** (auf dem Laptop): prüft
+1. **`tools/clankshire remote setup --server <konto>@<host> --name <name> [--dry-run]`** (auf dem Laptop): prüft
    SSH-Zugang und dass `herdr-app` und `hc` vorhanden sind, ruft `hc machine add`, trägt `shared_core` in
    `client.json` ein, baut und installiert. Jeder Schritt meldet auf Deutsch, was er tut; bei Fehlern, was zu
    tun ist. `--dry-run` zeigt nur die Schritte.
@@ -40,7 +40,7 @@ Prüfpunkte für Mehrspieler.
   Schein-`systemctl`): Befehlsfolge von `setup`, Abbruch mit klarer Meldung bei fehlendem SSH-Zugang, `up`
   zweimal startet nur einen Tunnel, `down` räumt auf, `local on|off` stellt den alten Wert wieder her,
   `serve --install` ohne `--yes` ändert nichts.
-- Trockenlauf im Bericht: `tools/castle remote setup --server test@localhost --name burg --dry-run` listet alle Schritte.
+- Trockenlauf im Bericht: `tools/clankshire remote setup --server test@localhost --name burg --dry-run` listet alle Schritte.
 - Echte Einrichtung auf dem Laptop führt der Nutzer am Gate G7 nach `docs/mehrspieler.md` durch. Du bereitest
   dafür eine Prüfliste mit zehn Punkten am Ende der Anleitung vor.
 

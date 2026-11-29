@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   nextGoal, ACTIVITY_DELAY_MS, MIN_STAY_MS, CHEER_MS, SPEED_WALK, SPEED_TASK,
-} from "../../mod/castle/src/pure/director.js";
-import { spotKey } from "../../mod/castle/src/pure/spots.js";
+} from "../../mod/clankshire/src/pure/director.js";
+import { spotKey } from "../../mod/clankshire/src/pure/spots.js";
 import { testfeld, zelt, THEME, agent } from "./helpers.mjs";
 
 function fig(over) {

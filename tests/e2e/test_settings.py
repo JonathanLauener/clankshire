@@ -1,10 +1,10 @@
 """M1 acceptance in the app: the settings (Spec 04 §14, §1, Spec 03 §11, package M1).
 
-Opened from the pause menu (Esc, "Settings"), driven by keys from outside (castle.key:down|up, the same way as a
+Opened from the pause menu (Esc, "Settings"), driven by keys from outside (clankshire.key:down|up, the same way as a
 real key) and, with the active test window, by real keys (wtype). Checks go through the dump (panel "settings":
 view, rows, keys, message, keys_file; input.keys, input.chords; settings), client.json and keys.json of the
 instance's home. keys.json is saved before every test that changes it and written back afterwards byte for byte,
-so later tests find the chords of keys/castle.json again.
+so later tests find the chords of keys/clankshire.json again.
 """
 import importlib.util
 import json
@@ -24,13 +24,13 @@ _spec.loader.exec_module(_T)
 
 LAGER = 'lager'
 GRID = {'format': 1, 'movement': 'grid', 'sit_after_s': 0, 'free_drift_after_s': 0}
-CASTLE_CHORDS = {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-escape']}
+CLANKSHIRE_CHORDS = {'focus': ['ctrl-space'], 'close_terminal': ['ctrl-q'], 'classic': ['ctrl-escape']}
 
 
 # ---- helpers ------------------------------------------------------------------------------------------------
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def no_errors(e, d):
@@ -66,7 +66,7 @@ def client(e):
 
 def open_settings(e):
     """Opens the settings without the pause menu and waits until keys.json and Hyprland's bindings are read."""
-    e.castle('debug:open:settings')
+    e.clankshire('debug:open:settings')
     return sp(e.wait(lambda: (lambda d: d if sp(d) and sp(d)['keys_file']['state'] != 'loading'
                               and sp(d)['hypr']['state'] != 'loading' else None)(e.dump()), 3, what='settings read'))
 
@@ -128,7 +128,7 @@ def restart_world(e):
     e.do('layout.switch', {'name': 'main'})
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
     time.sleep(0.3)
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     return e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5,
                   interval=0.02, what='first ready dump')
 
@@ -149,20 +149,20 @@ def wtype_chord(e, mods, key):
     subprocess.run(['wtype', *args], env=e.env, check=True)
 
 
-def castle_entries(doc):
-    """The entries of keys.json that are castle's (as host/keysfile.js counts them)."""
+def clankshire_entries(doc):
+    """The entries of keys.json that are clankshire's (as host/keysfile.js counts them)."""
     out = {}
-    for sec in ('global', 'layout:castle', 'mod:castle'):
+    for sec in ('global', 'layout:clankshire', 'mod:clankshire'):
         for k, v in (doc.get(sec) or {}).items():
-            if (isinstance(v, str) and v.startswith('castle.')) or (
+            if (isinstance(v, str) and v.startswith('clankshire.')) or (
                     isinstance(v, dict) and v.get('command') == 'layout.switch'
-                    and (v.get('args') or {}).get('name') == {'global': 'castle', 'layout:castle': 'main'}.get(sec)):
+                    and (v.get('args') or {}).get('name') == {'global': 'clankshire', 'layout:clankshire': 'main'}.get(sec)):
                 out.setdefault(sec, {})[k] = v
     return out
 
 
 def foreign(doc):
-    c = castle_entries(doc)
+    c = clankshire_entries(doc)
     return {s: {k: v for k, v in entries.items() if k not in c.get(s, {})} for s, entries in doc.items()}
 
 
@@ -211,7 +211,7 @@ def test_settings_rebind_every_action(e):
     try:
         d, _ = e.fresh('testfeld', client=dict(GRID))
         p = open_settings(e)
-        assert p['keys_file']['state'] == 'ok' and p['keys_file']['chords'] == CASTLE_CHORDS, p['keys_file']
+        assert p['keys_file']['state'] == 'ok' and p['keys_file']['chords'] == CLANKSHIRE_CHORDS, p['keys_file']
         ids = [a['id'] for a in p['actions']]
         for a in d['input']['keys']:
             assert a in ids, 'action %s of the key map is missing in the settings' % a
@@ -247,9 +247,9 @@ def test_settings_rebind_every_action(e):
         for a, k in new.items():
             assert c['keys'][a][0] == k and c['keys'][a][1:] == defaults[a][1:], (a, c['keys'].get(a))
         doc = json.loads(read_text(kp))
-        assert doc['layout:castle']['ctrl-alt-q'] == 'castle.close-terminal' and 'ctrl-q' not in doc['layout:castle']
-        assert doc['layout:castle']['ctrl-alt-f'] == 'castle.focus' and 'ctrl-space' not in doc['layout:castle']
-        assert doc['global']['ctrl-alt-g'] == {'command': 'layout.switch', 'args': {'name': 'castle'}}
+        assert doc['layout:clankshire']['ctrl-alt-q'] == 'clankshire.close-terminal' and 'ctrl-q' not in doc['layout:clankshire']
+        assert doc['layout:clankshire']['ctrl-alt-f'] == 'clankshire.focus' and 'ctrl-space' not in doc['layout:clankshire']
+        assert doc['global']['ctrl-alt-g'] == {'command': 'layout.switch', 'args': {'name': 'clankshire'}}
         assert 'ctrl-escape' not in doc['global'], doc['global'].get('ctrl-escape')
         assert foreign(doc) == foreign(json.loads(original)), 'foreign entries changed'
         d = e.dump()
@@ -263,7 +263,7 @@ def test_settings_rebind_every_action(e):
         tap(e, new['back'])
         d = e.dump()
         assert d['panel'] is None, d['panel']
-        e.castle('debug:tp:8,4')
+        e.clankshire('debug:tp:8,4')
         d = resting(e)
         tile = d['player']['tile']
         assert tile == [8, 4], tile
@@ -285,9 +285,9 @@ def test_settings_rebind_every_action(e):
         tap(e, new['back'])
         assert e.dump()['panel'] is None
         # dialog view: the help on the new key, Ctrl+G no longer; the leave key named from the chord
-        e.castle('debug:spawn:1:stand:10,4')
+        e.clankshire('debug:spawn:1:stand:10,4')
         fid = e.wait(lambda: next((f['id'] for f in e.dump()['figures'] if f.get('test')), None), 2, what='test figure')
-        e.castle('debug:open:dialog:' + fid)
+        e.clankshire('debug:open:dialog:' + fid)
         e.wait(lambda: (lambda d: d if d['panel'] and d['panel'].get('phase') == 'shown' else None)(e.dump()), 3,
                what='dialog shown')
         tap(e, 'ctrl-g')
@@ -295,8 +295,8 @@ def test_settings_rebind_every_action(e):
         tap(e, new['dialog_help'])
         assert e.dump()['panel']['box']['help'] is True, 'the new dialog help key does not work'
         tap(e, new['dialog_help'])
-        e.castle('debug:close')
-        e.castle('debug:spawn:0')
+        e.clankshire('debug:close')
+        e.clankshire('debug:spawn:0')
         e.wait(lambda: (lambda d: d if d['panel'] is None else None)(e.dump()), 2, what='dialog closed')
         # a restart of the world keeps everything
         d = restart_world(e)
@@ -316,31 +316,31 @@ def test_settings_rebind_every_action(e):
         c = client(e)
         assert 'keys' not in c, c.get('keys')
         d = e.dump()
-        assert d['input']['keys']['up'] == ['w', 'up'] and d['input']['chords'] == CASTLE_CHORDS, d['input']['chords']
+        assert d['input']['keys']['up'] == ['w', 'up'] and d['input']['chords'] == CLANKSHIRE_CHORDS, d['input']['chords']
         print('      %d Aktionen umbelegt (%d Welt, %d Dialog, 3 Akkorde), zurückgesetzt' % (
             len(new), sum(1 for r in p['rows'] if r.get('scope') == 'world'),
             sum(1 for r in p['rows'] if r.get('scope') == 'dialog')))
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         no_errors(e, e.dump())
     finally:
         if read_text(kp) != original:
             write_text(kp, original)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
 
 
 def test_settings_chord_close_terminal(e):
     # K1: Ctrl+O (a key Claude Code needs: the warning) instead of Ctrl+W, which is a key of the dialog view now
-    """Close terminal on Ctrl+O: keys.json holds it (castle's other entries and every foreign entry unchanged, even a
-    foreign entry in layout:castle), the real Ctrl+O closes the terminal over the map, Ctrl+Q no longer; Tab still
+    """Close terminal on Ctrl+O: keys.json holds it (clankshire's other entries and every foreign entry unchanged, even a
+    foreign entry in layout:clankshire), the real Ctrl+O closes the terminal over the map, Ctrl+Q no longer; Tab still
     reaches the map after the app reloaded keys.json (the map's own binding, Spec 02 §10); resetting the action
     brings Ctrl+Q back and keys.json byte for byte. With the active test window the new chord is captured with the
     real keys too."""
     kp = keys_path(e)
     original = read_text(kp)
     try:
-        # a foreign entry in a castle section, written as tools/castle install writes the file
+        # a foreign entry in a clankshire section, written as tools/clankshire install writes the file
         base = json.loads(original)
-        base['layout:castle']['f9'] = 'app.help'
+        base['layout:clankshire']['f9'] = 'app.help'
         base.setdefault('mod:other', {})['ctrl-y'] = 'other.go'
         start_text = json.dumps(base, indent=2, ensure_ascii=False) + '\n'
         write_text(kp, start_text)
@@ -362,17 +362,17 @@ def test_settings_chord_close_terminal(e):
         p = wait_file(e, lambda p: p['keys_file']['last'] in ('written', 'error'), 'keys.json written')
         assert p['keys_file']['last'] == 'written', p['keys_file']
         doc = json.loads(read_text(kp))
-        lc = doc['layout:castle']
-        assert lc['ctrl-o'] == 'castle.close-terminal' and 'ctrl-q' not in lc, lc
-        assert lc['ctrl-shift-w'] == lc['ctrl-shift-x'] == 'castle.close-terminal', lc
-        assert lc['ctrl-space'] == 'castle.focus' and lc['f9'] == 'app.help', lc
-        assert doc['mod:other'] == {'ctrl-y': 'other.go'} and doc['mod:castle'] == base['mod:castle']
+        lc = doc['layout:clankshire']
+        assert lc['ctrl-o'] == 'clankshire.close-terminal' and 'ctrl-q' not in lc, lc
+        assert lc['ctrl-shift-w'] == lc['ctrl-shift-x'] == 'clankshire.close-terminal', lc
+        assert lc['ctrl-space'] == 'clankshire.focus' and lc['f9'] == 'app.help', lc
+        assert doc['mod:other'] == {'ctrl-y': 'other.go'} and doc['mod:clankshire'] == base['mod:clankshire']
         assert foreign(doc) == foreign(base), 'foreign entries changed'
-        assert list(lc).index('ctrl-o') == list(base['layout:castle']).index('ctrl-q'), list(lc)
+        assert list(lc).index('ctrl-o') == list(base['layout:clankshire']).index('ctrl-q'), list(lc)
         tabs0 = e.dump()['input']['tabs']
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         _T.back_in_world(e)
-        # Tab after the reload of keys.json: castle.tab, the map keeps the keyboard (the binding is made again 400
+        # Tab after the reload of keys.json: clankshire.tab, the map keeps the keyboard (the binding is made again 400
         # and 1500 ms after the write)
         e.wait(lambda: (lambda d: d if d['input']['tab_binds'] >= 3 else None)(e.dump()), 4, what='Tab bound again')
         e.key('Tab')
@@ -381,14 +381,14 @@ def test_settings_chord_close_terminal(e):
         d = e.dump()
         assert d['focused'] is True and d['mode'] == 'walk', (d['focused'], d['mode'])
         # the dialog view names the new leave key
-        e.castle('debug:open:dialog:' + fig)
+        e.clankshire('debug:open:dialog:' + fig)
         e.wait(lambda: (lambda d: d if d['panel'] and d['panel'].get('phase') == 'shown' else None)(e.dump()), 3,
                what='dialog shown')
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         _T.back_in_world(e)
         if real:
-            e.castle('key:down:t')
-            e.castle('key:up:t')
+            e.clankshire('key:down:t')
+            e.clankshire('key:up:t')
             _T.wait_terminal(e, addr, 'world')
             e.wait(lambda: _T.active_window(e), 1)
             time.sleep(e.WAIT_TERMINAL)
@@ -409,11 +409,11 @@ def test_settings_chord_close_terminal(e):
         p = wait_file(e, lambda p: p['keys_file']['last'] == 'written' and rowof(p, 'close_terminal')['keys'] == ['ctrl-q'],
                       'reset written')
         assert read_text(kp) == start_text, 'keys.json not byte-equal after the reset'
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         if real:
             _T.back_in_world(e)
-            e.castle('key:down:t')
-            e.castle('key:up:t')
+            e.clankshire('key:down:t')
+            e.clankshire('key:up:t')
             _T.wait_terminal(e, addr, 'world')
             e.wait(lambda: _T.active_window(e), 1)
             _T.close_by(e, 'ctrl-q')
@@ -424,7 +424,7 @@ def test_settings_chord_close_terminal(e):
     finally:
         _T.close_overlays(e)
         write_text(kp, original)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
 
 
 def test_settings_conflicts_and_rules(e):
@@ -500,12 +500,12 @@ def test_settings_conflicts_and_rules(e):
         c = client(e)
         assert not c.get('keys'), c.get('keys')
         assert read_text(kp) == original, 'keys.json changed without a chord change'
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         no_errors(e, e.dump())
     finally:
         if read_text(kp) != original:
             write_text(kp, original)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
 
 
 def change(e, rid, key='enter'):
@@ -591,7 +591,7 @@ def test_settings_take_effect_and_stay(e):
             'animations': False, 'char': char, 'theme': theme, 'sounds_on': False, 'music_on': False,
             'sounds_volume': 70, 'music_volume': 70, 'notice_reminder': False}
     assert {k: c.get(k) for k in want} == want, c
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     d = restart_world(e)
     assert d['lang'] == 'de' and d['player']['movement'] == 'corner' and d['n'] == 3, (d['lang'], d['n'])
     assert d['player']['drift']['after_s'] == 6 and d['settings']['animations'] is False and d['theme'] == theme, d['player']['drift']
@@ -665,7 +665,7 @@ def test_settings_width_and_wrap(e):
         assert abs(width - p['width'] * N) <= N, ('settings width', width, p['width'], N)
         assert box[0] > 0 and box[2] < w - 1 and box[1] > 0 and box[3] < h - 1, ('settings outside the window', box, w, h)
         seen.append('%s Einstellungen %d zp' % (lang, p['width']))
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     print('      ' + ', '.join(seen))
     no_errors(e, e.dump())
 
@@ -729,14 +729,14 @@ def test_settings_menu_keeps_its_ways_out(e):
         tap(e, 'up')
         assert sp(e.dump())['sel'] == sel - 1, 'raw arrow up does not move'
         # the pause menu names Q for back, the world opens it with Q, not with Esc
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         tap(e, 'escape')
         assert e.dump()['panel'] is None, e.dump()['panel']
         tap(e, 'q')
         d = e.dump()
         assert d['panel'] and d['panel']['id'] == 'pause', d['panel']
         assert d['panel']['hint_keys'] == {'updown': 'W/↓', 'interact': 'Enter', 'back': 'Q'}, d['panel']['hint_keys']
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         # reset all: through the raw keys even though back is Q (Enter on the first row)
         open_settings(e)
         section(e, 'keys')
@@ -750,24 +750,24 @@ def test_settings_menu_keeps_its_ways_out(e):
         time.sleep(0.3)
         assert not client(e).get('keys'), client(e).get('keys')
         assert read_text(kp) == original, 'keys.json changed by reset all'
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         no_errors(e, e.dump())
     finally:
         if read_text(kp) != original:
             write_text(kp, original)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
 
 
 def test_settings_chords_leave_foreign_entries(e):
     """keys.json: a chord on a key a foreign entry holds in its section is rejected (classic on Ctrl+Shift+T: Herdr's
-    tab.new); other castle.* entries (a user's own) and the file's formatting stay byte for byte through a change and
+    tab.new); other clankshire.* entries (a user's own) and the file's formatting stay byte for byte through a change and
     a reset; with no chord left for close_terminal the dialog view names the fixed Ctrl+Shift+W."""
     kp = keys_path(e)
     original = read_text(kp)
     try:
         base = json.loads(original)
-        base['global']['f8'] = 'castle.focus'
-        base['layout:castle']['ctrl-y'] = 'app.user'
+        base['global']['f8'] = 'clankshire.focus'
+        base['layout:clankshire']['ctrl-y'] = 'app.user'
         base['mod:other'] = {'ctrl-y': 'other.go'}
         # hand-formatted: one line per section
         start_text = '{' + ',\n '.join('%s: %s' % (json.dumps(k), json.dumps(v, ensure_ascii=False))
@@ -787,7 +787,7 @@ def test_settings_chords_leave_foreign_entries(e):
         p = wait_file(e, lambda p: p['keys_file']['last'] in ('written', 'error'), 'keys.json written')
         assert p['keys_file']['last'] == 'written', p['keys_file']
         text = read_text(kp)
-        assert text == start_text.replace('"ctrl-q": "castle.close-terminal"', '"ctrl-o": "castle.close-terminal"'), text
+        assert text == start_text.replace('"ctrl-q": "clankshire.close-terminal"', '"ctrl-o": "clankshire.close-terminal"'), text
         # reset: the file byte for byte as it was
         reset_row(e, 'close_terminal')
         wait_file(e, lambda p: rowof(p, 'close_terminal')['keys'] == ['ctrl-q'] and p['keys_file']['writes'] >= 2,
@@ -802,19 +802,19 @@ def test_settings_chords_leave_foreign_entries(e):
         tap(e, 'delete')
         p = wait_file(e, lambda p: rowof(p, 'close_terminal')['keys'] == [] and p['keys_file']['writes'] >= 3, 'removed')
         doc = json.loads(read_text(kp))
-        assert 'ctrl-q' not in doc['layout:castle'] and doc['layout:castle']['ctrl-shift-w'] == 'castle.close-terminal'
-        assert doc['global']['f8'] == 'castle.focus' and doc['layout:castle']['ctrl-y'] == 'app.user'
-        e.castle('debug:close')
-        e.castle('debug:spawn:1:stand:10,4')
+        assert 'ctrl-q' not in doc['layout:clankshire'] and doc['layout:clankshire']['ctrl-shift-w'] == 'clankshire.close-terminal'
+        assert doc['global']['f8'] == 'clankshire.focus' and doc['layout:clankshire']['ctrl-y'] == 'app.user'
+        e.clankshire('debug:close')
+        e.clankshire('debug:spawn:1:stand:10,4')
         fid = e.wait(lambda: next((f['id'] for f in e.dump()['figures'] if f.get('test')), None), 2, what='test figure')
-        e.castle('debug:open:dialog:' + fid)
+        e.clankshire('debug:open:dialog:' + fid)
         d = e.wait(lambda: (lambda d: d if d['panel'] and d['panel'].get('phase') == 'shown' else None)(e.dump()), 3,
                    what='dialog shown')
         assert d['input']['chords']['close_terminal'] == [], d['input']['chords']
         hint = (d['panel'].get('layout') or {}).get('hint') or ''
         assert 'Ctrl+Shift+W' in hint and 'Ctrl+Q' not in hint, hint
-        e.castle('debug:close')
-        e.castle('debug:spawn:0')
+        e.clankshire('debug:close')
+        e.clankshire('debug:spawn:0')
         # reset again: Ctrl+Q back (at the end of its section now), every other entry as it was
         open_settings(e)
         section(e, 'keys')
@@ -824,9 +824,9 @@ def test_settings_chords_leave_foreign_entries(e):
         assert json.loads(read_text(kp)) == json.loads(start_text), 'keys.json content differs after the reset'
         print('      abgewiesen: Ctrl+Shift+T (tab.new), Ctrl+Y (app.user); Text byte-gleich nach Zurücksetzen; '
               'Hinweis ohne Akkord: %s' % hint)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         no_errors(e, e.dump())
     finally:
-        e.castle('debug:close')
-        e.castle('debug:spawn:0')
+        e.clankshire('debug:close')
+        e.clankshire('debug:spawn:0')
         write_text(kp, original)

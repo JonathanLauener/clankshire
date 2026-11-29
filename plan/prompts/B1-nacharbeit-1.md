@@ -9,13 +9,13 @@ diese Entscheidungen um, ohne das Übrige von B1 zu verschlechtern. Hintergrund:
 
 ## Lies zuerst
 - `plan/prompts/B1-agenten-figuren.md`, Spec 03 §2, §4 und §12, Spec 02 §6 („Sprünge ohne Hereinfliegen“), §7, §11.
-- `mod/castle/src/systems/agents.js` (Kopfkommentar, `pickProject`, `figures`, `SPAWN_HOLD_MS`),
-  `mod/castle/src/pure/assign.js`, `mod/castle/src/ui/figure.js` (Kopfkommentar, `trackMotion`, `figureElement`),
-  `mod/castle/src/ui/world.js`.
+- `mod/clankshire/src/systems/agents.js` (Kopfkommentar, `pickProject`, `figures`, `SPAWN_HOLD_MS`),
+  `mod/clankshire/src/pure/assign.js`, `mod/clankshire/src/ui/figure.js` (Kopfkommentar, `trackMotion`, `figureElement`),
+  `mod/clankshire/src/ui/world.js`.
 
 ## Dir gehören
-Alles aus „Dir gehören“ von B1, dazu für diese Nacharbeit: `mod/castle/src/pure/assign.js` und
-`tests/unit/assign*.test.mjs`, `mod/castle/src/ui/figure.js` und `ui/world.js` (nur Punkt 2), `tests/unit/figure*.test.mjs`,
+Alles aus „Dir gehören“ von B1, dazu für diese Nacharbeit: `mod/clankshire/src/pure/assign.js` und
+`tests/unit/assign*.test.mjs`, `mod/clankshire/src/ui/figure.js` und `ui/world.js` (nur Punkt 2), `tests/unit/figure*.test.mjs`,
 in `tests/e2e/test_world.py`, `test_pixel.py`, `test_theme.py`, `test_walk.py`, `test_bench.py`, `test_focus.py` nur
 die Anpassung aus Punkt 1, `plan/specs/03-herdr.md` §4 und §12 und `plan/specs/02-engine.md` §11 (nur die unten
 genannten Ergänzungen). `tests/e2e/agents_logic.test.mjs` ist als B1-Datei genehmigt und bleibt.
@@ -44,8 +44,8 @@ genannten Ergänzungen). `tests/e2e/agents_logic.test.mjs` ist als B1-Datei gene
      an ihrer logischen Stelle zeigen (Pixelvergleich), nicht am Ende des Wegstücks. Mach daraus einen e2e-Test.
    - Der Spieler, die Kamera und alle `test_walk*`-Tests bleiben unverändert grün; `drawnFigures` zeichnet weiter
      jede Figur der Karte.
-3. **Verwaiste `castle.char` (Spec 03 §2 gegen §4 Regel 1).** Entscheidung: Ein Bewohner, dessen Name als
-   `castle.char` an einem beendeten Terminal desselben Projekts steht (Agent zur Shell zurückgekehrt, Spec 03 §2),
+3. **Verwaiste `clankshire.char` (Spec 03 §2 gegen §4 Regel 1).** Entscheidung: Ein Bewohner, dessen Name als
+   `clankshire.char` an einem beendeten Terminal desselben Projekts steht (Agent zur Shell zurückgekehrt, Spec 03 §2),
    ist **reserviert**: Regel 2 vergibt ihn erst, wenn kein anderer Bewohner frei ist. So bekommt eine Shell, in der
    der Nutzer wieder `claude` startet, ihre Figur zurück, und ein arbeitender Agent verliert seine Figur nur, wenn
    die Bewohner ausgegangen waren (dann gilt Regel 1 wie geschrieben). Die Regel hängt nur an Labels, die alle Clients
@@ -54,7 +54,7 @@ genannten Ergänzungen). `tests/e2e/agents_logic.test.mjs` ist als B1-Datei gene
    bekommt bruno, kein Label wird umgeschrieben).
 4. **Spec nachtragen:** die Fake-Erweiterungen aus B1 (`debug:fake:<name>:paused`, `debug:fake:pause|play`,
    `debug:act:<verb>:<terminal>[:<arg>]`, Zeitleisten-Einträge add/remove/focused, Reaktionen mit `after`,
-   Fixtures erst unter `<appHome>/data/castle/fixtures/`, dann `tests/fixtures/`) in Spec 03 §12; die Dump-Felder
+   Fixtures erst unter `<appHome>/data/clankshire/fixtures/`, dann `tests/fixtures/`) in Spec 03 §12; die Dump-Felder
    (`fake_log`, je Figur slot/spot/target/stay/hop, `cmd_error`, `waiting`, `project_name`) in Spec 02 §11.
    Nur ergänzen, nichts anderes umschreiben.
 
@@ -64,7 +64,7 @@ genannten Ergänzungen). `tests/e2e/agents_logic.test.mjs` ist als B1-Datei gene
 - `WS=10 INST=b1r1 FOCUS=1 python3 tools/e2e.py agents` grün, darin der neue Test zu Punkt 2 und eine Prüfung, dass
   ohne Agenten mit einem Space die fünf Bewohner zu Hause stehen.
 - Die ganze Suite zweimal hintereinander grün (`WS=10 INST=b1r1 FOCUS=1 python3 tools/e2e.py`);
-  `python3 -m unittest discover -s tests/tools` grün; `tools/castle validate` ohne neuen Fehler.
+  `python3 -m unittest discover -s tests/tools` grün; `tools/clankshire validate` ohne neuen Fehler.
 - Im Bericht: Zahl der Fensterzeichnungen je Sekunde mit fünf stehenden Bewohnern und stehendem Spieler.
 
 ## Stolperfallen

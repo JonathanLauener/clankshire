@@ -3,21 +3,21 @@
 **Modell:** Opus · **Braucht:** M2 · **Instanz:** `INST=n1` (Arbeitsbereich 10: `WS=10`) · **Issue:** #49
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer hat am Morgen nach dem MVP-Lauf
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer hat am Morgen nach dem MVP-Lauf
 mehrere offene Fragen beantwortet. Du setzt vier kleine Punkte um.
 
 ## Lies zuerst
 - `plan/specs/01-inhalte.md` §6 (Zeile `client.json`, `positions.json`), §10 (Theme `lager`), §12 (`ui.dialog`);
   `plan/specs/02-engine.md` §5 (Fenster verborgen/inaktiv), §13 (Leistung); `plan/specs/04-bedienung.md` §5
   (Dialogansicht), §14 (Einstellungen).
-- `content/themes/lager/theme.json` (`map_template`), `mod/castle/main.js` (Animations-Takt, `appWindow()`),
-  `mod/castle/src/ui/dialog.js` (Aufteilung Antwort-Panel / Nahansicht, um Zeile 790), `src/ui/settings.js` (Zeile
+- `content/themes/lager/theme.json` (`map_template`), `mod/clankshire/main.js` (Animations-Takt, `appWindow()`),
+  `mod/clankshire/src/ui/dialog.js` (Aufteilung Antwort-Panel / Nahansicht, um Zeile 790), `src/ui/settings.js` (Zeile
   „Animations“), `src/player.js` (Sprung beim Kartenwechsel, `markJump`).
 - Bild ansehen ist hier erlaubt: `drafts/dialog-mockup/dialog_mockup.png` (vom Nutzer freigegebenes Mockup) und
   deine eigenen Bildschirmfotos der Dialogansicht.
 
 ## Dir gehören
-`content/themes/lager/theme.json` (nur `map_template`), `mod/castle/main.js` (Animations-Takt), `src/ui/dialog.js`
+`content/themes/lager/theme.json` (nur `map_template`), `mod/clankshire/main.js` (Animations-Takt), `src/ui/dialog.js`
 (nur die Aufteilung der Breite), `src/ui/settings.js` (nur die Zeile der Animationen), `src/player.js` (nur der
 Sprung), `src/strings/en.js` und `de.js` (neue Texte), Tests, die wegen der neuen Standardkarte angepasst werden
 müssen, neue Tests `tests/e2e/test_n1*.py`, `plan/specs/01-inhalte.md` §10, `plan/specs/02-engine.md` §13,
@@ -59,7 +59,7 @@ müssen, neue Tests `tests/e2e/test_n1*.py`, `plan/specs/01-inhalte.md` §10, `p
 - `WS=10 INST=n1 python3 tools/e2e.py n1` grün (Standardkarte, Panel-Breite, Animations-Takt in allen drei Lagen,
   Schalter in en und de, Sprung falls nachgestellt).
 - Danach die ganze Suite zweimal grün (`WS=10 INST=n1 python3 tools/e2e.py`).
-- `node --test tests/unit/`, `node --test tests/e2e/*.mjs`, `tools/castle validate`, `tools/castle build`,
+- `node --test tests/unit/`, `node --test tests/e2e/*.mjs`, `tools/clankshire validate`, `tools/clankshire build`,
   `python3 -m unittest discover -s tests/tools` grün.
 
 ## Stolperfallen

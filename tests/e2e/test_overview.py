@@ -1,4 +1,4 @@
-"""C3 overview map (mod/castle/src/ui/overview.js, systems/filter.js; Spec 04 §7) with the fake source.
+"""C3 overview map (mod/clankshire/src/ui/overview.js, systems/filter.js; Spec 04 §7) with the fake source.
 
 One marker per figure of the current project on the figure's tile, the list holds the agents of every project (the
 current project first), markers walk with the figures (a snapshot in the logic tick), a figure in an interior stands at
@@ -29,7 +29,7 @@ def png_size(path):
 
 
 def mini_size(m):
-    """systems/filter.js miniSize: the build's whole divisor and floor (tools/castlelib/bake.py minimap)."""
+    """systems/filter.js miniSize: the build's whole divisor and floor (tools/clankshirelib/bake.py minimap)."""
     q = max(1, round(1 / m['mini']['scale']))
     return [max(1, m['size'][0] * m['tile'] // q), max(1, m['size'][1] * m['tile'] // q)]
 
@@ -47,14 +47,14 @@ def start(e):
             break
         e.do('overlay.close')
         time.sleep(0.3)
-    if e.status().get('layout') == 'castle':
+    if e.status().get('layout') == 'clankshire':
         e.do('layout.switch', {'name': 'main'})
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         time.sleep(0.3)
     e.write_state('world.json', WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
-    e.castle('debug:tp:40,20')
+    e.clankshire('debug:tp:40,20')
     return d
 
 
@@ -62,14 +62,14 @@ def here(e, key='local:sp1'):
     """The world shows the project `key` (travel there when the agents system picked the other one)."""
     d = e.dump()
     if d['project'] != key:
-        e.castle('debug:projects:travel:' + key)
+        e.clankshire('debug:projects:travel:' + key)
         d = e.wait(lambda: (lambda d: d if d['project'] == key and d['systems']['projects']['travel']['phase'] is None
                             and d['systems']['agents']['project'] == key else None)(e.dump()), 5, what='project %s' % key)
     return d
 
 
 def load(e, name, n_agents, paused=True):
-    e.castle('debug:fake:%s%s' % (name, ':paused' if paused else ''))
+    e.clankshire('debug:fake:%s%s' % (name, ':paused' if paused else ''))
 
     def ok(d):
         s = d['systems']['agents']
@@ -84,8 +84,8 @@ def standing(e, timeout=20):
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def panel(d, pid):
@@ -199,7 +199,7 @@ def test_overview_live_and_interior(e):
     d = open_overview(e)
     before = {m['id']: m['tile'] for m in ov(d)['markers'] if m['kind'] == 'figure'}
     r0 = ov(d)['refreshes']
-    e.castle('debug:step:10000')
+    e.clankshire('debug:step:10000')
     d = e.wait(lambda: (lambda d: d if any(f['map'] == TENT and not f['moving'] for f in d['figures']) else None)(e.dump()),
                40, interval=0.2, what='a figure inside the tent')
     d = standing(e, 30)
@@ -226,14 +226,14 @@ def test_overview_enter_travel_way_terminal(e):
     here(e)
     standing(e)
     open_overview(e)
-    e.castle('debug:filter:pick:t1')
+    e.clankshire('debug:filter:pick:t1')
     tap(e, 'enter')
     d = e.wait(lambda: (lambda d: d if not d.get('panel') and beside(d, 't1') else None)(e.dump()), 3,
                what='player next to t1')
     j = fsys(d)['jumps'][-1]
     assert j['what'] == 'teleport' and j['ok'] and j['agent'] == 't1', j
     open_overview(e)
-    e.castle('debug:filter:pick:t2')
+    e.clankshire('debug:filter:pick:t2')
     tap(e, 'r')
     d = e.wait(lambda: (lambda d: d if not d.get('panel') and fsys(d)['jumps'][-1]['what'] == 'waypoint' else None)(e.dump()),
                3, what='waypoint')
@@ -244,17 +244,17 @@ def test_overview_enter_travel_way_terminal(e):
     # set (or ended at once by the notices system when the player already stands next to t2)
     assert (n['waypoint'] or {}).get('agent') == 't2' or (wps and wps[-1]['agent'] == 't2'), (n['waypoint'], wps)
     open_overview(e)
-    e.castle('debug:filter:pick:t3')
+    e.clankshire('debug:filter:pick:t3')
     tap(e, 't')
     d = e.wait(lambda: (lambda d: d if not d.get('panel') and fsys(d)['jumps'][-1]['what'] == 'terminal' else None)(e.dump()),
                3, what='terminal asked for')
     assert fsys(d)['jumps'][-1]['agent'] == 't3'
     time.sleep(0.3)
     if e.dump().get('overlay'):
-        e.castle('close-terminal')
+        e.clankshire('close-terminal')
         e.wait(lambda: (lambda d: d if d['overlay'] is None else None)(e.dump()), 3, what='terminal closed')
     open_overview(e)
-    e.castle('debug:filter:pick:t4')
+    e.clankshire('debug:filter:pick:t4')
     tap(e, 'enter')
     d = e.wait(lambda: (lambda d: d if d['project'] == 'local:sp2' and d['systems']['projects']['travel']['phase'] is None
                         and any(f['agent'] == 't4' for f in d['figures']) and beside(d, 't4') else None)(e.dump()),
@@ -272,7 +272,7 @@ def walking_crowd(e):
     acts = ['code', 'read', 'test', 'plan', 'research', 'delegate', 'shell']
     for k, at in enumerate((2000, 9000, 16000)):
         for i, t in enumerate(sc['terminals']):
-            sc['timeline'].append({'at': at, 'terminal': t['address'], 'set': {'labels.castle.act': acts[(i + k + 1) % len(acts)]}})
+            sc['timeline'].append({'at': at, 'terminal': t['address'], 'set': {'labels.clankshire.act': acts[(i + k + 1) % len(acts)]}})
     path = os.path.join(e.dev_dir, 'c3-crowd-walk.json')
     with open(path, 'w') as f:
         json.dump(sc, f)
@@ -290,7 +290,7 @@ def test_overview_redraws_crowd(e):
     load(e, path, 11)
     here(e)
     time.sleep(6.2)                                         # the least stay at a place (Spec 02 §7) after the build
-    e.castle('debug:step:2000')
+    e.clankshire('debug:step:2000')
     e.wait(lambda: (lambda d: d if sum(1 for f in d['figures'] if f['moving']) >= 3 else None)(e.dump()), 8,
            interval=0.2, what='figures walking')
     base = e.measure(1.5)
@@ -312,5 +312,5 @@ def test_overview_redraws_crowd(e):
     assert m['bench_seconds'] >= 2, ('no HERDR_APP_BENCH lines: window draws not measured', m)
     assert m['draws_per_s'] <= LOGIC_PER_S + 0.5, ('window draws above the logic tick', m)
     tap(e, 'escape')
-    e.castle('debug:fake:off')
+    e.clankshire('debug:fake:off')
     no_errors(e, e.dump())

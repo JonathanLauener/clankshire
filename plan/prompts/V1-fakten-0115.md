@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** M2 · **Instanz:** `INST=v1` (Arbeitsbereich 10: `WS=10`) · **Issue:** #51
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Alle geprüften Fakten (`plan/FACTS.md`,
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Alle geprüften Fakten (`plan/FACTS.md`,
 `plan/facts/S1.md`–`S3.md`) und die mitgelieferte Doku (`research/herdr-app-0.1.14/`) stammen von herdr-app
 0.1.14. Installiert ist inzwischen **0.1.15** (`herdr-app --version`). Die ganze e2e-Suite (147 Tests) lief bereits
 grün auf 0.1.15, weil die Dev-Instanzen das installierte Programm starten. Du prüfst, was sich geändert hat und was
@@ -27,9 +27,9 @@ Verträge“), `CLAUDE.md` nur die Zeile „Welche Quelle gilt“ Nr. 4 (Version
    `herdr.d.ts`, `keys.json`, Layouts, Mod-Beispiele). Für jede Änderung: betrifft sie eine Festlegung in FACTS oder
    eine Schnittstelle, die der Mod benutzt (`grep` im Mod nach dem Namen)?
 3. **Am laufenden Programm nachprüfen**, was die Suite nicht abdeckt und sich geändert haben könnte, je ein kurzer
-   Versuch in deiner Instanz: Akkorde und `keys.json` (Abschnitte `global`, `layout:castle`, `mod:castle`), Befehle
+   Versuch in deiner Instanz: Akkorde und `keys.json` (Abschnitte `global`, `layout:clankshire`, `mod:clankshire`), Befehle
    von außen (`dev.sh do`), `hc` (Version, Labels, Tasten senden an einen Pane), Hook-Ereignisse über
-   `CASTLE_STATE_DIR` (Spec 03), Toasts, inaktives Fenster und Sichtbarkeit (ob 0.1.15 neu verrät, ob das Fenster
+   `CLANKSHIRE_STATE_DIR` (Spec 03), Toasts, inaktives Fenster und Sichtbarkeit (ob 0.1.15 neu verrät, ob das Fenster
    sichtbar ist: das braucht Paket N1), Fokus-Muster und Terminal-Stapel. Echte Claude-Sitzungen höchstens eine kurze
    mit `--model haiku` und `--permission-mode default`, Hook über `claude --settings`, danach beenden.
 4. **Ergebnis** in `plan/facts/V1.md` (Tabelle: Thema, 0.1.14, 0.1.15, geprüft wie, Folge) und `plan/FACTS.md`

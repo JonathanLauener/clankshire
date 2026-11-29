@@ -23,9 +23,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Sortierbot",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,

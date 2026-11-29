@@ -1,11 +1,11 @@
-# Spec 02: Engine (der Mod `castle`)
+# Spec 02: Engine (der Mod `clankshire`)
 
 Grundlage: `research/tech-rendering.md` (Abschnitt „Recommended technique per piece“) und
 `research/tech-input-data-multiplayer.md` (Abschnitt 1). Wo `plan/FACTS.md` anderes sagt, gilt `plan/FACTS.md`.
 
 ## §1 Aufbau
 ```
-mod/castle/
+mod/clankshire/
   mod.json
   main.js              Einstieg. Rolle aus props().role: "world" (Standard), "termbar"
   src/
@@ -18,10 +18,10 @@ mod/castle/
     debug.js           Debug-Befehle, Dump
     strings/           en.js, de.js: alle Texte der Oberfläche; strings.js wählt nach client.json lang (Standard en)
   fonts/               vom Build kopiert
-layouts/castle.json    ein Block mit { "mod": "castle" }, "titlebar": "none" (ohne "toast": Senke nicht eingebaut, Spec 03 §10)
-keys/castle.json       Akkorde (Spec 03 §11), von tools/castle install in <App-Home>/keys.json eingetragen
+layouts/clankshire.json    ein Block mit { "mod": "clankshire" }, "titlebar": "none" (ohne "toast": Senke nicht eingebaut, Spec 03 §10)
+keys/clankshire.json       Akkorde (Spec 03 §11), von tools/clankshire install in <App-Home>/keys.json eingetragen
 ```
-`mod/castle-toast/` (Toast-Senke, Spec 03 §10) entfällt, bis der Nutzer den Einbau beschließt (die Wurzel-Option
+`mod/clankshire-toast/` (Toast-Senke, Spec 03 §10) entfällt, bis der Nutzer den Einbau beschließt (die Wurzel-Option
 `"toast"` gibt es ab 0.1.15, V1).
 Regeln: `pure/` importiert nur aus `pure/`. `ui/` und `systems/` greifen auf Herdr nur über `host/` zu.
 Niemand außer `host/units.js` rechnet Längen um. Texte stehen nur in `src/strings/<sprache>.js` (Englisch und
@@ -34,7 +34,7 @@ Deutsch, Standard Englisch, Nutzer bei G2); fehlt ein Schlüssel in einer Sprach
   `dp(n × N)`. Werte für `.loop()` überspringen den Zoom (siehe Recherche): eigene Funktion `aLoop(n)`.
 - `displayScale` ist für Mods nicht lesbar. Ermittlung (S1): `exec("sh", ["-c", "echo $PPID"])` → `hyprctl clients -j`
   (Eintrag mit dieser PID) → `monitor` → `hyprctl monitors -j` → `scale`. Ersatz: `herdr-app shot` nach
-  `data/castle/`, PNG-Breite durch `window.viewport_size().width`. Ersatz: Wert in `client.json`. Neu ermitteln
+  `data/clankshire/`, PNG-Breite durch `window.viewport_size().width`. Ersatz: Wert in `client.json`. Neu ermitteln
   bei `on_size_change`. `zoom` aus `settings().zoom` in **jedem** Render lesen: `on_size_change` liefert logische
   Pixel ohne Zoom und meldet sich bei einer Zoom-Änderung nicht.
 - N automatisch: größte ganze Zahl, bei der noch mindestens `min_tiles` Kacheln in die Fensterbreite passen und für
@@ -265,7 +265,7 @@ Wetter ohne eigenen Zeitgeber und steht bei „Animationen aus“.
 `ctx.sfx(key, why?)` spielt einen Ton des Themas (E4: über `world.sfx` ins System `audio`, `systems/audio.js`, und
 `host/audio.js`; Regeln Spec 04 §17). Weitere Ereignisse: `dispatch.via` (C1: `fig`, `phase` `start`, `briefed`,
 `done`, `cancel`), `dispatch.follow`, `theme.changed` (T1: `theme`, `from`, `map`).
-`ctx` (A3, Kopf von `mod/castle/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
+`ctx` (A3, Kopf von `mod/clankshire/src/engine.js`): `{ world, assets, store, strings, units, emit, sfx, notify, walk,
 walkTo, stop, redraw, openPanel, closePanel, after, focusMap, settle }`. `notify` ist der App-Toast (Spec 04 §4),
 `walk(fig, path, speed)`/`walkTo(fig, tile, speed)`/`stop(fig)` setzen Wegstücke nach §6, `redraw()` fordert ein
 Neuzeichnen an, `after(ms, fn)` ist ein Einzel-Job im gemeinsamen Zeitgeber, `focusMap()` gibt der Karte die
@@ -298,12 +298,12 @@ die Figur nicht.
 Muster laut `plan/facts/S2.md` „Festlegungen“, erprobte Vorlage `spike/s2/mods/focuslab/` (übernehmen, nicht neu
 erfinden).
 - Der Mod hält den Fokus selbst: `handle = cx.focus_handle()` in `init`, Wurzel mit `.track_focus(handle)` und
-  eigenem `.key_context("CastleMap")`, fokussieren sofort **und** nach 300 ms (beim App-Start und beim
+  eigenem `.key_context("ClankshireMap")`, fokussieren sofort **und** nach 300 ms (beim App-Start und beim
   Layoutwechsel hält der Aufruf in `init` allein nicht), beide Male erst nach `herdr-app status` und nur ohne
   offene Überlagerung außer Toasts (sonst nimmt eine neue Kopie der Karte offenen Einstellungen die Tastatur; A4).
 - **Tab:** Das UI-Kit bindet Tab im Kontext `ShellRoot` und nimmt der Karte damit die Tastatur. Die Karte bindet
-  in `init` per `cx.bind_keys` `tab` und `shift-tab` auf `castle.tab` unter `CastleMap`; zusätzlich stehen beide
-  in `mod:castle` der `keys.json` (nach einem Neuladen der Datei gilt nur noch dieser Eintrag). `castle.tab` tut nichts.
+  in `init` per `cx.bind_keys` `tab` und `shift-tab` auf `clankshire.tab` unter `ClankshireMap`; zusätzlich stehen beide
+  in `mod:clankshire` der `keys.json` (nach einem Neuladen der Datei gilt nur noch dieser Eintrag). `clankshire.tab` tut nichts.
 - **Rückwege:** Befehl `focus` (auch Notfall-Akkord; schließt zuerst ein offenes Terminal und jede andere
   Überlagerung außer Toasts: Palette, Einstellungen, Hilfe über ihre Kennungen, sonst `overlay.close`), `closed:<overlay-id>`
   von der Terminal-Leiste (sofort und nach 50 ms fokussieren; nur wenn `<overlay-id>` der offene eigene Dialog ist,
@@ -335,7 +335,7 @@ erfinden).
   Eine Taste über `key:` nimmt denselben Weg wie eine echte Taste.
 
 ## §11 Debug-Kanal und Dump
-Aufruf: `tools/dev.sh do castle.<befehl>[:<arg>…]`. Alles nach dem ersten Punkt kommt unverändert als Text in
+Aufruf: `tools/dev.sh do clankshire.<befehl>[:<arg>…]`. Alles nach dem ersten Punkt kommt unverändert als Text in
 `nextCommand()`; JSON-Argumente werden verworfen, Texte mit Sonderzeichen per `encodeURIComponent`. Die Karte muss
 im gezeigten Layout stehen und sichtbar sein, sonst endet der Aufruf mit Exit 1. Befehle werden der Reihe nach
 abgearbeitet; die Antwort kommt beim Zustellen, nicht nach der Bearbeitung. Jede gezeigte Kopie des Mods bekommt
@@ -416,7 +416,7 @@ um Blockaden ins Protokoll zu schreiben (Spec 04 §13); sonst läuft dann keine 
 `world.stats` { data (stats.json), source, at, error }, `world.statsApi.refresh()`.
 
 ## §12 Tests
-- `tests/unit/*.test.mjs`: `node --test`, importiert direkt aus `mod/castle/src/pure/`.
+- `tests/unit/*.test.mjs`: `node --test`, importiert direkt aus `mod/clankshire/src/pure/`.
 - `tools/e2e.py`: startet bei Bedarf die Instanz, bietet `do(cmd)`, `dump()`, `shot(pfad)`,
   `wait(bedingung, timeout)`, `fake(szenario)`. Tests in `tests/e2e/test_*.py`, Aufruf
   `python3 tools/e2e.py [muster]`, Rückgabe 1 bei Fehlschlag. Tests prüfen den Dump, nicht Bilder.
@@ -444,7 +444,7 @@ um Blockaden ins Protokoll zu schreiben (Spec 04 §13); sonst läuft dann keine 
 | Animierte Karte (Requisiten oder Figuren mit mehreren Bildern im Blick) | zeichnet mit ihrem Animations-Takt (bis 8 je Sekunde), auch sichtbar und unfokussiert; verborgen und 30 s ruhig 0 Zeichnungen pro Sekunde (N1) |
 | Start bis Welt sichtbar | unter 1,5 s |
 
-## §14 Reine Module (`mod/castle/src/pure/`), Schnittstellen
+## §14 Reine Module (`mod/clankshire/src/pure/`), Schnittstellen
 ```js
 // grid.js
 makeGrid(rows, k = 1, tile = 2 * k)              // -> { w, h, free(x, y), k, cw, ch, cellFree(cx, cy) } (§6, W1)

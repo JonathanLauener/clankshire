@@ -46,15 +46,15 @@ def free(rows, x, y):
 
 
 def tp(e, x, y, map_id):
-    e.castle('debug:tp:%d,%d,%s' % (x, y, map_id))
+    e.clankshire('debug:tp:%d,%d,%s' % (x, y, map_id))
     return e.wait(lambda: (lambda d: d if d['player']['map'] == map_id and d['player']['tile'] == [x, y]
                            and not d['player']['moving'] else None)(e.dump()),
                   3, what='player on %s %d,%d' % (map_id, x, y))
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def key_towards(a, b):
@@ -152,7 +152,7 @@ def test_lager2_map(e):
     chunks = mp['chunks'][str(d['n'])]
     files = [c['file'] for c in chunks['ground'] + chunks['front'] if c.get('file')]    # empty front chunks: no file
     assert chunks['ground'] and chunks['front'] and files, 'lager2 needs ground and front chunks at N=%s' % d['n']
-    build = os.path.join(e.home, 'data', 'castle', 'build')
+    build = os.path.join(e.home, 'data', 'clankshire', 'build')
     for f in files:
         assert os.path.isfile(os.path.join(build, f)), 'chunk missing in the instance: %s' % f
     s = mp['spawns']['default']
@@ -256,27 +256,27 @@ def test_lager2_doors_held_key(e):
         for p, to, side, d in cases:
             tp(e, side[0], side[1], MAP)
             c0 = e.dump()['portal']['changes']
-            e.castle('key:down:' + DIRKEY[d])
+            e.clankshire('key:down:' + DIRKEY[d])
             try:
                 e.wait(lambda: (lambda x: x if x['map'] == to else None)(e.dump()), 4, interval=0.02,
                        what='%s: into %s walking %s' % (mode, to, d))
                 time.sleep(HOLD_S)
             finally:
-                e.castle('key:up:' + DIRKEY[d])
+                e.clankshire('key:up:' + DIRKEY[d])
             x = resting(e)
             assert (x['map'], x['portal']['changes'] - c0) == (to, 1), \
                 '%s: walking %s into %s from %r: on %s after %d doors' % (mode, d, to, side, x['map'], x['portal']['changes'] - c0)
             back = next(q for q in mm[to]['portals'] if q.get('to') == MAP)
             if x['player']['tile'] != [back['at'][0], back['at'][1] - 1]:      # beside the way out: step above it
-                e.castle('debug:tp:%d,%d,%s' % (back['at'][0], back['at'][1] - 1, to))
+                e.clankshire('debug:tp:%d,%d,%s' % (back['at'][0], back['at'][1] - 1, to))
                 resting(e)
-            e.castle('key:down:s')
+            e.clankshire('key:down:s')
             try:
                 e.wait(lambda: (lambda x: x if x['map'] == MAP else None)(e.dump()), 4, interval=0.02,
                        what='%s: out of %s' % (mode, to))
                 time.sleep(HOLD_S)
             finally:
-                e.castle('key:up:s')
+                e.clankshire('key:up:s')
             x = resting(e)
             assert (x['map'], x['portal']['changes'] - c0) == (MAP, 2), \
                 '%s: leaving %s with the key held: on %s after %d doors' % (mode, to, x['map'], x['portal']['changes'] - c0)
@@ -326,7 +326,7 @@ def test_lager2_residents_at_home(e):
     try:
         e.write_state('world.json', {'format': 1, 'projects': {'local:sp1': {'map': MAP}}})
         e.fresh(MAP, client=dict(GRID))
-        e.castle('debug:fake:residents:paused')
+        e.clankshire('debug:fake:residents:paused')
 
         def ok():
             x = e.dump()
@@ -342,7 +342,7 @@ def test_lager2_residents_at_home(e):
         no_errors(e, d)
     finally:
         try:
-            e.castle('debug:fake:off')
+            e.clankshire('debug:fake:off')
         except RuntimeError:
             pass
         clean_world(e)
@@ -373,16 +373,16 @@ def test_lager2_walk_bench(e):
     assert cands, 'no row on lager2 with 5 free tiles to both sides'
     x, y = min(cands, key=lambda t: abs(t[0] - s[0]) + abs(t[1] - s[1]))
     tp(e, x, y, MAP)
-    e.castle('debug:spawn:20:walk:%d,%d' % (x, y))
+    e.clankshire('debug:spawn:20:walk:%d,%d' % (x, y))
     stop = threading.Event()
 
     def walk():
         i = 0
         while not stop.is_set():
             k = 'da'[i % 2]
-            e.castle('key:down:' + k)
+            e.clankshire('key:down:' + k)
             stop.wait(1.0)
-            e.castle('key:up:' + k)
+            e.clankshire('key:up:' + k)
             i += 1
     th = threading.Thread(target=walk, daemon=True)
     th.start()
@@ -398,7 +398,7 @@ def test_lager2_walk_bench(e):
     assert m['active'], 'window lost focus during the measurement'
     assert m['figures'] == 20, m
     assert m['frame_ms_avg'] < FRAME_LIMIT_MS, m
-    e.castle('debug:spawn:0')
+    e.clankshire('debug:spawn:0')
     no_errors(e, e.dump())
 
 
@@ -406,11 +406,11 @@ def test_lager2_theme_switch(e):
     """From lager2 to the base theme (it has no lager2: its start map) and back to lager; then teleports onto lager2
     and onto lager work and nothing reports an error."""
     start(e)
-    e.castle('debug:set:theme:%s' % BASE)
+    e.clankshire('debug:set:theme:%s' % BASE)
     d = e.wait(lambda: (lambda x: x if x['theme'] == BASE else None)(e.dump()), 3, what='theme platzhalter')
     assert d['map'] == 'testfeld' and d['figures'] == [], (d['map'], d['figures'])
     no_errors(e, d)
-    e.castle('debug:set:theme:%s' % LAGER)
+    e.clankshire('debug:set:theme:%s' % LAGER)
     d = e.wait(lambda: (lambda x: x if x['theme'] == LAGER else None)(e.dump()), 3, what='theme lager')
     assert info(d)['parts'].get('maps.lager2') == LAGER, info(d)['parts'].get('maps.lager2')
     s2 = maps(e)[MAP]['spawns']['default']
@@ -419,4 +419,4 @@ def test_lager2_theme_switch(e):
     d = tp(e, s[0], s[1], LAGER)
     assert d['map'] == LAGER and info(d)['dialog_bg']['map'] == LAGER, (d['map'], info(d)['dialog_bg'])
     no_errors(e, d)
-    e.castle('debug:set:theme:%s' % LAGER)
+    e.clankshire('debug:set:theme:%s' % LAGER)

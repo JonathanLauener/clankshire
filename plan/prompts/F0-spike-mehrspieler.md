@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** G4 und den Nutzer am Laptop · **Instanz:** `INST=f0` auf dem Server
 
 ## Auftrag
-Herdr Castle soll von zwei bis vier Personen gemeinsam benutzt werden: Die Welt mit allen Agenten läuft auf dem
+Clankshire soll von zwei bis vier Personen gemeinsam benutzt werden: Die Welt mit allen Agenten läuft auf dem
 Heimserver (dieser Rechner), jede Person verbindet sich vom eigenen Laptop. Wie Herdr Spaces und Agenten über
 Rechner hinweg teilt, ist bisher nur aus Quelltext abgeleitet. Du prüfst es mit einem echten zweiten Rechner und
 legst fest, wie die Positionen der Mitspieler übertragen werden. Der Nutzer sitzt dabei am Laptop und führt
@@ -28,7 +28,7 @@ der Dienst über SSH-Tunnel (empfohlen) oder LAN-Port mit ufw-Regel laufen soll.
    Laptop denselben Space, dieselben Agenten, denselben Zustand?
 2. **Kennungen:** dieselbe Sache auf Server und Laptop: Space-, Tab-, Terminal-Kennungen mit und ohne Präfix.
    Stimmt der Projektschlüssel aus Spec 05 §2 auf beiden Seiten überein?
-3. **Labels:** `castle.char` vom Server gesetzt: Wie schnell sieht der Laptop es? Und umgekehrt.
+3. **Labels:** `clankshire.char` vom Server gesetzt: Wie schnell sieht der Laptop es? Und umgekehrt.
 4. **Gleichzeitige Änderungen:** von beiden Seiten gleichzeitig Tabs anlegen: Konfliktmeldung, geht ein Agent verloren?
 5. **Gleiches Terminal auf beiden:** Größenwechsel beobachten, Folgen beschreiben.
 6. **Antworten von beiden Seiten:** beide beantworten dieselbe Rückfrage kurz nacheinander: Was passiert?

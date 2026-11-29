@@ -1,8 +1,8 @@
-# Herdr Castle
+# Clankshire
 
 **Deine KI-Agenten als Figuren in einer begehbaren Pixel-Welt.**
 
-Herdr Castle ist ein Mod für die Desktop-App [Herdr](https://herdr.dev), einen Terminal-Multiplexer für
+Clankshire ist ein Mod für die Desktop-App [Herdr](https://herdr.dev), einen Terminal-Multiplexer für
 Coding-Agenten wie Claude Code. Statt einer Wand aus Terminals siehst du eine Pixel-Karte von oben. Du läufst mit
 deiner eigenen Figur herum, und jeder Agent ist ebenfalls eine Figur: Er geht an den Ort, der zu seiner Tätigkeit
 passt, trägt ein Namensschild und winkt, wenn er dich braucht. Sprichst du ihn an, siehst du Schnellantworten und
@@ -69,7 +69,7 @@ Einrichtung eines Laptops als zweiter Rechner.
 | Nötig | Wofür | Prüfen |
 |---|---|---|
 | Linux, geprüft mit Hyprland | die Bildschirmskalierung kommt aus `hyprctl`; andere Desktops fallen auf ein Bildschirmfoto oder eine Einstellung zurück | `hyprctl version` |
-| [Herdr-Desktop-App](https://herdr.dev) 0.1.15 (`herdr-app`, mit herdr-core `hc`) | Herdr Castle läuft darin | `herdr-app --version` |
+| [Herdr-Desktop-App](https://herdr.dev) 0.1.15 (`herdr-app`, mit herdr-core `hc`) | Clankshire läuft darin | `herdr-app --version` |
 | [Claude Code](https://claude.com/claude-code) | die Agenten; andere Agenten, die Herdr kennt, erscheinen auch, aber ohne Tätigkeit | `claude --version` |
 | Python 3 (nur Standardbibliothek) | prüft und baut die Grafik | `python3 --version` |
 | `jq` und `hc` im `PATH` | nur für den optionalen Tätigkeits-Hook | `jq --version` |
@@ -79,23 +79,23 @@ Kein npm, kein pip, nichts zu kompilieren. macOS und Windows sind ungeprüft.
 ## Installation
 
 ```sh
-git clone https://github.com/JonathanLauener/herdr-castle.git
-cd herdr-castle
-tools/castle build                      # prüft die Themes und backt die Grafik nach build/ (beim ersten Mal einige Minuten)
-tools/castle install --real --dry-run   # zeigt jede Datei, die es schreiben würde, schreibt nichts
-tools/castle install --real             # installiert nach ~/.config/herdr-app
-tools/castle doctor --real              # prüft die Installation (liest nur)
+git clone https://github.com/JonathanLauener/clankshire.git
+cd clankshire
+tools/clankshire build                      # prüft die Themes und backt die Grafik nach build/ (beim ersten Mal einige Minuten)
+tools/clankshire install --real --dry-run   # zeigt jede Datei, die es schreiben würde, schreibt nichts
+tools/clankshire install --real             # installiert nach ~/.config/herdr-app
+tools/clankshire doctor --real              # prüft die Installation (liest nur)
 ```
 
 `install --real` sichert zuerst jede vorhandene Datei, die es ersetzen oder entfernen würde, nach
-`~/.config/herdr-app/castle-backup/<Datum>-<Zeit>/`, kopiert dann (nie verlinkt) Mod, Layout, `build/` und Schriften,
+`~/.config/herdr-app/clankshire-backup/<Datum>-<Zeit>/`, kopiert dann (nie verlinkt) Mod, Layout, `build/` und Schriften,
 trägt die Akkorde in `~/.config/herdr-app/keys.json` ein (mit Sicherung daneben; deine eigenen Einträge bleiben),
-schreibt `~/.local/bin/castle` (ein Startskript, das `tools/castle` aufruft) und nennt den Schritt für den Hook. Sonst wird außerhalb von
+schreibt `~/.local/bin/clankshire` (ein Startskript, das `tools/clankshire` aufruft) und nennt den Schritt für den Hook. Sonst wird außerhalb von
 `~/.config/herdr-app` nichts angefasst. Nach `git pull` aktualisiert ein erneuter Aufruf, was sich geändert hat. Ohne
 `--real` installiert es in eine Entwicklungs-Instanz unter `.dev/` (siehe „Entwickeln und testen“).
 
-**Akkorde.** `tools/castle keys install|uninstall|status [--real] [--dry-run]` trägt nur die Einträge von Herdr Castle
-aus [`keys/castle.json`](keys/castle.json) ein oder aus (Abschnitte `global`, `layout:castle` und `mod:castle`), mit
+**Akkorde.** `tools/clankshire keys install|uninstall|status [--real] [--dry-run]` trägt nur die Einträge von Clankshire
+aus [`keys/clankshire.json`](keys/clankshire.json) ein oder aus (Abschnitte `global`, `layout:clankshire` und `mod:clankshire`), mit
 Sicherung; zweimal ausgeführt ändert es nichts, und `uninstall` stellt die Datei genau wieder her, solange sie
 unverändert ist. Sie bringen:
 
@@ -105,33 +105,33 @@ unverändert ist. Sie bringen:
 | `Strg+Leertaste` | die Tastatur zurück an die Karte |
 | `Strg+Q` | das Terminal über der Karte schließen |
 
-Ohne die Akkorde öffnet `herdr-app do layout.switch '{"name":"castle"}'` die Welt. Die Akkorde sind so gewählt,
+Ohne die Akkorde öffnet `herdr-app do layout.switch '{"name":"clankshire"}'` die Welt. Die Akkorde sind so gewählt,
 dass Terminal-Programme ihre Tasten behalten: `Strg+Esc` steht in `global` und wirkt in jeder Ansicht, aber kein
 Terminal-Programm braucht es (`Strg+G` bleibt bei Claude Codes „Eingabe im Editor bearbeiten“).
 
-`tools/castle doctor` schreibt eine Zeile je Punkt: Werkzeuge, App-Version (eine neuere App als die in
+`tools/clankshire doctor` schreibt eine Zeile je Punkt: Werkzeuge, App-Version (eine neuere App als die in
 `plan/FACTS.md` festgehaltene warnt), Mod, Layout, Build, Schriften, Akkorde und Hook der Installation, `client.json`,
-ob der Build zu `content/` passt, und die Inhalte selbst; Rückgabe 1, wenn etwas fehlt, das castle braucht. Ohne
+ob der Build zu `content/` passt, und die Inhalte selbst; Rückgabe 1, wenn etwas fehlt, das clankshire braucht. Ohne
 Angabe prüft es die Entwicklungs-Instanz unter `.dev/`, `--real` prüft `~/.config/herdr-app` (liest dort nur).
 
 ### Tätigkeits-Hook (optional)
 
 Ohne Hook zeigen die Figuren schon „arbeitet“, „wartet“ und „fertig“, und die Dialogansicht bietet Schnellantworten
 und das Terminal. Mit Hook gehen sie zusätzlich je Tätigkeit an einen Ort, und die Dialogansicht zeigt die letzte
-Antwort und den Verlauf der Sitzung. Der Hook ist ein kleines Shell-Skript (`hooks/castle-hook.sh`), das Claude Code
+Antwort und den Verlauf der Sitzung. Der Hook ist ein kleines Shell-Skript (`hooks/clankshire-hook.sh`), das Claude Code
 bei jedem Werkzeugaufruf startet; er schreibt Labels an das Terminal des Agenten in Herdr und gibt nie etwas aus.
-Für den Verlauf speichert er jede Eingabe und jede ganze Antwort auf deinem Rechner unter `~/.local/state/castle/`
+Für den Verlauf speichert er jede Eingabe und jede ganze Antwort auf deinem Rechner unter `~/.local/state/clankshire/`
 (Einzelheiten in [SECURITY.md](SECURITY.md)).
 
 ```sh
-tools/castle hooks install                     # schreibt hooks/settings.castle.json in diesen Ordner
-claude --settings /pfad/zu/herdr-castle/hooks/settings.castle.json   # Agenten damit starten, in Herdr
-tools/castle hooks status                      # wo der Hook eingetragen ist
-tools/castle hooks uninstall                   # entfernt genau die eigenen Einträge
+tools/clankshire hooks install                     # schreibt hooks/settings.clankshire.json in diesen Ordner
+claude --settings /pfad/zu/clankshire/hooks/settings.clankshire.json   # Agenten damit starten, in Herdr
+tools/clankshire hooks status                      # wo der Hook eingetragen ist
+tools/clankshire hooks uninstall                   # entfernt genau die eigenen Einträge
 ```
 
-Für jede Claude-Code-Sitzung trägt `tools/castle hooks install --real` ihn in `~/.claude/settings.json` ein (vorher
-mit Sicherung samt Zeitstempel); `tools/castle hooks uninstall --real` entfernt ihn wieder. Einzelheiten:
+Für jede Claude-Code-Sitzung trägt `tools/clankshire hooks install --real` ihn in `~/.claude/settings.json` ein (vorher
+mit Sicherung samt Zeitstempel); `tools/clankshire hooks uninstall --real` entfernt ihn wieder. Einzelheiten:
 [`docs/hook.md`](docs/hook.md) und [SECURITY.md](SECURITY.md).
 
 Mehr zu Installieren, Aktualisieren und Entfernen: [docs/INSTALL.md](docs/INSTALL.md) (Englisch). Wie der Mod an
@@ -178,17 +178,17 @@ Alles zum täglichen Gebrauch, von den ersten Schritten über jede Taste bis zur
 
 ## Fehlersuche und Deinstallation
 
-- Tasten bewegen die Figur nicht mehr: `Strg+Leertaste`. `Strg+Esc` tut nichts: `tools/castle keys status --real`.
+- Tasten bewegen die Figur nicht mehr: `Strg+Leertaste`. `Strg+Esc` tut nichts: `tools/clankshire keys status --real`.
 - Ein Band oben in der Welt nennt ein Problem und was zu tun ist; die Hilfe (`H`, Seite „Über“) listet alle.
 - Statt der Welt sagt eine Textseite, dass sie nicht starten kann: die Inhalte fehlen oder sind kaputt.
-  `tools/castle build` und `tools/castle install --real`, dann zweimal `Strg+Esc`. Auf der Seite zeigt `H` die Hilfe
+  `tools/clankshire build` und `tools/clankshire install --real`, dann zweimal `Strg+Esc`. Auf der Seite zeigt `H` die Hilfe
   und `Enter` die klassische Ansicht.
-- Sonst: `tools/castle doctor --real` und `herdr-app status`.
+- Sonst: `tools/clankshire doctor --real` und `herdr-app status`.
 
-Deinstallation: `tools/castle keys uninstall --real`, `tools/castle hooks uninstall --real` (wenn der Hook global
-eingetragen war), dann `~/.config/herdr-app/mods/castle`, `~/.config/herdr-app/data/castle`,
-`~/.config/herdr-app/layouts/castle.json`, `~/.local/bin/castle` und, wenn nicht mehr nötig, die Sicherungen in
-`~/.config/herdr-app/castle-backup/` entfernen (Einzelheiten in [docs/bedienung.md](docs/bedienung.md)).
+Deinstallation: `tools/clankshire keys uninstall --real`, `tools/clankshire hooks uninstall --real` (wenn der Hook global
+eingetragen war), dann `~/.config/herdr-app/mods/clankshire`, `~/.config/herdr-app/data/clankshire`,
+`~/.config/herdr-app/layouts/clankshire.json`, `~/.local/bin/clankshire` und, wenn nicht mehr nötig, die Sicherungen in
+`~/.config/herdr-app/clankshire-backup/` entfernen (Einzelheiten in [docs/bedienung.md](docs/bedienung.md)).
 
 ## Themes
 
@@ -202,8 +202,8 @@ Mitgeliefert:
 - `lager`: ein Söldnerlager im Wald mit den Karten `lager` und `lager2` und 21 Figuren.
 - `buero`: ein Start-up-Loft, das `lager` erweitert, mit eigener Karte, Leitung und fünf weiteren Figuren.
 
-Anleitung: [`docs/themes.md`](docs/themes.md). Prüfen und backen mit `tools/castle validate` und
-`tools/castle build`; `tools/castle preview` zeichnet eine Figur oder Karte in ein PNG.
+Anleitung: [`docs/themes.md`](docs/themes.md). Prüfen und backen mit `tools/clankshire validate` und
+`tools/clankshire build`; `tools/clankshire preview` zeichnet eine Figur oder Karte in ein PNG.
 
 ## Entwickeln und testen
 
@@ -217,13 +217,13 @@ eigener Core-Sitzung unter `.dev/<name>/`:
 | Befehl an die App | `INST=<name> tools/dev.sh do <befehl> [json]` |
 | Bildschirmfoto in Gerätepixeln | `INST=<name> tools/dev.sh shot <datei.png>` |
 | Mod-Fehler | `INST=<name> tools/dev.sh status` |
-| Inhalte prüfen und bauen | `tools/castle validate` / `tools/castle build` |
+| Inhalte prüfen und bauen | `tools/clankshire validate` / `tools/clankshire build` |
 
 Tests:
 
 ```sh
 node --test tests/unit/                     # reine Logik
-node --test tests/e2e/*.mjs                 # simulierte Welt ohne App (vorher tools/castle build)
+node --test tests/e2e/*.mjs                 # simulierte Welt ohne App (vorher tools/clankshire build)
 python3 -m unittest discover -s tests/tools # Werkzeuge (Bau, install, Hook, Bildwerkzeuge)
 python3 tools/e2e.py <muster>               # Verhalten in einer Entwicklungs-Instanz der App
 ```
@@ -259,4 +259,4 @@ Pixel gebracht. Diese Werkzeuge sind optional; sonst braucht sie nichts.
   [`platzhalter`](content/themes/platzhalter/CREDITS.md)); dort genannte Pfade unter `drafts/` (Prompts, Seeds,
   Skizzen-Skripte) sind lokale Arbeitsdateien des Autors und nicht Teil des Repos.
 
-Herdr Castle ist ein unabhängiges Projekt und gehört weder zu Herdr noch zu Anthropic.
+Clankshire ist ein unabhängiges Projekt und gehört weder zu Herdr noch zu Anthropic.

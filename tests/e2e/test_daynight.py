@@ -20,7 +20,7 @@ def no_errors(d):
 
 
 def at(e, hhmm, cond, what):
-    e.castle('debug:time:' + hhmm)
+    e.clankshire('debug:time:' + hhmm)
     return e.wait(lambda: (lambda x: x if cond(dn(x)) else None)(e.dump()), 3, what='%s at %s' % (what, hhmm))
 
 
@@ -38,7 +38,7 @@ def near_light(e, mp):
 
 
 def tp(e, x, y, map_id):
-    e.castle('debug:tp:%d,%d,%s' % (x, y, map_id))
+    e.clankshire('debug:tp:%d,%d,%s' % (x, y, map_id))
     return e.wait(lambda: (lambda d: d if d['player']['map'] == map_id and d['player']['tile'] == [x, y]
                            and not d['player']['moving'] else None)(e.dump()), 3, what='player on %s %d,%d' % (map_id, x, y))
 
@@ -71,7 +71,7 @@ def test_daynight_phases(e):
     d = e.dump()
     phases = [ev['data'] for ev in d['events'] if ev['type'] == 'time.phase']
     assert {'from': 'dusk', 'to': 'night'} in phases and {'from': 'dawn', 'to': 'day'} in phases, phases
-    e.castle('debug:time:real')
+    e.clankshire('debug:time:real')
     d = e.wait(lambda: (lambda x: x if not dn(x)['override'] else None)(e.dump()), 3, what='real clock')
     assert dn(d)['clock'] == time.strftime('%H:%M') or dn(d)['clock'] == time.strftime('%H:%M', time.localtime(time.time() - 60))
     no_errors(e.dump())
@@ -103,11 +103,11 @@ def test_daynight_switch_off(e):
     """client.json daynight false (debug:set): nothing drawn at night, at once; on again: the night is back."""
     e.fresh(LAGER, client=GRID)
     at(e, '23:00', lambda s: s['night'] == 1 and s['planes'], 'night')
-    e.castle('debug:set:daynight:false')
+    e.clankshire('debug:set:daynight:false')
     s = dn(e.wait(lambda: (lambda x: x if dn(x)['night'] == 0 and not dn(x)['planes'] and dn(x)['lights'] == 0 else None)(e.dump()),
                   3, what='nothing drawn'))
     assert s['on'] is False and s['phase'] == 'night', s
-    e.castle('debug:set:daynight:true')
+    e.clankshire('debug:set:daynight:true')
     e.wait(lambda: (lambda x: x if dn(x)['night'] == 1 and dn(x)['planes'] else None)(e.dump()), 3, what='night again')
     no_errors(e.dump())
 

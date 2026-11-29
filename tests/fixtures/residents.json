@@ -18,8 +18,8 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb1",
      "herdr.seen": "0",
-     "castle.task": "Besuch 1",
-     "castle.act": "code"
+     "clankshire.task": "Besuch 1",
+     "clankshire.act": "code"
     },
     "status": "working",
     "reported": true,
@@ -39,8 +39,8 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb2",
      "herdr.seen": "0",
-     "castle.task": "Besuch 2",
-     "castle.act": "read"
+     "clankshire.task": "Besuch 2",
+     "clankshire.act": "read"
     },
     "status": "working",
     "reported": true,

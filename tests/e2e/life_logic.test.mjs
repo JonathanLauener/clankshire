@@ -1,5 +1,5 @@
 // The life of the residents outside the app (E2, Spec 04 §16): systems/agents.js and systems/life.js with the real
-// engine, walk.js, state.js and the baked content (build/manifest.json; run tools/castle build first), driven with a
+// engine, walk.js, state.js and the baked content (build/manifest.json; run tools/clankshire build first), driven with a
 // fake clock like agents_logic.test.mjs. Covers the acceptance of plan/prompts/E2-eigenleben.md before the app tests:
 // five free residents for 3 minutes of life time, night and beds, a visit that ends for work, turning to the player,
 // the switch, the escort first, the welcome at the gate and the messenger (a stub: run("app.update") never runs).
@@ -38,7 +38,7 @@ registerHooks({
 globalThis.__herdrStub = { terminals: [], spaces: [], focused: null, calls: [], runs: [], active: true, updates: null };
 const STUB = globalThis.__herdrStub;
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const ROOT = new URL("../../", import.meta.url);
 const { createWorld, setMap } = await import(SRC + "state.js");
 const { Engine } = await import(SRC + "engine.js");

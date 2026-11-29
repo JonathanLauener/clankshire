@@ -1,5 +1,5 @@
-"""Package C4: tools/castle keys install|uninstall (backup, foreign entries stay, idempotent) and
-tools/castle install --real --dry-run (every write listed, nothing outside the home and ~/.local/bin/castle)."""
+"""Package C4: tools/clankshire keys install|uninstall (backup, foreign entries stay, idempotent) and
+tools/clankshire install --real --dry-run (every write listed, nothing outside the home and ~/.local/bin/clankshire)."""
 import contextlib
 import io
 import json
@@ -11,7 +11,7 @@ import types
 import unittest
 from unittest import mock
 
-import helpers  # noqa: F401  (puts tools/ and tools/castlelib/ on sys.path)
+import helpers  # noqa: F401  (puts tools/ and tools/clankshirelib/ on sys.path)
 from helpers import ROOT
 
 import cmd_hooks
@@ -45,7 +45,7 @@ def keys_cli(action, home, *extra):
 
 class Keys(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix='castle-keys-')
+        self.tmp = tempfile.mkdtemp(prefix='clankshire-keys-')
         self.home = os.path.join(self.tmp, 'home')
         os.makedirs(self.home)
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -62,8 +62,8 @@ class Keys(unittest.TestCase):
         self.assertEqual(data['global']['ctrl-k'], 'palette.open')
         self.assertEqual(data['terminal'], {'ctrl-c': 'copy'})
         self.assertEqual(data['global']['ctrl-escape'], 'foo.bar', 'a foreign entry on a chord key stays')
-        self.assertEqual(data['layout:castle']['ctrl-space'], 'castle.focus')
-        self.assertEqual(data['mod:castle']['tab'], 'castle.tab')
+        self.assertEqual(data['layout:clankshire']['ctrl-space'], 'clankshire.focus')
+        self.assertEqual(data['mod:clankshire']['tab'], 'clankshire.tab')
         self.assertEqual(len(cmd_hooks.backups(self.keys())), 1)
         self.assertEqual(read(cmd_hooks.backups(self.keys())[0]), FOREIGN)
         text = read(self.keys())
@@ -84,20 +84,20 @@ class Keys(unittest.TestCase):
         self.assertIn('Unverändert', out)
         self.assertEqual(keys_cli('status', self.home)[0], 1)
 
-    def test_uninstall_after_a_foreign_edit_removes_only_castle(self):
+    def test_uninstall_after_a_foreign_edit_removes_only_clankshire(self):
         with open(self.keys(), 'w') as f:
             f.write(FOREIGN)
         keys_cli('install', self.home)
         data = json.loads(read(self.keys()))
         data['global']['alt-x'] = 'mine.thing'                    # edited after install: no exact backup any more
-        data['layout:castle']['alt-y'] = 'mine.other'
+        data['layout:clankshire']['alt-y'] = 'mine.other'
         with open(self.keys(), 'w') as f:
             json.dump(data, f, indent=2)
         keys_cli('uninstall', self.home)
         after = json.loads(read(self.keys()))
         self.assertEqual(after['global'], {'ctrl-k': 'palette.open', 'ctrl-escape': 'foo.bar', 'alt-x': 'mine.thing'})
-        self.assertEqual(after['layout:castle'], {'alt-y': 'mine.other'})
-        self.assertNotIn('mod:castle', after)
+        self.assertEqual(after['layout:clankshire'], {'alt-y': 'mine.other'})
+        self.assertNotIn('mod:clankshire', after)
         self.assertEqual(after['terminal'], {'ctrl-c': 'copy'})
 
     def test_fresh_home_and_dry_run(self):
@@ -113,9 +113,9 @@ class Keys(unittest.TestCase):
         self.assertEqual(read(self.keys()), before)
         keys_cli('uninstall', self.home)
         data = json.loads(read(self.keys()))
-        for sec in ('layout:castle', 'mod:castle'):
+        for sec in ('layout:clankshire', 'mod:clankshire'):
             self.assertNotIn(sec, data)
-        self.assertFalse(any(isinstance(v, str) and v.startswith('castle.') for s in data.values() for v in s.values()))
+        self.assertFalse(any(isinstance(v, str) and v.startswith('clankshire.') for s in data.values() for v in s.values()))
 
     def test_broken_file_stays(self):
         with open(self.keys(), 'w') as f:
@@ -163,13 +163,13 @@ class Keys(unittest.TestCase):
 
 class InstallReal(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix='castle-real-')
+        self.tmp = tempfile.mkdtemp(prefix='clankshire-real-')
         self.addCleanup(shutil.rmtree, self.tmp)
         self.home = os.path.join(self.tmp, 'cfg', 'herdr-app')
-        self.bin = os.path.join(self.tmp, 'bin', 'castle')
+        self.bin = os.path.join(self.tmp, 'bin', 'clankshire')
         self.src = os.path.join(self.tmp, 'src')
         for p, t in {'build/manifest.json': '{"format": 1}', 'build/fonts/a.ttf': 'font',
-                     'mod/castle/main.js': '// main', 'mod/castle/src/x.js': '// x', 'layouts/castle.json': '{}'}.items():
+                     'mod/clankshire/main.js': '// main', 'mod/clankshire/src/x.js': '// x', 'layouts/clankshire.json': '{}'}.items():
             p = os.path.join(self.src, p)
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, 'w') as f:
@@ -184,10 +184,10 @@ class InstallReal(unittest.TestCase):
         return plan, buf.getvalue()
 
     def test_dry_run_lists_every_write_and_writes_nothing(self):
-        os.makedirs(os.path.join(self.home, 'mods', 'castle'))
-        with open(os.path.join(self.home, 'mods', 'castle', 'main.js'), 'w') as f:
+        os.makedirs(os.path.join(self.home, 'mods', 'clankshire'))
+        with open(os.path.join(self.home, 'mods', 'clankshire', 'main.js'), 'w') as f:
             f.write('// old')
-        with open(os.path.join(self.home, 'mods', 'castle', 'gone.js'), 'w') as f:
+        with open(os.path.join(self.home, 'mods', 'clankshire', 'gone.js'), 'w') as f:
             f.write('// gone')
         before = snapshot(self.tmp)
         plan, out = self.real(True)
@@ -195,10 +195,10 @@ class InstallReal(unittest.TestCase):
         paths = [p for _, p, _ in plan]
         for p in paths:
             self.assertTrue(p.startswith(self.home + os.sep) or p == self.bin, p)
-        for want in ('mods/castle/main.js', 'mods/castle/src/x.js', 'mods/castle/fonts/a.ttf', 'layouts/castle.json',
-                     'data/castle/build/manifest.json', 'keys.json', 'data/castle/tools.json'):
+        for want in ('mods/clankshire/main.js', 'mods/clankshire/src/x.js', 'mods/clankshire/fonts/a.ttf', 'layouts/clankshire.json',
+                     'data/clankshire/build/manifest.json', 'keys.json', 'data/clankshire/tools.json'):
             self.assertIn(os.path.join(self.home, want), paths)
-        self.assertIn(('delete', os.path.join(self.home, 'mods', 'castle', 'gone.js'), None), plan)
+        self.assertIn(('delete', os.path.join(self.home, 'mods', 'clankshire', 'gone.js'), None), plan)
         self.assertIn(self.bin, paths)
         self.assertIn('sichern', out)
         self.assertIn('hooks install --real', out)
@@ -206,13 +206,13 @@ class InstallReal(unittest.TestCase):
             self.assertIn('nur Anzeige', line)
 
     def test_real_backs_up_links_and_is_idempotent(self):
-        os.makedirs(os.path.join(self.home, 'mods', 'castle'))
-        with open(os.path.join(self.home, 'mods', 'castle', 'main.js'), 'w') as f:
+        os.makedirs(os.path.join(self.home, 'mods', 'clankshire'))
+        with open(os.path.join(self.home, 'mods', 'clankshire', 'main.js'), 'w') as f:
             f.write('// old')
         with open(os.path.join(self.home, 'keys.json'), 'w') as f:
             f.write(FOREIGN)
         self.real(False)
-        self.assertEqual(read(os.path.join(self.home, 'mods', 'castle', 'main.js')), '// main')
+        self.assertEqual(read(os.path.join(self.home, 'mods', 'clankshire', 'main.js')), '// main')
         backs = [os.path.join(d, n) for d, _, fs in os.walk(os.path.join(self.home, cmd_install.BACKUP_DIR)) for n in fs]
         self.assertEqual([read(b) for b in backs], ['// old'])
         self.assertFalse(os.path.islink(self.bin), 'a start script, not a symlink')
@@ -226,8 +226,8 @@ class InstallReal(unittest.TestCase):
             self.assertTrue(p.startswith(self.home + os.sep) or p.startswith(self.src + os.sep) or p == self.bin, p)
 
 
-    def test_linked_castle_runs(self):
-        """~/.local/bin/castle as install --real writes it runs tools/castle with every sub command."""
+    def test_linked_clankshire_runs(self):
+        """~/.local/bin/clankshire as install --real writes it runs tools/clankshire with every sub command."""
         self.real(False)
         out = subprocess.run([self.bin, '--help'], capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -247,7 +247,7 @@ class InstallReal(unittest.TestCase):
             plan, out = self.real(False)
             self.assertIn('keys-error', [op for op, _, _ in plan])
             self.assertEqual(read(os.path.join(self.home, 'keys.json')), text)
-            self.assertEqual(read(os.path.join(self.home, 'mods', 'castle', 'main.js')), '// main')
+            self.assertEqual(read(os.path.join(self.home, 'mods', 'clankshire', 'main.js')), '// main')
             self.assertEqual(read(self.bin), cmd_install.bin_text())
             self.assertIn('Installiert in', out)
             self.assertEqual(cmd_hooks.backups(os.path.join(self.home, 'keys.json')), [])
@@ -269,9 +269,9 @@ class InstallReal(unittest.TestCase):
         self.assertIn('Tasten FEHLER', buf.getvalue())
 
     def test_app_written_files_stay_and_a_second_run_plans_nothing(self):
-        """jsconfig.json and the .d.ts files the app writes into mods/castle at each start: neither deleted nor
+        """jsconfig.json and the .d.ts files the app writes into mods/clankshire at each start: neither deleted nor
         backed up by install --real."""
-        app = ['mods/castle/jsconfig.json', 'mods/castle/gpui-kit.d.ts', 'mods/castle/src/gpui-kit.d.ts']
+        app = ['mods/clankshire/jsconfig.json', 'mods/clankshire/gpui-kit.d.ts', 'mods/clankshire/src/gpui-kit.d.ts']
         self.real(False)
         for p in app:
             with open(os.path.join(self.home, p), 'w') as f:
@@ -288,7 +288,7 @@ class InstallReal(unittest.TestCase):
         with open(os.path.join(self.home, 'keys.json'), 'w') as f:
             f.write(FOREIGN)
         _, out = self.real(True)
-        self.assertRegex(out, r'sichern +\S*keys\.json -> \S*keys\.json\.castle-backup-\d{8}-\d{6}')
+        self.assertRegex(out, r'sichern +\S*keys\.json -> \S*keys\.json\.clankshire-backup-\d{8}-\d{6}')
 
 
 class Doctor(unittest.TestCase):
@@ -303,12 +303,12 @@ class Doctor(unittest.TestCase):
     def test_install_points(self):
         """A home without anything: errors (exit 1); after install into it: no error line."""
         import cmd_doctor
-        tmp = tempfile.mkdtemp(prefix='castle-doctor-')
+        tmp = tempfile.mkdtemp(prefix='clankshire-doctor-')
         self.addCleanup(shutil.rmtree, tmp)
         home = os.path.join(tmp, 'home')
         self.assertEqual([lv for lv, _ in cmd_doctor.install_points(home)], [cmd_doctor.ERR])
-        os.makedirs(os.path.join(home, 'data', 'castle', 'state'))
-        with open(os.path.join(home, 'data', 'castle', 'state', 'client.json'), 'w') as f:
+        os.makedirs(os.path.join(home, 'data', 'clankshire', 'state'))
+        with open(os.path.join(home, 'data', 'clankshire', 'state', 'client.json'), 'w') as f:
             f.write('{ broken')
         pts = cmd_doctor.install_points(home)
         self.assertTrue(any(lv == cmd_doctor.ERR and t.startswith('Mod') for lv, t in pts), pts)
@@ -317,10 +317,10 @@ class Doctor(unittest.TestCase):
     def test_app_written_files_are_no_difference(self):
         """jsconfig.json and the .d.ts files the app writes into the mod folder are not counted as a difference."""
         import cmd_doctor
-        self.assertTrue(cmd_doctor.app_written(('delete', '/h/mods/castle/jsconfig.json')))
-        self.assertTrue(cmd_doctor.app_written(('delete', '/h/mods/castle/src/ui/gpui-kit.d.ts')))
-        self.assertFalse(cmd_doctor.app_written(('delete', '/h/mods/castle/src/old.js')))
-        self.assertFalse(cmd_doctor.app_written(('copy', '/r/mod/castle/x.d.ts', '/h/mods/castle/x.d.ts')))
+        self.assertTrue(cmd_doctor.app_written(('delete', '/h/mods/clankshire/jsconfig.json')))
+        self.assertTrue(cmd_doctor.app_written(('delete', '/h/mods/clankshire/src/ui/gpui-kit.d.ts')))
+        self.assertFalse(cmd_doctor.app_written(('delete', '/h/mods/clankshire/src/old.js')))
+        self.assertFalse(cmd_doctor.app_written(('copy', '/r/mod/clankshire/x.d.ts', '/h/mods/clankshire/x.d.ts')))
 
 
 if __name__ == '__main__':

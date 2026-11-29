@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """chibi_lineup.py <attempt-dir> <out.png>: lineup of CAST (idle/down) + walk frames of the first figure, via the v2 contract."""
 import os, sys, importlib, traceback
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 sys.path.insert(0, sys.argv[1])
 from px import Img, sheet, text
 ch = importlib.import_module('chibi')

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { byDepth, depthY } from "../../mod/castle/src/pure/sort.js";
+import { byDepth, depthY } from "../../mod/clankshire/src/pure/sort.js";
 
 test("byDepth: by y of the anchor, then by id", () => {
   const items = [

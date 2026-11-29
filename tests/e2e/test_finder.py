@@ -1,4 +1,4 @@
-"""C3 quick search (mod/castle/src/ui/finder.js, systems/filter.js rankHits; Spec 04 §9) with the fake source.
+"""C3 quick search (mod/clankshire/src/ui/finder.js, systems/filter.js rankHits; Spec 04 §9) with the fake source.
 
 two-projects: part of a name, a task and a project finds; a typo (two neighbouring letters swapped) still finds; at most
 eight hits; Enter teleports next to the figure (another project: travel first), the keyboard is back on the map
@@ -27,19 +27,19 @@ def start(e):
             break
         e.do('overlay.close')
         time.sleep(0.3)
-    if e.status().get('layout') == 'castle':
+    if e.status().get('layout') == 'clankshire':
         e.do('layout.switch', {'name': 'main'})
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         time.sleep(0.3)
     e.write_state('world.json', WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
-    e.castle('debug:tp:40,20')
+    e.clankshire('debug:tp:40,20')
     return d
 
 
 def load(e, name, n_agents):
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
 
     def ok(d):
         s = d['systems']['agents']
@@ -51,15 +51,15 @@ def load(e, name, n_agents):
 def here(e, key='local:sp1'):
     d = e.dump()
     if d['project'] != key:
-        e.castle('debug:projects:travel:' + key)
+        e.clankshire('debug:projects:travel:' + key)
         d = e.wait(lambda: (lambda d: d if d['project'] == key and d['systems']['projects']['travel']['phase'] is None
                             and d['systems']['agents']['project'] == key else None)(e.dump()), 5, what='project %s' % key)
     return d
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def fd(d):
@@ -73,7 +73,7 @@ def open_finder(e, key='-'):
 
 
 def search(e, text):
-    e.castle('debug:filter:type:' + urllib.parse.quote(text, safe=''))
+    e.clankshire('debug:filter:type:' + urllib.parse.quote(text, safe=''))
     return e.wait(lambda: (lambda d: d if fd(d) and fd(d)['query'] == text else None)(e.dump()), 3, what='query %r' % text)
 
 

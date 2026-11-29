@@ -1,4 +1,4 @@
-"""E4 (#89): tools/castlelib/mksfx.py makes every sound key of Spec 04 §17 from the standard library only: MP3 mono
+"""E4 (#89): tools/clankshirelib/mksfx.py makes every sound key of Spec 04 §17 from the standard library only: MP3 mono
 44.1 kHz under 1.5 s, the WAV stage byte-identical on a second run; the test tune; the theme lager names every key and
 holds no audio file that mksfx.py did not make (CREDITS.md says so), except music the user put into a theme's
 music/ folder and credited."""
@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 
-from helpers import ROOT  # noqa: F401  (puts tools/ and tools/castlelib/ on sys.path)
+from helpers import ROOT  # noqa: F401  (puts tools/ and tools/clankshirelib/ on sys.path)
 import check  # noqa: E402
 import mksfx  # noqa: E402
 
@@ -70,7 +70,7 @@ class TestSfx(unittest.TestCase):
         for key in mksfx.KEYS:
             mine = os.path.join(LAGER, 'sounds', mksfx.file_name(key))
             self.assertTrue(os.path.isfile(mine), mine)
-            self.assertEqual(read(mine), read(self.res1[key][1]), '%s: neu erzeugen mit python3 tools/castlelib/mksfx.py' % key)
+            self.assertEqual(read(mine), read(self.res1[key][1]), '%s: neu erzeugen mit python3 tools/clankshirelib/mksfx.py' % key)
 
     def test_test_tune(self):
         p = mksfx.make_tune(5, os.path.join(self.tmp, 'tune.mp3'))

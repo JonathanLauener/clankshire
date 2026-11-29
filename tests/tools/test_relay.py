@@ -1,4 +1,4 @@
-"""F1: the relay relay/castle_relay.py (Spec 05 §3, §4), started as its own process, clients as plain TCP sockets.
+"""F1: the relay relay/clankshire_relay.py (Spec 05 §3, §4), started as its own process, clients as plain TCP sockets.
 
     python3 -m unittest discover -s tests/tools -p 'test_relay*'
 """
@@ -16,10 +16,10 @@ import time
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-RELAY = os.path.join(ROOT, 'relay', 'castle_relay.py')
+RELAY = os.path.join(ROOT, 'relay', 'clankshire_relay.py')
 SECRET = 'f1-test-secret-0123456789abcdef0123'      # fixed in tests (Spec 05 §3: random in real use)
 sys.path.insert(0, os.path.join(ROOT, 'relay'))
-import castle_relay  # noqa: E402
+import clankshire_relay  # noqa: E402
 
 
 def start_relay(state, ka=0.3, away=1.0, lan=None, port=0, idle=None):
@@ -99,7 +99,7 @@ class Client:
 
 class RelayTest(unittest.TestCase):
     def setUp(self):
-        self.state = tempfile.mkdtemp(prefix='castle-relay-')
+        self.state = tempfile.mkdtemp(prefix='clankshire-relay-')
         self.proc, self.port, self.banner = start_relay(self.state)
         self.clients = []
 
@@ -160,8 +160,8 @@ class RelayTest(unittest.TestCase):
         self.assertIsNone(c.recv())
 
     def test_auth_of_matches_hmac(self):
-        # the client's side (mod/castle/src/pure/hmac.js) is checked against RFC 4231 in tests/unit/hmac.test.mjs
-        self.assertEqual(castle_relay.auth_of('key', 'The quick brown fox jumps over the lazy dog'),
+        # the client's side (mod/clankshire/src/pure/hmac.js) is checked against RFC 4231 in tests/unit/hmac.test.mjs
+        self.assertEqual(clankshire_relay.auth_of('key', 'The quick brown fox jumps over the lazy dog'),
                          'f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8')
 
     def test_messages_before_hello_ignored(self):
@@ -376,7 +376,7 @@ class RelayTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.state, 'world.json')))
         c, wc = self.join('C')
         self.assertEqual((wc['world'], wc['world_v']), ({'format': 1, 'projects': {}}, 0))
-        self.assertRaises(ValueError, castle_relay.dumps, {'x': float('nan')})
+        self.assertRaises(ValueError, clankshire_relay.dumps, {'x': float('nan')})
 
     def test_world_file_with_nan_is_not_served(self):
         self.proc.terminate()
@@ -392,7 +392,7 @@ class RelayTest(unittest.TestCase):
     def test_answer_decision_is_short_lived(self):
         """The relay settles answers given at the same moment; a decision is not kept for minutes (an identical prompt
         asked again later must not be "already answered"). The client also puts the turn into the key."""
-        self.assertLessEqual(castle_relay.ANSWER_KEEP_S, 60)
+        self.assertLessEqual(clankshire_relay.ANSWER_KEEP_S, 60)
         a, _ = self.join('A')
         b, _ = self.join('B')
         a.until('join')
@@ -402,28 +402,28 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(b.recv(), {'t': 'answer.ok', 'agent': 't7', 'prompt': '6-0123abcd'})
 
     def test_answer_decision_expires(self):
-        r = castle_relay.Relay(SECRET, self.state)
+        r = clankshire_relay.Relay(SECRET, self.state)
 
         class FakeConn:
             def __init__(self, pid):
-                self.player = castle_relay.Player(pid, None)
+                self.player = clankshire_relay.Player(pid, None)
                 self.got = []
 
             def send(self, obj):
                 self.got.append(obj)
         clock = [1000.0]
-        old = castle_relay.now_s
-        castle_relay.now_s = lambda: clock[0]
+        old = clankshire_relay.now_s
+        clankshire_relay.now_s = lambda: clock[0]
         try:
             ca, cb = FakeConn('p1'), FakeConn('p2')
             r.message(ca, {'t': 'answer', 'agent': 't7', 'prompt': 'x-abc'})
             r.message(cb, {'t': 'answer', 'agent': 't7', 'prompt': 'x-abc'})
             self.assertEqual([m['t'] for m in ca.got + cb.got], ['answer.ok', 'answer.taken'])
-            clock[0] += castle_relay.ANSWER_KEEP_S + 1
+            clock[0] += clankshire_relay.ANSWER_KEEP_S + 1
             r.message(cb, {'t': 'answer', 'agent': 't7', 'prompt': 'x-abc'})
             self.assertEqual(cb.got[-1]['t'], 'answer.ok')
         finally:
-            castle_relay.now_s = old
+            clankshire_relay.now_s = old
 
     def test_lock_covers_connections_opened_before(self):
         """Wrong hellos on connections opened before the lock: after the fifth the rest get "locked", not "auth"."""
@@ -441,7 +441,7 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(c.recv(), {'t': 'error', 'reason': 'locked'})
 
     def test_preauth_connections_capped(self):
-        cs = [self.connect() for _ in range(castle_relay.PREAUTH_PER_IP)]
+        cs = [self.connect() for _ in range(clankshire_relay.PREAUTH_PER_IP)]
         for c in cs:
             self.assertEqual(c.recv()['t'], 'challenge')
         extra = self.connect()
@@ -480,7 +480,7 @@ class RelayTest(unittest.TestCase):
 class RelayIdleTest(unittest.TestCase):
     """A logged-in client that goes silent (no FIN, e.g. a laptop asleep) is closed after --idle: away."""
     def test_silent_client_goes_away(self):
-        state = tempfile.mkdtemp(prefix='castle-relay-')
+        state = tempfile.mkdtemp(prefix='clankshire-relay-')
         proc, port, _ = start_relay(state, ka=0.2, away=30, idle=0.8)
         cs = []
         try:
@@ -514,7 +514,7 @@ class RelayIdleTest(unittest.TestCase):
 
 class RelayConfigTest(unittest.TestCase):
     def setUp(self):
-        self.state = tempfile.mkdtemp(prefix='castle-relay-')
+        self.state = tempfile.mkdtemp(prefix='clankshire-relay-')
 
     def tearDown(self):
         shutil.rmtree(self.state, ignore_errors=True)
@@ -530,9 +530,9 @@ class RelayConfigTest(unittest.TestCase):
     def test_lan_never_wildcard(self):
         for bad in ('0.0.0.0', '::'):
             with self.assertRaises(ValueError):
-                castle_relay.check_lan(bad)
-        self.assertEqual(castle_relay.check_lan('192.168.178.10'), '192.168.178.10')
-        self.assertIsNone(castle_relay.check_lan(None))
+                clankshire_relay.check_lan(bad)
+        self.assertEqual(clankshire_relay.check_lan('192.168.178.10'), '192.168.178.10')
+        self.assertIsNone(clankshire_relay.check_lan(None))
 
     def test_lan_address_listens_too(self):
         """relay.json "lan": the relay listens there as well (127.0.0.2 stands in for the LAN address)."""

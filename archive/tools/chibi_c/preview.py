@@ -9,7 +9,7 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from px import Img, sheet, text  # noqa: E402
 import chibi  # noqa: E402

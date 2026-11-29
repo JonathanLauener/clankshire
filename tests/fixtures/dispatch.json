@@ -1,5 +1,5 @@
 {
- "about": "C1 command menu: t1 bruno works in sp1 (Teichner); mira, anselm, till live at home without agent, edda (leader) too; sp2 is a second project. A started agent (hc run tab.new from the command menu) arrives as t9 with castle.char mira (reaction on run).",
+ "about": "C1 command menu: t1 bruno works in sp1 (Teichner); mira, anselm, till live at home without agent, edda (leader) too; sp2 is a second project. A started agent (hc run tab.new from the command menu) arrives as t9 with clankshire.char mira (reaction on run).",
  "spaces": [
   {
    "id": "sp1",
@@ -25,9 +25,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Karte",
-    "castle.char": "bruno",
-    "castle.act": "code"
+    "clankshire.task": "Karte",
+    "clankshire.char": "bruno",
+    "clankshire.act": "code"
    },
    "status": "working",
    "reported": true,
@@ -50,9 +50,9 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb9",
      "herdr.seen": "0",
-     "castle.char": "mira",
-     "castle.task": "Karte prüfen",
-     "castle.act": "code"
+     "clankshire.char": "mira",
+     "clankshire.task": "Karte prüfen",
+     "clankshire.act": "code"
     },
     "status": "working",
     "report": {

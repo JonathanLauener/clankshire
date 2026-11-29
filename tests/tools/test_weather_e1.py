@@ -1,4 +1,4 @@
-"""E1: weather pictures (tools/castlelib/weatherart.py), their check (validate) and their bake (manifest)."""
+"""E1: weather pictures (tools/clankshirelib/weatherart.py), their check (validate) and their bake (manifest)."""
 import os
 import unittest
 

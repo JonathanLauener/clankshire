@@ -1,13 +1,13 @@
 # Themes bauen
 
-Ein **Theme** ist alles, was man in Herdr Castle sieht und hört, und wer darin mitspielt: Karten und Innenräume,
+Ein **Theme** ist alles, was man in Clankshire sieht und hört, und wer darin mitspielt: Karten und Innenräume,
 Hintergründe der Dialogansicht, Figuren mit Sprites, Nahansichten und Porträts, Namen, Rollen, Persona-Texte,
 Begrüßungen und Bestätigungs-Sätze, Farben und Schriften der Oberfläche, Töne und Musik. Ein Theme ist ein Ordner
 `content/themes/<id>/`. Wer ein neues Theme baut, legt nur Dateien an; am Programm (`mod/`, `tools/`) ändert sich
 nichts.
 
 Genauer Vertrag: `plan/specs/01-inhalte.md` (§1 bis §11). Für Agenten gibt es den Projekt-Skill
-`.claude/skills/castle-theme/` mit derselben Anleitung in Arbeitsschritten.
+`.claude/skills/clankshire-theme/` mit derselben Anleitung in Arbeitsschritten.
 
 ## Wie Themes zusammenhängen
 - Das **Basis-Theme** `platzhalter` hat jedes Teil in schlichter Form: die Platzhalter-Figur, die Testkarte
@@ -25,7 +25,7 @@ Genauer Vertrag: `plan/specs/01-inhalte.md` (§1 bis §11). Für Agenten gibt es
 
 **Welches Theme die Welt zeigt:** ein Projekt mit eigenem Theme (`world.json projects.<key>.theme`), sonst die
 Einstellung `theme` in `client.json`, sonst das Standard-Theme der Inhalte (`content/defaults.json`, heute `lager`),
-sonst das Basis-Theme. Zum Ausprobieren: `castle.debug:set:theme:<id>` (gilt bis zum Neustart der Welt).
+sonst das Basis-Theme. Zum Ausprobieren: `clankshire.debug:set:theme:<id>` (gilt bis zum Neustart der Welt).
 
 ## Ordner
 ```
@@ -250,7 +250,7 @@ Wo im Spiel: die begehbare Welt eines Projekts; Innenräume betritt man über T�
   Tür-Portal zurück zur Karte. Eine gehaltene Taste läuft nach jeder Tür weiter: Der Rückkehr-Spawn steht direkt vor
   der Tür, ohne dass die Taste, mit der man den Innenraum verlässt, wieder auf sie führt, und der Spawn im Innenraum
   so, dass die Taste, mit der man die Tür betreten hat, nicht gleich wieder zum Ausgang führt.
-- Karten-Skripte setzen Requisiten mit `tools/castlelib/mapkit.py` (Beispiel `content/themes/lager/maps/lager/make.py`).
+- Karten-Skripte setzen Requisiten mit `tools/clankshirelib/mapkit.py` (Beispiel `content/themes/lager/maps/lager/make.py`).
 
 ### Dialog-Hintergründe
 Wo im Spiel: ganzflächig hinter der Nahansicht in der Dialogansicht, je nachdem, **wo der Spieler steht**.
@@ -343,7 +343,7 @@ Spec 01 §5). `weather.kinds`: aus `clear`, `rain`, `fog`, `snow`. `weather.laye
 Streifen aus `frames` quadratischen, nahtlos kachelbaren Zellen, mit `fps` (höchstens 8) und für wandernde Flächen
 `drift` (je Bild `[dx, dy]` zp je Sekunde), z. B.
 `"rain": { "image": "weather/rain.png", "frames": 4, "fps": 8 }`. Schlichte Vorlagen schreibt
-`python3 tools/castlelib/weatherart.py --out content/themes/<id>/weather`.
+`python3 tools/clankshirelib/weatherart.py --out content/themes/<id>/weather`.
 
 ### CREDITS.md
 Pflicht, eine Datei je Theme. Jede Bild-, Ton- und Schriftdatei kommt vor: Herkunft, Werkzeug oder Modell (mit
@@ -355,7 +355,7 @@ Prompt-Kurzform), Lizenz. Nur selbst Erzeugtes oder frei Lizenziertes, nichts au
   als erstes Wort einer Zeile oder eines Listenpunkts.
   Ein Ordner, der nur der Anfang eines anderen Pfads ist oder in einem Satz steht („die Figuren in characters/ …“),
   zählt nicht. Ein Eintrag in Backticks mit `*` ist ein Muster (`` `sounds/*.mp3` ``).
-`tools/castle validate` warnt für jede Datei, die so nicht genannt ist.
+`tools/clankshire validate` warnt für jede Datei, die so nicht genannt ist.
 
 ## Beispiel: ein kleines Theme in fünf Schritten
 1. Ordner und Kopf:
@@ -366,7 +366,7 @@ Prompt-Kurzform), Lizenz. Nur selbst Erzeugtes oder frei Lizenziertes, nichts au
    ```json
    { "format": 1, "id": "hafen", "name": { "en": "Harbour", "de": "Hafen" }, "extends": "platzhalter" }
    ```
-   `content/themes/hafen/CREDITS.md`: `# Quellen: Theme hafen` und eine Zeile je Datei. `tools/castle validate`
+   `content/themes/hafen/CREDITS.md`: `# Quellen: Theme hafen` und eine Zeile je Datei. `tools/clankshire validate`
    ist sofort ohne Fehler: alles andere kommt vom Platzhalter-Theme.
 2. Farben: `"ui": { "colors": { "panel": "#10202a", "accent": "#d04030" } }` (die übrigen erbt es).
 3. Figuren: `characters/kapitaenin/character.json` mit `name`, `role`, `tag_color`, `persona`, `lines`; dazu
@@ -381,36 +381,36 @@ Nach jedem Schritt prüfen (nächster Abschnitt). Vorbild für alles: `content/t
 
 ## Prüfen und ausprobieren
 ```sh
-tools/castle validate                               # alle Themes; jede Meldung: Datei, Feld, Fehler → Abhilfe
-tools/castle validate content/themes/hafen          # nur Meldungen zu diesem Theme (Fehler anderswo: gezählt, Rückgabe 1)
-tools/castle preview character kapitaenin --theme hafen -o /tmp/k.png   # Slots und Nahansicht
-tools/castle preview map hafen --theme hafen -o /tmp/h.png --figures --collision --areas
-tools/castle build                                  # backt alle Themes nach build/
+tools/clankshire validate                               # alle Themes; jede Meldung: Datei, Feld, Fehler → Abhilfe
+tools/clankshire validate content/themes/hafen          # nur Meldungen zu diesem Theme (Fehler anderswo: gezählt, Rückgabe 1)
+tools/clankshire preview character kapitaenin --theme hafen -o /tmp/k.png   # Slots und Nahansicht
+tools/clankshire preview map hafen --theme hafen -o /tmp/h.png --figures --collision --areas
+tools/clankshire build                                  # backt alle Themes nach build/
 ```
 In einer eigenen Dev-Instanz ansehen (nie das echte App-Home):
 ```sh
 INST=theme-hafen tools/dev.sh install               # baut und kopiert in .dev/theme-hafen/home
 INST=theme-hafen tools/dev.sh start                 # WS=<n> davor: eigener Arbeitsbereich für das Testfenster
-INST=theme-hafen tools/dev.sh layout castle         # nach erneutem install: erst "layout main", dann "layout castle"
-INST=theme-hafen tools/dev.sh do castle.debug:set:theme:hafen       # Theme umschalten (nach jedem Layoutwechsel neu)
-INST=theme-hafen tools/dev.sh do castle.debug:set:lang:de           # Texte auf Deutsch (ebenso)
-INST=theme-hafen tools/dev.sh do castle.debug:tp:20,12,hafen        # Spieler auf Kachel und Karte (erst nach set:theme)
-D=.dev/theme-hafen/home/data/castle/state/dump.json
-INST=theme-hafen tools/dev.sh do castle.debug:dump:r1               # r1: frei gewähltes Zeichen, steht im Dump als "req"
+INST=theme-hafen tools/dev.sh layout clankshire         # nach erneutem install: erst "layout main", dann "layout clankshire"
+INST=theme-hafen tools/dev.sh do clankshire.debug:set:theme:hafen       # Theme umschalten (nach jedem Layoutwechsel neu)
+INST=theme-hafen tools/dev.sh do clankshire.debug:set:lang:de           # Texte auf Deutsch (ebenso)
+INST=theme-hafen tools/dev.sh do clankshire.debug:tp:20,12,hafen        # Spieler auf Kachel und Karte (erst nach set:theme)
+D=.dev/theme-hafen/home/data/clankshire/state/dump.json
+INST=theme-hafen tools/dev.sh do clankshire.debug:dump:r1               # r1: frei gewähltes Zeichen, steht im Dump als "req"
 until jq -e '.req == "r1"' "$D" >/dev/null 2>&1; do sleep 0.2; done   # der Dump wird kurz nach der Antwort geschrieben
 jq '.theme_info, .errors' "$D"
 INST=theme-hafen tools/dev.sh stop
 ```
 Zu beachten:
-- Jeder Layoutwechsel startet die Welt neu, auch `layout main` → `layout castle` nach einem `install`. Was
+- Jeder Layoutwechsel startet die Welt neu, auch `layout main` → `layout clankshire` nach einem `install`. Was
   `debug:set:…` gesetzt hat (Theme, Sprache), gilt nur für den Lauf: danach wieder setzen, sonst zeigt die Welt das
   Standard-Theme, und ein `tp` auf eine Karte deines Themes scheitert.
 - `tools/dev.sh do` antwortet `{"ok": true}`, sobald die App den Befehl angenommen hat, auch wenn er scheitert. Ob er
   gewirkt hat, zeigt erst der Dump: Fehler stehen in `errors` (z. B. `unknown map hafen`, `unknown theme …`).
 - Der Dump wird kurz nach der Antwort geschrieben: mit eigenem Zeichen (`debug:dump:<zeichen>`) auf `req` warten
   wie oben, sonst liest man den vorigen Stand.
-- Theme je Projekt (`world.json projects.<key>.theme`) ausprobieren: `castle.debug:set:project:<key>` setzt das
-  aktuelle Projekt für den Lauf (`<key>` wie `local:<space>`), `castle.debug:set:project:null` nimmt es wieder weg.
+- Theme je Projekt (`world.json projects.<key>.theme`) ausprobieren: `clankshire.debug:set:project:<key>` setzt das
+  aktuelle Projekt für den Lauf (`<key>` wie `local:<space>`), `clankshire.debug:set:project:null` nimmt es wieder weg.
 Im Dump zeigt `theme_info`:
 - `id`, `chain` (z. B. `["hafen", "platzhalter"]`), `by` (warum dieses Theme: `client`, `project`, `default` …);
 - `parts`: woher jedes Teil kommt, z. B. `"characters.kapitaenin": "hafen"` (eigen) oder
@@ -426,7 +426,7 @@ Im Dump zeigt `theme_info`:
 
 ## Checkliste
 - [ ] `theme.json` mit `format`, `id` = Ordnername, `name` (en, de), `extends`; `CREDITS.md`
-- [ ] `tools/castle validate` ohne Fehler, Warnungen gelesen
+- [ ] `tools/clankshire validate` ohne Fehler, Warnungen gelesen
 - [ ] Farben (`ui.colors`), `text` gut lesbar auf `panel`
 - [ ] Hauptkarte: `ground.png` in genau `size × tile`, `collision`, `spawns.default` und `tor`, ein Ort für jede
       Ortsart aus `activity_places`, ein `campfire`, ein `gate`, `points.stroll`; in `map_template` eingetragen

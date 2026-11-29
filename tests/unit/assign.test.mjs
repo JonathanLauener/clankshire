@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assignCharacters } from "../../mod/castle/src/pure/assign.js";
+import { assignCharacters } from "../../mod/clankshire/src/pure/assign.js";
 import { agent, rng } from "./helpers.mjs";
 
 const RES = ["edda", "bruno", "mira", "anselm", "till"];
@@ -23,7 +23,7 @@ function shuffle(list, seed) {
   return a;
 }
 
-test("rule 1: an existing castle.char holds and is not written again", () => {
+test("rule 1: an existing clankshire.char holds and is not written again", () => {
   const r = assignCharacters([A(1, { char: "mira" }), A(2)], RES, OPTS);
   assert.equal(r.byAgent.t1, "mira");
   assert.equal(r.byAgent.t2, "bruno", "edda is the leader, mira is taken");
@@ -159,16 +159,16 @@ test("rule 3: the name of the extra figures comes from the theme (extra_name per
   assert.equal(assignCharacters(agents, RES, "platzhalter").extras.t6.name, "Agent 1", "default without options");
 });
 
-// ---- B1 rework 1: castle.char of ended terminals is reserved (Spec 03 §4 rule 2) ------------------------------
-// The flow of the review: t1 and t2 were agents (t1 bruno, t2 mira); t1 went back to its shell (ended, castle.char
+// ---- B1 rework 1: clankshire.char of ended terminals is reserved (Spec 03 §4 rule 2) ------------------------------
+// The flow of the review: t1 and t2 were agents (t1 bruno, t2 mira); t1 went back to its shell (ended, clankshire.char
 // bruno stays at the terminal). A new agent t5 does not get bruno; t1 starts claude again and gets bruno back by rule
 // 1; no label is written again. Only when no other resident is free does the reserved one go out.
-test("rule 2: the castle.char of an ended terminal is reserved: a new agent gets another resident", () => {
+test("rule 2: the clankshire.char of an ended terminal is reserved: a new agent gets another resident", () => {
   const opts = Object.assign({}, OPTS, { reserved: { "shared:sp1": ["bruno"] } });
   let r = assignCharacters([A(2, { char: "mira" }), A(5)], RES, opts);
   assert.equal(r.byAgent.t5, "anselm", "bruno is reserved for the ended t1, mira is taken: anselm");
   assert.deepEqual(r.write, [{ address: "t5", char: "anselm" }]);
-  // t1 starts claude again in its shell: an agent with castle.char bruno again (rule 1), nothing is written.
+  // t1 starts claude again in its shell: an agent with clankshire.char bruno again (rule 1), nothing is written.
   r = assignCharacters([A(1, { char: "bruno" }), A(2, { char: "mira" }), A(5, { char: "anselm" })], RES, OPTS);
   assert.deepEqual(r.byAddress, { t1: "bruno", t2: "mira", t5: "anselm" });
   assert.deepEqual(r.write, [], "no label is rewritten");
@@ -179,7 +179,7 @@ test("rule 2: the castle.char of an ended terminal is reserved: a new agent gets
   assert.equal(assignCharacters([A(5)], RES, Object.assign({}, OPTS, { reserved: { "shared:sp2": ["bruno"] } })).byAgent.t5, "bruno");
 });
 
-// The flow of the review as the rework prescribes it: t1 and t2 both ended with castle.char bruno (two orphan labels),
+// The flow of the review as the rework prescribes it: t1 and t2 both ended with clankshire.char bruno (two orphan labels),
 // t3 works as anselm. A new agent t5 does not get bruno; t2 starts claude again and gets bruno back; no label is
 // rewritten. Spec 03 §4 rule 2: when t1 starts as well afterwards, rule 1 holds as written (the lower number keeps
 // bruno, t2 becomes unlabelled and gets the next free resident).
@@ -189,7 +189,7 @@ test("rule 2: two ended terminals with bruno, a new agent t5 does not get it, t2
   assert.notEqual(r.byAgent.t5, "bruno", "bruno is reserved for the ended t1 and t2");
   assert.deepEqual(r.byAddress, { t3: "anselm", t5: "mira" });
   assert.deepEqual(r.write, [{ address: "t5", char: "mira" }], "only the new agent gets a label");
-  // t2 starts claude again (an agent with castle.char bruno), t1 is still ended with bruno.
+  // t2 starts claude again (an agent with clankshire.char bruno), t1 is still ended with bruno.
   r = assignCharacters([A(2, { char: "bruno" }), A(3, { char: "anselm" }), A(5, { char: "mira" })], RES,
     Object.assign({}, OPTS, { reserved: { [P]: ["bruno"] } }));
   assert.deepEqual(r.byAddress, { t2: "bruno", t3: "anselm", t5: "mira" }, "t2 gets bruno back");

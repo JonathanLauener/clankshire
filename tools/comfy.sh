@@ -1,12 +1,12 @@
 #!/bin/sh
 # comfy.sh: start, stop and check the local image generator (ComfyUI in ~/ComfyUI, FLUX.2 klein 4B).
-# Only for asset work (castle-theme skill). Listens on 127.0.0.1 only. Stop it when done: it holds GPU memory
+# Only for asset work (clankshire-theme skill). Listens on 127.0.0.1 only. Stop it when done: it holds GPU memory
 # that a dev instance of the app also needs.
 #   tools/comfy.sh start | stop | status | log
 set -eu
 COMFY_DIR=${COMFY_DIR:-$HOME/ComfyUI}
 PORT=${COMFY_PORT:-8188}
-RUN=${XDG_RUNTIME_DIR:-/tmp}/castle-comfy
+RUN=${XDG_RUNTIME_DIR:-/tmp}/clankshire-comfy
 PIDF=$RUN/pid
 LOG=$RUN/log
 URL=http://127.0.0.1:$PORT

@@ -1,6 +1,6 @@
 // Package M1: the key settings (pure/keys.js). Keystrokes, the action list read from the engine's tables at run time
 // (an action added to a table shows up without a change), the rules for a new key, conflicts and swapping,
-// warnings, and the keys.json merge: the same result as tools/castlelib/cmd_install.py (Python runs it here).
+// warnings, and the keys.json merge: the same result as tools/clankshirelib/cmd_install.py (Python runs it here).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,22 +10,22 @@ import {
   parseKeystroke, normKeystroke, CHORDS, GUARD, actionList, currentKeys, keyFor, checkKey, conflictOf, assign,
   warnings, parseJson, serializeJson, toPlain, sameJson, chordsOf, applyChords, appBinds, hyprKeys,
   applyChordsText, takenKeys, takenBy,
-} from "../../mod/castle/src/pure/keys.js";
-import { KEYS as DIALOG_KEYS } from "../../mod/castle/src/pure/dialog.js";
+} from "../../mod/clankshire/src/pure/keys.js";
+import { KEYS as DIALOG_KEYS } from "../../mod/clankshire/src/pure/dialog.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DEFAULT_KEYS_JSON = readFileSync(ROOT + "research/herdr-app-0.1.14/keys.json", "utf8");
-const CASTLE_JSON = readFileSync(ROOT + "keys/castle.json", "utf8");
+const CLANKSHIRE_JSON = readFileSync(ROOT + "keys/clankshire.json", "utf8");
 // input.js imports "herdr", so its DEFAULT_KEYS is read from the source text here (the table as written).
-const INPUT = readFileSync(ROOT + "mod/castle/src/input.js", "utf8");
+const INPUT = readFileSync(ROOT + "mod/clankshire/src/input.js", "utf8");
 const WORLD = Function(`return (${/export const DEFAULT_KEYS = (\{[\s\S]*?\n\});/.exec(INPUT)[1]});`)();
 
-/** Python's merge as `tools/castle install` does it: base keys.json + chords file -> the text it writes. */
+/** Python's merge as `tools/clankshire install` does it: base keys.json + chords file -> the text it writes. */
 function pythonMerge(baseText, chordsText) {
   const code = `
 import json, sys
 sys.path.insert(0, ${JSON.stringify(ROOT + "tools")})
-sys.path.insert(0, ${JSON.stringify(ROOT + "tools/castlelib")})
+sys.path.insert(0, ${JSON.stringify(ROOT + "tools/clankshirelib")})
 from cmd_install import merge_keys
 base = json.loads(sys.argv[1]); chords = json.loads(sys.argv[2])
 sys.stdout.write(json.dumps(merge_keys(base, chords), indent=2, ensure_ascii=False) + "\\n")
@@ -127,8 +127,8 @@ test("JSON with key order: written like Python's json.dump(indent=2, ensure_asci
   assert.ok(!sameJson({ a: 1 }, { a: 1, b: 2 }));
 });
 
-test("keys.json: the default chords merge exactly like tools/castle install, twice changes nothing", () => {
-  const want = pythonMerge(DEFAULT_KEYS_JSON, CASTLE_JSON);
+test("keys.json: the default chords merge exactly like tools/clankshire install, twice changes nothing", () => {
+  const want = pythonMerge(DEFAULT_KEYS_JSON, CLANKSHIRE_JSON);
   const once = serializeJson(applyChords(parseJson(DEFAULT_KEYS_JSON), CHORDS)) + "\n";
   assert.equal(once, want);
   const twice = serializeJson(applyChords(parseJson(once), CHORDS)) + "\n";
@@ -136,19 +136,19 @@ test("keys.json: the default chords merge exactly like tools/castle install, twi
   assert.deepEqual(chordsOf(parseJson(once)), CHORDS);
 });
 
-test("keys.json: a changed chord replaces only castle's entries, a reset gives the file back byte for byte", () => {
-  const installed = pythonMerge(DEFAULT_KEYS_JSON, CASTLE_JSON);
-  // a foreign entry in a castle section and a foreign section stay
+test("keys.json: a changed chord replaces only clankshire's entries, a reset gives the file back byte for byte", () => {
+  const installed = pythonMerge(DEFAULT_KEYS_JSON, CLANKSHIRE_JSON);
+  // a foreign entry in a clankshire section and a foreign section stay
   const base = JSON.parse(installed);
-  base["layout:castle"]["f9"] = "app.help";
+  base["layout:clankshire"]["f9"] = "app.help";
   base["mod:other"] = { "ctrl-y": "other.go" };
   const start = pythonMerge(JSON.stringify(base), "{}");
   const changed = serializeJson(applyChords(parseJson(start), { close_terminal: ["ctrl-w"], focus: ["ctrl-space"], classic: ["ctrl-escape"] })) + "\n";
   const c = JSON.parse(changed);
-  assert.equal(c["layout:castle"]["ctrl-w"], "castle.close-terminal");
-  assert.equal(c["layout:castle"]["ctrl-q"], undefined);
-  for (const g of GUARD) assert.equal(c["layout:castle"][g], "castle.close-terminal");
-  assert.equal(c["layout:castle"]["f9"], "app.help");
+  assert.equal(c["layout:clankshire"]["ctrl-w"], "clankshire.close-terminal");
+  assert.equal(c["layout:clankshire"]["ctrl-q"], undefined);
+  for (const g of GUARD) assert.equal(c["layout:clankshire"][g], "clankshire.close-terminal");
+  assert.equal(c["layout:clankshire"]["f9"], "app.help");
   assert.deepEqual(c["mod:other"], { "ctrl-y": "other.go" });
   assert.deepEqual(c.global, base.global);
   assert.deepEqual(c.terminal, base.terminal);
@@ -156,86 +156,86 @@ test("keys.json: a changed chord replaces only castle's entries, a reset gives t
   // Python's merge of the new chords onto the changed file changes nothing either (same rule)
   const back = serializeJson(applyChords(parseJson(changed), CHORDS)) + "\n";
   const b = JSON.parse(back);
-  assert.equal(b["layout:castle"]["ctrl-q"], "castle.close-terminal");
-  assert.equal(b["layout:castle"]["ctrl-w"], undefined);
+  assert.equal(b["layout:clankshire"]["ctrl-q"], "clankshire.close-terminal");
+  assert.equal(b["layout:clankshire"]["ctrl-w"], undefined);
   // the moved chord kept its place: moving it back gives the file back byte for byte
   assert.equal(back, start);
-  assert.deepEqual(Object.keys(c["layout:castle"]).slice(0, 3), ["ctrl-space", "ctrl-w", "ctrl-shift-w"],
+  assert.deepEqual(Object.keys(c["layout:clankshire"]).slice(0, 3), ["ctrl-space", "ctrl-w", "ctrl-shift-w"],
     "ctrl-w stands where ctrl-q stood");
   // the classic view moved: both layout switches move with it
   const moved = toPlain(applyChords(parseJson(start), { classic: ["ctrl-b"] }));
-  assert.deepEqual(moved.global["ctrl-b"], { command: "layout.switch", args: { name: "castle" } });
+  assert.deepEqual(moved.global["ctrl-b"], { command: "layout.switch", args: { name: "clankshire" } });
   assert.equal(moved.global["ctrl-escape"], undefined);
-  assert.deepEqual(moved["layout:castle"]["ctrl-b"], { command: "layout.switch", args: { name: "main" } });
-  assert.equal(moved["layout:castle"]["ctrl-escape"], undefined);
+  assert.deepEqual(moved["layout:clankshire"]["ctrl-b"], { command: "layout.switch", args: { name: "main" } });
+  assert.equal(moved["layout:clankshire"]["ctrl-escape"], undefined);
   assert.equal(moved.global["ctrl-shift-t"], "tab.new");
 });
 
 test("keys.json text: on a file install wrote, the same bytes as Python's merge; twice changes nothing", () => {
   const bare = pythonMerge(DEFAULT_KEYS_JSON, "{}");
-  const installed = pythonMerge(DEFAULT_KEYS_JSON, CASTLE_JSON);
+  const installed = pythonMerge(DEFAULT_KEYS_JSON, CLANKSHIRE_JSON);
   assert.equal(applyChordsText(bare, CHORDS), installed);
   assert.equal(applyChordsText(installed, CHORDS), installed);
   const moved = applyChordsText(installed, { close_terminal: ["ctrl-w"], focus: ["ctrl-space"], classic: ["ctrl-b"] });
   const b = JSON.parse(installed);
-  b["layout:castle"] = Object.fromEntries(Object.entries(b["layout:castle"]).map(([k, v]) => [k === "ctrl-q" ? "ctrl-w" : k === "ctrl-escape" ? "ctrl-b" : k, v]));
+  b["layout:clankshire"] = Object.fromEntries(Object.entries(b["layout:clankshire"]).map(([k, v]) => [k === "ctrl-q" ? "ctrl-w" : k === "ctrl-escape" ? "ctrl-b" : k, v]));
   b.global = Object.fromEntries(Object.entries(b.global).map(([k, v]) => [k === "ctrl-escape" ? "ctrl-b" : k, v]));
   assert.equal(moved, pythonMerge(JSON.stringify(b), "{}"), "a moved chord: as json.dump writes the moved tree");
   assert.equal(applyChordsText(moved, CHORDS), installed, "moved back: the file byte for byte");
 });
 
-test("keys.json text: every byte outside castle's chord entries stays (format, numbers, foreign lines)", () => {
-  const text = '{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}},\n' +
-    ' "layout:castle": {"ctrl-space": "castle.focus", "ctrl-q": "castle.close-terminal", "ctrl-shift-w": "castle.close-terminal", ' +
-    '"ctrl-shift-x": "castle.close-terminal", "ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}},\n' +
-    ' "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n "x": {"n": 1.50, "e": 1E3}}\n';
+test("keys.json text: every byte outside clankshire's chord entries stays (format, numbers, foreign lines)", () => {
+  const text = '{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "clankshire"}}},\n' +
+    ' "layout:clankshire": {"ctrl-space": "clankshire.focus", "ctrl-q": "clankshire.close-terminal", "ctrl-shift-w": "clankshire.close-terminal", ' +
+    '"ctrl-shift-x": "clankshire.close-terminal", "ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}},\n' +
+    ' "mod:clankshire": {"tab": "clankshire.tab", "shift-tab": "clankshire.tab"},\n "x": {"n": 1.50, "e": 1E3}}\n';
   assert.equal(applyChordsText(text, CHORDS), text, "nothing to change: the text as it was");
   const w = applyChordsText(text, { close_terminal: ["ctrl-w"] });
-  assert.equal(w, text.replace('"ctrl-q": "castle.close-terminal"', '"ctrl-w": "castle.close-terminal"'));
+  assert.equal(w, text.replace('"ctrl-q": "clankshire.close-terminal"', '"ctrl-w": "clankshire.close-terminal"'));
   assert.equal(applyChordsText(w, { close_terminal: ["ctrl-w"] }), w);
   assert.equal(applyChordsText(w, CHORDS), text);
   // removed and added chords: only those entries change
   const two = applyChordsText(text, { close_terminal: [], focus: ["ctrl-space", "alt-f"] });
-  assert.ok(two.startsWith('{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}},\n'));
-  assert.ok(two.endsWith(' "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n "x": {"n": 1.50, "e": 1E3}}\n'));
+  assert.ok(two.startsWith('{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "clankshire"}}},\n'));
+  assert.ok(two.endsWith(' "mod:clankshire": {"tab": "clankshire.tab", "shift-tab": "clankshire.tab"},\n "x": {"n": 1.50, "e": 1E3}}\n'));
   assert.deepEqual(chordsOf(parseJson(two)), { focus: ["ctrl-space", "alt-f"], close_terminal: [], classic: ["ctrl-escape"] });
-  assert.equal(applyChordsText(two, CHORDS), text.replace('"ctrl-q": "castle.close-terminal", ', "")
-    .replace('"ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}}', '"ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}, "ctrl-q": "castle.close-terminal"}'));
+  assert.equal(applyChordsText(two, CHORDS), text.replace('"ctrl-q": "clankshire.close-terminal", ', "")
+    .replace('"ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}}', '"ctrl-escape": {"command": "layout.switch", "args": {"name": "main"}}, "ctrl-q": "clankshire.close-terminal"}'));
   // the first entry of a section removed, a section emptied
   const noClassic = applyChordsText(text, { classic: [] });
   assert.ok(noClassic.startsWith('{"global": {"ctrl-shift-t": "tab.new"},\n'));
-  const lone = applyChordsText('{\n  "global": {\n    "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}\n  }\n}\n', { classic: [] });
-  assert.ok(lone.startsWith('{\n  "global": {},\n  "layout:castle": {\n    "ctrl-space": "castle.focus",'), lone);
+  const lone = applyChordsText('{\n  "global": {\n    "ctrl-escape": {"command": "layout.switch", "args": {"name": "clankshire"}}\n  }\n}\n', { classic: [] });
+  assert.ok(lone.startsWith('{\n  "global": {},\n  "layout:clankshire": {\n    "ctrl-space": "clankshire.focus",'), lone);
 });
 
-test("keys.json text: other castle.* entries (user, later keys/castle.json) are never removed", () => {
-  const b = JSON.parse(pythonMerge(DEFAULT_KEYS_JSON, CASTLE_JSON));
-  b.global.f8 = "castle.focus";
-  b["mod:castle"].f7 = "castle.tab";
-  b["layout:castle"].f6 = "castle.overview";
+test("keys.json text: other clankshire.* entries (user, later keys/clankshire.json) are never removed", () => {
+  const b = JSON.parse(pythonMerge(DEFAULT_KEYS_JSON, CLANKSHIRE_JSON));
+  b.global.f8 = "clankshire.focus";
+  b["mod:clankshire"].f7 = "clankshire.tab";
+  b["layout:clankshire"].f6 = "clankshire.overview";
   const start = pythonMerge(JSON.stringify(b), "{}");
   const out = applyChordsText(start, { close_terminal: ["ctrl-w"], classic: ["ctrl-b"] });
   const o = JSON.parse(out);
-  assert.equal(o.global.f8, "castle.focus");
-  assert.equal(o["mod:castle"].f7, "castle.tab");
-  assert.equal(o["layout:castle"].f6, "castle.overview");
+  assert.equal(o.global.f8, "clankshire.focus");
+  assert.equal(o["mod:clankshire"].f7, "clankshire.tab");
+  assert.equal(o["layout:clankshire"].f6, "clankshire.overview");
   assert.equal(applyChordsText(out, CHORDS), start);
-  assert.equal(appBinds(parseJson(start)).f8, undefined, "castle's own commands are no Herdr warning");
+  assert.equal(appBinds(parseJson(start)).f8, undefined, "clankshire's own commands are no Herdr warning");
 });
 
 test("keys.json text: a key held by a foreign entry is never written over nor removed", () => {
-  const b = JSON.parse(pythonMerge(DEFAULT_KEYS_JSON, CASTLE_JSON));
-  b["layout:castle"]["ctrl-w"] = "app.user";
+  const b = JSON.parse(pythonMerge(DEFAULT_KEYS_JSON, CLANKSHIRE_JSON));
+  b["layout:clankshire"]["ctrl-w"] = "app.user";
   const start = pythonMerge(JSON.stringify(b), "{}");
   const doc = parseJson(start);
   const taken = takenKeys(doc);
   assert.equal(takenBy(taken, "close_terminal", "ctrl-w"), "app.user");
   assert.equal(takenBy(taken, "classic", "ctrl-shift-t"), "tab.new");
   assert.equal(takenBy(taken, "focus", "ctrl-shift-t"), null, "focus is not written into global");
-  assert.equal(takenBy(taken, "close_terminal", "ctrl-q"), null, "castle's own chord is no foreign entry");
+  assert.equal(takenBy(taken, "close_terminal", "ctrl-q"), null, "clankshire's own chord is no foreign entry");
   const set = applyChordsText(start, { close_terminal: ["ctrl-w"], classic: ["ctrl-shift-t"] });
   const o = JSON.parse(set);
-  assert.equal(o["layout:castle"]["ctrl-w"], "app.user");
+  assert.equal(o["layout:clankshire"]["ctrl-w"], "app.user");
   assert.equal(o.global["ctrl-shift-t"], "tab.new");
   assert.deepEqual(chordsOf(parseJson(set)).close_terminal, []);
   // reset: the foreign entries still there (ctrl-q comes back at the end of its section: the menu rejects such a key

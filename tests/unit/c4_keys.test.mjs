@@ -7,14 +7,14 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PANEL_KEYS, PANEL_SHARED, actionList, currentKeys, conflictOf, conflictsOf, clashPairs, checkKey, keyFor, panelKeys,
   assign }
-  from "../../mod/castle/src/pure/keys.js";
-import { KEYS as DIALOG_KEYS } from "../../mod/castle/src/pure/dialog.js";
-import { raise, clear, banner, alertText, CODES, BANNER_MS } from "../../mod/castle/src/alerts.js";
-import en from "../../mod/castle/src/strings/en.js";
-import de from "../../mod/castle/src/strings/de.js";
+  from "../../mod/clankshire/src/pure/keys.js";
+import { KEYS as DIALOG_KEYS } from "../../mod/clankshire/src/pure/dialog.js";
+import { raise, clear, banner, alertText, CODES, BANNER_MS } from "../../mod/clankshire/src/alerts.js";
+import en from "../../mod/clankshire/src/strings/en.js";
+import de from "../../mod/clankshire/src/strings/de.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const INPUT = readFileSync(ROOT + "mod/castle/src/input.js", "utf8");
+const INPUT = readFileSync(ROOT + "mod/clankshire/src/input.js", "utf8");
 const WORLD = Function(`return (${/export const DEFAULT_KEYS = (\{[\s\S]*?\n\});/.exec(INPUT)[1]});`)();
 const list = actionList(WORLD, DIALOG_KEYS);
 const keys = currentKeys(list, {});

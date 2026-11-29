@@ -1,7 +1,7 @@
-"""Tests for hooks/castle-hook.sh and `castle hooks` (B2, Spec 03 section 5).
+"""Tests for hooks/clankshire-hook.sh and `clankshire hooks` (B2, Spec 03 section 5).
 
 The hook runs with the real inputs from spike/s3/hook-inputs/ and a fake `hc` first in PATH that records its
-arguments. CASTLE_STATE_DIR, XDG_RUNTIME_DIR and HOME point into a temporary folder inside the project
+arguments. CLANKSHIRE_STATE_DIR, XDG_RUNTIME_DIR and HOME point into a temporary folder inside the project
 (.dev/tests/, Spec 03 section 5), so nothing of the user's state is read or written. ~/.claude/settings.json is
 only read (copied), and its checksum is compared.
 """
@@ -18,10 +18,10 @@ import tempfile
 import time
 import unittest
 
-from helpers import ROOT, CASTLE
+from helpers import ROOT, CLANKSHIRE
 import cmd_hooks
 
-HOOK = os.path.join(ROOT, 'hooks', 'castle-hook.sh')
+HOOK = os.path.join(ROOT, 'hooks', 'clankshire-hook.sh')
 INPUTS = os.path.join(ROOT, 'spike', 's3', 'hook-inputs')
 USER_SETTINGS = os.path.expanduser('~/.claude/settings.json')
 US = '\x1f'
@@ -36,7 +36,7 @@ NOT_TESTS = ['ls -la', 'date', 'echo "a\tb\nc"', "echo 'x' && git status", 'cat 
 
 
 def last_text(s):
-    """What the hook must put into castle.last (Spec 03 section 3)."""
+    """What the hook must put into clankshire.last (Spec 03 section 3)."""
     return re.sub(r'[\s\x00-\x1f\x7f]+', ' ', s)[:300]
 
 
@@ -82,7 +82,7 @@ class HookBase(unittest.TestCase):
 
     def env(self, **kw):
         e = {'PATH': self.bin + ':' + os.environ['PATH'], 'HOME': self.tmp, 'HC_TERMINAL_ID': 't7',
-             'HC_SESSION': 'castle-test', 'CASTLE_STATE_DIR': self.state, 'XDG_RUNTIME_DIR': self.run_dir}
+             'HC_SESSION': 'clankshire-test', 'CLANKSHIRE_STATE_DIR': self.state, 'XDG_RUNTIME_DIR': self.run_dir}
         e.update(kw)
         return {k: v for k, v in e.items() if v is not None}
 
@@ -129,7 +129,7 @@ class HookBase(unittest.TestCase):
             return [json.loads(l) for l in f]
 
     def label(self, act, tool):
-        return ['label', 't7', 'castle.act=' + act, 'castle.tool=' + tool]
+        return ['label', 't7', 'clankshire.act=' + act, 'clankshire.tool=' + tool]
 
     def system_path(self, without=()):
         """PATH with only the programs the hook may use, minus `without`, plus the fake hc unless excluded."""
@@ -193,7 +193,7 @@ class TestClasses(HookBase):
         self.check(d, 'test', 'Bash')
 
     def test_subagent_tool_is_delegate(self):
-        """Class delegate, but castle.tool is the name of the tool (Spec 03 section 3)."""
+        """Class delegate, but clankshire.tool is the name of the tool (Spec 03 section 3)."""
         d = self.inp('PreToolUse-Bash-in-subagent')
         self.assertTrue(d.get('agent_id'))
         self.check(d, 'delegate', 'Bash')
@@ -236,13 +236,13 @@ class TestWrites(HookBase):
     def test_cache_per_core_terminal_and_session(self):
         self.quiet(self.tool('Edit', session='a'))
         self.quiet(self.tool('Edit', session='b'))
-        self.quiet(self.tool('Edit', session='b'), env=self.env(HC_SESSION='castle-other'))
+        self.quiet(self.tool('Edit', session='b'), env=self.env(HC_SESSION='clankshire-other'))
         self.quiet(self.tool('Edit', session='b'), env=self.env(HC_TERMINAL_ID='t8'))
         self.assertEqual(len(self.calls(4)), 4)
-        with open(os.path.join(self.run_dir, 'castle', 'castle-test', 't7.a.act')) as f:
+        with open(os.path.join(self.run_dir, 'clankshire', 'clankshire-test', 't7.a.act')) as f:
             self.assertEqual(f.read(), 'code/Edit\n')
-        self.assertTrue(os.path.exists(os.path.join(self.run_dir, 'castle', 'castle-other', 't7.b.act')))
-        self.assertTrue(os.path.exists(os.path.join(self.run_dir, 'castle', 'castle-test', 't8.b.act')))
+        self.assertTrue(os.path.exists(os.path.join(self.run_dir, 'clankshire', 'clankshire-other', 't7.b.act')))
+        self.assertTrue(os.path.exists(os.path.join(self.run_dir, 'clankshire', 'clankshire-test', 't8.b.act')))
 
     def test_prompt_then_tools(self):
         self.quiet(self.inp('UserPromptSubmit'))
@@ -254,43 +254,43 @@ class TestWrites(HookBase):
         d = self.inp('Stop')
         self.quiet(self.tool('Edit', session=d['session_id']))
         self.quiet(d)
-        self.assertEqual(self.calls(2)[1], ['label', 't7', 'castle.act=rest', 'castle.tool=',
-                                            'castle.last=' + last_text(d['last_assistant_message'])])
+        self.assertEqual(self.calls(2)[1], ['label', 't7', 'clankshire.act=rest', 'clankshire.tool=',
+                                            'clankshire.last=' + last_text(d['last_assistant_message'])])
 
     def test_stop_always_writes_last(self):
         self.quiet({'hook_event_name': 'Stop', 'session_id': 's1', 'last_assistant_message': 'eins'})
         self.quiet({'hook_event_name': 'Stop', 'session_id': 's1', 'last_assistant_message': 'zwei'})
         log = self.calls(2)
-        self.assertEqual([c[-1] for c in log], ['castle.last=eins', 'castle.last=zwei'])
+        self.assertEqual([c[-1] for c in log], ['clankshire.last=eins', 'clankshire.last=zwei'])
 
     def test_stop_with_background_task_is_delegate(self):
         d = self.inp('Stop-with-background-task')
         self.assertTrue(d['background_tasks'])
         self.quiet(d)
-        self.assertEqual(self.calls(1), [['label', 't7', 'castle.act=delegate', 'castle.tool=',
-                                          'castle.last=' + last_text(d['last_assistant_message'])]])
+        self.assertEqual(self.calls(1), [['label', 't7', 'clankshire.act=delegate', 'clankshire.tool=',
+                                          'clankshire.last=' + last_text(d['last_assistant_message'])]])
 
     def test_stop_last_is_plain_text(self):
         text = ('\n\n  Zeile eins\n\n\tZeile "zwei" $HOME `id` $(id) ; a=b \\n \'q\' ü Ä ß \U0001F600'
                 ' \x1f\x00\x07 Ende ' + 'x' * 400)
         self.quiet({'hook_event_name': 'Stop', 'session_id': 's1', 'last_assistant_message': text})
         log = self.calls(1)
-        self.assertEqual(log, [['label', 't7', 'castle.act=rest', 'castle.tool=', 'castle.last=' + last_text(text)]])
-        self.assertEqual(len(log[0][-1]) - len('castle.last='), 300)
+        self.assertEqual(log, [['label', 't7', 'clankshire.act=rest', 'clankshire.tool=', 'clankshire.last=' + last_text(text)]])
+        self.assertEqual(len(log[0][-1]) - len('clankshire.last='), 300)
         self.assertIn('$HOME `id` $(id) ; a=b', log[0][-1])
 
     def test_stop_without_message(self):
         self.quiet({'hook_event_name': 'Stop', 'session_id': 's1'})
-        self.assertEqual(self.calls(1), [['label', 't7', 'castle.act=rest', 'castle.tool=', 'castle.last=']])
+        self.assertEqual(self.calls(1), [['label', 't7', 'clankshire.act=rest', 'clankshire.tool=', 'clankshire.last=']])
 
     def test_session_end_removes_labels(self):
         sid = self.inp('SessionEnd')['session_id']
         self.quiet(self.tool('Edit', session=sid))
-        cache = os.path.join(self.run_dir, 'castle', 'castle-test', 't7.%s.act' % sid)
+        cache = os.path.join(self.run_dir, 'clankshire', 'clankshire-test', 't7.%s.act' % sid)
         self.assertTrue(os.path.exists(cache))
         self.quiet(self.inp('SessionEnd'))
         log = self.calls(2)
-        self.assertEqual(log[1], ['label', 't7', 'castle.act=', 'castle.tool=', 'castle.last='])
+        self.assertEqual(log[1], ['label', 't7', 'clankshire.act=', 'clankshire.tool=', 'clankshire.last='])
         with open(cache) as f:
             self.assertEqual(f.readline(), 'end/\n')  # wanted state: no labels
         self.quiet(self.tool('Edit', session=sid))  # after the end: written again
@@ -311,7 +311,7 @@ class TestWrites(HookBase):
         for e in ev:
             self.assertEqual(sorted(e), ['act', 'event', 'hcs', 'terminal', 'tool', 'ts'])
             self.assertEqual(e['terminal'], 't7')
-            self.assertEqual(e['hcs'], 'castle-test')        # E3: the core session (statistics, terminal ids repeat)
+            self.assertEqual(e['hcs'], 'clankshire-test')        # E3: the core session (statistics, terminal ids repeat)
             self.assertIsInstance(e['ts'], int)
             self.assertTrue(before - 1000 <= e['ts'] <= time.time() * 1000 + 1000, e['ts'])
 
@@ -328,7 +328,7 @@ class TestWrites(HookBase):
             files += [os.path.join(base, n) for n in names]
         caches = [f for f in files if f.endswith('.act')]
         self.assertEqual(len(caches), 1)
-        self.assertTrue(caches[0].startswith(os.path.join(self.run_dir, 'castle') + os.sep))
+        self.assertTrue(caches[0].startswith(os.path.join(self.run_dir, 'clankshire') + os.sep))
         self.assertEqual(self.calls(1)[0][1], 't"7/../x')  # hc gets the real terminal id
 
     def test_does_not_wait_for_hc(self):
@@ -384,7 +384,7 @@ class TestRobust(HookBase):
         self.assertEqual(len(self.events()), 3)
 
     def test_unwritable_places(self):
-        e = self.env(CASTLE_STATE_DIR='/proc/nope/x', XDG_RUNTIME_DIR='/proc/nope/y')
+        e = self.env(CLANKSHIRE_STATE_DIR='/proc/nope/x', XDG_RUNTIME_DIR='/proc/nope/y')
         self.quiet(self.inp('PreToolUse-Edit'), env=e)
         self.assertEqual(len(self.calls(1)), 1)
 
@@ -402,18 +402,18 @@ class TestRobust(HookBase):
             subprocess.run(['sh', HOOK], input=inputs[i % len(inputs)], capture_output=True, env=env)
             total += time.perf_counter() - t
         mean_ms = total * 10
-        print('\n  castle-hook.sh: mean %.1f ms over 100 calls' % mean_ms, end=' ')
+        print('\n  clankshire-hook.sh: mean %.1f ms over 100 calls' % mean_ms, end=' ')
         self.assertLess(mean_ms, 30, 'mean %.1f ms' % mean_ms)
 
 
 class TestRobustMore(HookBase):
     def test_temp_dirs_inside_project(self):
         root = os.path.realpath(ROOT) + os.sep
-        for p in (self.tmp, self.env()['CASTLE_STATE_DIR'], self.env()['XDG_RUNTIME_DIR'], self.env()['HOME']):
+        for p in (self.tmp, self.env()['CLANKSHIRE_STATE_DIR'], self.env()['XDG_RUNTIME_DIR'], self.env()['HOME']):
             self.assertTrue(os.path.realpath(p).startswith(root), p)
 
     def test_long_reply_exact(self):
-        """castle.last only looks at a growing prefix of the reply; the result equals that of the whole reply."""
+        """clankshire.last only looks at a growing prefix of the reply; the result equals that of the whole reply."""
         cases = ['wort ' * 40000, ' ' * 5000 + 'a b ' * 400, '\n' * 100000 + 'x', 'ab' * 100000,
                  'ä \U0001F600 ' + '\t\n x' * 50000, ' \x00 ' * 3000 + 'Ende ' * 100, 'kurz']
         for text in cases:
@@ -421,7 +421,7 @@ class TestRobustMore(HookBase):
                 if os.path.exists(self.log):
                     os.remove(self.log)
                 self.quiet({'hook_event_name': 'Stop', 'session_id': 's1', 'last_assistant_message': text})
-                self.assertEqual(self.calls(1)[0][-1], 'castle.last=' + last_text(text))
+                self.assertEqual(self.calls(1)[0][-1], 'clankshire.last=' + last_text(text))
 
     def test_long_reply_fast(self):
         """Runtime does not grow with the length of the reply (Spec 03 section 5: under 30 ms)."""
@@ -444,7 +444,7 @@ class TestRobustMore(HookBase):
         self.assertLess(time.time() - t, 2)
 
     def test_fifo_or_link_at_cache(self):
-        d = os.path.join(self.run_dir, 'castle', 'castle-test')
+        d = os.path.join(self.run_dir, 'clankshire', 'clankshire-test')
         os.makedirs(d)
         cache = os.path.join(d, 't7.s1.act')
         os.mkfifo(cache)
@@ -469,7 +469,7 @@ class TestRobustMore(HookBase):
         other = os.path.join(self.tmp, 'other')
         os.makedirs(other)
         os.makedirs(self.run_dir)
-        os.symlink(other, os.path.join(self.run_dir, 'castle'))
+        os.symlink(other, os.path.join(self.run_dir, 'clankshire'))
         self.quiet(self.tool('Edit'))
         self.quiet(self.tool('Write'))
         self.assertEqual(os.listdir(other), [])
@@ -487,14 +487,14 @@ class TestOrder(HookBase):
     """hc runs in the background, so calls can land out of order; the label must end at the newest state."""
 
     def state_hc(self, slow_on=None, delay=1):
-        """hc that keeps castle.act like a core does (file replaced atomically); slow when an argument matches."""
+        """hc that keeps clankshire.act like a core does (file replaced atomically); slow when an argument matches."""
         self.labels = os.path.join(self.tmp, 'labels')
         path = os.path.join(self.bin, 'hc')
         with open(path, 'w') as f:
             f.write('#!/bin/sh\n')
             if slow_on:
                 f.write('case " $* " in *" %s "*) sleep %s ;; esac\n' % (slow_on, delay))
-            f.write('for a in "$@"; do case $a in castle.act=*) printf "%%s\\n" "${a#castle.act=}" > "%s.$$";'
+            f.write('for a in "$@"; do case $a in clankshire.act=*) printf "%%s\\n" "${a#clankshire.act=}" > "%s.$$";'
                     ' mv -f "%s.$$" "%s" ;; esac; done\n' % (self.labels, self.labels, self.labels))
         os.chmod(path, 0o755)
 
@@ -503,11 +503,11 @@ class TestOrder(HookBase):
             return f.read().strip()
 
     def wanted(self, session):
-        with open(os.path.join(self.run_dir, 'castle', 'castle-test', 't7.%s.act' % session)) as f:
+        with open(os.path.join(self.run_dir, 'clankshire', 'clankshire-test', 't7.%s.act' % session)) as f:
             return f.readline().strip().split('/')[0]
 
     def test_slow_write_overtaken(self):
-        self.state_hc(slow_on='castle.act=code')
+        self.state_hc(slow_on='clankshire.act=code')
         self.quiet(self.tool('Edit'))
         self.quiet(self.tool('Read'))
         time.sleep(1.6)
@@ -515,7 +515,7 @@ class TestOrder(HookBase):
         self.assertEqual(self.wanted('s1'), 'read')
 
     def test_late_stop_after_session_end(self):
-        self.state_hc(slow_on='castle.act=rest')
+        self.state_hc(slow_on='clankshire.act=rest')
         self.quiet(self.inp('Stop', session_id='s1'))
         self.quiet(self.inp('SessionEnd', session_id='s1'))
         time.sleep(1.6)
@@ -546,7 +546,7 @@ class TestOrder(HookBase):
         with open(path, 'w') as f:
             f.write('#!/bin/sh\necho $$ >> "%s"\nexec sleep 30\n' % pids)
         os.chmod(path, 0o755)
-        env = self.env(CASTLE_HC_TIMEOUT='0.5')
+        env = self.env(CLANKSHIRE_HC_TIMEOUT='0.5')
         t = time.time()
         for i in range(10):
             self.quiet(self.tool(['Edit', 'Read'][i % 2]), env=env)
@@ -564,12 +564,12 @@ class TestOrder(HookBase):
 
 class TestHistory(HookBase):
     """History for the dialog view (Spec 03 section 5, package B3): every input and every whole reply as one JSON line
-    of $CASTLE_STATE_DIR/history/<HC_SESSION>/<terminal>.jsonl, at most 200 entries or 1 MB (the oldest go)."""
+    of $CLANKSHIRE_STATE_DIR/history/<HC_SESSION>/<terminal>.jsonl, at most 200 entries or 1 MB (the oldest go)."""
 
-    def hfile(self, term='t7', session='castle-test'):
+    def hfile(self, term='t7', session='clankshire-test'):
         return os.path.join(self.state, 'history', session, term + '.jsonl')
 
-    def entries(self, term='t7', session='castle-test'):
+    def entries(self, term='t7', session='clankshire-test'):
         path = self.hfile(term, session)
         if not os.path.exists(path):
             return []
@@ -597,7 +597,7 @@ class TestHistory(HookBase):
             self.assertGreaterEqual(x['ts'], t0 - 1000)
         self.assertEqual([sorted(x.keys()) for x in e], [['role', 'session', 'text', 'ts']] * 2)
         # the label still gets only the first 300 code points as plain text
-        self.assertEqual(self.calls()[-1][-1], 'castle.last=' + last_text(reply))
+        self.assertEqual(self.calls()[-1][-1], 'clankshire.last=' + last_text(reply))
 
     def test_only_inputs_and_replies(self):
         """Tool calls, the end of a session, empty or missing texts and texts that are not strings add nothing."""
@@ -623,11 +623,11 @@ class TestHistory(HookBase):
     def test_per_core_and_terminal(self):
         self.quiet(self.prompt('eins'))
         self.quiet(self.prompt('zwei'), env=self.env(HC_TERMINAL_ID='t8'))
-        self.quiet(self.prompt('drei'), env=self.env(HC_SESSION='castle-other'))
+        self.quiet(self.prompt('drei'), env=self.env(HC_SESSION='clankshire-other'))
         self.quiet(self.prompt('vier'), env=self.env(HC_SESSION=None))
         self.assertEqual([x['text'] for x in self.entries()], ['eins'])
         self.assertEqual([x['text'] for x in self.entries('t8')], ['zwei'])
-        self.assertEqual([x['text'] for x in self.entries(session='castle-other')], ['drei'])
+        self.assertEqual([x['text'] for x in self.entries(session='clankshire-other')], ['drei'])
         self.assertEqual([x['text'] for x in self.entries(session='default')], ['vier'])
 
     def test_limit_200_entries(self):
@@ -713,7 +713,7 @@ class TestHistory(HookBase):
         self.assertEqual(len(self.calls(2)), 2)              # plan (the second input is no change), rest
 
     def test_unwritable_state(self):
-        e = self.env(CASTLE_STATE_DIR='/proc/nope/x')
+        e = self.env(CLANKSHIRE_STATE_DIR='/proc/nope/x')
         self.quiet(self.prompt('frage'), env=e)
         self.quiet(self.stop('antwort'), env=e)
         self.assertEqual(len(self.calls(2)), 2)
@@ -733,7 +733,7 @@ class TestHistory(HookBase):
             total += time.perf_counter() - t
             self.assertEqual((p.returncode, p.stdout, p.stderr), (0, b'', b''))
         mean_ms = total / 60 * 1000
-        print('\n  castle-hook.sh with history: mean %.1f ms over 60 calls' % mean_ms, end=' ')
+        print('\n  clankshire-hook.sh with history: mean %.1f ms over 60 calls' % mean_ms, end=' ')
         self.assertLess(mean_ms, 30, 'mean %.1f ms' % mean_ms)
         self.assertLessEqual(os.path.getsize(self.hfile()), 1048576)
 
@@ -743,8 +743,8 @@ class TestInstall(unittest.TestCase):
         self.tmp = project_tmp(self, 'hookinst-')
         self.file = os.path.join(self.tmp, 'settings.json')
 
-    def castle(self, *a, file=None):
-        return subprocess.run([CASTLE, 'hooks', *a, '--file', file or self.file], capture_output=True, text=True,
+    def clankshire(self, *a, file=None):
+        return subprocess.run([CLANKSHIRE, 'hooks', *a, '--file', file or self.file], capture_output=True, text=True,
                               timeout=30)
 
     def read(self, path=None):
@@ -756,7 +756,7 @@ class TestInstall(unittest.TestCase):
             f.write(obj if isinstance(obj, str) else json.dumps(obj, indent=2) + '\n')
 
     def backups(self):
-        return sorted(n for n in os.listdir(self.tmp) if '.castle-backup-' in n)
+        return sorted(n for n in os.listdir(self.tmp) if '.clankshire-backup-' in n)
 
     def drop_backups(self):
         for n in self.backups():
@@ -764,7 +764,7 @@ class TestInstall(unittest.TestCase):
 
     def test_targets(self):
         ns = argparse.Namespace
-        self.assertEqual(cmd_hooks.target(ns(file=None, real=False)), os.path.join(ROOT, 'hooks', 'settings.castle.json'))
+        self.assertEqual(cmd_hooks.target(ns(file=None, real=False)), os.path.join(ROOT, 'hooks', 'settings.clankshire.json'))
         self.assertEqual(cmd_hooks.target(ns(file=None, real=True)), USER_SETTINGS)
         self.assertEqual(cmd_hooks.target(ns(file='x.json', real=False)), os.path.abspath('x.json'))
         self.assertTrue(os.path.isabs(cmd_hooks.HOOK))
@@ -772,8 +772,8 @@ class TestInstall(unittest.TestCase):
         self.assertTrue(os.access(cmd_hooks.HOOK, os.X_OK))
 
     def test_new_file_roundtrip(self):
-        self.assertEqual(self.castle('status').returncode, 1)
-        p = self.castle('install')
+        self.assertEqual(self.clankshire('status').returncode, 1)
+        p = self.clankshire('install')
         self.assertEqual(p.returncode, 0, p.stderr)
         d = json.loads(self.read())
         self.assertEqual(list(d), ['hooks'])
@@ -783,10 +783,10 @@ class TestInstall(unittest.TestCase):
             self.assertEqual(groups[0]['hooks'], [{'type': 'command', 'command': INSTALLED}])
         self.assertEqual(d['hooks']['PreToolUse'][0]['matcher'], '*')
         self.assertEqual(self.backups(), [])  # nothing to back up for a new file
-        st = self.castle('status')
+        st = self.clankshire('status')
         self.assertEqual(st.returncode, 0)
         self.assertIn('eingetragen (PreToolUse, Stop, UserPromptSubmit, SessionEnd)', st.stdout)
-        self.assertEqual(self.castle('uninstall').returncode, 0)
+        self.assertEqual(self.clankshire('uninstall').returncode, 0)
         self.assertFalse(os.path.exists(self.file))
 
     def test_idempotent_foreign_kept_and_restored(self):
@@ -796,11 +796,11 @@ class TestInstall(unittest.TestCase):
             'Notification': [{'hooks': [{'type': 'command', 'command': '/other/n.sh'}]}]}}
         self.write(foreign)
         orig = self.read()
-        self.assertEqual(self.castle('install').returncode, 0)
+        self.assertEqual(self.clankshire('install').returncode, 0)
         first = self.read()
         self.assertEqual(len(self.backups()), 1)
         self.assertEqual(self.read(os.path.join(self.tmp, self.backups()[0])), orig)
-        p = self.castle('install')
+        p = self.clankshire('install')
         self.assertIn('Unverändert', p.stdout)
         self.assertEqual(self.read(), first)
         self.assertEqual(len(self.backups()), 1)
@@ -808,9 +808,9 @@ class TestInstall(unittest.TestCase):
         self.assertEqual(d['hooks']['Stop'][0], foreign['hooks']['Stop'][0])
         self.assertEqual(d['hooks']['PreToolUse'][0], foreign['hooks']['PreToolUse'][0])
         self.assertEqual(d['hooks']['Notification'], foreign['hooks']['Notification'])
-        self.assertEqual(self.castle('uninstall').returncode, 0)
+        self.assertEqual(self.clankshire('uninstall').returncode, 0)
         self.assertEqual(self.read(), orig)
-        self.assertIn('Unverändert', self.castle('uninstall').stdout)
+        self.assertIn('Unverändert', self.clankshire('uninstall').stdout)
         self.assertEqual(self.read(), orig)
 
     def test_user_settings_copy(self):
@@ -820,9 +820,9 @@ class TestInstall(unittest.TestCase):
         shutil.copyfile(USER_SETTINGS, self.file)
         orig = self.read()
         o = json.loads(orig)
-        self.assertEqual(self.castle('install').returncode, 0)
+        self.assertEqual(self.clankshire('install').returncode, 0)
         first = self.read()
-        self.assertEqual(self.castle('install').returncode, 0)
+        self.assertEqual(self.clankshire('install').returncode, 0)
         self.assertEqual(self.read(), first)
         new = json.loads(first)
         self.assertEqual(list(new), list(o))
@@ -833,30 +833,30 @@ class TestInstall(unittest.TestCase):
             self.assertEqual(new['hooks'][ev][:len(groups)], groups)  # foreign entries kept, in order
         for ev in cmd_hooks.EVENTS:
             self.assertEqual(cmd_hooks.found(new, ev), [INSTALLED])
-        self.assertEqual(self.castle('uninstall').returncode, 0)
+        self.assertEqual(self.clankshire('uninstall').returncode, 0)
         self.assertEqual(self.read(), orig)  # byte for byte
         self.assertEqual(sha(USER_SETTINGS), before)
 
     def test_same_name_elsewhere_is_foreign(self):
-        """Only entries that run this very hook are ours. Another castle-hook.sh stays; status names it."""
+        """Only entries that run this very hook are ours. Another clankshire-hook.sh stays; status names it."""
         self.write({'hooks': {
-            'Stop': [{'hooks': [{'type': 'command', 'command': '/opt/other-tool/castle-hook.sh'},
+            'Stop': [{'hooks': [{'type': 'command', 'command': '/opt/other-tool/clankshire-hook.sh'},
                                 {'type': 'command', 'command': '/x/keep.sh'}]}],
-            'SessionEnd': [{'hooks': [{'type': 'command', 'command': "'/old place/hooks/castle-hook.sh'"}]}]}})
+            'SessionEnd': [{'hooks': [{'type': 'command', 'command': "'/old place/hooks/clankshire-hook.sh'"}]}]}})
         orig = self.read()
-        p = self.castle('uninstall')
+        p = self.clankshire('uninstall')
         self.assertIn('Unverändert', p.stdout)
         self.assertEqual(self.read(), orig)
-        self.assertEqual(self.castle('install').returncode, 0)
+        self.assertEqual(self.clankshire('install').returncode, 0)
         d = json.loads(self.read())
         for ev in cmd_hooks.EVENTS:
             self.assertEqual(cmd_hooks.found(d, ev), [INSTALLED])
         self.assertEqual(d['hooks']['Stop'][0], json.loads(orig)['hooks']['Stop'][0])
-        st = self.castle('status')
+        st = self.clankshire('status')
         self.assertEqual(st.returncode, 0)
-        self.assertIn('fremder Eintrag mit gleichem Namen (bleibt unberührt): /opt/other-tool/castle-hook.sh '
+        self.assertIn('fremder Eintrag mit gleichem Namen (bleibt unberührt): /opt/other-tool/clankshire-hook.sh '
                       '(existiert nicht)', st.stdout)
-        self.assertEqual(self.castle('uninstall').returncode, 0)
+        self.assertEqual(self.clankshire('uninstall').returncode, 0)
         self.assertEqual(self.read(), orig)
 
     def test_symlink_and_mode_kept(self):
@@ -866,23 +866,23 @@ class TestInstall(unittest.TestCase):
         os.chmod(real, 0o600)
         link = os.path.join(self.tmp, 'link.json')
         os.symlink(real, link)
-        self.assertEqual(self.castle('install', file=link).returncode, 0)
+        self.assertEqual(self.clankshire('install', file=link).returncode, 0)
         self.assertTrue(os.path.islink(link))
         self.assertEqual(stat.S_IMODE(os.stat(real).st_mode), 0o600)
         self.assertEqual(cmd_hooks.found(json.loads(self.read(real)), 'Stop'), [INSTALLED])
-        self.castle('uninstall', file=link)
+        self.clankshire('uninstall', file=link)
         self.assertTrue(os.path.islink(link))
         self.assertEqual(self.read(real), '{"model": "x"}\n')
         # A link to a file that is just {}: the link and the file stay, the entries are gone.
         self.write('{}\n', real)
-        self.assertEqual(self.castle('install', file=link).returncode, 0)
-        p = self.castle('uninstall', file=link)
+        self.assertEqual(self.clankshire('install', file=link).returncode, 0)
+        p = self.clankshire('uninstall', file=link)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(os.path.islink(link))
         self.assertEqual(self.read(real), '{}\n')
         self.drop_backups()
-        self.castle('install', file=link)
-        self.castle('uninstall', file=link)  # without a backup: still no deleted link
+        self.clankshire('install', file=link)
+        self.clankshire('uninstall', file=link)  # without a backup: still no deleted link
         self.assertTrue(os.path.islink(link))
         self.assertEqual(cmd_hooks.found(json.loads(self.read(real)), 'Stop'), [])
 
@@ -891,7 +891,7 @@ class TestInstall(unittest.TestCase):
             with self.subTest(text=text):
                 self.write(text)
                 for action in ('install', 'uninstall'):
-                    p = self.castle(action)
+                    p = self.clankshire(action)
                     if action == 'uninstall' and text == '{"hooks": {"Stop": {"a": 1}}}':
                         self.assertIn(p.returncode, (0, 1))
                     else:
@@ -900,7 +900,7 @@ class TestInstall(unittest.TestCase):
 
     def test_empty_file(self):
         self.write('')
-        self.assertEqual(self.castle('install').returncode, 0)
+        self.assertEqual(self.clankshire('install').returncode, 0)
         self.assertEqual(cmd_hooks.found(json.loads(self.read()), 'PreToolUse'), [INSTALLED])
 
     CASES = {
@@ -930,13 +930,13 @@ class TestInstall(unittest.TestCase):
         for name, text in self.CASES.items():
             with self.subTest(case=name):
                 self.write(text)
-                p = self.castle('install')
+                p = self.clankshire('install')
                 self.assertEqual(p.returncode, 0, p.stderr)
                 installed = self.read()
                 for ev in cmd_hooks.EVENTS:
                     self.assertEqual(cmd_hooks.found(json.loads(installed), ev), [INSTALLED])
-                self.assertIn('Unverändert', self.castle('install').stdout)
-                self.assertEqual(self.castle('uninstall').returncode, 0)
+                self.assertIn('Unverändert', self.clankshire('install').stdout)
+                self.assertEqual(self.clankshire('uninstall').returncode, 0)
                 self.assertEqual(self.read(), text)
                 self.drop_backups()
 
@@ -945,16 +945,16 @@ class TestInstall(unittest.TestCase):
             with self.subTest(case=name):
                 text = self.CASES[name]
                 self.write(text)
-                self.castle('install')
+                self.clankshire('install')
                 self.drop_backups()
-                self.assertEqual(self.castle('uninstall').returncode, 0)
+                self.assertEqual(self.clankshire('uninstall').returncode, 0)
                 self.assertEqual(self.read(), text)
                 self.drop_backups()
 
     def test_valid_json_stays_valid(self):
         """1e400 must not turn into Infinity, which Claude Code (JSON.parse) rejects."""
         self.write('{"n": 1e400}\n')
-        self.castle('install')
+        self.clankshire('install')
         self.assertNotIn('Infinity', self.read())
         self.assertIn('1e400', self.read())
 
@@ -962,18 +962,18 @@ class TestInstall(unittest.TestCase):
         """Without a matching backup uninstall removes only our text; a change made meanwhile stays."""
         orig = self.CASES['indent4'].replace('"model": "x"', '"model": "x",\n    "hooks": {\n        "Notification": []\n    }')
         self.write(orig)
-        self.castle('install')
+        self.clankshire('install')
         changed = self.read().replace('"model": "x",', '"model": "x",\n    "permissions": {"allow": ["Bash(ls)"]},')
         self.write(changed)
-        self.assertEqual(self.castle('uninstall').returncode, 0)
+        self.assertEqual(self.clankshire('uninstall').returncode, 0)
         self.assertEqual(self.read(), orig.replace('"model": "x",', '"model": "x",\n    "permissions": {"allow": ["Bash(ls)"]},'))
 
     def test_existing_small_files_kept(self):
         for text in ['{}\n', '', '{"hooks": {"Stop": []}}']:
             with self.subTest(text=text):
                 self.write(text)
-                self.castle('install')
-                p = self.castle('uninstall')
+                self.clankshire('install')
+                p = self.clankshire('uninstall')
                 self.assertEqual(p.returncode, 0, p.stderr)
                 self.assertNotIn('gelöscht', p.stdout)
                 self.assertEqual(self.read(), text)
@@ -983,7 +983,7 @@ class TestInstall(unittest.TestCase):
         for text in [self.CASES['empty_hooks'], self.CASES['empty_lists'], '{"model": "x"}']:
             with self.subTest(text=text):
                 self.write(text)
-                p = self.castle('uninstall')
+                p = self.clankshire('uninstall')
                 self.assertIn('Unverändert', p.stdout)
                 self.assertEqual(self.read(), text)
                 self.assertEqual(self.backups(), [])
@@ -992,7 +992,7 @@ class TestInstall(unittest.TestCase):
         self.write('{"hooks": null}\n')
         for action in ('install', 'uninstall', 'status'):
             with self.subTest(action=action):
-                p = self.castle(action)
+                p = self.clankshire(action)
                 self.assertEqual(p.returncode, 1)
                 self.assertNotIn('Traceback', p.stderr)
                 self.assertIn('"hooks" ist kein Objekt', p.stdout + p.stderr)
@@ -1003,14 +1003,14 @@ class TestInstall(unittest.TestCase):
             f.write(b'{"model": "\xff"}\n')
         for action in ('install', 'uninstall', 'status'):
             with self.subTest(action=action):
-                p = self.castle(action)
+                p = self.clankshire(action)
                 self.assertEqual(p.returncode, 1)
                 self.assertNotIn('Traceback', p.stderr)
                 self.assertIn('kein UTF-8', p.stdout + p.stderr)
         with open(self.file, 'rb') as f:
             self.assertEqual(f.read(), b'{"model": "\xff"}\n')
         self.assertEqual(self.backups(), [])
-        self.assertFalse([n for n in os.listdir(self.tmp) if n.endswith('.castle-tmp')])
+        self.assertFalse([n for n in os.listdir(self.tmp) if n.endswith('.clankshire-tmp')])
 
     def test_empty_file_argument(self):
         """--file "" (an unset variable, say) is an error, not the project file."""
@@ -1018,7 +1018,7 @@ class TestInstall(unittest.TestCase):
         before = sha(default) if os.path.exists(default) else None
         for action in ('install', 'uninstall', 'status'):
             with self.subTest(action=action):
-                p = subprocess.run([CASTLE, 'hooks', action, '--file', ''], capture_output=True, text=True, timeout=30)
+                p = subprocess.run([CLANKSHIRE, 'hooks', action, '--file', ''], capture_output=True, text=True, timeout=30)
                 self.assertEqual(p.returncode, 2)
                 self.assertIn('--file braucht einen Dateinamen', p.stderr)
         self.assertEqual(sha(default) if os.path.exists(default) else None, before)
@@ -1027,18 +1027,18 @@ class TestInstall(unittest.TestCase):
         """Run through another path to the same project: same hook, nothing to change."""
         link = os.path.join(self.tmp, 'proj')
         os.symlink(ROOT, link)
-        self.assertEqual(self.castle('install').returncode, 0)
+        self.assertEqual(self.clankshire('install').returncode, 0)
         first = self.read()
-        p = subprocess.run([os.path.join(link, 'tools', 'castle'), 'hooks', 'install', '--file', self.file],
+        p = subprocess.run([os.path.join(link, 'tools', 'clankshire'), 'hooks', 'install', '--file', self.file],
                            capture_output=True, text=True, timeout=30)
         self.assertIn('Unverändert', p.stdout)
         self.assertEqual(self.read(), first)
         # An entry written with the linked path counts as ours too.
-        self.write(first.replace(INSTALLED, os.path.join(link, 'hooks', 'castle-hook.sh')))
-        st = self.castle('status')
+        self.write(first.replace(INSTALLED, os.path.join(link, 'hooks', 'clankshire-hook.sh')))
+        st = self.clankshire('status')
         self.assertEqual(st.returncode, 0, st.stdout)
-        self.assertIn('Unverändert', self.castle('install').stdout)
-        self.assertEqual(self.castle('uninstall').returncode, 0)
+        self.assertIn('Unverändert', self.clankshire('install').stdout)
+        self.assertEqual(self.clankshire('uninstall').returncode, 0)
         self.assertEqual(cmd_hooks.found(json.loads(self.read() or '{}'), 'Stop'), [])
 
 

@@ -17,10 +17,10 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "1",
-    "castle.task": "Kartenleser",
-    "castle.char": "mira",
-    "castle.act": "read",
-    "castle.tool": "Read"
+    "clankshire.task": "Kartenleser",
+    "clankshire.char": "mira",
+    "clankshire.act": "read",
+    "clankshire.tool": "Read"
    },
    "status": "working",
    "reported": true,
@@ -66,8 +66,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.char": "bruno"
+    "clankshire.task": "Sortierbot",
+    "clankshire.char": "bruno"
    },
    "status": "blocked",
    "reported": true,
@@ -114,8 +114,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb3",
     "herdr.seen": "0",
-    "castle.task": "Wetterdienst",
-    "castle.char": "anselm"
+    "clankshire.task": "Wetterdienst",
+    "clankshire.char": "anselm"
    },
    "status": "blocked",
    "reported": true,
@@ -156,8 +156,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb4",
     "herdr.seen": "1",
-    "castle.task": "Packer",
-    "castle.char": "till"
+    "clankshire.task": "Packer",
+    "clankshire.char": "till"
    },
    "status": "done",
    "reported": true,
@@ -214,7 +214,7 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb5",
     "herdr.seen": "0",
-    "castle.task": "Laufbot"
+    "clankshire.task": "Laufbot"
    },
    "status": "error",
    "reported": true,
@@ -272,7 +272,7 @@
      "state": "working",
      "msg": "Writing the plan down"
     },
-    "labels.castle.act": "plan"
+    "labels.clankshire.act": "plan"
    }
   }
  ],
@@ -283,7 +283,7 @@
    "after": 500,
    "set": {
     "status": "working",
-    "labels.castle.act": "test",
+    "labels.clankshire.act": "test",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -310,7 +310,7 @@
    "set": {
     "status": "working",
     "turn": 3,
-    "labels.castle.act": "code",
+    "labels.clankshire.act": "code",
     "report": {
      "app": "claude-code",
      "state": "working",

@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** T1 · **Instanz:** `INST=b1` (Arbeitsbereich 10: `WS=10`) · **Gleichzeitig erlaubt mit:** B2
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Die Welt ist spielbar, aber noch leer. Du
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Die Welt ist spielbar, aber noch leer. Du
 verbindest sie mit den echten KI-Agenten: Jeder Agent bekommt eine Figur, die Figur geht je nach Tätigkeit an
 den passenden Ort, trägt ein Namensschild mit Aufgabe und Tätigkeit und macht auf sich aufmerksam, wenn der
 Agent den Nutzer braucht. Dazu gehört eine Fake-Quelle, mit der alle folgenden Pakete ohne echte
@@ -15,11 +15,11 @@ Claude-Sitzungen entwickeln und testen.
 - `plan/FACTS.md`, `plan/facts/S3.md` Abschnitt „Festlegungen“, `spike/s3/dumps/` (echte Datenform).
 - `plan/specs/01-inhalte.md` §0 und die von T1 angeglichenen Abschnitte (Besetzung, `extra_name`, Theme je Projekt).
 - Tests mit echter App auf Arbeitsbereich 10 (`WS=10`); Arbeitsbereich 9 kann eine Instanz des Nutzers belegen.
-- `mod/castle/src/pure/model.js`, `assign.js`, `director.js`, `spots.js` (Kopfzeilen), `mod/castle/main.js`.
+- `mod/clankshire/src/pure/model.js`, `assign.js`, `director.js`, `spots.js` (Kopfzeilen), `mod/clankshire/main.js`.
 
 ## Dir gehören
-`mod/castle/src/host/herdr.js`, `host/fake.js`, `mod/castle/src/systems/agents.js` (neu), `tests/fixtures/*.json`
-(Agenten-Szenarien), `tests/e2e/test_agents*.py`. Als Nacharbeit an A2: in `mod/castle/src/pure/model.js` und
+`mod/clankshire/src/host/herdr.js`, `host/fake.js`, `mod/clankshire/src/systems/agents.js` (neu), `tests/fixtures/*.json`
+(Agenten-Szenarien), `tests/e2e/test_agents*.py`. Als Nacharbeit an A2: in `mod/clankshire/src/pure/model.js` und
 `tests/unit/model*.test.mjs` nur die Regel „beendet“ aus Spec 03 §2 (mit Unit-Test aus
 `spike/s3/dumps/exited-to-shell.json`). In `ui/tag.js`, `ui/hud.js`, `debug.js`, `registry.js` nur
 ergänzen, was dieser Auftrag verlangt.
@@ -49,11 +49,11 @@ ergänzen, was dieser Auftrag verlangt.
   - `crowd`: zwölf Agenten, fünf Bewohner: Zusatzfiguren mit dem Namen aus `extra_name` des Themes (T1; im Theme `lager` „Mercenary n“/„Söldner n“); kein Arbeitsplatz doppelt belegt; die
     Anführerin wird nur dem Orchestrator zugeteilt.
   - `two-projects`: nur Figuren des aktuellen Projekts in der Welt, Zähler über beide.
-  - Zuteilung schreibt genau einmal je Agent das Label `castle.char` (im Fake-Protokoll sichtbar).
+  - Zuteilung schreibt genau einmal je Agent das Label `clankshire.char` (im Fake-Protokoll sichtbar).
   - Verschwindet ein Agent, wird seine Figur wieder zum freien Bewohner.
 - Ein Live-Test, einmalig, im Bericht beschrieben: echte Claude-Sitzung (kleinstes Modell) in der Instanz
   starten, Hook über `claude --settings` aus `spike/s3/` oder aus Paket B2, Figur erscheint, wechselt bei
-  Dateiänderung zur Schmiede, Label `castle.char` ist gesetzt (`tools/dev.sh hc get <t> --json`).
+  Dateiänderung zur Schmiede, Label `clankshire.char` ist gesetzt (`tools/dev.sh hc get <t> --json`).
 - Leistung: Szenario `crowd` hält die Werte aus Spec 02 §13.
 
 ## Stolperfallen

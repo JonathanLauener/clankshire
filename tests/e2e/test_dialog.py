@@ -16,7 +16,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from px import Img  # noqa: E402
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'clankshirelib'))
 from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 
 LAGER = 'lager'
@@ -49,7 +49,7 @@ def sysd(d):
 
 
 def load(e, name, n_agents):
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
 
     def ok(d):
         s = sysd(d)
@@ -74,7 +74,7 @@ def panel(d):
 
 def open_dialog(e, fig_id, history=True):
     """Opens the view (debug:open) and waits until it is shown (fade over) and, for an agent, its history is read."""
-    e.castle('debug:open:dialog:' + fig_id)
+    e.clankshire('debug:open:dialog:' + fig_id)
 
     def ready(d):
         p = panel(d)
@@ -87,7 +87,7 @@ def open_dialog(e, fig_id, history=True):
 
 
 def close_dialog(e):
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     e.wait(lambda: (lambda d: d if d['panel'] is None else None)(e.dump()), 2, what='dialog closed')
 
 
@@ -143,7 +143,7 @@ def test_dialog_situations(e):
     """Every situation from the scenario: right content, right options, the character's close-up and lines."""
     start(e)
     d = load(e, 'dialog-states', 5)
-    e.castle('debug:tp:%d,%d' % OUTSIDE)
+    e.clankshire('debug:tp:%d,%d' % OUTSIDE)
     th = theme(e)
     words = th['activity_words'].get('en', th['activity_words']) if isinstance(th['activity_words'], dict) else {}
     want = {
@@ -200,10 +200,10 @@ def test_dialog_follows_the_agent(e):
     d = load(e, 'dialog-states', 5)
     mira = fig_of(d, 't1')['id']
     open_dialog(e, mira)
-    e.castle('debug:step:10000')
+    e.clankshire('debug:step:10000')
     p = panel(wait_panel(e, lambda p, d: p['situation'] == 'plan', what='plan'))
     assert p['box']['options'] == ['terminal'] and p['bubble']['lines'][0] == 'Approve plan?', p
-    e.castle('debug:step:10000')
+    e.clankshire('debug:step:10000')
     p = panel(wait_panel(e, lambda p, d: p['situation'] == 'working', what='working again'))
     assert p['box']['mode'] == 'text' and 'Writing the plan down' in ' '.join(p['bubble']['lines']), p['bubble']
     close_dialog(e)
@@ -230,7 +230,7 @@ def test_dialog_backgrounds(e):
     cu_ks = sorted(int(k) for k in cu['anims']['dialog.idle']['files'])
     seen = []
     for (x, y, m), source, area, pic in places:
-        e.castle('debug:tp:%d,%d,%s' % (x, y, m))
+        e.clankshire('debug:tp:%d,%d,%s' % (x, y, m))
         e.wait(lambda: (lambda d: d if d['player']['map'] == m and d['player']['tile'] == [x, y] else None)(e.dump()), 3,
                what='player on %s %d,%d' % (m, x, y))
         p = panel(open_dialog(e, bruno))
@@ -240,7 +240,7 @@ def test_dialog_backgrounds(e):
         k = expected_k(pic['size'], sorted(int(k) for k in pic['files']), box)
         assert p['k'] == k and p['k_by'] == 'background', (m, p['k'], k, box)
         kc = closeup_k(k, cu_ks)
-        assert bg['file'] == 'data/castle/build/' + pic['files'][str(k)], (bg['file'], pic['files'][str(k)])
+        assert bg['file'] == 'data/clankshire/build/' + pic['files'][str(k)], (bg['file'], pic['files'][str(k)])
         assert bg['rect']['w'] == pic['size'][0] * k and p['closeup']['rect']['w'] == cu['size'][0] * kc, (bg['rect'], p['closeup'])
         assert p['closeup']['k'] == kc and p['k_mismatch'] == (kc != k) and p['closeup']['baked'] == (kc == k), p['closeup']
         assert p['closeup']['file'].endswith(cu['anims']['dialog.idle']['files'][str(kc)]), p['closeup']
@@ -312,7 +312,7 @@ def test_dialog_layout(e):
         print('      lager2 ohne Dialog-Hintergrund in diesem Build: nur lager geprüft')
     seen = []
     for x, y, m in places:
-        e.castle('debug:tp:%d,%d,%s' % (x, y, m))
+        e.clankshire('debug:tp:%d,%d,%s' % (x, y, m))
         e.wait(lambda: (lambda d: d if d['player']['map'] == m and d['player']['tile'] == [x, y] else None)(e.dump()), 3,
                what='player on %s' % m)
         # the reply (several pages: "▼ more"), the input before it in the history (title "You"), the greeting of
@@ -323,12 +323,12 @@ def test_dialog_layout(e):
         assert p['layout']['titles']['answer'] == 'Till', p['layout']['titles']
         full = p['layout']['answer'][3]
         for _ in range(p['bubble']['pages'] - 1):
-            e.castle('key:down:ctrl-f')
+            e.clankshire('key:down:ctrl-f')
         p = panel(e.dump())
         assert not p['bubble']['more'], ('the last page: no "▼ more"', p['bubble'])
         assert p['layout']['answer'][3] == full, ('paging keeps the size', p['layout']['answer'], full)
         for _ in range(p['bubble']['pages']):
-            e.castle('key:down:ctrl-r')
+            e.clankshire('key:down:ctrl-r')
         p = panel(wait_panel(e, lambda p, d: p['bubble']['role'] == 'user', what='an input of the history'))
         check_layout(p, (m, 'input'), th)
         assert p['bubble']['lines'] == ['Yes, fix it and explain.'] and p['layout']['titles']['answer'] == 'You', p['bubble']
@@ -344,7 +344,7 @@ def test_dialog_layout(e):
             assert bg['kind'] == 'image' and bg['size'] == l2['dialog_bg']['size'] or bg['source'] == 'area', bg
             assert bg['rect']['w'] == bg['size'][0] * p['k'] and cu['rect']['w'] == cu['size'][0] * cu['k'], (bg, cu)
         # Tab: the menu with its title in the input panel, which grows upwards; the answer panel stays above it
-        e.castle('key:down:tab')
+        e.clankshire('key:down:tab')
         p = panel(wait_panel(e, lambda p, d: p['box']['mode'] == 'menu', what='menu'))
         check_layout(p, (m, 'menu'), th)
         close_dialog(e)
@@ -378,7 +378,7 @@ def test_dialog_pages_and_history(e):
         texts += p['bubble']['lines']
         code += [t for t, c in zip(p['bubble']['lines'], p['bubble']['code']) if c]
         assert all(len(t) <= p['layout']['code_cols'] for t in code), ('code cut at its columns', p['layout']['code_cols'])
-        e.castle('key:down:ctrl-f')
+        e.clankshire('key:down:ctrl-f')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['page']) == (3, pages - 1), 'the end stays'
     assert seen_code, 'the code block in the code font'
@@ -389,17 +389,17 @@ def test_dialog_pages_and_history(e):
     assert 'Result' in texts and any(t.startswith('• Step 1:') for t in texts), texts[:12]
     # back through the history: the reply's pages, the input before it, the reply before, the first input
     for _ in range(pages - 1):
-        e.castle('key:down:ctrl-r')
-    e.castle('key:down:ctrl-r')
+        e.clankshire('key:down:ctrl-r')
+    e.clankshire('key:down:ctrl-r')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['role'], p['bubble']['head']) == (2, 'user', 'You'), p['bubble']
     assert p['bubble']['lines'] == ['Yes, fix it and explain.'], p['bubble']
-    e.castle('key:down:ctrl-r')
-    e.castle('key:down:ctrl-r')
-    e.castle('key:down:ctrl-r')
+    e.clankshire('key:down:ctrl-r')
+    e.clankshire('key:down:ctrl-r')
+    e.clankshire('key:down:ctrl-r')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['page']) == (0, 0), 'the start stays'
-    e.castle('key:down:ctrl-f')
+    e.clankshire('key:down:ctrl-f')
     p = panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['role']) == (1, 'agent'), p['bubble']
     close_dialog(e)
@@ -415,16 +415,16 @@ def test_dialog_send_ack_reply(e):
     open_dialog(e, till)
     text = 'Bitte prüfe "pack.py" — Größe & Umlaute äöü ß\nZweite Zeile mit \'Zitat\' 🏰'
     first, second = text.split('\n')
-    e.castle('debug:dialog:type:' + _enc(first))
-    e.castle('key:down:shift')
-    e.castle('key:down:enter')                       # Shift+Enter: a new line
-    e.castle('key:up:enter')
-    e.castle('key:up:shift')
-    e.castle('debug:dialog:type:' + _enc(second))
+    e.clankshire('debug:dialog:type:' + _enc(first))
+    e.clankshire('key:down:shift')
+    e.clankshire('key:down:enter')                       # Shift+Enter: a new line
+    e.clankshire('key:up:enter')
+    e.clankshire('key:up:shift')
+    e.clankshire('debug:dialog:type:' + _enc(second))
     p = panel(e.dump())
     assert p['box']['lines'] == [first] and p['box']['text'] == second and p['box']['compose'] == text, p['box']
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:enter')
+    e.clankshire('key:down:enter')
     d = wait_panel(e, lambda p, d: p['bubble']['mode'] == 'ack', 1.5, what='acknowledgement')
     p = panel(d)
     log = d['fake_log'][n0:]
@@ -434,21 +434,21 @@ def test_dialog_send_ack_reply(e):
     assert p['ack'] in acks and p['bubble']['lines'] == [p['ack']], (p['ack'], acks)
     assert p['box']['text'] == '' and p['box']['lines'] == [], p['box']
     assert p['closeup']['want'] == 'dialog.talk', p['closeup']
-    e.castle('debug:step:500')
+    e.clankshire('debug:step:500')
     p = panel(wait_panel(e, lambda p, d: p['situation'] == 'working' and p['bubble']['mode'] == 'activity', 4,
                          what='activity after the acknowledgement'))
     assert 'Editing pack.py' in ' '.join(p['bubble']['lines']), p['bubble']
-    e.castle('debug:step:3000')
+    e.clankshire('debug:step:3000')
     p = panel(wait_panel(e, lambda p, d: p['situation'] == 'done' and p['bubble']['mode'] == 'page' and p['bubble']['entry'] == 5,
                          4, what='the new reply'))
     assert p['bubble']['lines'][0].startswith('Done: the quotes stay'), p['bubble']
     # the same in German: the acknowledgement from the German lines
-    e.castle('debug:set:lang:de')
-    e.castle('debug:dialog:type:' + _enc('Noch eine Frage'))
-    e.castle('key:down:enter')
+    e.clankshire('debug:set:lang:de')
+    e.clankshire('debug:dialog:type:' + _enc('Noch eine Frage'))
+    e.clankshire('key:down:enter')
     p = panel(wait_panel(e, lambda p, d: p['bubble']['mode'] == 'ack', 1.5, what='German acknowledgement'))
     assert p['ack'] in lines_of('till', 'de')['ack'], p['ack']
-    e.castle('debug:set:lang:en')
+    e.clankshire('debug:set:lang:en')
     close_dialog(e)
     no_errors(e, e.dump())
 
@@ -467,12 +467,12 @@ def test_dialog_yes_no(e):
     open_dialog(e, bruno)
     armed(e)
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:enter')                       # Yes is selected first
+    e.clankshire('key:down:enter')                       # Yes is selected first
     d = wait_panel(e, lambda p, d: p['answer'] == 'yes', 1.5, what='yes sent')
     log = d['fake_log'][n0:]
     assert [(x['verb'], x['terminal'], x['args']) for x in log] == [('keys', 't2', ['enter'])], log
     assert panel(d)['bubble']['mode'] == 'ack'
-    e.castle('debug:step:600')
+    e.clankshire('debug:step:600')
     p = panel(wait_panel(e, lambda p, d: p['situation'] == 'working' and p['answer'] is None, 3, what='working after yes'))
     close_dialog(e)
     # No: a fresh scenario
@@ -480,10 +480,10 @@ def test_dialog_yes_no(e):
     open_dialog(e, fig_of(d, 't2')['id'])
     armed(e)
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:down')
+    e.clankshire('key:down:down')
     p = panel(e.dump())
     assert p['box']['sel'] == 1, p['box']
-    e.castle('key:down:enter')
+    e.clankshire('key:down:enter')
     d = wait_panel(e, lambda p, d: p['answer'] is None and p['situation'] != 'permission', 3, what='after no')
     log = [(x['verb'], x['terminal'], x['args']) for x in d['fake_log'][n0:]]
     assert log[0] == ('keys', 't2', ['esc']), log
@@ -510,20 +510,20 @@ def test_dialog_never_confirms_by_accident(e):
     p = panel(e.dump())
     n0 = len(e.dump()['fake_log'] or [])
     if p['box']['armed'] is False:
-        e.castle('key:down:enter')                   # too soon: not read yet
+        e.clankshire('key:down:enter')                   # too soon: not read yet
         p = panel(e.dump())
         assert keys_sent(e.dump(), n0, 't2') == [] and p['box']['last_blocked'] == 'unarmed', p['box']
     armed(e)
-    e.castle('debug:dialog:type:' + _enc('nein, nimm pnpm'))
-    e.castle('key:down:enter')
+    e.clankshire('debug:dialog:type:' + _enc('nein, nimm pnpm'))
+    e.clankshire('key:down:enter')
     p = panel(e.dump())
     assert keys_sent(e.dump(), n0, 't2') == [], 'Enter with text chose an option'
     assert p['box']['text'] == 'nein, nimm pnpm' and p['box']['last_blocked'] == 'typed', p['box']
     assert p['error'] == 'Text in the field: empty it first to choose an option.', p['error']
-    e.castle('debug:dialog:clear')
-    e.castle('key:down:enter')                       # now: Yes
-    e.castle('key:down:enter')                       # a second Enter while the answer is on its way
-    e.castle('key:down:enter')
+    e.clankshire('debug:dialog:clear')
+    e.clankshire('key:down:enter')                       # now: Yes
+    e.clankshire('key:down:enter')                       # a second Enter while the answer is on its way
+    e.clankshire('key:down:enter')
     d = wait_panel(e, lambda p, d: p['answer'] == 'yes', 1.5, what='yes on its way')
     assert keys_sent(d, n0, 't2') == [['enter']], ('exactly one key', keys_sent(d, n0, 't2'))
     assert panel(d)['box']['last_blocked'] == 'pending', panel(d)['box']
@@ -533,12 +533,12 @@ def test_dialog_never_confirms_by_accident(e):
     d = load(e, 'dialog-states', 5)
     mira = fig_of(d, 't1')['id']
     open_dialog(e, mira)
-    e.castle('debug:dialog:type:' + _enc('also look at the README'))
+    e.clankshire('debug:dialog:type:' + _enc('also look at the README'))
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('debug:step:10000')
+    e.clankshire('debug:step:10000')
     wait_panel(e, lambda p, d: p['situation'] == 'plan', what='plan')
     time.sleep(0.7)
-    e.castle('key:down:enter')
+    e.clankshire('key:down:enter')
     d = e.dump()
     p = panel(d)
     assert d['overlay'] is None and p['box']['last_blocked'] == 'typed', ('the terminal opened', d['overlay'], p['box'])
@@ -561,7 +561,7 @@ def test_dialog_held_enter(e):
     e.wait(lambda: (lambda d: d if panel(d)['input_focused'] else None)(e.dump()), 1.5, what='text field focused')
     p = panel(armed(e))
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:down')                        # "No" selected: the first press of the held Enter says No
+    e.clankshire('key:down:down')                        # "No" selected: the first press of the held Enter says No
     wtype(e, '-P', 'Return', '-s', '1000', '-p', 'Return')
     time.sleep(0.3)
     d = e.dump()
@@ -583,7 +583,7 @@ def test_dialog_rest(e):
     window: inactive windows draw differently)."""
     start(e)
     d = load(e, 'dialog-states', 5)
-    e.castle('debug:tp:%d,%d' % OUTSIDE)
+    e.clankshire('debug:tp:%d,%d' % OUTSIDE)
     till = fig_of(d, 't4')['id']
     p = panel(open_dialog(e, till))
     d = e.dump()
@@ -592,10 +592,10 @@ def test_dialog_rest(e):
         close_dialog(e)
         e.skip('test window not active: draws per second not comparable')
     out = {}
-    e.castle('debug:set:animations:false')
+    e.clankshire('debug:set:animations:false')
     time.sleep(1.0)
     out['still'] = e.measure(4)
-    e.castle('debug:set:animations:true')
+    e.clankshire('debug:set:animations:true')
     time.sleep(1.0)
     out['floating'] = e.measure(4)
     lay = panel(e.dump())['layout']
@@ -614,18 +614,18 @@ def test_dialog_rest(e):
 
 
 def test_dialog_esc_does_nothing_ctrl_q_leaves(e):
-    """Esc in the dialog view changes nothing and sends nothing; Ctrl+Q (castle.close-terminal) leaves it over black:
+    """Esc in the dialog view changes nothing and sends nothing; Ctrl+Q (clankshire.close-terminal) leaves it over black:
     the map has the keyboard, the player stands where he stood (nothing flies in)."""
     start(e)
     d = load(e, 'dialog-states', 5)
-    e.castle('debug:tp:%d,%d' % OUTSIDE)
+    e.clankshire('debug:tp:%d,%d' % OUTSIDE)
     till = fig_of(d, 't4')['id']
     open_dialog(e, till)
-    e.castle('debug:dialog:type:' + _enc('Entwurf'))
+    e.clankshire('debug:dialog:type:' + _enc('Entwurf'))
     before = e.dump()
     pb = panel(before)
-    e.castle('key:down:escape')
-    e.castle('key:up:escape')
+    e.clankshire('key:down:escape')
+    e.clankshire('key:up:escape')
     real = active_window(e)
     if real:
         e.key('Escape')
@@ -642,7 +642,7 @@ def test_dialog_esc_does_nothing_ctrl_q_leaves(e):
         wtype(e, '-M', 'ctrl', '-k', 'q', '-m', 'ctrl')
     else:
         t0 = time.time()
-        e.castle('close-terminal')
+        e.clankshire('close-terminal')
     d = e.wait(lambda: (lambda d: d if d['panel'] is None and d['mode'] == 'walk' else None)(e.dump()), 2, interval=0.02,
                what='dialog left')
     took = time.time() - t0
@@ -655,7 +655,7 @@ def test_dialog_esc_does_nothing_ctrl_q_leaves(e):
 
 def test_dialog_resident_and_leader_task(e):
     """A resident without agent and the leader: the text is a new task (Spec 03 §9: tab.new with the character's
-    persona, -n Name, castle.char, castle.task; the leader castle.role=orchestrator); the figure acknowledges and,
+    persona, -n Name, clankshire.char, clankshire.task; the leader clankshire.role=orchestrator); the figure acknowledges and,
     once the agent is there, the view follows it."""
     start(e)
     d = load(e, 'dialog-quiet', 1)
@@ -666,22 +666,22 @@ def test_dialog_resident_and_leader_task(e):
     assert (p['situation'], p['box']['mode']) == ('resident', 'text'), p
     task = 'Prüfe die Karte auf fehlende Wege\nund schreib einen Bericht.'
     a, b = task.split('\n')
-    e.castle('debug:dialog:type:' + _enc(a + '\n' + b))
+    e.clankshire('debug:dialog:type:' + _enc(a + '\n' + b))
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:enter')
+    e.clankshire('key:down:enter')
     d = wait_panel(e, lambda p, d: p['bubble']['mode'] == 'ack', 1.5, what='acknowledgement')
     runs = [x for x in d['fake_log'][n0:] if x['verb'] == 'run']
     assert len(runs) == 1 and runs[0]['terminal'] == 'tab.new', d['fake_log'][n0:]
     spec = json.loads(runs[0]['args'][0])
     persona = th['characters']['anselm']['persona']
     assert spec['argv'][0] == 'claude' and spec['argv'][1] == '--append-system-prompt-file', spec
-    assert spec['argv'][2].endswith('/data/castle/build/' + persona), spec['argv']
+    assert spec['argv'][2].endswith('/data/clankshire/build/' + persona), spec['argv']
     assert spec['argv'][3:] == ['-n', 'Anselm'], spec['argv']
     assert spec['space'] == 'sp1' and spec['folder'] == '/home/user/sp1', spec
     # tab.new's task is the first message: the whole text, once; the short name names tab and label
     assert spec['task'] == task and spec['name'] == 'Prüfe die Karte auf fehlende Wege', spec
-    assert 'castle.char=anselm' in spec['labels'] and 'castle.task=' + spec['name'] in spec['labels'], spec['labels']
-    assert not any(l.startswith('castle.role') for l in spec['labels'])
+    assert 'clankshire.char=anselm' in spec['labels'] and 'clankshire.task=' + spec['name'] in spec['labels'], spec['labels']
+    assert not any(l.startswith('clankshire.role') for l in spec['labels'])
     assert panel(d)['ack'] in lines_of('anselm')['ack']
     # the reaction adds t9 for anselm: the view now shows his agent at work
     p = panel(wait_panel(e, lambda p, d: p['agent'] == 't9' and p['situation'] == 'working', 4, what='the new agent'))
@@ -689,13 +689,13 @@ def test_dialog_resident_and_leader_task(e):
     # the leader
     leader = th['leader']
     open_dialog(e, leader)
-    e.castle('debug:dialog:type:' + _enc('Schick jemanden zum Tor.'))
+    e.clankshire('debug:dialog:type:' + _enc('Schick jemanden zum Tor.'))
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:enter')
+    e.clankshire('key:down:enter')
     d = e.wait(lambda: (lambda d: d if any(x['verb'] == 'run' for x in d['fake_log'][n0:]) else None)(e.dump()), 2,
                what='leader run')
     spec = json.loads(next(x for x in d['fake_log'][n0:] if x['verb'] == 'run')['args'][0])
-    assert 'castle.role=orchestrator' in spec['labels'] and 'castle.char=%s' % leader in spec['labels'], spec['labels']
+    assert 'clankshire.role=orchestrator' in spec['labels'] and 'clankshire.char=%s' % leader in spec['labels'], spec['labels']
     close_dialog(e)
     no_errors(e, e.dump())
 
@@ -706,7 +706,7 @@ def test_dialog_agent_gone(e):
     d = load(e, 'dialog-states', 5)
     mira = fig_of(d, 't1')['id']
     open_dialog(e, mira)
-    e.castle('debug:act:kill:t1')
+    e.clankshire('debug:act:kill:t1')
     d = e.wait(lambda: (lambda d: d if d['panel'] is None else None)(e.dump()), 2, what='view closed')
     d = e.wait(lambda: (lambda d: d if d['focused'] is True else None)(e.dump()), 1.5, what='map focused')
     assert d['dialog_notice'] and d['dialog_notice']['text'] == 'Mira is gone', d['dialog_notice']
@@ -721,31 +721,31 @@ def test_dialog_menu_help(e):
     d = load(e, 'dialog-states', 5)
     mira = fig_of(d, 't1')['id']
     open_dialog(e, mira)
-    e.castle('tab')
+    e.clankshire('tab')
     p = panel(e.dump())
     assert p['box']['mode'] == 'menu' and p['box']['options'] == ['terminal', 'interrupt', 'dismiss', 'follow'], p['box']
-    e.castle('key:down:down')
-    e.castle('key:down:enter')
+    e.clankshire('key:down:down')
+    e.clankshire('key:down:enter')
     p = panel(e.dump())
     assert p['box']['mode'] == 'confirm' and p['box']['confirm'] == 'interrupt' and p['box']['sel'] == 1, p['box']
     n0 = len(e.dump()['fake_log'] or [])
-    e.castle('key:down:enter')                       # "No": nothing happens
+    e.clankshire('key:down:enter')                       # "No": nothing happens
     d = e.dump()
     assert panel(d)['box']['mode'] == 'text' and len(d['fake_log'] or []) == n0, panel(d)['box']
-    e.castle('tab')
-    e.castle('key:down:down')
-    e.castle('key:down:enter')
-    e.castle('key:down:up')                          # "Yes"
-    e.castle('key:down:enter')
+    e.clankshire('tab')
+    e.clankshire('key:down:down')
+    e.clankshire('key:down:enter')
+    e.clankshire('key:down:up')                          # "Yes"
+    e.clankshire('key:down:enter')
     d = e.wait(lambda: (lambda d: d if any(x['verb'] == 'interrupt' for x in d['fake_log'][n0:]) else None)(e.dump()), 2,
                what='interrupt')
     assert [x['terminal'] for x in d['fake_log'][n0:] if x['verb'] == 'interrupt'] == ['t1']
-    e.castle('key:down:ctrl-g')
+    e.clankshire('key:down:ctrl-g')
     p = panel(e.dump())
     assert p['bubble']['mode'] == 'help' and any('Ctrl+T' in l for l in p['bubble']['lines']), p['bubble']
     assert any('Ctrl+R Ctrl+F' in l for l in p['bubble']['lines']), ('page keys in the help', p['bubble']['lines'])
     assert not any(x in l for l in p['bubble']['lines'] for x in ('F1', 'PgUp', 'PgDn')), p['bubble']['lines']
-    e.castle('key:down:ctrl-g')
+    e.clankshire('key:down:ctrl-g')
     assert panel(e.dump())['bubble']['mode'] != 'help'
     close_dialog(e)
     no_errors(e, e.dump())
@@ -759,10 +759,10 @@ def test_dialog_e_and_real_keys(e):
     till = fig_of(d, 't4')
     tx, ty = till['tile']
     T = e.manifest(LAGER)['maps'][LAGER]['tile']
-    e.castle('debug:pos:%d,%d,%s,up' % (tx * T + T // 2, (ty + 1) * T + T - 1, LAGER))
+    e.clankshire('debug:pos:%d,%d,%s,up' % (tx * T + T // 2, (ty + 1) * T + T - 1, LAGER))
     e.wait(lambda: (lambda d: d if d['player']['tile'] == [tx, ty + 1] else None)(e.dump()), 2, what='player below till')
-    e.castle('key:down:e')
-    e.castle('key:up:e')
+    e.clankshire('key:down:e')
+    e.clankshire('key:up:e')
     d = e.wait(lambda: (lambda d: d if panel(d) and panel(d)['figure'] == till['id'] else None)(e.dump()), 2,
                what='E opens the view')
     if not active_window(e):
@@ -814,10 +814,10 @@ def test_dialog_pixel_factor(e):
     else:
         x, y = OUTSIDE
         where, bg_pic = LAGER, th['maps'][LAGER]['dialog_bg']
-    e.castle('debug:tp:%d,%d,%s' % (x, y, where))
+    e.clankshire('debug:tp:%d,%d,%s' % (x, y, where))
     e.wait(lambda: (lambda d: d if d['player']['map'] == where and d['player']['tile'] == [x, y] else None)(e.dump()), 3,
            what='player on %s' % where)
-    e.castle('debug:set:animations:false')
+    e.clankshire('debug:set:animations:false')
     bruno = fig_of(e.dump(), 't2')
     p = panel(open_dialog(e, bruno['id']))
     k = p['k']
@@ -831,8 +831,8 @@ def test_dialog_pixel_factor(e):
     shot = os.path.join(e.dev_dir, 'dialog-probe.png')
     e.shot(shot)
     img = Img.load(shot)
-    bg = Img.load(os.path.join(BUILD, p['background']['file'][len('data/castle/build/'):]))
-    cu = Img.load(os.path.join(BUILD, p['closeup']['file'][len('data/castle/build/'):]))
+    bg = Img.load(os.path.join(BUILD, p['background']['file'][len('data/clankshire/build/'):]))
+    cu = Img.load(os.path.join(BUILD, p['closeup']['file'][len('data/clankshire/build/'):]))
     assert bg.w == p['background']['size'][0] * k and cu.h == th['characters'][bruno['char']]['closeup']['size'][1] * k
     grow = lay['shadow'] + lay['title_h'] + 2
 
@@ -876,6 +876,6 @@ def test_dialog_pixel_factor(e):
     assert cdiff == 0, '%d of %d close-up pixels differ from the bake at k=%d (first: %r)' % (cdiff, cn, k, seen[:4])
     print('      %s, k=%d: %d Hintergrund- und %d Nahansicht-Pixel gleich der Vergrößerung %d (%s)' % (
         where, k, n, cn, k, shot))
-    e.castle('debug:set:animations:true')
+    e.clankshire('debug:set:animations:true')
     close_dialog(e)
     no_errors(e, e.dump())

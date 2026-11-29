@@ -32,7 +32,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const { createWorld, placePlayer, targetOf } = await import(SRC + "state.js");
 const { makeGrid } = await import(SRC + "pure/grid.js");
 const { tileCenter } = await import(SRC + "pure/motion.js");

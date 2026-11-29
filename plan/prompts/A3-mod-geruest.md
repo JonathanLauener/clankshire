@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** A1, A2 · **Instanz:** `INST=a3`
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Die Inhalte (gebackene Karten und Figuren mit
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Die Inhalte (gebackene Karten und Figuren mit
 `manifest.json`) und die reine Logik (Wege, Regie) liegen vor. Du baust das Gerüst des Mods, in das alle
 späteren Pakete nur noch einhängen: Aufbau, Einheiten, Laden der Inhalte, Zeichnen der Welt in der richtigen
 Reihenfolge, die Registrierung für Systeme und Panels, den Debug-Kanal und das Test-Werkzeug. Eingabe und
@@ -15,12 +15,12 @@ umbauen müssen und dass Agenten das Ergebnis ohne Bildbetrachtung prüfen könn
 - `spike/s1/mods/renderlab/` (erprobte Zeichen-Technik) und `spike/s2/mods/focuslab/`, `spike/s2/drive.sh`
   (erprobte Befehle von außen und Dump).
 - `plan/specs/01-inhalte.md` §3, §7 (Slots, Manifest), `plan/specs/04-bedienung.md` §2, §3 (HUD, Schild).
-- `mod/castle/src/pure/` nur die Kopfzeilen der Module.
+- `mod/clankshire/src/pure/` nur die Kopfzeilen der Module.
 - Per `grep`: `research/herdr-app-0.1.14/AGENTS.md`, `…/herdr.d.ts`.
 
 ## Dir gehören
-`mod/castle/` außer `src/pure/`, `layouts/castle.json`, `tools/e2e.py`, `tests/e2e/`, `tests/fixtures/` (nur
-Karten-Fixtures). Kein `mod/castle-toast/`: 0.1.14 lässt keine Toast-Senke zu (Spec 03 §10).
+`mod/clankshire/` außer `src/pure/`, `layouts/clankshire.json`, `tools/e2e.py`, `tests/e2e/`, `tests/fixtures/` (nur
+Karten-Fixtures). Kein `mod/clankshire-toast/`: 0.1.14 lässt keine Toast-Senke zu (Spec 03 §10).
 
 ## Was zu bauen ist
 1. Aufbau nach Spec 02 §1 mit `main.js`, Rollen-Weiche, `registry.js` (anfangs leer, mit Kommentar, wo Einträge
@@ -41,7 +41,7 @@ Karten-Fixtures). Kein `mod/castle-toast/`: 0.1.14 lässt keine Toast-Senke zu (
 7. `tools/e2e.py` (Spec 02 §12) und erste Tests. `dump()` nach dem Muster von `spike/s2/drive.sh` (Token, auf
    gültiges JSON mit diesem `req` warten), dazu ein Helfer für echte Tasten (`wtype` nur bei aktivem Fenster,
    sonst `hl.dsp.send_shortcut` an die PID) und die Wartezeiten aus Spec 02 §12.
-8. `layouts/castle.json` ohne Wurzel-Option `"toast"`.
+8. `layouts/clankshire.json` ohne Wurzel-Option `"toast"`.
 
 ## Abnahme
 - `INST=a3 python3 tools/e2e.py` grün, mit diesen Tests:
@@ -53,9 +53,9 @@ Karten-Fixtures). Kein `mod/castle-toast/`: 0.1.14 lässt keine Toast-Senke zu (
     und, falls der Monitor es erlaubt, N = 3).
   - Ruhe: ohne Figuren steigt der Zähler `renders` im Dump innerhalb von 5 s nicht.
   - Ein absichtlich fehlerhaftes Test-System wird abgeschaltet, die Welt läuft weiter, der Fehler steht im Dump.
-- `INST=a3 tools/dev.sh status` meldet keine Mod-Fehler; `tools/dev.sh check castle` läuft durch.
+- `INST=a3 tools/dev.sh status` meldet keine Mod-Fehler; `tools/dev.sh check clankshire` läuft durch.
 - Leistungswerte aus der Bench-Datei für „20 Figuren laufen“ im Bericht, verglichen mit Spec 02 §13.
-- `grep -rn "32\b\|48\b" mod/castle/src/ui mod/castle/src/host` zeigt keine fest verdrahteten Bildgrößen
+- `grep -rn "32\b\|48\b" mod/clankshire/src/ui mod/clankshire/src/host` zeigt keine fest verdrahteten Bildgrößen
   (Größen kommen aus dem Manifest).
 
 ## Stolperfallen
@@ -65,7 +65,7 @@ Karten-Fixtures). Kein `mod/castle-toast/`: 0.1.14 lässt keine Toast-Senke zu (
 - Größen aus `on_size_change` sind logische Pixel ohne Zoom (Spec 02 §2, S1 Q3); den Zoom in jedem Render aus `settings().zoom` lesen.
 - Nach vielen Hot Reloads kann der Speicher des Mods volllaufen: Instanz neu starten, nicht den Code verdächtigen.
 - Keine Eingabe-Logik, keine Agenten-Daten: Das sind A4 und B1.
-- `castle.<befehl>` erreicht den Mod nur, wenn er sichtbar im gezeigten Layout steht (sonst Exit 1): e2e schaltet
-  vor dem ersten Befehl auf `castle`.
+- `clankshire.<befehl>` erreicht den Mod nur, wenn er sichtbar im gezeigten Layout steht (sonst Exit 1): e2e schaltet
+  vor dem ersten Befehl auf `clankshire`.
 - Ein Hot-Reload (jedes Schreiben in den Mod, auch `tools/dev.sh install` in die laufende App) ruft `close()`
   nicht. Was eine Kopie überleben kann (Prozesse, offene Dialoge), darf sich nicht allein auf `close()` verlassen.

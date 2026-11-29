@@ -26,7 +26,7 @@ Ein kleiner Mod `spike/s3/mods/datalab/` schreibt auf Befehl `terminals()`, `spa
 1. **Schnappschüsse:** `terminals()` einer Claude-Sitzung in jedem Zustand speichern unter `spike/s3/dumps/`:
    arbeitet, Bestätigung für Bash, Bestätigung für Dateiänderung, AskUserQuestion mit drei Optionen,
    Plan-Freigabe, fertig, frei, Unter-Agent läuft, Fehler (falls herstellbar). Mit Spec 03 §2 abgleichen.
-2. **Labels:** `hc label <t> castle.act=code` von der Shell: Zeit bis zum Neuzeichnen des Mods. Höchstlänge und
+2. **Labels:** `hc label <t> clankshire.act=code` von der Shell: Zeit bis zum Neuzeichnen des Mods. Höchstlänge und
    erlaubte Zeichen eines Label-Werts (Umlaute, Leerzeichen, Zeilenumbruch, 300 und 2000 Zeichen, base64).
 3. **Hook:** Prototyp `spike/s3/hook.sh` nach Spec 03 §5, eingebunden nur über
    `claude --settings spike/s3/settings.json` (nichts in `~/.claude` ändern). Prüfen: Eingabe-JSON je Ereignis
@@ -40,7 +40,7 @@ Ein kleiner Mod `spike/s3/mods/datalab/` schreibt auf Befehl `terminals()`, `spa
 6. **Starten aus einem Mod:** `exec("herdr-app", ["do", "tab.new", …])` liefert `{ space, tab, terminal }`?
    Danach Label setzen. `--append-system-prompt-file` und `-n` wirken (Persona aktiv, Titel)?
 7. **Starten von der Shell:** `hc run --bg --keep --json --label herdr.space=… --label herdr.tab=… --label
-   castle.char=… -- claude …`: erscheint das Terminal in der App im richtigen Space? Mit neuer Tab-Kennung?
+   clankshire.char=… -- claude …`: erscheint das Terminal in der App im richtigen Space? Mit neuer Tab-Kennung?
    Aus einem Agenten heraus gestartet: `parent`, Verhalten beim Ende des Elternteils, `--outlive-parent`.
    Wird `claude` ohne interaktive Shell gefunden?
 8. **Beenden:** Wie beendet man einen Agenten sauber von außen (`hc kill`, Signal), was zeigt `terminals()` danach?
@@ -50,7 +50,7 @@ Ein kleiner Mod `spike/s3/mods/datalab/` schreibt auf Befehl `terminals()`, `spa
 
 ## Ergebnis: `plan/facts/S3.md`
 - Tabelle (Nr · Frage · Ergebnis · Beleg · Folge).
-- Abschnitt „Festlegungen“: Tasten für Ja und Nein je Rückfrage-Art, Kodierung und Länge von `castle.last`,
+- Abschnitt „Festlegungen“: Tasten für Ja und Nein je Rückfrage-Art, Kodierung und Länge von `clankshire.last`,
   Befehl für „gesehen“, Befehl zum Beenden, bester Weg zum Starten, Liste nötiger Korrekturen an Spec 03.
 - `spike/s3/dumps/*.json`: echte Schnappschüsse, je Datei ein Zustand, Dateiname = Zustand.
 - `spike/s3/hook-inputs/*.json`: echte Hook-Eingaben je Ereignis.

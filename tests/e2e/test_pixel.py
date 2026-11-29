@@ -18,7 +18,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from px import Img  # noqa: E402
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'clankshirelib'))
 from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 
 PLAYER = (7, 5)
@@ -162,7 +162,7 @@ def set_zoom(e, z):
 
 
 def probe(e, n, zoom=1.0):
-    e.castle('debug:set:n:%s' % n)
+    e.clankshire('debug:set:n:%s' % n)
     d = e.wait(lambda: (lambda x: x if x['n'] == n and abs(x['zoom'] - zoom) < 1e-6 else None)(e.dump()), 3,
                what='N = %d, zoom %s' % (n, zoom))
     time.sleep(0.8)                      # images of the new step load, the transition (16 ms) is over
@@ -178,10 +178,10 @@ def probe(e, n, zoom=1.0):
 
 def test_pixel_probe(e):
     d, _ = e.fresh('testfeld')
-    e.castle('debug:set:animations:false')
-    e.castle('debug:set:hide:hud,tags')
-    e.castle('debug:tp:%d,%d' % PLAYER)
-    e.castle('debug:spawn:1:stand:%d,%d' % FIGURE)
+    e.clankshire('debug:set:animations:false')
+    e.clankshire('debug:set:hide:hud,tags')
+    e.clankshire('debug:tp:%d,%d' % PLAYER)
+    e.clankshire('debug:spawn:1:stand:%d,%d' % FIGURE)
     d = e.dump()
     tests = [f for f in d['figures'] if f.get('test')]
     assert len(tests) == 1 and tests[0]['tile'] == list(FIGURE), d['figures']

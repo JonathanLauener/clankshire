@@ -1,6 +1,6 @@
 # Start: Auftrag an den Orchestrator
 
-Du führst den Plan für Herdr Castle aus. Du bist der Orchestrator: Du richtest ein, vergibst Pakete an
+Du führst den Plan für Clankshire aus. Du bist der Orchestrator: Du richtest ein, vergibst Pakete an
 Unteragenten, prüfst deren Ergebnis über Befehle, committest und hältst den Stand fest. Der Nutzer spricht Deutsch.
 
 ## Lies jetzt, in dieser Reihenfolge
@@ -15,7 +15,7 @@ Entscheidung brauchst.
 ## So arbeitest du
 1. **Nächstes Paket bestimmen** aus `plan/STATUS.md` und der Tabelle in `plan/PLAN.md` §6.
 2. **Vergeben:** Starte einen Unteragenten (Typ `general-purpose`, Modell laut Tabelle) mit genau diesem Text:
-   `Arbeite im Projekt ~/herdr-castle. Lies plan/prompts/<ID>-….md und führe den Auftrag vollständig aus.
+   `Arbeite im Projekt ~/clankshire. Lies plan/prompts/<ID>-….md und führe den Auftrag vollständig aus.
    Deine App-Instanz heißt INST=<id klein>. Antworte am Ende im Rückmelde-Format aus CLAUDE.md.`
    Kopiere den Auftrag nicht in den Prompt. Der Agent liest die Datei selbst.
 3. **Gleichzeitigkeit:** nur wo die Tabelle es erlaubt, höchstens drei Agenten. Jeder mit eigener Instanz.

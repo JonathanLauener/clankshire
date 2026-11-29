@@ -53,7 +53,7 @@ def sysd(d):
 
 
 def load(e, name, n_agents):
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
 
     def ok(d):
         s = sysd(d)
@@ -68,7 +68,7 @@ def panel(d):
 
 
 def open_dialog(e, fig_id):
-    e.castle('debug:open:dialog:' + fig_id)
+    e.clankshire('debug:open:dialog:' + fig_id)
 
     def ready(d):
         p = panel(d)
@@ -149,7 +149,7 @@ def test_n1_default_map(e):
     d, _ = e.fresh(MAP, client=dict(CLIENT), positions={'format': 1, 'last': None, 'maps': {}})
     assert d['theme'] == LAGER and d['map'] == MAP, (d['theme'], d['map'])
     res = e.manifest_raw()['themes'][LAGER]['maps'][MAP]['residents']
-    e.castle('debug:fake:residents:paused')
+    e.clankshire('debug:fake:residents:paused')
 
     def ok():
         x = e.dump()
@@ -159,7 +159,7 @@ def test_n1_default_map(e):
     d = e.wait(ok, 6, interval=0.2, what='residents of lager2 for a project without a map')
     print('      Start ohne Position: %s; Projekt ohne Karte: %d Bewohner von %s' % (
         d['map'], len([f for f in d['figures'] if not f.get('test')]), MAP))
-    e.castle('debug:fake:off')
+    e.clankshire('debug:fake:off')
     no_errors(e, e.dump())
 
 
@@ -211,8 +211,8 @@ def test_n1_panel_width(e):
         assert ov > 0, 'at half width the panel and the close-up should meet (nothing checked in front)'
     finally:
         other.stop()
-        e.castle('debug:close')
-    e.castle('debug:fake:off')
+        e.clankshire('debug:close')
+    e.clankshire('debug:fake:off')
     no_errors(e, e.dump())
 
 
@@ -221,15 +221,15 @@ def scenario_working(e, first_ms=5000, n=36):
     """One working agent on lager2 whose activity changes first after first_ms, then every 5 s, n times (agent
     events); after the last change it stays working without changes."""
     acts = ['code', 'read', 'test', 'shell']
-    tl = [{'at': first_ms + 5000 * (i - 1), 'terminal': 'w1', 'set': {'labels.castle.act': acts[i % len(acts)],
+    tl = [{'at': first_ms + 5000 * (i - 1), 'terminal': 'w1', 'set': {'labels.clankshire.act': acts[i % len(acts)],
                                                      'report': {'app': 'claude-code', 'state': 'working', 'msg': 'Step %d' % i}}}
           for i in range(1, n + 1)]
     sc = {
         'about': 'N1: one agent working on lager2, a new activity every 5 s from first_ms on',
         'spaces': [{'id': 'sp1', 'name': 'Teichner', 'machine': None, 'tabs': []}],
         'terminals': [{'address': 'w1', 'created_ms': -60000,
-                       'labels': {'herdr.space': 'sp1', 'herdr.tab': 'tb1', 'herdr.seen': '0', 'castle.task': 'Arbeit',
-                                  'castle.act': 'code'},
+                       'labels': {'herdr.space': 'sp1', 'herdr.tab': 'tb1', 'herdr.seen': '0', 'clankshire.task': 'Arbeit',
+                                  'clankshire.act': 'code'},
                        'status': 'working', 'reported': True, 'turn': 0,
                        'report': {'app': 'claude-code', 'state': 'working', 'msg': 'Step 0'},
                        'program': {'key': 'claude', 'name': 'Claude Code', 'shell': False, 'agent': True}}],
@@ -249,7 +249,7 @@ def test_n1_anim_clock(e):
     need_desk(e)
     start(e)
     sp = e.manifest_raw()['themes'][LAGER]['maps'][MAP]['spawns']['default']
-    e.castle('debug:spawn:5:stand:%d,%d' % (sp[0], sp[1] - 2))      # idle of several frames in view
+    e.clankshire('debug:spawn:5:stand:%d,%d' % (sp[0], sp[1] - 2))      # idle of several frames in view
     d = e.wait(lambda: (lambda x: x if x['timers']['anim'] else None)(e.dump()), 3, what='animation timer on')
     assert clock(d)['mode'] == 'hidden' and clock(d)['paused'] is None, clock(d)
     other = Other(e).start()
@@ -276,13 +276,13 @@ def test_n1_anim_clock(e):
         # monitor shows gets no render, G4). The same turn loads a working agent whose first change comes only
         # after the quiet time (FIRST_MS): idle again, the timer stands after 30 s, not before
         t0 = time.time()
-        e.castle('key:up:d')
+        e.clankshire('key:up:d')
         d = e.dump()
         assert not shown_on_monitor(e), 'the test window is on a shown workspace'
         assert clock(d)['paused'] is None and clock(d)['quiet_ms'] < 2000, clock(d)
         assert d['timers']['anim'] is True, ('timer not started by the command while hidden', d['timers'])
         first_ms, changes = (QUIET_S + 8) * 1000, 8      # changes from 38 s to 73 s after the load
-        e.castle('debug:fake:%s' % scenario_working(e, first_ms, changes))
+        e.clankshire('debug:fake:%s' % scenario_working(e, first_ms, changes))
         t_load = time.time()
         d = wait_quiet(e, lambda c, d: c['paused'] == 'hidden' and not d['timers']['anim'] and len(d['agents']) == 1,
                        'paused again after 30 s idle')
@@ -319,8 +319,8 @@ def test_n1_anim_clock(e):
         e.hypr('dispatch', 'hl.dsp.focus({ workspace = "%s" })' % ws)
         other.stop()
         try:
-            e.castle('debug:fake:off')
-            e.castle('debug:spawn:0')
+            e.clankshire('debug:fake:off')
+            e.clankshire('debug:spawn:0')
         except RuntimeError:
             pass
     e.focus_window()
@@ -334,13 +334,13 @@ def test_n1_anim_switch(e):
     """Settings, Display: the row Animations cycles On / Pause when hidden (default) / Off, in client.json as "on",
     "hidden", false; the texts in English and German; Off stops the timer, the old false reads as Off."""
     start(e, dict(CLIENT, lang='en'))
-    e.castle('debug:open:settings')
+    e.clankshire('debug:open:settings')
     e.wait(lambda: (lambda d: d if d.get('panel') and d['panel'].get('id') == 'settings' else None)(e.dump()), 3,
            what='settings')
 
     def tap(k):
-        e.castle('key:down:' + k)
-        e.castle('key:up:' + k)
+        e.clankshire('key:down:' + k)
+        e.clankshire('key:up:' + k)
 
     def p():
         return e.dump()['panel']
@@ -373,25 +373,25 @@ def test_n1_anim_switch(e):
         if want_v == 'off':
             assert d['anim_clock']['paused'] == 'off', d['anim_clock']
         seen.append(want_t)
-    e.castle('debug:set:lang:de')
+    e.clankshire('debug:set:lang:de')
     texts = []
     for want_v, want_t in (('off', 'Aus'), ('on', 'An'), ('hidden', 'Pause, wenn verborgen')):
         tap('enter')
         e.wait(lambda: row()['value'] == want_v, 2, what='row %s' % want_v)
         assert row()['text'] == want_t and row()['label'] == 'Animationen', row()
         texts.append(want_t)
-    e.castle('debug:close')
-    e.castle('debug:set:lang:en')
+    e.clankshire('debug:close')
+    e.clankshire('debug:set:lang:en')
     # a restart with the client.json the switch wrote for On (not the default): On again, in the dump and the row
     assert saved['on'].get('animations') == 'on', saved['on']
     d, _ = e.fresh(MAP, client=saved['on'])
     assert d['settings']['animations'] == 'on' and d['anim_clock']['mode'] == 'on', (d['settings'], d['anim_clock'])
-    e.castle('debug:open:settings')
+    e.clankshire('debug:open:settings')
     e.wait(lambda: (lambda d: d if d.get('panel') and d['panel'].get('id') == 'settings' else None)(e.dump()), 3,
            what='settings after the restart')
     to_row()
     assert (row()['value'], row()['text']) == ('on', 'On'), row()
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     # the value before N1: false is Off
     d, _ = e.fresh(MAP, client=dict(CLIENT, animations=False))
     assert d['anim_clock']['mode'] == 'off' and d['timers']['anim'] is False, (d['anim_clock'], d['timers'])

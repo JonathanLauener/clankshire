@@ -15,7 +15,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const H = await import(SRC + "host/audio.js");
 const S = await import(SRC + "systems/audio.js");
 
@@ -33,7 +33,7 @@ function fakeHost(over) {
       if (cmd === "python3") return { code: 0, stdout: '{"data":null,"error":"success"}\n', stderr: "" };
       return { code: 0, stdout: "", stderr: "" };
     },
-    appHome: () => "/home/x/app",
+    appHome: () => "/home/user/app",
     appSettings: () => ({ sounds: { enabled: !(over && over.appOff) } }),
   }, over && over.deps);
   const a = H.createAudio(deps);
@@ -94,14 +94,14 @@ test("volume: muted or unknown env -> playSound; not muted and below 100 % -> pa
 test("music: start through the guard shell with socket and pid file, volume and pause over the socket, stop", async () => {
   const { a, calls } = fakeHost();
   await a.init();
-  assert.ok(calls.exec.some((c) => c[0] === "sh" && c[2] === H.KILL_OLD_SH && c[4] === "/home/x/app/data/castle/music.pid"
-    && c[5] === "/home/x/app/data/castle/music.sock"), "init ends a guard left from an older copy");
+  assert.ok(calls.exec.some((c) => c[0] === "sh" && c[2] === H.KILL_OLD_SH && c[4] === "/home/user/app/data/clankshire/music.pid"
+    && c[5] === "/home/user/app/data/clankshire/music.sock"), "init ends a guard left from an older copy");
   a.musicStart(["/m/a.mp3", "/m/b.mp3"], 24, false);
   a.musicVolume(30);
   a.musicPause(true);
   await a.settled();
   const start = calls.exec.find((c) => c[2] === H.MUSIC_SH);
-  assert.deepEqual(start.slice(4), ["/home/x/app/data/castle/music.sock", "24", "no", "/home/x/app/data/castle/music.pid", "/m/a.mp3", "/m/b.mp3"]);
+  assert.deepEqual(start.slice(4), ["/home/user/app/data/clankshire/music.sock", "24", "no", "/home/user/app/data/clankshire/music.pid", "/m/a.mp3", "/m/b.mp3"]);
   const ipc = calls.exec.filter((c) => c[0] === "python3").map((c) => JSON.parse(c[4]).command);
   assert.deepEqual(ipc, [["set_property", "volume", 30], ["set_property", "pause", true]]);
   let m = a.dump().music;
@@ -168,7 +168,7 @@ function fakeWorld(host, sounds) {
   const world = { settings: { sounds_volume: 100 }, theme: { id: "t", sounds, music: { day: [], night: [] }, daynight: null },
     actions: { log: [] }, panel: null, mode: "walk", overlay: null, travel: { phase: null } };
   const jobs = [];
-  const ctx = { world, assets: { file: (rel) => `data/castle/build/${rel}` }, after: (ms, fn) => jobs.push(fn) };
+  const ctx = { world, assets: { file: (rel) => `data/clankshire/build/${rel}` }, after: (ms, fn) => jobs.push(fn) };
   world.audio = host;
   const sys = Object.create(S.default);
   sys.init(ctx);
@@ -181,7 +181,7 @@ test("system: ctx.sfx resolves the theme's file; events and a failed action pick
     "ui.deny": "themes/t/sounds/deny.mp3", step: "themes/t/sounds/step.mp3" };
   const { world, sys } = fakeWorld(a, sounds);
   world.sfx("ui.open", "test");
-  assert.deepEqual(calls.play, ["/home/x/app/data/castle/build/themes/t/sounds/ui_open.mp3"]);
+  assert.deepEqual(calls.play, ["/home/user/app/data/clankshire/build/themes/t/sounds/ui_open.mp3"]);
   world.sfx("levelup");
   assert.equal(a.dump().last.at(-1).skip, "missing", "a key the theme lacks stays silent");
   sys.onEvent({ type: "player.map", data: { map: "x" } }, world);
@@ -207,13 +207,13 @@ test("system: music follows the phase with a fade in two steps and stops on an e
   sys.phase = "day";
   sys.sync(world, Date.now(), "tick");
   await a.settled();
-  assert.deepEqual(a.dump().music.files, ["/home/x/app/data/castle/build/themes/t/music/d.mp3"]);
+  assert.deepEqual(a.dump().music.files, ["/home/user/app/data/clankshire/build/themes/t/music/d.mp3"]);
   sys.onEvent({ type: "time.phase", data: { from: "dusk", to: "night" } }, world);
   await a.settled();
   assert.equal(a.dump().music.volume, 40, "first step: half");
   jobs.shift()();
   await a.settled();
-  assert.deepEqual(a.dump().music.files, ["/home/x/app/data/castle/build/themes/t/music/n.mp3"]);
+  assert.deepEqual(a.dump().music.files, ["/home/user/app/data/clankshire/build/themes/t/music/n.mp3"]);
   assert.equal(a.dump().music.volume, 40);
   jobs.shift()();
   await a.settled();

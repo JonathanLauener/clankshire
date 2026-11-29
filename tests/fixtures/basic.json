@@ -46,9 +46,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Sortierbot",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -91,9 +91,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Wetterdienst",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Wetterdienst",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -136,9 +136,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb3",
     "herdr.seen": "0",
-    "castle.task": "Kartenleser",
-    "castle.act": "delegate",
-    "castle.tool": "Agent"
+    "clankshire.task": "Kartenleser",
+    "clankshire.act": "delegate",
+    "clankshire.tool": "Agent"
    },
    "status": "working",
    "reported": true,
@@ -170,8 +170,8 @@
    "at": 20000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "read",
-    "labels.castle.tool": "Read",
+    "labels.clankshire.act": "read",
+    "labels.clankshire.tool": "Read",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -183,8 +183,8 @@
    "at": 20000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "research",
-    "labels.castle.tool": "WebSearch",
+    "labels.clankshire.act": "research",
+    "labels.clankshire.tool": "WebSearch",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -196,8 +196,8 @@
    "at": 20000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "rest",
-    "labels.castle.tool": "",
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": "",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -209,8 +209,8 @@
    "at": 40000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "plan",
-    "labels.castle.tool": "TodoWrite",
+    "labels.clankshire.act": "plan",
+    "labels.clankshire.tool": "TodoWrite",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -222,8 +222,8 @@
    "at": 40000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "shell",
-    "labels.castle.tool": "Bash",
+    "labels.clankshire.act": "shell",
+    "labels.clankshire.tool": "Bash",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -235,8 +235,8 @@
    "at": 40000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "code",
-    "labels.castle.tool": "Edit",
+    "labels.clankshire.act": "code",
+    "labels.clankshire.tool": "Edit",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -248,8 +248,8 @@
    "at": 60000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "test",
-    "labels.castle.tool": "Bash",
+    "labels.clankshire.act": "test",
+    "labels.clankshire.tool": "Bash",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -261,8 +261,8 @@
    "at": 60000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "delegate",
-    "labels.castle.tool": "Agent",
+    "labels.clankshire.act": "delegate",
+    "labels.clankshire.tool": "Agent",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -274,8 +274,8 @@
    "at": 60000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "read",
-    "labels.castle.tool": "Read",
+    "labels.clankshire.act": "read",
+    "labels.clankshire.tool": "Read",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -287,8 +287,8 @@
    "at": 80000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "research",
-    "labels.castle.tool": "WebSearch",
+    "labels.clankshire.act": "research",
+    "labels.clankshire.tool": "WebSearch",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -300,8 +300,8 @@
    "at": 80000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "rest",
-    "labels.castle.tool": "",
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": "",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -313,8 +313,8 @@
    "at": 80000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "plan",
-    "labels.castle.tool": "TodoWrite",
+    "labels.clankshire.act": "plan",
+    "labels.clankshire.tool": "TodoWrite",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -326,8 +326,8 @@
    "at": 100000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "shell",
-    "labels.castle.tool": "Bash",
+    "labels.clankshire.act": "shell",
+    "labels.clankshire.tool": "Bash",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -339,8 +339,8 @@
    "at": 100000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "code",
-    "labels.castle.tool": "Edit",
+    "labels.clankshire.act": "code",
+    "labels.clankshire.tool": "Edit",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -352,8 +352,8 @@
    "at": 100000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "test",
-    "labels.castle.tool": "Bash",
+    "labels.clankshire.act": "test",
+    "labels.clankshire.tool": "Bash",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -365,8 +365,8 @@
    "at": 120000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "delegate",
-    "labels.castle.tool": "Agent",
+    "labels.clankshire.act": "delegate",
+    "labels.clankshire.tool": "Agent",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -378,8 +378,8 @@
    "at": 120000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "read",
-    "labels.castle.tool": "Read",
+    "labels.clankshire.act": "read",
+    "labels.clankshire.tool": "Read",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -391,8 +391,8 @@
    "at": 120000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "research",
-    "labels.castle.tool": "WebSearch",
+    "labels.clankshire.act": "research",
+    "labels.clankshire.tool": "WebSearch",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -404,8 +404,8 @@
    "at": 140000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "rest",
-    "labels.castle.tool": "",
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": "",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -417,8 +417,8 @@
    "at": 140000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "plan",
-    "labels.castle.tool": "TodoWrite",
+    "labels.clankshire.act": "plan",
+    "labels.clankshire.tool": "TodoWrite",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -430,8 +430,8 @@
    "at": 140000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "shell",
-    "labels.castle.tool": "Bash",
+    "labels.clankshire.act": "shell",
+    "labels.clankshire.tool": "Bash",
     "report": {
      "app": "claude-code",
      "state": "working",
@@ -443,48 +443,48 @@
    "at": 160000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "code",
-    "labels.castle.tool": "Edit"
+    "labels.clankshire.act": "code",
+    "labels.clankshire.tool": "Edit"
    }
   },
   {
    "at": 161000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "rest",
-    "labels.castle.tool": ""
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": ""
    }
   },
   {
    "at": 162000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "code",
-    "labels.castle.tool": "Edit"
+    "labels.clankshire.act": "code",
+    "labels.clankshire.tool": "Edit"
    }
   },
   {
    "at": 163000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "rest",
-    "labels.castle.tool": ""
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": ""
    }
   },
   {
    "at": 164000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "code",
-    "labels.castle.tool": "Edit"
+    "labels.clankshire.act": "code",
+    "labels.clankshire.tool": "Edit"
    }
   },
   {
    "at": 165000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "rest",
-    "labels.castle.tool": ""
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": ""
    }
   },
   {
@@ -499,8 +499,8 @@
     "status": null,
     "report": null,
     "turn": 1,
-    "labels.castle.act": "rest",
-    "labels.castle.last": "Fertig: Karten gelesen.",
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.last": "Fertig: Karten gelesen.",
     "foreground": {
      "name": "bash",
      "argv": [

@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** K1 · **Instanz:** `INST=w1` (Arbeitsbereich 10: `WS=10`) · **Issue:** #63
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Erster Spieltest G3 (Nutzer, 2026-11-12):
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Erster Spieltest G3 (Nutzer, 2026-11-12):
 „I can barely walk around on the map because the hitboxes of some items are way too big. The text in the dialog view
 is also way too big. The walking view is too big. We need to zoom in a little because the characters and map are
 smaller now.“ Kein Mehrspieler, nichts Neues: nur diese drei Mängel.
@@ -31,7 +31,7 @@ Ursachen (vom Orchestrator geprüft):
   Kacheln. Gleiten an Wänden, Ecken-Korrektur und Ruhepunkt müssen an Zellkanten genauso funktionieren wie heute an
   Kachelkanten. Bei k = 1 unverändertes Verhalten (alle bestehenden Unit- und e2e-Tests grün, keiner abgeschwächt).
 - **Zustand (`state.js`, `pure/spots.js`):** Gitter mit k aus `collision_px` bauen.
-- **Werkzeuge (`tools/castlelib`):** `validate` prüft Maße von `collision` gegen `collision_px`, Teiler-Regel, und
+- **Werkzeuge (`tools/clankshirelib`):** `validate` prüft Maße von `collision` gegen `collision_px`, Teiler-Regel, und
   alle bestehenden Regeln (Spawns, Plätze, Portale frei und erreichbar) auf dem abgeleiteten Kachelgitter mit
   derselben Fußkasten-Regel wie die Engine. `build` trägt `collision_px` ins Manifest (Spec 01 §7). `preview map
   --collision` zeichnet die feinen Zellen. Python- und JS-Regel müssen gleich rechnen (gemeinsamer Test mit einer
@@ -64,16 +64,16 @@ Ursachen (vom Orchestrator geprüft):
 ## Lies zuerst
 - `plan/specs/01-inhalte.md` §4 (Karte), §5 (Theme), §7 (Build), §9 (Prüfregeln), §12 (`ui.dialog`);
   `plan/specs/02-engine.md` §2 (Einheiten, N), §3, §6 (Gitter), §14.
-- `mod/castle/src/pure/grid.js`, `pure/freemove.js` (Kopf lesen, dann gezielt), `src/player.js` (Kopf),
-  `src/state.js`, `pure/spots.js`, `src/host/units.js`, `mod/castle/main.js` um Zeile 565, `src/ui/dialog.js`
+- `mod/clankshire/src/pure/grid.js`, `pure/freemove.js` (Kopf lesen, dann gezielt), `src/player.js` (Kopf),
+  `src/state.js`, `pure/spots.js`, `src/host/units.js`, `mod/clankshire/main.js` um Zeile 565, `src/ui/dialog.js`
   `dialogStyle` und um Zeile 770.
-- `tools/castlelib/check.py`, `manifest.py`, `mapkit.py`, `preview.py` (nur die Kollisionsstellen).
+- `tools/clankshirelib/check.py`, `manifest.py`, `mapkit.py`, `preview.py` (nur die Kollisionsstellen).
 
 ## Dir gehören
 Teil A: `pure/grid.js`, `pure/freemove.js`, `state.js`, `pure/spots.js`, `player.js` und `walk.js` nur soweit
-die feinen Zellen es verlangen, `tools/castlelib/{check,manifest,mapkit,preview,cmd_preview}.py`, Spec 01 §4/§7/§9,
+die feinen Zellen es verlangen, `tools/clankshirelib/{check,manifest,mapkit,preview,cmd_preview}.py`, Spec 01 §4/§7/§9,
 Spec 02 §6, neue Tests (`tests/unit/*`, `tests/tools/*`, `tests/e2e/test_w1_collision.py`, Fixture-Karte).
-Teil B und C: `src/host/units.js`, `mod/castle/main.js` (nur die N-Wahl), `src/themes.js`/`pure/theme.js` (Schlüssel
+Teil B und C: `src/host/units.js`, `mod/clankshire/main.js` (nur die N-Wahl), `src/themes.js`/`pure/theme.js` (Schlüssel
 lesen und erben), `src/ui/dialog.js` (nur Schriftgrößen), `content/themes/lager/theme.json` (nur `view`),
 `content/themes/platzhalter/theme.json` falls nötig, Spec 01 §5/§12, Spec 02 §2, `docs/themes.md`,
 neue Tests (`tests/e2e/test_w1_view.py`, Unit).
@@ -81,7 +81,7 @@ Nicht anfassen: Karten- und Bilddateien in `content/` (die Kollision von `lager2
 Figuren, Nahansichten.
 
 ## Abnahme
-- `node --test tests/unit/` grün; `python3 -m unittest discover -s tests/tools` grün; `tools/castle validate` und
-  `tools/castle build` grün.
+- `node --test tests/unit/` grün; `python3 -m unittest discover -s tests/tools` grün; `tools/clankshire validate` und
+  `tools/clankshire build` grün.
 - App-Tests hinter der Sperre (`.dev/applock.py`): `WS=10 INST=w1 FOCUS=1 python3 tools/e2e.py w1 walk dialog
   theme`, danach die ganze Suite.

@@ -42,7 +42,7 @@ def world(e, tile=(10, 4)):
     """A fresh world on testfeld; the map holds the keyboard after the start (focus() in init and after 300 ms: on a
     layout switch the first one alone does not hold, S2 Nr. 2)."""
     e.fresh('testfeld', client={'format': 1, 'movement': 'grid'})   # key_moves(): a tap is one tile (grid)
-    e.castle('debug:tp:%d,%d' % tile)
+    e.clankshire('debug:tp:%d,%d' % tile)
     resting(e)
     d = e.wait(lambda: (lambda x: x if x and x['focused'] is True else None)(e.try_dump(0.5)), 1.5, interval=0.05,
                what='focused after the start')
@@ -94,8 +94,8 @@ def key_moves(e, via='command'):
     x = d0['player']['tile'][0]
     key = 'a' if x > 5 else 'd'
     if via == 'command':
-        e.castle('key:down:' + key)
-        e.castle('key:up:' + key)
+        e.clankshire('key:down:' + key)
+        e.clankshire('key:up:' + key)
     else:
         e.guard()
         e.key(key)
@@ -105,7 +105,7 @@ def key_moves(e, via='command'):
     return d
 
 
-def shell_terminal(e, name='castle-e2e-shell'):
+def shell_terminal(e, name='clankshire-e2e-shell'):
     """A running bash in the instance's core without tab (spike/s2/lab.py shell_terminal): the overlay's terminal."""
     for t in json.loads(e.dev('hc', 'ls', '--json').stdout).get('terminals', []):
         if t.get('name') == name and t.get('state') in ('live', 'running', None):
@@ -143,13 +143,13 @@ def no_errors(e, d):
 
 # ---- tests ---------------------------------------------------------------------------------------
 def test_focus_start_and_tab(e):
-    """After a start the map has the keyboard; castle.tab does nothing; a real Tab keeps the keyboard on the map."""
+    """After a start the map has the keyboard; clankshire.tab does nothing; a real Tab keeps the keyboard on the map."""
     d = world(e)
     assert d['window_active'] in (True, False)
-    e.castle('tab')
+    e.clankshire('tab')
     d = e.dump()
     assert d['focused'] is True and d['input']['tabs'] >= 1 and not d['player']['moving'], d['input']
-    e.castle('closed:o-not-ours')                    # a stale message of a terminal bar: ignored
+    e.clankshire('closed:o-not-ours')                    # a stale message of a terminal bar: ignored
     d = e.dump()
     assert d['input']['log'][-1]['type'] == 'overlay-gone-stale' and d['focused'] is True, d['input']['log'][-2:]
     key_moves(e)
@@ -170,7 +170,7 @@ def test_focus_test_overlay(e):
     active_window(e)
     term = shell_terminal(e)
     try:
-        e.castle('debug:overlay:' + term)
+        e.clankshire('debug:overlay:' + term)
         d = focused_false(e)
         assert 'layout' in overlays(e), overlays(e)
         time.sleep(0.5)                              # the overlay keeps it: no blind watchdog
@@ -181,9 +181,9 @@ def test_focus_test_overlay(e):
                    what='focused after the overlay')
         key_moves(e)
         key_moves(e, 'real')
-        # The emergency chord (keys.json layout:castle ctrl-space -> castle.focus) takes the keyboard back
+        # The emergency chord (keys.json layout:clankshire ctrl-space -> clankshire.focus) takes the keyboard back
         # while the overlay's terminal has it (the window root is on every focus path, S2 Nr. 5).
-        e.castle('debug:overlay:' + term)
+        e.clankshire('debug:overlay:' + term)
         focused_false(e)
         e.guard()
         subprocess.run(['wtype', '-M', 'ctrl', '-k', 'space', '-m', 'ctrl'], env=e.env, check=True)
@@ -194,7 +194,7 @@ def test_focus_test_overlay(e):
         close_overlays(e)
     # tab.new takes the keyboard (focused() changes): it comes back.
     ensure_space(e)
-    e.castle('focus')
+    e.clankshire('focus')
     time.sleep(0.2)
     r = e.do('tab.new', {})
     assert r.get('terminal'), r
@@ -281,7 +281,7 @@ def test_focus_mod_panels_under_overlays(e):
         key_moves(e, 'real')
     finally:
         close_overlays(e)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     print('      zurück nach Esc: %r' % times)
     no_errors(e, e.dump())
 
@@ -296,7 +296,7 @@ def test_focus_settings_survive_a_new_copy(e):
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         e.do('app.settings')
         e.wait(lambda: 'frame-settings' in overlays(e), 2, interval=0.05, what='settings open')
-        e.do('layout.switch', {'name': 'castle'})
+        e.do('layout.switch', {'name': 'clankshire'})
         e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5,
                interval=0.02, what='first ready dump')
         time.sleep(0.7)                              # past both focus() of the new copy and some "lost" rounds
@@ -313,7 +313,7 @@ def test_focus_settings_survive_a_new_copy(e):
 
 
 def test_focus_chord_over_overlays(e):
-    """The emergency chord (keys.json ctrl-space -> castle.focus) over the settings, the palette or the app's
+    """The emergency chord (keys.json ctrl-space -> clankshire.focus) over the settings, the palette or the app's
     help closes that overlay and puts the keyboard on the map: no visible overlay is left without the keyboard."""
     world(e)
     active_window(e)
@@ -372,7 +372,7 @@ def test_focus_held_key_other_window(e):
     try:
         opid = int(subprocess.run([DEV, 'pid'], env=other, capture_output=True, text=True).stdout.strip())
         time.sleep(0.5)
-        e.castle('debug:tp:2,4')
+        e.clankshire('debug:tp:2,4')
         resting(e)
         active_window(e)
         # One wtype process presses d, waits and lets go (plan: spike/s2/run_held.py): the key-up goes to whatever
@@ -420,8 +420,8 @@ def test_focus_after_app_restart(e):
     figure stood), a real Tab keeps the keyboard on the map (focused true) and a real key moves the figure.
     Restarts the app: last test of this file."""
     world(e, (12, 5))
-    e.castle('key:down:a')
-    e.castle('key:up:a')
+    e.clankshire('key:down:a')
+    e.clankshire('key:up:a')
     d = resting(e)
     tile = d['player']['tile']
     e.dev('stop')                                    # at once: close() saves (no wait for the save 400 ms later)

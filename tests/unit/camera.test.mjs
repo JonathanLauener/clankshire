@@ -20,7 +20,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const { createCamera } = await import(SRC + "camera.js");
 const { trackMotion, motionOf, jumpPos } = await import(SRC + "ui/figure.js");
 const { targetOf } = await import(SRC + "state.js");

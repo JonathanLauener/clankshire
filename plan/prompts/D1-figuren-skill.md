@@ -3,9 +3,9 @@
 **Modell:** Sonnet · **Braucht:** G4 · **Instanz:** `INST=d1` · **Gleichzeitig erlaubt mit:** D2
 
 ## Auftrag
-In Herdr Castle will der Nutzer neue Figuren so einfach wie möglich anlegen: Er gibt einem Agenten ein Foto und
+In Clankshire will der Nutzer neue Figuren so einfach wie möglich anlegen: Er gibt einem Agenten ein Foto und
 beschreibt die Persönlichkeit, und der Agent erzeugt das Sprite und fügt die Figur in die Welt ein. Ebenso per
-reiner Beschreibung oder mit einer fertigen Sprite-Datei. Du baust dafür den Befehl `tools/castle character`
+reiner Beschreibung oder mit einer fertigen Sprite-Datei. Du baust dafür den Befehl `tools/clankshire character`
 und einen Skill, der einem Agenten diesen Ablauf beibringt. Wichtig: Der Zeichenstil steht noch nicht fest. Der
 Skill benutzt deshalb den im Thema eingetragenen „Spritemaker“ und funktioniert unverändert weiter, wenn der
 Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
@@ -13,14 +13,14 @@ Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
 ## Lies zuerst
 - `plan/specs/01-inhalte.md` §2, §3, §8, §9, §10 (Persona-Vorlage), §11 (Spritemaker, `look.json`).
 - `docs/inhalte.md` (Anleitung aus A1), `tools/spritemakers/retro/LOOK.md`.
-- `tools/castlelib/formats.py` (Kopfzeilen), eine vorhandene Figur unter `content/themes/*/characters/`, `docs/themes.md`, Skill `.claude/skills/castle-theme/`.
+- `tools/clankshirelib/formats.py` (Kopfzeilen), eine vorhandene Figur unter `content/themes/*/characters/`, `docs/themes.md`, Skill `.claude/skills/clankshire-theme/`.
 
 ## Dir gehören
-`tools/castlelib/cmd_character.py`, `.claude/skills/castle-character/`, `tests/tools/test_character*.py`,
+`tools/clankshirelib/cmd_character.py`, `.claude/skills/clankshire-character/`, `tests/tools/test_character*.py`,
 `docs/figuren.md`.
 
 ## Was zu bauen ist
-1. **`tools/castle character`:**
+1. **`tools/clankshire character`:**
    - `new <id> --name … [--role …] [--look <look.json>] [--persona <datei>] [--greeting …] [--tag-color …]`:
      legt den Ordner an; mit `--look` ruft es den Spritemaker des Standard-Themas und trägt das `sprite`-Objekt
      ein; ohne `--look` entsteht eine Figur ohne Sprite (Platzhalter). Persona aus Datei oder aus der Vorlage.
@@ -32,7 +32,7 @@ Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
    - `list`, `remove <id>` (verweigert, solange die Figur Bewohner oder einem laufenden Agenten zugeteilt ist).
    - Jeder ändernde Befehl endet mit `validate`; mit `--build` zusätzlich `build`, `install` und einer Vorschau
      nach `build/preview/<id>.png`.
-2. **Skill `.claude/skills/castle-character/SKILL.md`** (Auslöser: „Figur anlegen“, „mach meinen Vater als Figur“,
+2. **Skill `.claude/skills/clankshire-character/SKILL.md`** (Auslöser: „Figur anlegen“, „mach meinen Vater als Figur“,
    „neue Figur aus Foto“). Ablauf, den der Skill dem Agenten vorgibt:
    1. Klären, was vorliegt: Foto, Beschreibung oder Sprite-Datei; Name; Persönlichkeit in zwei, drei Sätzen.
       Fehlt etwas davon: einmal nachfragen.
@@ -40,7 +40,7 @@ Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
       Spritemakers, dazu `notes` mit zwei Sätzen zu Auffälligem). Beschreibung: ebenso aus dem Text.
       Sprite-Datei: `inspect`, dann `import`.
    3. `persona.md` nach der Vorlage schreiben (Wer du bist, Ton, feste Regel).
-   4. `tools/castle character new … --build`, dann `assign` auf die gewünschte Karte.
+   4. `tools/clankshire character new … --build`, dann `assign` auf die gewünschte Karte.
    5. Dem Nutzer die Vorschau zeigen als einzeiligen Befehl (`imv <pfad>`) und fragen, ob etwas am Aussehen
       geändert werden soll. Änderung: `look.json` anpassen und erneut bauen.
    Regeln im Skill: Es entstehen eigene Figuren (Menschen aus dem Umfeld des Nutzers, erfundene Gestalten).
@@ -56,7 +56,7 @@ Nutzer später einen anderen Spritemaker oder handgezeichnete Sheets einsetzt.
   erzeugte Figur besteht `validate`.
 - Probelauf des Skills durch dich selbst, im Bericht beschrieben: aus einer Textbeschreibung („Mann um die 60,
   kurze graue Haare, Schnurrbart, eckige Brille, blaues Hemd“) entsteht die Figur `vater` samt Persona, sie ist
-  Bewohner von `lager`, `tools/castle build` läuft, die Vorschau existiert. Danach in der Instanz: `vater`
+  Bewohner von `lager`, `tools/clankshire build` läuft, die Vorschau existiert. Danach in der Instanz: `vater`
   erscheint als Bewohner im Dump.
 - Der Skill nennt keinen Spritemaker beim Namen und keine feste Bildgröße (`grep` als Beleg).
 

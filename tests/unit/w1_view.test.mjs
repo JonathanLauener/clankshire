@@ -14,7 +14,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const { chooseN, MIN_TILES } = await import(SRC + "host/units.js");
 const { minTilesOf, MIN_TILES_FLOOR } = await import(SRC + "pure/theme.js");
 

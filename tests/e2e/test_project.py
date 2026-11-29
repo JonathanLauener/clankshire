@@ -1,4 +1,4 @@
-"""C2 projects and travel (mod/castle/src/systems/projects.js, ui/projects.js, travel.js; Spec 04 §11, Spec 05 §2).
+"""C2 projects and travel (mod/clankshire/src/systems/projects.js, ui/projects.js, travel.js; Spec 04 §11, Spec 05 §2).
 
 world.json gets an entry per space (auto entries for spaces nobody set up), travel switches map, theme and figures and
 restores the position, a gate opens the list (cancel: one tile back), G to an agent of another project travels and
@@ -18,8 +18,8 @@ TWO = {'format': 1, 'projects': {
 
 # ---- helpers ------------------------------------------------------------------------------------------------
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def world(e):
@@ -28,7 +28,7 @@ def world(e):
 
 def reset_world(e, obj):
     """world.json while no world runs (the old one would write its entries over ours)."""
-    if e.status().get('layout') == 'castle':
+    if e.status().get('layout') == 'clankshire':
         e.do('layout.switch', {'name': 'main'})
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         time.sleep(0.3)
@@ -53,7 +53,7 @@ def panel(d):
 
 
 def fake(e, name):
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
     return e.wait(lambda: (lambda d: d if d and (d['systems']['agents'].get('fake') or {}).get('name') == name
                            and not d['systems']['agents'].get('loading') else None)(e.try_dump(0.5)), 4,
                   what='fake source %s' % name)
@@ -67,7 +67,7 @@ def settled(e, key, timeout=4):
 
 
 def travel(e, key):
-    e.castle('debug:projects:travel:' + key)
+    e.clankshire('debug:projects:travel:' + key)
     return settled(e, key)
 
 
@@ -90,7 +90,7 @@ def wait_pos(e, map, tile):
 
 
 def tp(e, tile, map=None):
-    e.castle('debug:tp:%d,%d%s' % (tile[0], tile[1], (',' + map) if map else ''))
+    e.clankshire('debug:tp:%d,%d%s' % (tile[0], tile[1], (',' + map) if map else ''))
     return e.wait(lambda: (lambda d: d if d and d['player']['tile'] == tile else None)(e.try_dump(0.5)), 2,
                   what='player on %s' % tile)
 
@@ -164,7 +164,7 @@ def test_project_travel(e):
         assert agents_of(d) == ['t1', 't2', 't3'], agents_of(d)
         tp(e, [12, 4])
         wait_pos(e, 'testfeld', [12, 4])
-        e.castle('debug:projects:travel:local:sp2')
+        e.clankshire('debug:projects:travel:local:sp2')
         time.sleep(0.05)
         mid = e.dump()
         assert pj(mid)['travel']['phase'] in ('out', 'in', None), pj(mid)['travel']
@@ -203,9 +203,9 @@ def test_project_gate(e):
         gate = [p for p in e.manifest('platzhalter')['maps']['testfeld']['portals'] if p['kind'] == 'gate'][0]['at']
         tor = spawn(e, 'platzhalter', 'testfeld')[:2]
         tp(e, tor)
-        e.castle('key:down:left')
+        e.clankshire('key:down:left')
         d = e.wait(lambda: (lambda x: x if panel(x) else None)(e.try_dump(0.5)), 3, what='projects panel from the gate')
-        e.castle('key:up:left')
+        e.clankshire('key:up:left')
         p = panel(d)
         assert p['gate'] == gate and p['view'] == 'list', p
         assert d['player']['tile'] == gate, ('the player stands on the gate', d['player']['tile'])
@@ -235,9 +235,9 @@ def test_project_gate(e):
         # so the way back does not put the player into the gate
         travel(e, 'local:sp1')
         tp(e, tor)
-        e.castle('key:down:left')
+        e.clankshire('key:down:left')
         e.wait(lambda: (lambda x: x if panel(x) else None)(e.try_dump(0.5)), 3, what='projects panel from the gate')
-        e.castle('key:up:left')
+        e.clankshire('key:up:left')
         tap(e, 'down')
         tap(e, 'enter')
         settled(e, 'local:sp2')
@@ -311,9 +311,9 @@ def test_project_panel(e):
         tap(e, 'n')
         p = panel(e.dump())
         assert p['view'] == 'new' and p['form']['row'] == 'name', p
-        e.castle('debug:projects:type:Neues%20Lager')
+        e.clankshire('debug:projects:type:Neues%20Lager')
         tap(e, 'down')
-        e.castle('debug:projects:type:%2Ftmp')
+        e.clankshire('debug:projects:type:%2Ftmp')
         tap(e, 'down')
         p = panel(e.dump())
         assert p['form']['row'] == 'theme' and p['form']['name'] == 'Neues Lager' and p['form']['folder'] == '/tmp', p['form']
@@ -409,7 +409,7 @@ def test_project_restart(e):
         assert sid, r
         key = 'local:' + sid.split('/')[-1]
         e.wait(lambda: (lambda x: x if x and key in [p['key'] for p in pj(x)['rows']] else None)(e.try_dump(0.5)), 4, what='row %s' % key)
-        e.castle('focus')
+        e.clankshire('focus')
         d = travel(e, key)
         dflt = e.manifest_raw()['default_theme']
         assert (d['theme'], d['map']) == (dflt, theme_tpl(e, dflt)), (d['theme'], d['map'])

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeGrid, findPath, nearestFree, runLength, tileKey, step, dirToward } from "../../mod/castle/src/pure/grid.js";
+import { makeGrid, findPath, nearestFree, runLength, tileKey, step, dirToward } from "../../mod/clankshire/src/pure/grid.js";
 import { TESTFELD_ROWS, rng } from "./helpers.mjs";
 
 // Reference: lexicographic Dijkstra over (tile, direction) minimising (steps, turns).

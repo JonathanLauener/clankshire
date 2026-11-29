@@ -157,15 +157,15 @@ def client(mode, **extra):
 
 def start(e, map_id, tile, mode, **extra):
     e.fresh(map_id, client=client(mode, **extra))
-    e.castle('debug:tp:%d,%d' % tuple(tile))
+    e.clankshire('debug:tp:%d,%d' % tuple(tile))
     d = resting(e)
     assert d['player']['tile'] == list(tile) and d['player']['movement'] == mode, d['player']
     return d
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def legs(d):
@@ -210,9 +210,9 @@ def test_walk_modes_switch(e):
     d, _ = e.fresh('testfeld', client={'format': 1})
     assert d['player']['movement'] == 'free', d['player']['movement']
     for m in ('corner', 'snap', 'grid', 'free'):
-        e.castle('debug:set:movement:' + m)
+        e.clankshire('debug:set:movement:' + m)
         assert e.dump()['player']['movement'] == m
-    e.castle('debug:set:movement:quer')
+    e.clankshire('debug:set:movement:quer')
     assert e.dump()['player']['movement'] == 'free'
     d, _ = e.fresh('testfeld', client=client('snap'))
     assert d['player']['movement'] == 'snap', d['player']['movement']
@@ -237,7 +237,7 @@ def test_walk_modes_switch(e):
     assert d['panel'] is None and d['player']['movement'] == 'snap', (d['panel'], d['player']['movement'])
     e.do('layout.switch', {'name': 'main'})
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     d = e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5,
                interval=0.02, what='first ready dump')
     assert d['player']['movement'] == 'snap', d['player']['movement']
@@ -245,12 +245,12 @@ def test_walk_modes_switch(e):
                                                                          d['player']['movement']))
     # Free, walking diagonally, switched to grid: it settles on an anchor and then walks by the grid rules.
     start(e, 'testfeld', (8, 4), 'free')
-    e.castle('key:down:d')
-    e.castle('key:down:s')
+    e.clankshire('key:down:d')
+    e.clankshire('key:down:s')
     time.sleep(0.15)
-    e.castle('debug:set:movement:grid')
-    e.castle('key:up:s')
-    e.castle('key:up:d')
+    e.clankshire('debug:set:movement:grid')
+    e.clankshire('key:up:s')
+    e.clankshire('key:up:d')
     d = resting(e)
     assert on_anchor(e, d) and d['player']['movement'] == 'grid', d['player']
     tap(e, 'd')
@@ -269,19 +269,19 @@ def test_walk_free_diagonal_and_slide(e):
     fb = d['player']['foot_box']
     assert fb == {'hw': T // 4, 'bh': T // 2 + 1}, fb
     for shift, tps in ((False, WALK_TPS), (True, RUN_TPS)):
-        e.castle('debug:tp:8,4')
+        e.clankshire('debug:tp:8,4')
         resting(e)
         if shift:
-            e.castle('key:down:shift')
-        e.castle('key:down:d')
-        e.castle('key:down:s')
+            e.clankshire('key:down:shift')
+        e.clankshire('key:down:d')
+        e.clankshire('key:down:s')
         time.sleep(0.25)
         d = e.dump()
         leg = d['player']['leg']
-        e.castle('key:up:s')
-        e.castle('key:up:d')
+        e.clankshire('key:up:s')
+        e.clankshire('key:up:d')
         if shift:
-            e.castle('key:up:shift')
+            e.clankshire('key:up:shift')
         assert leg and leg['kind'] == 'move', d['player']
         dx, dy = leg['to'][0] - leg['from'][0], leg['to'][1] - leg['from'][1]
         assert dx > 0 and dy > 0, leg
@@ -293,14 +293,14 @@ def test_walk_free_diagonal_and_slide(e):
         d = resting(e)
         assert rest_free(e, d), d['player']
     # Under the top wall (row 0) on row 1: up-right slides right to the right wall.
-    e.castle('debug:tp:13,2')
+    e.clankshire('debug:tp:13,2')
     resting(e)
-    e.castle('key:down:w')
-    e.castle('key:down:d')
+    e.clankshire('key:down:w')
+    e.clankshire('key:down:d')
     time.sleep(1.8)
     d = e.dump()
-    e.castle('key:up:d')
-    e.castle('key:up:w')
+    e.clankshire('key:up:d')
+    e.clankshire('key:up:w')
     kinds = [x['kind'] for x in legs(d) if x['t0'] >= d['t'] - 2000]
     assert 'slide' in kinds, kinds
     assert d['player']['tile'][0] == 18 and d['player']['tile'][1] == 1, d['player']
@@ -309,14 +309,14 @@ def test_walk_free_diagonal_and_slide(e):
     resting(e)
     # Beside the block [3,9] (row 9 has blocks at 3, 6, ...): up-right from [1,10] hits its left side, slides up
     # along it and goes diagonally again above it.
-    e.castle('debug:tp:1,10')
+    e.clankshire('debug:tp:1,10')
     resting(e)
-    e.castle('key:down:w')
-    e.castle('key:down:d')
+    e.clankshire('key:down:w')
+    e.clankshire('key:down:d')
     time.sleep(1.0)
     d = e.dump()
-    e.castle('key:up:d')
-    e.castle('key:up:w')
+    e.clankshire('key:up:d')
+    e.clankshire('key:up:w')
     L = [x for x in legs(d) if x['t0'] >= d['t'] - 1200]
     kinds = [(x['kind'], x['end']) for x in L]
     print('      am Block [3,9] vorbei: %s, bei %r' % (kinds, [round(v, 1) for v in d['player']['pos']]))
@@ -342,13 +342,13 @@ def test_walk_free_settle(e):
     T = tile_size(e, 'lager')
     out = []
     for keys, hold in ((('d',), 0.30), (('s',), 0.42), (('a', 'w'), 0.36), (('d', 's'), 0.5)):
-        e.castle('debug:tp:10,12')
+        e.clankshire('debug:tp:10,12')
         resting(e)
         for k in keys:
-            e.castle('key:down:' + k)
+            e.clankshire('key:down:' + k)
         time.sleep(hold)
         for k in keys:
-            e.castle('key:up:' + k)
+            e.clankshire('key:up:' + k)
         resting(e)
         d = whole_camera(e)
         ups = [x['t'] for x in d['input']['presses'] if x['kind'] == 'up' and x['key'] == keys[-1] and x['via'] == 'command']
@@ -364,7 +364,7 @@ def test_walk_free_settle(e):
         # no snapping: after the release at most the rest leg onto whole pixels (a leg onto an anchor would be longer)
         assert all(x['kind'] == 'rest' and x['dur'] <= 1000 * 2.9 / (WALK_TPS * T) + 1 for x in after), (keys, after)
     print('      Loslassen -> bleibt: %s' % '; '.join('%s bei %r -> %r (%s)' % (k, a, p, ','.join(x) or '-') for k, a, p, x in out))
-    e.castle('debug:tp:10,12')
+    e.clankshire('debug:tp:10,12')
     resting(e)
     tap(e, 'd')
     d = resting(e)
@@ -391,15 +391,15 @@ def test_walk_modes_never_blocked(e):
                 if r < 0.4 or not held:
                     k = rnd.choice(keys)
                     if k not in held:
-                        e.castle('key:down:' + k)
+                        e.clankshire('key:down:' + k)
                         held.append(k)
                 elif r < 0.75:
                     k = held.pop(rnd.randrange(len(held)))
-                    e.castle('key:up:' + k)
+                    e.clankshire('key:up:' + k)
                 elif r < 0.9:
                     tap(e, rnd.choice(keys))
                 else:
-                    e.castle('key:%s:shift' % rnd.choice(['down', 'up']))
+                    e.clankshire('key:%s:shift' % rnd.choice(['down', 'up']))
                 time.sleep(rnd.uniform(0.02, 0.3))
                 if rnd.random() < 0.35:
                     d = e.dump()
@@ -415,8 +415,8 @@ def test_walk_modes_never_blocked(e):
                     assert p['blocked_entered'] == [], p['blocked_entered']
         finally:
             for k in held:
-                e.castle('key:up:' + k)
-            e.castle('key:up:shift')
+                e.clankshire('key:up:' + k)
+            e.clankshire('key:up:shift')
         d = resting(e)
         print('      %s: %d Proben, %d Kacheln, Karten %s' % (mode, samples, d['player']['tiles_moved'], sorted(maps)))
         assert d['player']['blocked_entered'] == [] and rested_ok(e, d, mode), d['player']
@@ -481,11 +481,11 @@ def test_walk_door_no_flyin(e):
             for key, target, spawn in (('w', TENT, sp_tent), ('s', 'lager', sp_lager)):
                 d0 = e.dump()
                 t_press = d0['t']
-                e.castle('key:down:' + key)
+                e.clankshire('key:down:' + key)
                 d = e.wait(lambda: (lambda x: x if x['map'] == target else None)(e.dump()), 4, interval=0.02,
                            what='%s: map %s (cycle %d)' % (mode, target, i))
                 time.sleep(0.3)                  # held on: the new map's leg starts (the fly-in case)
-                e.castle('key:up:' + key)
+                e.clankshire('key:up:' + key)
                 d = resting(e)
                 tp = [x for x in d['player']['trace'] if x['kind'] == 'jump' and x['map'] == target and x['t0'] >= t_press]
                 assert tp, '%s: no teleport onto %s in the trace' % (mode, target)
@@ -502,12 +502,12 @@ def test_walk_door_no_flyin(e):
     # debug:tp while walking (free and grid): the next render draws the target, the held key walks on from there.
     for mode in ('free', 'grid'):
         start(e, 'lager', (10, 15), mode)
-        e.castle('key:down:d')
+        e.clankshire('key:down:d')
         time.sleep(0.3)
         t0 = int(time.time() * 1000)
-        e.castle('debug:tp:30,20')
+        e.clankshire('debug:tp:30,20')
         time.sleep(0.3)
-        e.castle('key:up:d')
+        e.clankshire('key:up:d')
         d = resting(e)
         tp = [x for x in d['player']['trace'] if x['kind'] == 'jump' and x['t0'] >= t0 - 5]
         assert tp, d['player']['trace'][-3:]
@@ -628,7 +628,7 @@ def test_walk_mash_reaction(e):
         k = Keys(e)
         res = []
         for burst in range(3):
-            e.castle('debug:tp:11,26')
+            e.clankshire('debug:tp:11,26')
             resting(e)
             ev = mash_events(rnd, 30, 15)
             t_send = k.run(ev)

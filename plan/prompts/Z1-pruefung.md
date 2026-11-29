@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** alle Pakete, die der Nutzer bis hierhin wollte · **Instanz:** `INST=z1`
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Oberfläche der Herdr-Desktop-App und soll das tägliche Werkzeug
+Clankshire ist eine begehbare Pixel-Welt als Oberfläche der Herdr-Desktop-App und soll das tägliche Werkzeug
 des Nutzers sein. Viele Agenten haben Teile gebaut, jeder hat sein eigenes Paket geprüft. Du prüfst das Ganze
 mit frischem Blick gegen die Verträge und suchst, was zwischen den Paketen durchgefallen ist. Du änderst keinen
 Code. Dein Ergebnis ist eine Mängelliste, nach Schwere geordnet, mit Beleg und Vorschlag. Ein Mangel ohne Beleg
@@ -19,7 +19,7 @@ zählt nicht; such lieber zehn belegte Mängel als dreißig vermutete.
 
 ## Was zu prüfen ist
 1. **Alles läuft:** `node --test tests/unit/`, `python3 -m unittest discover -s tests/tools`,
-   `INST=z1 python3 tools/e2e.py`, `tools/castle validate`, `tools/castle doctor`.
+   `INST=z1 python3 tools/e2e.py`, `tools/clankshire validate`, `tools/clankshire doctor`.
 2. **Vertragstreue:** Geh Spec 04 Abschnitt für Abschnitt durch und belege jede Zeile mit einem vorhandenen
    Test oder einem eigenen Versuch über Debug-Kanal und Dump. Liste, was fehlt oder abweicht.
 3. **Stil-Neutralität** (Leitentscheidung 3): Lege testweise eine Figur mit Zellgröße 64 × 80 und nur einem

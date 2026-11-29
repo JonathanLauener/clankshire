@@ -1,9 +1,9 @@
 // Package K1: the default keys suit the user's split keyboard (Vial, OS layout German QWERTZ; plan/prompts/K1-tasten.md)
 // and collide with nothing. Ctrl is the right outer thumb, Shift the right inner one, Space and Esc are left thumbs;
 // there are no F-keys and no PgUp/PgDn on any layer. Checked for every default of the world and its menus
-// (input.js DEFAULT_KEYS), the dialog view (pure/dialog.js KEYS) and the chords (pure/keys.js CHORDS, keys/castle.json):
+// (input.js DEFAULT_KEYS), the dialog view (pure/dialog.js KEYS) and the chords (pure/keys.js CHORDS, keys/clankshire.json):
 //   - no default collides with the collision list: Claude Code and the shell in a terminal (TERMINAL_KEYS, for
-//     chords: global and layout:castle take the key before the program), the dialog view's text field (TEXT_KEYS),
+//     chords: global and layout:clankshire take the key before the program), the dialog view's text field (TEXT_KEYS),
 //     Herdr's default keys.json, the user's Hyprland bindings without Super, fcitx5 (ctrl-shift-u), and no two
 //     defaults clash with each other;
 //   - Ctrl only with keys of the left hand, never Ctrl+Shift with a key of the right hand;
@@ -17,13 +17,13 @@ import { fileURLToPath } from "node:url";
 import {
   CHORDS, TERMINAL_KEYS, TEXT_KEYS, actionList, currentKeys, conflictOf, checkKey, warnings, parseJson, appBinds,
   parseKeystroke, normKeystroke, chordsOf,
-} from "../../mod/castle/src/pure/keys.js";
-import { KEYS as DIALOG_KEYS } from "../../mod/castle/src/pure/dialog.js";
+} from "../../mod/clankshire/src/pure/keys.js";
+import { KEYS as DIALOG_KEYS } from "../../mod/clankshire/src/pure/dialog.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const HERDR_KEYS = parseJson(readFileSync(ROOT + "research/herdr-app-0.1.14/keys.json", "utf8"));   // 0.1.15: the same
-const CASTLE_JSON = JSON.parse(readFileSync(ROOT + "keys/castle.json", "utf8"));
-const INPUT = readFileSync(ROOT + "mod/castle/src/input.js", "utf8");
+const CLANKSHIRE_JSON = JSON.parse(readFileSync(ROOT + "keys/clankshire.json", "utf8"));
+const INPUT = readFileSync(ROOT + "mod/clankshire/src/input.js", "utf8");
 const WORLD = Function(`return (${/export const DEFAULT_KEYS = (\{[\s\S]*?\n\});/.exec(INPUT)[1]});`)();
 
 // The user's Hyprland bindings without Super (`hyprctl binds -j`, 2026-11-12; modmask 0/1/8/9/12/13), as
@@ -45,10 +45,10 @@ const keys = currentKeys(list, {});
 const all = list.flatMap((a) => keys[a.id].map((ks) => ({ id: a.id, scope: a.scope, ks })));
 const binds = appBinds(HERDR_KEYS);
 
-test("keys/castle.json holds exactly the default chords", () => {
-  const sections = { global: {}, "layout:castle": CASTLE_JSON["layout:castle"] };
+test("keys/clankshire.json holds exactly the default chords", () => {
+  const sections = { global: {}, "layout:clankshire": CLANKSHIRE_JSON["layout:clankshire"] };
   assert.deepEqual(chordsOf(parseJson(JSON.stringify(sections))), CHORDS);
-  assert.deepEqual(Object.keys(CASTLE_JSON.global), CHORDS.classic);
+  assert.deepEqual(Object.keys(CLANKSHIRE_JSON.global), CHORDS.classic);
 });
 
 test("no default collides with the collision list", () => {

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-for p in (os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'castlelib')):
+for p in (os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'clankshirelib')):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -16,7 +16,7 @@ import check  # noqa: E402
 import formats  # noqa: E402
 import manifest  # noqa: E402
 
-CASTLE = os.path.join(ROOT, 'tools', 'castle')
+CLANKSHIRE = os.path.join(ROOT, 'tools', 'clankshire')
 
 
 def wj(path, obj):
@@ -55,7 +55,7 @@ class Tmp(unittest.TestCase):
     The theme "t" is the base theme (no extends) unless a test says otherwise."""
 
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix='castle-test-')
+        self.tmp = tempfile.mkdtemp(prefix='clankshire-test-')
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.content = os.path.join(self.tmp, 'content')
         self.out = os.path.join(self.tmp, 'build')

@@ -6,7 +6,7 @@ import sys
 import unittest
 
 import helpers
-from helpers import Tmp, grid_sheet, CASTLE, ROOT
+from helpers import Tmp, grid_sheet, CLANKSHIRE, ROOT
 from px import Img
 import bake
 import formats
@@ -469,19 +469,19 @@ class Spritemaker(unittest.TestCase):
 
 
 class Cli(Tmp):
-    def run_castle(self, *a):
-        return subprocess.run([sys.executable, CASTLE] + list(a), capture_output=True, text=True)
+    def run_clankshire(self, *a):
+        return subprocess.run([sys.executable, CLANKSHIRE] + list(a), capture_output=True, text=True)
 
     def test_commands_are_discovered(self):
-        out = self.run_castle('--help').stdout
+        out = self.run_clankshire('--help').stdout
         for c in ('validate', 'build', 'install', 'preview', 'doctor'):
             self.assertIn(c, out)
 
     def test_validate_and_build_real_content(self):
-        r = self.run_castle('validate')
+        r = self.run_clankshire('validate')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         out = os.path.join(self.tmp, 'b')
-        r = self.run_castle('build', '--out', out)
+        r = self.run_clankshire('build', '--out', out)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         m = manifest.load_built(out)
         with open(os.path.join(out, 'manifest.json'), encoding='utf-8') as f:
@@ -535,15 +535,15 @@ class Cli(Tmp):
 
     def test_preview_character_and_map(self):
         a, b = os.path.join(self.tmp, 'p.png'), os.path.join(self.tmp, 'm.png')
-        self.assertEqual(self.run_castle('preview', 'character', 'platzhalter', '-o', a).returncode, 0)
-        r = self.run_castle('preview', 'map', 'testfeld', '-o', b, '--figures', '--collision', '--night', '--areas')
+        self.assertEqual(self.run_clankshire('preview', 'character', 'platzhalter', '-o', a).returncode, 0)
+        r = self.run_clankshire('preview', 'map', 'testfeld', '-o', b, '--figures', '--collision', '--night', '--areas')
         self.assertEqual(r.returncode, 0, r.stderr)
         im = Img.load(b)
         self.assertEqual((im.w, im.h), (640, 384))
         self.assertGreater(Img.load(a).h, 48 * 3)
 
     def test_unknown_id(self):
-        r = self.run_castle('preview', 'map', 'nirgends', '-o', os.path.join(self.tmp, 'x.png'))
+        r = self.run_clankshire('preview', 'map', 'nirgends', '-o', os.path.join(self.tmp, 'x.png'))
         self.assertEqual(r.returncode, 1)
 
     def test_install_syncs_and_removes_orphans(self):
@@ -552,23 +552,23 @@ class Cli(Tmp):
         os.makedirs(os.path.join(build, 'fonts'))
         for p in ('manifest.json', 'fonts/f.ttf', 'a.png'):
             helpers.write(os.path.join(build, p), 'x')
-        mod = os.path.join(self.tmp, 'mod', 'castle')
+        mod = os.path.join(self.tmp, 'mod', 'clankshire')
         os.makedirs(mod)
         helpers.write(os.path.join(mod, 'main.lua'), '1')
         lay = os.path.join(self.tmp, 'layouts')
         os.makedirs(lay)
-        helpers.write(os.path.join(lay, 'castle.json'), '{}')
+        helpers.write(os.path.join(lay, 'clankshire.json'), '{}')
         home = os.path.join(self.tmp, 'home')
         cmd_install.install(home, build, os.path.join(self.tmp, 'mod'), lay)
-        for p in ('mods/castle/main.lua', 'mods/castle/fonts/f.ttf', 'layouts/castle.json', 'data/castle/build/a.png', 'data/castle/build/manifest.json'):
+        for p in ('mods/clankshire/main.lua', 'mods/clankshire/fonts/f.ttf', 'layouts/clankshire.json', 'data/clankshire/build/a.png', 'data/clankshire/build/manifest.json'):
             self.assertTrue(os.path.isfile(os.path.join(home, p)), p)
-        self.assertFalse(os.path.islink(os.path.join(home, 'mods', 'castle')))
+        self.assertFalse(os.path.islink(os.path.join(home, 'mods', 'clankshire')))
         os.remove(os.path.join(build, 'a.png'))                          # an old build file disappears
-        helpers.write(os.path.join(home, 'mods', 'castle', 'stale.lua'), 'x')
+        helpers.write(os.path.join(home, 'mods', 'clankshire', 'stale.lua'), 'x')
         st = cmd_install.install(home, build, os.path.join(self.tmp, 'mod'), lay)
-        self.assertFalse(os.path.exists(os.path.join(home, 'data/castle/build/a.png')))
-        self.assertFalse(os.path.exists(os.path.join(home, 'mods/castle/stale.lua')))
-        self.assertTrue(os.path.isfile(os.path.join(home, 'mods/castle/fonts/f.ttf')))
+        self.assertFalse(os.path.exists(os.path.join(home, 'data/clankshire/build/a.png')))
+        self.assertFalse(os.path.exists(os.path.join(home, 'mods/clankshire/stale.lua')))
+        self.assertTrue(os.path.isfile(os.path.join(home, 'mods/clankshire/fonts/f.ttf')))
         self.assertEqual(st['copied'], 0)
 
     def test_install_carries_theme_files_and_removes_old_ones(self):
@@ -581,7 +581,7 @@ class Cli(Tmp):
         home = os.path.join(self.tmp, 'home')
         empty = os.path.join(self.tmp, 'none')
         cmd_install.install(home, build, empty, empty, keys=False)
-        inst = os.path.join(home, 'data', 'castle', 'build')
+        inst = os.path.join(home, 'data', 'clankshire', 'build')
         self.assertTrue(os.path.isfile(os.path.join(inst, 'manifest', 't.aaaaaaaa.json')))
         os.rename(os.path.join(build, 'manifest', 't.aaaaaaaa.json'), os.path.join(build, 'manifest', 't.bbbbbbbb.json'))
         helpers.write(os.path.join(build, 'manifest.json'), '{"theme_files":{"t":"manifest/t.bbbbbbbb.json"}}')

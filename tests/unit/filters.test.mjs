@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { matches, stateOf, EMPTY_FILTER, fold } from "../../mod/castle/src/pure/filters.js";
-import { score } from "../../mod/castle/src/pure/fuzzy.js";
+import { matches, stateOf, EMPTY_FILTER, fold } from "../../mod/clankshire/src/pure/filters.js";
+import { score } from "../../mod/clankshire/src/pure/fuzzy.js";
 import { agent } from "./helpers.mjs";
 
 const A = {

@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** B3 · **Instanz:** `INST=b4`
 
 ## Auftrag
-In Herdr Castle erfährt der Nutzer über Hinweise oben rechts, dass eine Figur ihn braucht („Mira braucht
+In Clankshire erfährt der Nutzer über Hinweise oben rechts, dass eine Figur ihn braucht („Mira braucht
 dich“), während die Figur selbst hüpft. Einfache Bestätigungen beantwortet er direkt im Hinweis mit einer Taste,
 ohne hinzulaufen. Bei echten Fragen teleportiert er sich zur Figur oder lässt sich den Weg zeigen. Du baust
 diese Hinweise, die Schnellantworten, den Teleport und den Wegweiser. Der Nutzer arbeitet mit
@@ -13,11 +13,11 @@ Agenten antworten.
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §4, §2, §1. `plan/specs/03-herdr.md` §7, §10, §6.
 - `plan/facts/S2.md` Nr. 10 und 15 (App-Toasts, Töne), `plan/facts/S3.md` (Tasten für Ja und Nein).
-- `mod/castle/src/pure/notices.js` (Kopfzeile), `src/host/actions.js`, `src/terminal.js`, `src/ui/skin.js`.
+- `mod/clankshire/src/pure/notices.js` (Kopfzeile), `src/host/actions.js`, `src/terminal.js`, `src/ui/skin.js`.
 
 ## Dir gehören
-`mod/castle/src/systems/notices.js`, `mod/castle/src/ui/notices.js`, `mod/castle/src/ui/waypoint.js`,
-`mod/castle/src/teleport.js`, `tests/e2e/test_notice*.py`. In `registry.js`, `ui/hud.js`, `strings/en.js` und `strings/de.js` (gleiche Schlüssel) nur die
+`mod/clankshire/src/systems/notices.js`, `mod/clankshire/src/ui/notices.js`, `mod/clankshire/src/ui/waypoint.js`,
+`mod/clankshire/src/teleport.js`, `tests/e2e/test_notice*.py`. In `registry.js`, `ui/hud.js`, `strings/en.js` und `strings/de.js` (gleiche Schlüssel) nur die
 nötigen Einträge.
 
 ## Nacharbeit aus I1 (zuerst)
@@ -25,7 +25,7 @@ nötigen Einträge.
   `title: null`; die Anzeige holt den Titel **beim Zeichnen** aus `S.noticeTitles[n.prompt]` (gibt es schon in
   `strings/en.js` und `de.js`), nicht aus dem gespeicherten Hinweis, damit ein Sprachwechsel sofort wirkt und
   `rev`/`updated` sich dabei nicht ändern. `tests/unit/notices.test.mjs` übergibt eine eigene Titeltabelle. Dafür
-  gehören dir zusätzlich `mod/castle/src/pure/notices.js` und `tests/unit/notices.test.mjs`.
+  gehören dir zusätzlich `mod/clankshire/src/pure/notices.js` und `tests/unit/notices.test.mjs`.
 
 ## Nachtrag des Orchestrators (2026-11-12)
 Stand: B1 (Agenten als Figuren, Fake-Quelle `debug:fake/step/act`, Szenarien in `tests/fixtures/`) und B3
@@ -42,7 +42,7 @@ Stand: B1 (Agenten als Figuren, Fake-Quelle `debug:fake/step/act`, Szenarien in 
    nicht mit `Esc`. B4 belegt `Esc` nicht.
 4. **Tasten:** `teleport`, `answer1`–`answer3` und `next_notice` stehen schon in `DEFAULT_KEYS` (`input.js`). Neu nur
    `waypoint: ["r"]` und `mark_read: ["x"]`, sonst nichts in `input.js`: M1 baut gleichzeitig in
-   `~/herdr-castle/.worktrees/m1` das Tastenmenü und liest die Aktionen aus `DEFAULT_KEYS`.
+   `~/clankshire/.worktrees/m1` das Tastenmenü und liest die Aktionen aus `DEFAULT_KEYS`.
 5. **Wo Hinweise erscheinen:** in der Welt oben rechts. In der Dialogansicht und über einem Terminal keine Hinweis-Liste,
    aber Ton und (bei inaktivem Fenster) App-Toast nach Spec 04 §4; die Liste ist danach in der Welt vollständig da.
    Weicht die Spec davon ab, gilt die Spec; nenne es.
@@ -54,7 +54,7 @@ Stand: B1 (Agenten als Figuren, Fake-Quelle `debug:fake/step/act`, Szenarien in 
 
 ## Was zu bauen ist
 1. **System `notices`:** baut die Liste im Logik-Takt aus `world.agents` (`buildNotices`), sendet `notice.new`
-   und `notice.resolved`, schreibt die Zahl offener Hinweise nach `shared("castle.notices")`.
+   und `notice.resolved`, schreibt die Zahl offener Hinweise nach `shared("clankshire.notices")`.
 2. **Anzeige** nach Spec 04 §4: höchstens vier, Reihenfolge, „+ n weitere“, Inhalt, Tasten je Art, `N` zum
    Durchgehen, Zustand „gesendet …“, Meldung nach 5 s ohne Wirkung, „fertig“ blendet nach 20 s aus.
 3. **Schnellantworten** `1` und `2` nur unter den Bedingungen aus Spec 03 §7. Die Antwort geht an genau den

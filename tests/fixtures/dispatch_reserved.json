@@ -1,5 +1,5 @@
 {
- "about": "C1 command menu with a reserved resident: like dispatch.json, plus t2, a shell in sp1 whose claude ran as mira and ended (castle.char mira, no status, turn 2): mira is reserved and comes last (Spec 03 section 4 rule 2).",
+ "about": "C1 command menu with a reserved resident: like dispatch.json, plus t2, a shell in sp1 whose claude ran as mira and ended (clankshire.char mira, no status, turn 2): mira is reserved and comes last (Spec 03 section 4 rule 2).",
  "spaces": [
   {
    "id": "sp1",
@@ -25,9 +25,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Karte",
-    "castle.char": "bruno",
-    "castle.act": "code"
+    "clankshire.task": "Karte",
+    "clankshire.char": "bruno",
+    "clankshire.act": "code"
    },
    "status": "working",
    "reported": true,
@@ -46,8 +46,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "2",
-    "castle.char": "mira",
-    "castle.task": "Alt"
+    "clankshire.char": "mira",
+    "clankshire.task": "Alt"
    },
    "turn": 2,
    "foreground": {

@@ -30,8 +30,8 @@ spike/*/work/
 spike/**/gpui-kit.d.ts
 spike/**/herdr.d.ts
 
-# Generated per machine (absolute hook path): tools/castle hooks install
-hooks/settings.castle.json
+# Generated per machine (absolute hook path): tools/clankshire hooks install
+hooks/settings.clankshire.json
 # written by `herdr-app check <dir>` into the checked folder
 mod/**/gpui-kit.d.ts
 mod/**/herdr.d.ts

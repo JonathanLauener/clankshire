@@ -6,7 +6,7 @@ tile coordinates, to find crop rectangles by eye.
 """
 import os
 import sys
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 import px
 
 def main():

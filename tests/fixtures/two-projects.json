@@ -30,9 +30,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Sortierbot",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -64,9 +64,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Wetterdienst",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Wetterdienst",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "blocked",
    "reported": true,
@@ -99,7 +99,7 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb3",
     "herdr.seen": "0",
-    "castle.act": "rest"
+    "clankshire.act": "rest"
    },
    "status": "done",
    "reported": true,
@@ -130,9 +130,9 @@
     "herdr.space": "sp2",
     "herdr.tab": "tb4",
     "herdr.seen": "0",
-    "castle.task": "Hobel",
-    "castle.act": "read",
-    "castle.tool": "Read"
+    "clankshire.task": "Hobel",
+    "clankshire.act": "read",
+    "clankshire.tool": "Read"
    },
    "status": "working",
    "reported": true,
@@ -164,9 +164,9 @@
     "herdr.space": "sp2",
     "herdr.tab": "tb5",
     "herdr.seen": "0",
-    "castle.task": "Säge",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Säge",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -198,9 +198,9 @@
     "herdr.space": "sp2",
     "herdr.tab": "tb6",
     "herdr.seen": "0",
-    "castle.task": "Leim",
-    "castle.act": "plan",
-    "castle.tool": "TodoWrite"
+    "clankshire.task": "Leim",
+    "clankshire.act": "plan",
+    "clankshire.tool": "TodoWrite"
    },
    "status": "error",
    "reported": true,

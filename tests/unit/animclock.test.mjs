@@ -2,7 +2,7 @@
 // visible on screen + idle, otherwise keep alive", a switch On / Pause when hidden (default) / Off.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ANIM_MODES, QUIET_MS, animMode, animValue, needsProbe, animPause } from "../../mod/castle/src/pure/animclock.js";
+import { ANIM_MODES, QUIET_MS, animMode, animValue, needsProbe, animPause } from "../../mod/clankshire/src/pure/animclock.js";
 
 test("modes from client.json: the old false stays Off, absent and true are the default", () => {
   assert.deepEqual(ANIM_MODES, ["on", "hidden", "off"]);

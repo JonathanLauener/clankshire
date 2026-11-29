@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { splitLines, asciiLine, parseLine, MAX_LINE } from "../../mod/castle/src/host/net.js";
-import { utf8Bytes, utf8Text } from "../../mod/castle/src/pure/hmac.js";
+import { splitLines, asciiLine, parseLine, MAX_LINE } from "../../mod/clankshire/src/host/net.js";
+import { utf8Bytes, utf8Text } from "../../mod/clankshire/src/pure/hmac.js";
 
 const bytes = (s) => utf8Bytes(s);
 
@@ -43,7 +43,7 @@ test("parseLine: objects only", () => {
 });
 
 test("configure: a new name or character is no new login; host, port, secret or cid are", async () => {
-  const { createNet, WELCOME_MS, DEAD_MS } = await import("../../mod/castle/src/host/net.js");
+  const { createNet, WELCOME_MS, DEAD_MS } = await import("../../mod/clankshire/src/host/net.js");
   assert.ok(WELCOME_MS < DEAD_MS, "a session without welcome ends before the dead dog would (ka keeps that quiet)");
   const N = createNet({});
   const cfg = (name, char, port = 47810, cid = "c1") => ({ host: "127.0.0.1", port, secret: "s".repeat(32),

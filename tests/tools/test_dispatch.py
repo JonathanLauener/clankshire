@@ -1,4 +1,4 @@
-"""Tests for `castle dispatch`, `castle roster` and `castle leader` (package C1, Spec 03 sections 3, 4, 9).
+"""Tests for `clankshire dispatch`, `clankshire roster` and `clankshire leader` (package C1, Spec 03 sections 3, 4, 9).
 
 A fake `hc` and a fake `herdr-app` first in PATH record their arguments (one JSON line per call) and answer from a
 state file (terminals as `hc ls --json` gives them, spaces as `herdr-app ls --json`). The app home is a temporary folder
@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import unittest
 
-from helpers import ROOT, CASTLE
+from helpers import ROOT, CLANKSHIRE
 
 FAKE = r'''#!/usr/bin/env python3
 import json, os, sys
@@ -99,13 +99,13 @@ elif name == 'herdr-app':
 def term(addr, space, char=None, status='working', role=None, task=None, fg='claude', turn=1, created=None, act=None):
     lb = {'herdr.space': space, 'herdr.tab': 'tb' + addr}
     if char:
-        lb['castle.char'] = char
+        lb['clankshire.char'] = char
     if role:
-        lb['castle.role'] = role
+        lb['clankshire.role'] = role
     if task:
-        lb['castle.task'] = task
+        lb['clankshire.task'] = task
     if act:
-        lb['castle.act'] = act
+        lb['clankshire.act'] = act
     t = {'address': addr, 'labels': lb, 'state': 'live', 'status': status, 'foreground': {'name': fg},
          'turn': turn, 'cwd': '/proj/%s' % space}
     if created is not None:
@@ -124,7 +124,7 @@ NAMES = {'edda': 'Edda', 'bruno': 'Bruno', 'mira': 'Mira', 'anselm': 'Anselm', '
 
 class DispatchTest(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix='castle-dispatch-')
+        self.tmp = tempfile.mkdtemp(prefix='clankshire-dispatch-')
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.bin = os.path.join(self.tmp, 'bin')
         os.makedirs(self.bin)
@@ -134,7 +134,7 @@ class DispatchTest(unittest.TestCase):
                 f.write(FAKE)
             os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
         self.home = os.path.join(self.tmp, 'home')
-        build = os.path.join(self.home, 'data', 'castle', 'build')
+        build = os.path.join(self.home, 'data', 'clankshire', 'build')
         chars = {}
         for cid, name in NAMES.items():
             rel = 'themes/lager/characters/%s/persona.md' % cid
@@ -147,7 +147,7 @@ class DispatchTest(unittest.TestCase):
             'maps': {'lager': {'residents': RESIDENTS}, 'klein': {'residents': ['edda', 'mira']}}}}}
         with open(os.path.join(build, 'manifest.json'), 'w') as f:
             json.dump(manifest, f)
-        os.makedirs(os.path.join(self.home, 'data', 'castle', 'state'))
+        os.makedirs(os.path.join(self.home, 'data', 'clankshire', 'state'))
         self.state_file = os.path.join(self.tmp, 'state.json')
         self.log = os.path.join(self.tmp, 'log.jsonl')
         self.set_state([])
@@ -160,11 +160,11 @@ class DispatchTest(unittest.TestCase):
         with open(self.state_file, 'w') as f:
             json.dump(st, f)
 
-    def run_castle(self, *args, env=None):
+    def run_clankshire(self, *args, env=None):
         e = {'PATH': self.bin + os.pathsep + os.environ.get('PATH', ''), 'HERDR_APP_HOME': self.home,
              'FAKE_STATE': self.state_file, 'FAKE_LOG': self.log, 'HOME': self.tmp, 'LANG': 'C.UTF-8'}
         e.update(env or {})
-        return subprocess.run([CASTLE] + list(args), env=e, capture_output=True, text=True, timeout=60)
+        return subprocess.run([CLANKSHIRE] + list(args), env=e, capture_output=True, text=True, timeout=60)
 
     def calls(self, prog=None, cmd=None):
         out = []
@@ -198,7 +198,7 @@ class DispatchTest(unittest.TestCase):
 
     # ---- dispatch ----------------------------------------------------------------------------------------------
     def test_command_for_each_option(self):
-        r = self.run_castle('dispatch', '--char', 'mira', '--task', 'Lies README.md', '--title', 'Lesen',
+        r = self.run_clankshire('dispatch', '--char', 'mira', '--task', 'Lies README.md', '--title', 'Lesen',
                             '--space', 'Teichner', '--cwd', '/proj/teichner/sub', '--mode', 'plan',
                             '--model', 'haiku', '--outlive-parent', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -208,15 +208,15 @@ class DispatchTest(unittest.TestCase):
         lb = self.labels(a)
         self.assertEqual(lb['herdr.space'], 'sp1')
         self.assertEqual(lb['herdr.seen'], '0')
-        self.assertEqual(lb['castle.char'], 'mira')
-        self.assertEqual(lb['castle.task'], 'Lesen')
-        self.assertNotIn('castle.role', lb)
-        self.assertTrue(lb['herdr.tab'].startswith('castle-mira-'), lb)
+        self.assertEqual(lb['clankshire.char'], 'mira')
+        self.assertEqual(lb['clankshire.task'], 'Lesen')
+        self.assertNotIn('clankshire.role', lb)
+        self.assertTrue(lb['herdr.tab'].startswith('clankshire-mira-'), lb)
         head = a[:a.index('--')]
         self.assertEqual(head[head.index('--cwd') + 1], '/proj/teichner/sub')
         self.assertIn('--outlive-parent', head)
         self.assertNotIn('--keep', head)
-        persona = os.path.join(self.home, 'data', 'castle', 'build', 'themes/lager/characters/mira/persona.md')
+        persona = os.path.join(self.home, 'data', 'clankshire', 'build', 'themes/lager/characters/mira/persona.md')
         self.assertEqual(self.claude_part(a), ['claude', '--append-system-prompt-file', persona, '-n', 'Mira',
                                                '--permission-mode', 'plan', '--model', 'haiku', '--',
                                                'Lies README.md'])
@@ -228,7 +228,7 @@ class DispatchTest(unittest.TestCase):
                          ('t50', 'mira', 'Mira', 'Lesen', 'sp1'))
 
     def test_defaults_mode_accept_edits_and_plain_output(self):
-        r = self.run_castle('dispatch', '--char', 'bruno', '--task', 'Erste Zeile\nzweite', '--space', 'sp2',
+        r = self.run_clankshire('dispatch', '--char', 'bruno', '--task', 'Erste Zeile\nzweite', '--space', 'sp2',
                             '--mode', 'accept-edits')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.strip(), 't50')
@@ -239,19 +239,19 @@ class DispatchTest(unittest.TestCase):
         c = self.claude_part(a)
         self.assertEqual(c[c.index('--permission-mode') + 1], 'acceptEdits')
         self.assertNotIn('--model', c)
-        self.assertEqual(self.labels(a)['castle.task'], 'Erste Zeile')       # the title: the task's first line
+        self.assertEqual(self.labels(a)['clankshire.task'], 'Erste Zeile')       # the title: the task's first line
 
     def test_long_title_is_cut(self):
         long = 'A' * 60
-        r = self.run_castle('dispatch', '--char', 'bruno', '--task', long, '--space', 'sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'bruno', '--task', long, '--space', 'sp1', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
-        t = self.labels(self.run_call())['castle.task']
+        t = self.labels(self.run_call())['clankshire.task']
         self.assertEqual(len(t), 40)
         self.assertTrue(t.endswith('…'))
 
     def test_task_with_quotes_and_newline_stays_whole(self):
         task = 'Sag "hallo" und \'tschüss\';\nzweite Zeile $(rm -rf /) `x` \\ ende'
-        r = self.run_castle('dispatch', '--char', 'next', '--task', task, '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', task, '--space', 'sp1')
         self.assertEqual(r.returncode, 0, r.stderr)
         a = self.run_call()
         self.assertEqual(a[-1], task)
@@ -263,18 +263,18 @@ class DispatchTest(unittest.TestCase):
             if os.path.exists(self.log):
                 os.remove(self.log)
             self.set_state([])
-            r = self.run_castle('dispatch', '--char', 'mira', '--task=' + task, '--space', 'sp1')
+            r = self.run_clankshire('dispatch', '--char', 'mira', '--task=' + task, '--space', 'sp1')
             self.assertEqual(r.returncode, 0, r.stderr)
             c = self.claude_part(self.run_call())
             self.assertEqual(c[-2:], ['--', task])
         os.remove(self.log)
         self.set_state([])
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--task=-x first')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--task=-x first')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.claude_part(self.run_call())[-2:], ['--', '-x first'])
 
     def test_dry_run_only_shows(self):
-        r = self.run_castle('dispatch', '--char', 'mira', '--task', 'x "y"\nz', '--space', 'sp1', '--dry-run')
+        r = self.run_clankshire('dispatch', '--char', 'mira', '--task', 'x "y"\nz', '--space', 'sp1', '--dry-run')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.calls('hc', 'run'), [])
         self.assertEqual(self.calls('herdr-app', 'do'), [])
@@ -291,56 +291,56 @@ class DispatchTest(unittest.TestCase):
               term('t3', 'sp1', 'anselm', status=None, fg='bash', turn=2),
               term('t4', 'sp2', 'till')]                       # another project: does not hold till here
         self.set_state(ts)
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout)['char'], 'till')
         # till taken too: the reserved resident is the last one left
         os.remove(self.log)
         self.set_state(ts + [term('t5', 'sp1', 'till')])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
         self.assertEqual(json.loads(r.stdout)['char'], 'anselm', r.stderr)
         # every resident works: refused with a clear message, nothing started
         os.remove(self.log)
         self.set_state([term('t%d' % i, 'sp1', c) for i, c in enumerate(['bruno', 'mira', 'anselm', 'till'], 1)])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1')
         self.assertEqual(r.returncode, 2)
         self.assertIn('kein freier Bewohner', r.stderr)
         self.assertEqual(self.calls('hc', 'run'), [])
 
     def test_next_never_takes_the_leader_and_uses_world_json_residents(self):
-        with open(os.path.join(self.home, 'data', 'castle', 'state', 'world.json'), 'w') as f:
+        with open(os.path.join(self.home, 'data', 'clankshire', 'state', 'world.json'), 'w') as f:
             json.dump({'format': 1, 'projects': {'local:sp1': {'map': 'klein'}}}, f)
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
         self.assertEqual(json.loads(r.stdout)['char'], 'mira', r.stderr)
         os.remove(self.log)
         self.set_state([term('t1', 'sp1', 'mira')])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1')
         self.assertEqual(r.returncode, 2, r.stdout)
         self.assertIn('kein freier Bewohner', r.stderr)
 
     def test_busy_character_leader_and_unknown_are_refused(self):
         self.set_state([term('t1', 'sp1', 'mira')])
-        r = self.run_castle('dispatch', '--char', 'mira', '--task', 'x', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'mira', '--task', 'x', '--space', 'sp1')
         self.assertEqual(r.returncode, 2)
         self.assertIn('arbeitet schon', r.stderr)
         self.assertIn('t1', r.stderr)
-        r = self.run_castle('dispatch', '--char', 'edda', '--task', 'x', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'edda', '--task', 'x', '--space', 'sp1')
         self.assertEqual(r.returncode, 2)
         self.assertIn('leader start', r.stderr)
-        r = self.run_castle('dispatch', '--char', 'nobody', '--task', 'x', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'nobody', '--task', 'x', '--space', 'sp1')
         self.assertEqual(r.returncode, 2)
         self.assertIn('keine Figur', r.stderr)
-        r = self.run_castle('dispatch', '--char', 'bruno', '--task', '  ', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'bruno', '--task', '  ', '--space', 'sp1')
         self.assertEqual(r.returncode, 2)
         self.assertEqual(self.calls('hc', 'run'), [])
 
     def test_missing_space_gives_a_clear_message(self):
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x')
         self.assertEqual(r.returncode, 2)
         self.assertIn('kein Space', r.stderr)
         self.assertIn('--space', r.stderr)
         self.assertEqual(self.calls('hc', 'run'), [])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'gibtsnicht')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'gibtsnicht')
         self.assertEqual(r.returncode, 2)
         self.assertIn('gibtsnicht', r.stderr)
         self.assertIn('sp1 (Teichner)', r.stderr)
@@ -348,21 +348,21 @@ class DispatchTest(unittest.TestCase):
     def test_unknown_space_while_the_app_is_silent_is_refused(self):
         # herdr-app ls fails and hc knows no terminal of that id: never guessed (the app would make a new space)
         self.set_state([term('t1', 'sp1', 'bruno')], app_down=True)
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'Live')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'Live')
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn('nicht prüfbar', r.stderr)
         self.assertEqual(self.calls('hc', 'run'), [])
 
     def test_space_of_the_calling_terminal(self):
         self.set_state([term('t7', 'sp2', None, status=None, fg='bash', turn=0)])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--json', env={'HC_TERMINAL_ID': 't7'})
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--json', env={'HC_TERMINAL_ID': 't7'})
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout)['space'], 'sp2')
         self.assertEqual(self.labels(self.run_call())['herdr.space'], 'sp2')
 
     def test_machine_prefix_is_stripped_and_app_down_still_works(self):
         self.set_state([term('t1', 'sp1', 'bruno')], app_down=True)
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'burg/sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'burg/sp1', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         a = self.run_call()
         self.assertEqual(self.labels(a)['herdr.space'], 'sp1')
@@ -372,49 +372,49 @@ class DispatchTest(unittest.TestCase):
 
     def test_from_the_leader_children_outlive_her(self):
         self.set_state([term('t3', 'sp1', 'edda', role='orchestrator')])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', env={'HC_TERMINAL_ID': 't3'})
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', env={'HC_TERMINAL_ID': 't3'})
         self.assertEqual(r.returncode, 0, r.stderr)
         a = self.run_call()
         self.assertIn('--outlive-parent', a[:a.index('--')])
-        self.assertEqual(self.labels(a)['castle.char'], 'bruno')
+        self.assertEqual(self.labels(a)['clankshire.char'], 'bruno')
 
     def test_from_the_leader_her_folder_is_the_default(self):
         t = term('t3', 'sp1', 'edda', role='orchestrator')
         t['cwd'] = '/proj/hier'
         self.set_state([t])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', env={'HC_TERMINAL_ID': 't3'})
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', env={'HC_TERMINAL_ID': 't3'})
         self.assertEqual(r.returncode, 0, r.stderr)
         head = self.run_call()[:self.run_call().index('--')]
         self.assertEqual(head[head.index('--cwd') + 1], '/proj/hier')
 
     def test_leader_dispatch_model(self):
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--dispatch-model', 'haiku')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--dispatch-model', 'haiku')
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(self.labels(self.run_call())['castle.dispatch_model'], 'haiku')
+        self.assertEqual(self.labels(self.run_call())['clankshire.dispatch_model'], 'haiku')
         os.remove(self.log)
         t = term('t3', 'sp1', 'edda', role='orchestrator')
-        t['labels']['castle.dispatch_model'] = 'haiku'
+        t['labels']['clankshire.dispatch_model'] = 'haiku'
         self.set_state([t])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', env={'HC_TERMINAL_ID': 't3'})
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', env={'HC_TERMINAL_ID': 't3'})
         self.assertEqual(r.returncode, 0, r.stderr)
         c = self.claude_part(self.run_call())
         self.assertEqual(c[c.index('--model') + 1], 'haiku')
         os.remove(self.log)
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--model', 'sonnet',
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--model', 'sonnet',
                             env={'HC_TERMINAL_ID': 't3'})
         c = self.claude_part(self.run_call())
         self.assertEqual(c[c.index('--model') + 1], 'sonnet')
 
     def test_rename_waits_for_the_tab(self):
         self.set_state([], rename_misses=2)
-        r = self.run_castle('dispatch', '--char', 'mira', '--task', 'x', '--space', 'sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'mira', '--task', 'x', '--space', 'sp1', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(len(self.calls('herdr-app', 'do')), 3)
         self.assertNotIn('rename_error', json.loads(r.stdout))
 
     def test_hc_failure_is_reported(self):
         self.set_state([], run_fail='core down')
-        r = self.run_castle('dispatch', '--char', 'mira', '--task', 'x', '--space', 'sp1')
+        r = self.run_clankshire('dispatch', '--char', 'mira', '--task', 'x', '--space', 'sp1')
         self.assertEqual(r.returncode, 1)
         self.assertIn('core down', r.stderr)
 
@@ -426,7 +426,7 @@ class DispatchTest(unittest.TestCase):
                         term('t4', 'sp1', 'edda', status='idle', role='orchestrator'),
                         term('t5', 'sp1', 'gast', status='working'),
                         term('t6', 'sp2', 'till', status='working')])
-        r = self.run_castle('roster', '--space', 'sp1', '--json')
+        r = self.run_clankshire('roster', '--space', 'sp1', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         info = json.loads(r.stdout)
         rows = {x['char']: x for x in info['characters']}
@@ -438,28 +438,28 @@ class DispatchTest(unittest.TestCase):
         self.assertEqual((rows['edda']['state'], rows['edda']['leader'], rows['edda']['role']), ('done', True, 'orchestrator'))
         self.assertEqual((rows['till']['state'], rows['till']['terminal']), ('free', None))
         self.assertEqual((rows['gast']['resident'], rows['gast']['state']), (False, 'working'))
-        r = self.run_castle('roster', '--space', 'Teichner')
+        r = self.run_clankshire('roster', '--space', 'Teichner')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn('arbeitet', r.stdout)
         self.assertIn('frei', r.stdout)
         self.assertIn('[Leitung]', r.stdout)
-        tools = json.loads(rd(os.path.join(self.home, 'data', 'castle', 'tools.json')))   # roster writes it too
-        self.assertEqual(tools['castle'], CASTLE)
+        tools = json.loads(rd(os.path.join(self.home, 'data', 'clankshire', 'tools.json')))   # roster writes it too
+        self.assertEqual(tools['clankshire'], CLANKSHIRE)
 
     def test_roster_free_in_the_order_of_next(self):
         # bruno works; anselm is reserved (a shell that ran claude as anselm): free = mira, till, then anselm
         self.set_state([term('t1', 'sp1', 'bruno'), term('t3', 'sp1', 'anselm', status=None, fg='bash', turn=2)])
-        r = self.run_castle('roster', '--space', 'sp1', '--json')
+        r = self.run_clankshire('roster', '--space', 'sp1', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         info = json.loads(r.stdout)
         self.assertEqual(info['free'], ['mira', 'till', 'anselm'])
         self.assertTrue({x['char']: x for x in info['characters']}['anselm']['reserved'])
-        r = self.run_castle('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
+        r = self.run_clankshire('dispatch', '--char', 'next', '--task', 'x', '--space', 'sp1', '--json')
         self.assertEqual(json.loads(r.stdout)['char'], info['free'][0], r.stderr)
 
     # ---- leader ------------------------------------------------------------------------------------------------
     def test_leader_start_command_and_prompt(self):
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--model', 'haiku', '--json')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--model', 'haiku', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         info = json.loads(r.stdout)
         a = self.run_call()
@@ -467,16 +467,16 @@ class DispatchTest(unittest.TestCase):
         self.assertIn('--keep', head)
         self.assertIn('--no-parent', head)
         lb = self.labels(a)
-        self.assertEqual((lb['castle.char'], lb['castle.role'], lb['castle.task'], lb['herdr.space']),
+        self.assertEqual((lb['clankshire.char'], lb['clankshire.role'], lb['clankshire.task'], lb['herdr.space']),
                          ('edda', 'orchestrator', 'Captain', 'sp1'))
         self.assertEqual(head[head.index('--cwd') + 1], '/proj/teichner')
         c = self.claude_part(a)
         prompt = c[c.index('--append-system-prompt-file') + 1]
         self.assertEqual(prompt, info['prompt'])
-        self.assertTrue(prompt.startswith(os.path.join(self.home, 'data', 'castle', 'leader')), prompt)
+        self.assertTrue(prompt.startswith(os.path.join(self.home, 'data', 'clankshire', 'leader')), prompt)
         allowed = c[c.index('--allowedTools') + 1]
-        self.assertIn('Bash(%s roster:*)' % CASTLE, allowed)
-        self.assertIn('Bash(%s dispatch:*)' % CASTLE, allowed)
+        self.assertIn('Bash(%s roster:*)' % CLANKSHIRE, allowed)
+        self.assertIn('Bash(%s dispatch:*)' % CLANKSHIRE, allowed)
         self.assertLess(c.index('--allowedTools'), c.index('-n'))          # the variadic option ends before -n
         self.assertEqual(c[c.index('-n') + 1], 'Edda')
         self.assertEqual(c[c.index('--model') + 1], 'haiku')
@@ -484,29 +484,29 @@ class DispatchTest(unittest.TestCase):
         self.assertIn('PERSONA-EDDA', text)                               # her persona
         self.assertIn('Leitung des Projekts', text)                       # content/themes/lager/orchestrator.md
         self.assertIn('leader of this project', text)                     # the engine's role text
-        self.assertIn('%s dispatch --space "sp1"' % CASTLE, text)       # the skill with path and space
-        self.assertNotIn('$CASTLE', text)
-        tools = json.loads(rd(os.path.join(self.home, 'data', 'castle', 'tools.json')))
-        self.assertEqual(tools['castle'], CASTLE)
+        self.assertIn('%s dispatch --space "sp1"' % CLANKSHIRE, text)       # the skill with path and space
+        self.assertNotIn('$CLANKSHIRE', text)
+        tools = json.loads(rd(os.path.join(self.home, 'data', 'clankshire', 'tools.json')))
+        self.assertEqual(tools['clankshire'], CLANKSHIRE)
 
     def test_second_leader_is_refused(self):
         self.set_state([term('t3', 'sp1', 'edda', role='orchestrator', status='idle')])
-        r = self.run_castle('leader', 'start', '--space', 'sp1')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1')
         self.assertEqual(r.returncode, 1)
         self.assertIn('läuft schon', r.stderr)
         self.assertIn('t3', r.stderr)
         self.assertEqual(self.calls('hc', 'run'), [])
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--ensure', '--json')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--ensure', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual((json.loads(r.stdout)['address'], json.loads(r.stdout)['already']), ('t3', True))
         self.assertEqual(self.calls('hc', 'run'), [])
         # another project has its own leader
-        r = self.run_castle('leader', 'start', '--space', 'sp2', '--json')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp2', '--json')
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_ensure_with_a_task_sends_it_to_the_running_leader(self):
         self.set_state([term('t3', 'sp1', 'edda', role='orchestrator', status='idle')])
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--ensure', '--json', '--task=- two figures, one line each')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--ensure', '--json', '--task=- two figures, one line each')
         self.assertEqual(r.returncode, 0, r.stderr)
         info = json.loads(r.stdout)
         self.assertEqual((info['already'], info['sent']), (True, True))
@@ -514,14 +514,14 @@ class DispatchTest(unittest.TestCase):
         self.assertEqual(self.calls('hc', 'run'), [])
         # she waits for a decision: hc refuses, the caller hears it
         self.set_state([term('t3', 'sp1', 'edda', role='orchestrator', status='blocked')], send_fail='agent is blocked')
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--ensure', '--task', 'x')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--ensure', '--task', 'x')
         self.assertEqual(r.returncode, 1)
         self.assertIn('agent is blocked', r.stderr)
 
     def test_overlapping_starts_make_one_leader(self):
         e = {'PATH': self.bin + os.pathsep + os.environ.get('PATH', ''), 'HERDR_APP_HOME': self.home,
              'FAKE_STATE': self.state_file, 'FAKE_LOG': self.log, 'HOME': self.tmp, 'LANG': 'C.UTF-8'}
-        procs = [subprocess.Popen([CASTLE, 'leader', 'start', '--space', 'sp1', '--ensure', '--json'], env=e,
+        procs = [subprocess.Popen([CLANKSHIRE, 'leader', 'start', '--space', 'sp1', '--ensure', '--json'], env=e,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(3)]
         outs = [p.communicate(timeout=60) for p in procs]
         self.assertTrue(all(p.returncode == 0 for p in procs), outs)
@@ -530,30 +530,30 @@ class DispatchTest(unittest.TestCase):
         self.assertEqual(addrs, {'t50'})
 
     def test_leader_start_then_second_start_refused(self):
-        r = self.run_castle('leader', 'start', '--space', 'sp1')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1')
         self.assertEqual(r.returncode, 0, r.stderr)
-        r = self.run_castle('leader', 'start', '--space', 'sp1')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1')
         self.assertEqual(r.returncode, 1)
         self.assertIn('höchstens eine', r.stderr)
 
     def test_leader_status_and_stop(self):
-        r = self.run_castle('leader', 'status', '--space', 'sp1', '--json')
+        r = self.run_clankshire('leader', 'status', '--space', 'sp1', '--json')
         self.assertEqual(json.loads(r.stdout)['running'], False)
-        r = self.run_castle('leader', 'stop', '--space', 'sp1')
+        r = self.run_clankshire('leader', 'stop', '--space', 'sp1')
         self.assertEqual(r.returncode, 1)
         self.set_state([term('t3', 'sp1', 'edda', role='orchestrator', status='working')])
-        r = self.run_castle('leader', 'status', '--space', 'sp1', '--json')
+        r = self.run_clankshire('leader', 'status', '--space', 'sp1', '--json')
         info = json.loads(r.stdout)
         self.assertEqual((info['running'], info['address'], info['status']), (True, 't3', 'working'))
-        r = self.run_castle('leader', 'stop', '--space', 'sp1')
+        r = self.run_clankshire('leader', 'stop', '--space', 'sp1')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual([c['args'] for c in self.calls('hc', 'kill')], [['kill', 't3']])
 
     def test_leader_dry_run(self):
-        r = self.run_castle('leader', 'start', '--space', 'sp1', '--dry-run')
+        r = self.run_clankshire('leader', 'start', '--space', 'sp1', '--dry-run')
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.calls('hc', 'run'), [])
-        self.assertIn('castle.role=orchestrator', r.stdout)
+        self.assertIn('clankshire.role=orchestrator', r.stdout)
 
 
 class OrchestratorPersonaTest(unittest.TestCase):

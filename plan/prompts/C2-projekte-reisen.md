@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** G3 (Nutzer 2026-11-13: weiterentwickeln) · **Instanz:** `INST=c2` · **Issue:** #71
 
 ## Auftrag
-In Herdr Castle hat jedes Projekt (ein Herdr-Space) seine eigene Karte, auf Wunsch mit eigenem Thema. Der Nutzer
+In Clankshire hat jedes Projekt (ein Herdr-Space) seine eigene Karte, auf Wunsch mit eigenem Thema. Der Nutzer
 reist über ein Tor auf der Karte oder über die Projektliste von Projekt zu Projekt und legt dort auch neue
 Projekte an. Du baust die Zuordnung Projekt zu Karte, die Projektliste, das Reisen und das Anlegen.
 
@@ -16,23 +16,23 @@ Projekte an. Du baust die Zuordnung Projekt zu Karte, die Projektliste, das Reis
   da ist, und baue nur, was fehlt; nenne das Ergebnis im Bericht.
 - **Themes:** `lager` (Standard) und `buero` (seit T4, `extends: lager`, Kartenvorlage `buero`). „Karte oder
   Thema ändern“ (`U`) bietet beide an.
-- **Tasten** aus Spec 04 §1 (Projekte = `P`), Belegung über `keys/castle.json`/Tastenmenü, keine Kollision.
-- **Parallel läuft C1** (Befehle, `O`, `tools/castle dispatch`; Branch `pkg/c1-befehle`): gemeinsame Dateien
-  (`registry.js`, `strings/*.js`, Spec 04) nur an deinen Stellen ändern. Der Live-Test mit `castle dispatch` geht
+- **Tasten** aus Spec 04 §1 (Projekte = `P`), Belegung über `keys/clankshire.json`/Tastenmenü, keine Kollision.
+- **Parallel läuft C1** (Befehle, `O`, `tools/clankshire dispatch`; Branch `pkg/c1-befehle`): gemeinsame Dateien
+  (`registry.js`, `strings/*.js`, Spec 04) nur an deinen Stellen ändern. Der Live-Test mit `clankshire dispatch` geht
   erst, wenn C1 in main ist; bis dahin den Agenten mit `herdr-app do tab.new` bzw. `actions.startAgent` starten.
 - **Mehrspieler kommt** (F0L läuft): Schlüssel strikt nach Spec 05 §2, `world.json` nur über `host/store.js`.
 - App-Tests nur hinter der Sperre über
-  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c2 <log> <muster>`
+  `/tmp/claude-1000/-home-deep-clankshire/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c2 <log> <muster>`
   (ohne FOCUS; zeigt Arbeitsbereich 10 auf DP-1 und stellt zurück). Echte Agenten nur mit `--model haiku`.
 
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §11, §12. `plan/specs/01-inhalte.md` §4, §5, §6.
 - `plan/specs/05-mehrspieler.md` §2 (Realm und Projektschlüssel; hier schon richtig umsetzen).
 - `plan/specs/02-engine.md` §3, §6 (Portale), §8, §9.
-- `mod/castle/src/host/store.js`, `src/portals.js`, `src/systems/agents.js`, `src/teleport.js` (Kopfzeilen).
+- `mod/clankshire/src/host/store.js`, `src/portals.js`, `src/systems/agents.js`, `src/teleport.js` (Kopfzeilen).
 
 ## Dir gehören
-`mod/castle/src/systems/projects.js`, `mod/castle/src/ui/projects.js`, `mod/castle/src/travel.js`,
+`mod/clankshire/src/systems/projects.js`, `mod/clankshire/src/ui/projects.js`, `mod/clankshire/src/travel.js`,
 `tests/e2e/test_project*.py`, `tests/fixtures/two-projects*.json`. In `host/store.js` der Teil für `world.json`,
 in `registry.js` und `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge.
 
@@ -63,7 +63,7 @@ in `registry.js` und `strings/en.js` und `strings/de.js` (gleiche Schlüssel) di
     `machine` gesetzt und nicht gesetzt).
   - Neustart der Instanz: gleiches Projekt, gleiche Position.
 - Live-Test im Bericht: neues Projekt über das Panel anlegen (echter Space in der Instanz), hinreisen, einen
-  Agenten dort starten (`tools/castle dispatch`), er erscheint auf der Karte dieses Projekts.
+  Agenten dort starten (`tools/clankshire dispatch`), er erscheint auf der Karte dieses Projekts.
 
 ## Stolperfallen
 - Space-Kennungen tragen auf Laptops ein Rechner-Präfix, auf dem Server nicht. Nur der Schlüssel aus `ids.js` zählt.

@@ -29,7 +29,7 @@ lieferst das erprobte Muster als Code, den Paket A4 übernimmt.
    Terminal-Überlagerung, Klick. Jeden Rückweg aus Spec 02 §10 einzeln testen.
 4. Taste gehalten, dann öffnet eine Überlagerung vor dem Loslassen: kommt `key_up` an? Folge für die Menge
    gedrückter Tasten.
-5. `keys.json`: Akkord in `mod:castle`, Notfall-Akkord in `layout:<name>` auf `<mod>.focus`, Eintrag `terminal`
+5. `keys.json`: Akkord in `mod:clankshire`, Notfall-Akkord in `layout:<name>` auf `<mod>.focus`, Eintrag `terminal`
    schaltet eine Belegung ab. Schlage freie, einhändige Akkorde vor für: Fokus auf die Karte, Terminal schließen,
    klassische Ansicht ↔ Welt. Finde den App-Befehl zum Layoutwechsel.
 **B. Überlagerungen**
@@ -45,7 +45,7 @@ lieferst das erprobte Muster als Code, den Paket A4 übernimmt.
     (Text, Art, Agent)? Kann er sich sofort schließen und den Inhalt an den Karten-Mod weiterreichen?
 **C. Steuerung von außen**
 11. Erreicht `herdr-app do <mod>.<befehl>` den `nextCommand()`-Strom des Mods? Genaue Schreibweise mit
-    Argumenten (`castle.key:down:w`). Verzögerung messen.
+    Argumenten (`clankshire.key:down:w`). Verzögerung messen.
 12. Falls nein: Befehls-Eingang über einen überwachten Ordner (`watchFolder`) oder über eine Datei, die der
     Mod per Zeitgeber liest. Zusätzlich echte Tasten von außen: `wtype`, `hyprctl dispatch sendshortcut`.
 13. Kann der Mod eine Datei unter `data/<mod>/` schreiben (Zustands-Dump) und wie schnell?

@@ -3,7 +3,7 @@ key menu, the help's pages, the classic view and back, and every disturbance of 
 project map, an unknown character, hc missing, the core not answering, a missing or broken manifest.json) gives a
 message instead of an empty window.
 
-Keys come from outside (castle.key:down|up) like in test_settings.py; checks go through the dump (panel, settings,
+Keys come from outside (clankshire.key:down|up) like in test_settings.py; checks go through the dump (panel, settings,
 alerts, banner, safe) and the state files of the instance. Every test puts back what it changed (client.json,
 world.json, the installed manifest.json).
 """
@@ -28,7 +28,7 @@ TWO = {'format': 1, 'projects': {
 
 
 def open_settings(e):
-    e.castle('debug:open:settings')
+    e.clankshire('debug:open:settings')
     return e.wait(lambda: sp(e.dump()), 3, what='settings open')
 
 
@@ -48,14 +48,14 @@ def wait_alert(e, code, timeout=3.0):
 
 
 def leave_world(e):
-    if e.status().get('layout') == 'castle':
+    if e.status().get('layout') == 'clankshire':
         e.do('layout.switch', {'name': 'main'})
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         time.sleep(0.3)
 
 
 def back_to_world(e, timeout=5.0):
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     return e.wait(lambda: (lambda x: x if x and x.get('renders') and (x.get('ready') or x.get('boot_error')) else None)(
         e.try_dump(0.5)), timeout, interval=0.05, what='world back')
 
@@ -105,7 +105,7 @@ def test_settings_c4_world_section(e):
     tap(e, 'enter')
     assert sp(e.dump())['editing'] and sp(e.dump())['edit_id'] == 'weather_place', sp(e.dump())
     time.sleep(0.35)                     # Enter right after opening the field is the opening one (settings.js)
-    e.castle('debug:type:%s' % 'Z%C3%BCrich%20%20Altstadt')
+    e.clankshire('debug:type:%s' % 'Z%C3%BCrich%20%20Altstadt')
     tap(e, 'enter')
     p = e.wait(lambda: (lambda p: p if not p['editing'] else None)(sp(e.dump())), 2, what='place saved')
     assert rowof(p, 'weather_place')['value'] == 'Zürich Altstadt', rowof(p, 'weather_place')
@@ -118,7 +118,7 @@ def test_settings_c4_world_section(e):
     assert (c.get('daynight'), c.get('weather'), c.get('life')) == (False, 'real', False), c
     tap(e, 'escape')
     tap(e, 'escape')
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     d = restart_world(e)
     assert (d['settings'].get('daynight'), d['settings'].get('weather'), d['settings'].get('life')) == (False, 'real', False), d['settings']
     assert d['settings'].get('weather_place') == 'Zürich Altstadt', d['settings'].get('weather_place')
@@ -139,7 +139,7 @@ def test_settings_c4_template_rows(e):
     assert r['value'] is None and sp(e.dump())['message']['code'] == 'tpl_cleared', r
     assert e.wait(lambda: (client(e).get('filter_templates') or [1])[0] is None, 2, what='template cleared')
     assert e.dump()['systems']['filter']['templates'][0] is None
-    e.castle('debug:close')
+    e.clankshire('debug:close')
 
 
 def test_settings_c4_project_keys(e):
@@ -171,17 +171,17 @@ def test_settings_c4_project_keys(e):
         p = capture(e, 'project_new', 'j')
         assert p['keys']['project_new'] == ['j'], p['keys']['project_new']
         assert e.wait(lambda: (client(e).get('keys') or {}).get('project_new') == ['j'], 2, what='client.json keys')
-        e.castle('debug:close')
-        e.castle('debug:open:projects')
+        e.clankshire('debug:close')
+        e.clankshire('debug:open:projects')
         e.wait(lambda: (lambda d: d if d['panel'] and d['panel'].get('id') == 'projects' else None)(e.dump()), 2,
                what='project list')
         tap(e, 'n')
         assert e.dump()['panel']['view'] == 'list', 'N still opens the form'
         tap(e, 'j')
         assert e.dump()['panel']['view'] == 'new', e.dump()['panel']['view']
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     finally:
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         leave_world(e)
         e.write_state('client.json', dict(before or {'format': 1}, start_menu=False))
     print('      N -> J in the list at once; E offered as a swap (cancelled); M for U without a clash')
@@ -219,23 +219,23 @@ def test_settings_c4_classic_keeps_state(e):
     so its timers are gone) and draws again."""
     e.write_state('world.json', EMPTY)
     e.fresh('testfeld', client={'format': 1, 'movement': 'grid'})
-    e.castle('debug:fake:blocked:paused:carry')
+    e.clankshire('debug:fake:blocked:paused:carry')
     e.wait(lambda: (lambda d: d if (d['systems']['agents'].get('fake') or {}).get('name') == 'blocked'
                     and not d['systems']['agents'].get('loading') else None)(e.dump()), 4, what='fake')
-    e.castle('debug:step:25000')
+    e.clankshire('debug:step:25000')
     d = e.wait(lambda: (lambda d: d if len(d['systems']['notices']['list']) >= 3 else None)(e.dump()), 4, what='notices')
-    e.castle('debug:tp:12,4')
+    e.clankshire('debug:tp:12,4')
     d = e.wait(lambda: (lambda d: d if d['player']['tile'] == [12, 4] else None)(e.dump()), 2, what='tp')
     before = (d['project'], d['map'], d['player']['tile'],
               sorted((n['agent'], n['kind']) for n in d['systems']['notices']['list']))
     renders = d['renders']
-    e.castle('debug:open:pause')
+    e.clankshire('debug:open:pause')
     e.wait(lambda: (lambda d: d if d['panel'] and d['panel'].get('id') == 'pause' else None)(e.dump()), 2, what='pause')
     for _ in range(6):
         if e.dump()['panel']['item'] == 'classic':
             break
         tap(e, 'down')
-    e.castle('key:down:enter')            # the world goes away with this key: no key-up can reach it
+    e.clankshire('key:down:enter')            # the world goes away with this key: no key-up can reach it
     e.wait(lambda: e.status().get('layout') == 'main', 3, what='classic view (layout main)')
     time.sleep(0.5)
     d = back_to_world(e)
@@ -245,7 +245,7 @@ def test_settings_c4_classic_keeps_state(e):
              sorted((n['agent'], n['kind']) for n in d['systems']['notices']['list']))
     assert after == before, (before, after)
     assert d['renders'] < renders or d['seq'] < 50, 'not a new world (renders %s -> %s)' % (renders, d['renders'])
-    e.castle('debug:fake:off')
+    e.clankshire('debug:fake:off')
     print('      %s %s %s, notices %s: unchanged after classic view and back' % before)
 
 
@@ -286,10 +286,10 @@ def test_settings_c4_missing_project_map(e):
         leave_world(e)
         e.write_state('world.json', TWO)
         e.fresh('testfeld', client={'format': 1})
-        e.castle('debug:fake:two-projects:paused')
+        e.clankshire('debug:fake:two-projects:paused')
         e.wait(lambda: (lambda d: d if (d['systems']['agents'].get('fake') or {}).get('name') == 'two-projects'
                         and not d['systems']['agents'].get('loading') else None)(e.dump()), 4, what='fake')
-        e.castle('debug:projects:travel:local:sp2')
+        e.clankshire('debug:projects:travel:local:sp2')
         d = e.wait(lambda: (lambda x: x if x and x['project'] == 'local:sp2'
                             and x['systems']['projects']['travel']['phase'] is None else None)(e.try_dump(0.5)), 5,
                    what='travel over')
@@ -299,7 +299,7 @@ def test_settings_c4_missing_project_map(e):
         assert d['banner'] == 'map_missing'
         print('      %s' % alerts(d, 'map_missing')[0]['text'])
     finally:
-        e.castle('debug:fake:off')
+        e.clankshire('debug:fake:off')
         leave_world(e)
         e.write_state('world.json', EMPTY)
 
@@ -345,21 +345,21 @@ def test_settings_c4_hc_and_core(e):
     d = e.dump()
     assert not alerts(d, 'hc_missing'), 'hc of the instance should be found: %r' % d['alerts']
     try:
-        e.castle('debug:fault:hc')
+        e.clankshire('debug:fault:hc')
         d = wait_alert(e, 'hc_missing')
         assert 'hc' in alerts(d, 'hc_missing')[0]['text']
-        e.castle('debug:fault:core')
+        e.clankshire('debug:fault:core')
         d = wait_alert(e, 'core_down')
         assert d['ready'] and d['map'], 'the world goes on'
         tap(e, 'h')
         assert e.dump()['panel']['id'] == 'help', 'help works'
         tap(e, 'escape')
-        e.castle('debug:fault:off')
+        e.clankshire('debug:fault:off')
         d = e.wait(lambda: (lambda x: x if x and not alerts(x, 'core_down') and not alerts(x, 'hc_missing') else None)(
             e.try_dump(0.5)), 3, what='alerts gone')
         print('      hc and core alerts shown and cleared')
     finally:
-        e.castle('debug:fault:off')
+        e.clankshire('debug:fault:off')
 
 
 def _safe_screen(e, broken, keys=None):
@@ -384,14 +384,14 @@ def _safe_screen(e, broken, keys=None):
         assert d['safe'] is not None and alerts(d, 'manifest'), (d['safe'], d['alerts'])
         assert d['renders'] > 0, 'the window drew nothing'
         st = e.status()
-        assert st.get('layout') == 'castle', st.get('layout')
+        assert st.get('layout') == 'clankshire', st.get('layout')
         hint = d['safe']['hint'] or {}
         if keys:
             assert hint == {'help': keys['help'][0].upper(), 'interact': '/'.join(k.upper() for k in keys['interact'])}, hint
         else:
             assert hint == {'help': 'H', 'interact': 'E/Enter'}, hint
-        e.castle('key:down:%s' % help_key)
-        e.castle('key:up:%s' % help_key)
+        e.clankshire('key:down:%s' % help_key)
+        e.clankshire('key:up:%s' % help_key)
         d = e.wait(lambda: (lambda x: x if x and x['safe'] and x['safe']['help'] else None)(e.try_dump(0.5)), 2,
                    what='safe help')
         shot = os.path.join(e.dev_dir, 'c4-safe.png')
@@ -400,7 +400,7 @@ def _safe_screen(e, broken, keys=None):
         im = Img.load(shot)
         lit = sum(1 for y in range(0, im.h, 4) for x in range(0, im.w, 4) if sum(im.get(x, y)[:3]) > 300)
         assert lit > 50, 'the safe screen looks empty (%d bright samples)' % lit
-        e.castle('key:down:%s' % enter_key)   # the safe screen goes away with this key: no key-up
+        e.clankshire('key:down:%s' % enter_key)   # the safe screen goes away with this key: no key-up
         e.wait(lambda: e.status().get('layout') == 'main', 3, what='classic view from the safe screen')
         return alerts(d, 'manifest')[0]['text'], lit
     finally:
@@ -459,38 +459,38 @@ def test_settings_c4_perf_crowd(e):
     d, secs = e.fresh('lager', client={'format': 1, 'movement': 'free', 'free_drift_after_s': 0})
     out['window_active_before'] = {'active': inactive_window(e)}
     out['start'] = {'start_ms': d['start_ms'], 'switch_to_ready_s': round(secs, 3)}
-    e.castle('debug:fake:crowd')
+    e.clankshire('debug:fake:crowd')
     e.wait(lambda: (lambda x: x if len([f for f in x['figures'] if f.get('agent')]) >= 11 else None)(e.dump()), 15,
            what='crowd figures')
     time.sleep(12)                                       # the orchestrator came, everyone walked to their places
     d = e.dump()
     if len(d['figures']) < 20:                           # Spec 02 §13: 20 figures (test figures fill up)
-        e.castle('debug:spawn:%d:stand' % (20 - len(d['figures'])))
+        e.clankshire('debug:spawn:%d:stand' % (20 - len(d['figures'])))
         d = e.wait(lambda: (lambda x: x if len(x['figures']) >= 20 else None)(e.dump()), 3, what='20 figures')
     figs = len(d['figures'])
     m = e.measure(6)
     out['stand'] = dict(m, figures=figs)
-    e.castle('debug:tp:%d,%d' % tuple(d['player']['tile']))
+    e.clankshire('debug:tp:%d,%d' % tuple(d['player']['tile']))
     walk = {}
     for k in ('d', 'a', 'd', 'a'):
-        e.castle('key:down:' + k)
+        e.clankshire('key:down:' + k)
         walk.setdefault('ms', []).append(e.measure(2.5))
-        e.castle('key:up:' + k)
+        e.clankshire('key:up:' + k)
     ms = walk['ms']
     out['walk'] = {'draws_per_s': round(sum(x['draws_per_s'] for x in ms) / len(ms), 2),
                    'frame_ms_avg': round(max(x['frame_ms_avg'] for x in ms), 3),
                    'frame_ms_max_s': round(max(x['frame_ms_max_s'] for x in ms), 3),
                    'cpu_pct': round(sum(x['cpu_pct'] for x in ms) / len(ms), 2), 'figures': figs}
-    e.castle('debug:fake:pause')                         # no agent changes: what is left is the world's own load
-    e.castle('debug:set:animations:false')
+    e.clankshire('debug:fake:pause')                         # no agent changes: what is left is the world's own load
+    e.clankshire('debug:set:animations:false')
     e.wait(lambda: not any(f['moving'] for f in e.dump()['figures']), 15, what='every figure arrived')
     time.sleep(1.5)
     d = e.dump()
     out['anim_off'] = dict(e.measure(6), figures=len(d['figures']),
                            needs_you=len([f for f in d['figures'] if f['state'] == 'needs_you']),
                            bubbles=len([f for f in d['figures'] if f['bubble']]))
-    e.castle('debug:set:animations:"hidden"')
-    e.castle('debug:fake:off')
+    e.clankshire('debug:set:animations:"hidden"')
+    e.clankshire('debug:fake:off')
     d, _ = e.fresh('testfeld', client={'format': 1})
     now = time.localtime()
     if now.tm_sec > 50:

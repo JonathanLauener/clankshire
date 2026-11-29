@@ -1,11 +1,11 @@
-// Engine, walking and world state outside the app (A3): the parts of mod/castle/src/ that import neither herdr nor
+// Engine, walking and world state outside the app (A3): the parts of mod/clankshire/src/ that import neither herdr nor
 // gpui (engine.js, walk.js, state.js). Run: node --test tests/e2e/engine.test.mjs (also run by test_engine.py
 // inside `python3 tools/e2e.py`).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine, MAX_ERRORS } from "../../mod/castle/src/engine.js";
-import { createWorld, makeFigure, addFigure, setMap, tileOf } from "../../mod/castle/src/state.js";
-import { walkPath, walkTo, stopWalk } from "../../mod/castle/src/walk.js";
+import { Engine, MAX_ERRORS } from "../../mod/clankshire/src/engine.js";
+import { createWorld, makeFigure, addFigure, setMap, tileOf } from "../../mod/clankshire/src/state.js";
+import { walkPath, walkTo, stopWalk } from "../../mod/clankshire/src/walk.js";
 
 const OPEN = [".....", ".....", ".....", ".....", "....."];
 const WALL = ["..#..", "..#..", "..#..", "..#..", "....."];   // the way from (0,2) to (4,2) goes round below

@@ -1,6 +1,6 @@
 """A4 acceptance: walking, camera, doors, positions, E, hanging keys (Spec 02 §6, §10; Spec 04 §1, §5, §12).
 
-Keys come as commands (castle.key:down|up:<key>, the same way as real keys); one test repeats the walk with real
+Keys come as commands (clankshire.key:down|up:<key>, the same way as real keys); one test repeats the walk with real
 keys (wtype), only while the test window is active (Spec 02 §12). Checks read the dump, never pictures.
 Every test here runs in the movement mode grid (client.json "movement"; G2 made free the default): they pin the grid
 rules of A4; test_walk_modes.py covers free, corner and snap.
@@ -76,8 +76,8 @@ def camera_settled(e, timeout=1.0):
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def close_projects(e):
@@ -151,7 +151,7 @@ GRID = {'format': 1, 'movement': 'grid'}     # these tests pin the rules of the 
 
 def start(e, map_id, tile):
     e.fresh(map_id, client=dict(GRID))
-    e.castle('debug:tp:%d,%d' % tuple(tile))
+    e.clankshire('debug:tp:%d,%d' % tuple(tile))
     d = resting(e)
     assert d['player']['tile'] == list(tile), d['player']
     return d
@@ -163,7 +163,7 @@ def test_walk_hold_to_wall(e):
     slot walk while moving and idle after; player.moved once per tile."""
     start(e, 'testfeld', (10, 4))
     t0 = int(time.time() * 1000)
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.3)
     d = e.dump()
     assert d['player']['moving'] and d['player']['anim'] == 'walk' and d['player']['dir'] == 'right', d['player']
@@ -177,7 +177,7 @@ def test_walk_hold_to_wall(e):
     time.sleep(0.5)
     d2 = e.dump()
     assert d2['player']['tile'] == [18, 4] and not d2['player']['moving']
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     no_errors(e, e.dump())
 
 
@@ -188,7 +188,7 @@ def test_walk_tap_one_tile(e):
         tap(e, key)
         d = resting(e)
         assert d['player']['tile'] == want and on_anchor(e, d), (key, d['player'])
-    e.castle('debug:tp:1,2')
+    e.clankshire('debug:tp:1,2')
     resting(e)
     tap(e, 'w')                                      # [1,1] is free, [1,0] wall: one tile up
     d = resting(e)
@@ -208,14 +208,14 @@ def test_walk_taps_while_walking(e):
     into the wall adds nothing."""
     start(e, 'testfeld', (5, 4))
     for pause in (0.05, 0.1, 0.15):
-        e.castle('debug:tp:5,4')
+        e.clankshire('debug:tp:5,4')
         resting(e)
         tap(e, 'd')
         time.sleep(pause)
         tap(e, 'd')
         d = resting(e)
         assert d['player']['tile'] == [7, 4] and on_anchor(e, d), (pause, d['player'])
-    e.castle('debug:tp:5,4')
+    e.clankshire('debug:tp:5,4')
     resting(e)
     t0 = int(time.time() * 1000)
     for _ in range(3):
@@ -232,7 +232,7 @@ def test_walk_taps_while_walking(e):
     print('      drei Antipper: dritter bei x %.2f, steht auf %r' % (i3, d['player']['tile']))
     assert d['player']['tile'] == [want, 4] and on_anchor(e, d), (i3, d['player'])
     assert 7 <= want <= 8, want
-    e.castle('debug:tp:5,4')
+    e.clankshire('debug:tp:5,4')
     resting(e)
     t0 = int(time.time() * 1000)
     tap(e, 'd')
@@ -241,7 +241,7 @@ def test_walk_taps_while_walking(e):
     d = resting(e)
     assert d['player']['tile'] == [6, 5] and d['player']['dir'] == 'down' and on_anchor(e, d), d['player']
     assert [s['tile'] for s in moved_events(d, t0)] == [[6, 4], [6, 5]], moved_events(d, t0)
-    e.castle('debug:tp:2,4')
+    e.clankshire('debug:tp:2,4')
     resting(e)
     tap(e, 'a')                                      # [1,4] free, [0,4] wall
     time.sleep(0.05)
@@ -256,20 +256,20 @@ def test_walk_turns_and_two_keys(e):
     to the older one; every step goes to a neighbour tile."""
     d = start(e, 'testfeld', (2, 2))
     t0 = d['t']
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.45)
-    e.castle('key:down:s')                           # newest: down (d still held)
+    e.clankshire('key:down:s')                           # newest: down (d still held)
     time.sleep(0.25)
     d = e.dump()
     assert d['player']['want'] == 'down', d['player']
     time.sleep(0.6)
     d = e.dump()
     assert d['player']['dir'] == 'down', d['player']
-    e.castle('key:up:s')                             # back to the older key: right
+    e.clankshire('key:up:s')                             # back to the older key: right
     time.sleep(0.6)
     d = e.dump()
     assert d['player']['dir'] == 'right' and d['player']['want'] == 'right', d['player']
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     d = resting(e)
     assert on_anchor(e, d), d['player']
     steps = moved_events(d, t0)
@@ -285,16 +285,16 @@ def test_walk_turns_and_two_keys(e):
         prev = t
     assert dirs == ['right', 'down', 'right'], dirs
     # Opposite keys: hold a, then d: d wins; let go of d: a again.
-    e.castle('debug:tp:9,4')
+    e.clankshire('debug:tp:9,4')
     resting(e)
-    e.castle('key:down:a')
+    e.clankshire('key:down:a')
     time.sleep(0.3)
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.6)
     d = e.dump()
     assert d['player']['dir'] == 'right', d['player']
-    e.castle('key:up:d')
-    e.castle('key:up:a')
+    e.clankshire('key:up:d')
+    e.clankshire('key:up:a')
     d = resting(e)
     assert on_anchor(e, d), d['player']
     no_errors(e, d)
@@ -303,16 +303,16 @@ def test_walk_turns_and_two_keys(e):
 def test_walk_run(e):
     """Shift held: 8 tiles/s; Shift changed while walking takes effect at the next tile anchor."""
     start(e, 'lager', (5, 10))
-    e.castle('key:down:shift')
-    e.castle('key:down:d')
+    e.clankshire('key:down:shift')
+    e.clankshire('key:down:d')
     time.sleep(0.2)
     d = e.dump()
     assert d['player']['speed'] == RUN_TPS and d['player']['running'], d['player']
-    e.castle('key:up:shift')
+    e.clankshire('key:up:shift')
     time.sleep(0.5)
     d = e.dump()
     assert d['player']['speed'] == WALK_TPS and d['player']['moving'], d['player']
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     d = resting(e)
     assert on_anchor(e, d), d['player']
     no_errors(e, d)
@@ -322,14 +322,14 @@ def test_walk_run_real_shift(e):
     """Real Shift pressed or let go while a real direction key is held changes the speed at the next tile anchor
     (the key repeats carry the modifiers of the first press and must not undo it). Only with an active window."""
     start(e, 'lager', (5, 10))
-    e.castle('focus')
+    e.clankshire('focus')
     if not e.window_active():
         e.focus_window()
     for keys, phases in [
         (['-P', 'd', '-s', '450', '-M', 'shift', '-s', '700', '-m', 'shift', '-s', '700', '-p', 'd'], [WALK_TPS, RUN_TPS, WALK_TPS]),
         (['-M', 'shift', '-P', 'd', '-s', '600', '-m', 'shift', '-s', '800', '-p', 'd'], [RUN_TPS, WALK_TPS]),
     ]:
-        e.castle('debug:tp:5,10')
+        e.clankshire('debug:tp:5,10')
         resting(e)
         e.guard()
         t0 = time.time()
@@ -358,7 +358,7 @@ def test_walk_key_map_from_client_json(e):
     """The key map comes from Spec 04 §1 and can be overridden in client.json "keys" (action -> keys): also run
     (Space instead of Shift) and back (Q instead of Esc: it opens and closes the pause menu, Esc no longer does)."""
     e.fresh('testfeld', client=dict(GRID, keys={'up': ['i'], 'interact': ['x'], 'run': ['space'], 'back': ['q']}))
-    e.castle('debug:tp:8,4')
+    e.clankshire('debug:tp:8,4')
     d = resting(e)
     assert d['input']['keys']['up'] == ['i'] and d['input']['keys']['down'] == ['s', 'down'], d['input']['keys']
     tap(e, 'i')
@@ -373,25 +373,25 @@ def test_walk_key_map_from_client_json(e):
     d = e.dump()
     assert any(x['type'] == 'player.interact' and x['t'] >= t0 for x in d['events']), 'x did not interact'
     # run on Space: Space + D runs, Shift + D walks.
-    e.castle('debug:tp:2,4')
+    e.clankshire('debug:tp:2,4')
     resting(e)
-    e.castle('key:down:space')
-    e.castle('key:down:d')
+    e.clankshire('key:down:space')
+    e.clankshire('key:down:d')
     time.sleep(0.15)
     d = e.dump()
     assert d['player']['speed'] == RUN_TPS and d['player']['running'], d['player']
-    e.castle('key:up:d')
-    e.castle('key:up:space')
+    e.clankshire('key:up:d')
+    e.clankshire('key:up:space')
     resting(e)
-    e.castle('debug:tp:2,4')
+    e.clankshire('debug:tp:2,4')
     resting(e)
-    e.castle('key:down:shift')
-    e.castle('key:down:d')
+    e.clankshire('key:down:shift')
+    e.clankshire('key:down:d')
     time.sleep(0.15)
     d = e.dump()
     assert d['player']['speed'] == WALK_TPS and not d['player']['running'], d['player']
-    e.castle('key:up:d')
-    e.castle('key:up:shift')
+    e.clankshire('key:up:d')
+    e.clankshire('key:up:shift')
     resting(e)
     # back on Q: opens the pause menu in the world and closes it (also the help); Esc has no action now.
     tap(e, 'q')
@@ -426,16 +426,16 @@ def test_walk_random_never_blocked(e):
             if r < 0.35 or not held:
                 k = rnd.choice(keys)
                 if k not in held:
-                    e.castle('key:down:' + k)
+                    e.clankshire('key:down:' + k)
                     held.append(k)
             elif r < 0.7:
                 k = held.pop(rnd.randrange(len(held)))
-                e.castle('key:up:' + k)
+                e.clankshire('key:up:' + k)
             elif r < 0.8:
                 k = rnd.choice(keys)
                 tap(e, k)
             elif r < 0.85:
-                e.castle('key:%s:shift' % rnd.choice(['down', 'up']))
+                e.clankshire('key:%s:shift' % rnd.choice(['down', 'up']))
             time.sleep(rnd.uniform(0.02, 0.35))
             if rnd.random() < 0.3:
                 d = e.dump()
@@ -449,8 +449,8 @@ def test_walk_random_never_blocked(e):
                 assert p['blocked_entered'] == [], p['blocked_entered']
     finally:
         for k in held:
-            e.castle('key:up:' + k)
-        e.castle('key:up:shift')
+            e.clankshire('key:up:' + k)
+        e.clankshire('key:up:shift')
     d = resting(e)
     print('      Zufallslauf: %d Proben, %d Kacheln gelaufen, %d Läufe, Karten %s' % (
         samples, d['player']['tiles_moved'], d['player']['runs'], sorted(maps)))
@@ -465,9 +465,9 @@ def test_walk_renders_20_tiles(e):
     start(e, 'lager', (37, 10))
     assert run_end(e, 'lager', (37, 10), (1, 0)) == [57, 10]
     d0 = e.dump()
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     d = stands(e, 8)
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     n = d['renders'] - d0['renders']
     print('      20 Kacheln: %d Zeichnungen, %d Wegstücke, Fenster aktiv %s' % (n, d['player']['legs'] - d0['player']['legs'], d['window_active']))
     assert d['player']['tile'] == [57, 10], d['player']
@@ -479,7 +479,7 @@ def test_walk_renders_20_tiles(e):
 def test_walk_real_keys(e):
     """The same walk with real key presses (wtype), only while the test window is active (Spec 02 §12)."""
     start(e, 'testfeld', (10, 4))
-    e.castle('focus')
+    e.clankshire('focus')
     if not e.window_active():
         e.focus_window()
     e.guard()
@@ -512,16 +512,16 @@ def test_camera_edges(e):
     lim = [math.floor(mp['size'][i] * mp['tile'] - d['view_art'][i]) for i in range(2)]
     for key, step, axis, edge in [('a', (-1, 0), 0, 0), ('d', (1, 0), 0, lim[0]), ('w', (0, -1), 1, 0), ('s', (0, 1), 1, lim[1])]:
         t_from = edge_start(e, 'lager', step)
-        e.castle('debug:tp:%d,%d' % tuple(t_from))
+        e.clankshire('debug:tp:%d,%d' % tuple(t_from))
         resting(e)
         d = camera_settled(e)                        # right after debug:tp (next render)
-        e.castle('key:down:' + key)
+        e.clankshire('key:down:' + key)
         time.sleep(0.1)
         dm = e.dump()
         seg = dm['camera_seg']
         assert seg['phase'] in ('move', 'rest'), seg
         d = stands(e, 10)
-        e.castle('key:up:' + key)
+        e.clankshire('key:up:' + key)
         want_tile = run_end(e, 'lager', t_from, step)
         assert d['player']['tile'] == want_tile, (key, d['player']['tile'], want_tile)
         close_projects(e)                            # C2: a run up to the gate opens the project list
@@ -530,9 +530,9 @@ def test_camera_edges(e):
         assert 0 <= d['camera'][0] <= lim[0] and 0 <= d['camera'][1] <= lim[1], d['camera']
     # Lockstep: walking from the middle to the right, the camera moves exactly until the player crosses the line
     # where the camera reaches the right edge, then stands (one segment, the player's speed).
-    e.castle('debug:tp:30,15')
+    e.clankshire('debug:tp:30,15')
     d = resting(e)
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.1)
     d = e.dump()
     leg, seg = d['player']['leg'], d['camera_seg']
@@ -544,27 +544,27 @@ def test_camera_edges(e):
     # Same speed from the same render on: the figure's transition takes leg.dur from its first render, the camera
     # reaches the clamp line exactly when the drawn figure crosses it (not shorter by the render delay).
     assert abs(seg['dur'] - t_clamp) <= 2, 'camera %d ms, player reaches the clamp line after %.0f ms' % (seg['dur'], t_clamp)
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     resting(e)
     # From the left edge to the right: the camera waits while the player is within half a view of the edge.
-    e.castle('debug:tp:1,10')
+    e.clankshire('debug:tp:1,10')
     resting(e)
     d = camera_settled(e)
     assert d['camera'][0] == 0, d['camera']
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.15)
     d = e.dump()
     assert d['camera_seg']['phase'] == 'wait' and d['camera'][0] == 0, d['camera_seg']
     time.sleep(3.4)                                  # beyond half the view width (about 15 tiles at 4.5/s)
     d = e.dump()
     assert d['camera_seg']['phase'] == 'move', d['camera_seg']
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     resting(e)
     camera_settled(e)
     # A map smaller than the window stands in the middle. N = 2 (client "n"): with lager's view.min_tiles (W1) a
     # 1080p window gets N = 3, and testfeld (20 x 12 tiles) is no longer smaller than that view.
     e.fresh('testfeld', client=dict(GRID, n=2))
-    e.castle('debug:tp:10,4')
+    e.clankshire('debug:tp:10,4')
     resting(e)
     d = camera_settled(e)
     mp = e.manifest()['maps']['testfeld']
@@ -573,7 +573,7 @@ def test_camera_edges(e):
     small = [i for i in range(2) if mp['size'][i] * mp['tile'] < d['view_art'][i]]
     assert small, 'testfeld is not smaller than the view %r in any axis' % d['view_art']
     assert all(d['camera'][i] < 0 for i in small), (d['camera'], small)
-    e.castle('debug:tp:2,9')
+    e.clankshire('debug:tp:2,9')
     resting(e)
     d2 = camera_settled(e)
     assert all(d2['camera'][i] == d['camera'][i] for i in small), 'a centred axis moved: %r -> %r' % (d['camera'], d2['camera'])
@@ -588,9 +588,9 @@ def test_camera_lockstep(e):
     d = camera_settled(e)
     mp = e.manifest()['maps']['lager']
     T = mp['tile']
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.24)
-    e.castle('key:up:d')                             # re-aimed at the next anchor, about 0.9 tiles away
+    e.clankshire('key:up:d')                             # re-aimed at the next anchor, about 0.9 tiles away
     d = e.wait(lambda: (lambda x: x if x['camera_seg']['leg'] == x['player']['legs'] else None)(e.dump()), 0.5,
                interval=0.01, what='camera segment of the re-aimed leg')
     seg = d['camera_seg']
@@ -600,27 +600,27 @@ def test_camera_lockstep(e):
     camera_settled(e)
     # From the left edge: the clamp line lies at half the view; start 0.25 to 1.25 tiles before it, so that the
     # wake-up comes before the next logic tick most of the time (that tick's settle() would arm the job as well).
-    e.castle('debug:set:animations:false')
+    e.clankshire('debug:set:animations:false')
     half = d['view_art'][0] / 2
     x0 = math.floor((half - T // 2) / T - 0.25)
     assert x0 >= 1 and run_end(e, 'lager', (x0, 10), (1, 0))[0] > x0 + 4, x0
     for _ in range(4):
-        e.castle('debug:tp:%d,10' % x0)
+        e.clankshire('debug:tp:%d,10' % x0)
         resting(e)
         d = camera_settled(e)
         assert d['camera'][0] == 0, d['camera']
         t_press = d['t']
-        e.castle('key:down:d')
+        e.clankshire('key:down:d')
         time.sleep(0.8)                              # no command until well past the wake-up time
         d = e.dump()
-        e.castle('key:up:d')
+        e.clankshire('key:up:d')
         seg = d['camera_seg']
         assert seg['phase'] == 'move' and seg['woke'] and seg['woke'] > t_press, (seg, t_press)
         late = seg['since'] - seg['woke']
         print('      Kamera fährt %d ms nach ihrem Weckzeitpunkt an' % late)
         assert 0 <= late <= 60, 'camera started %d ms after its wake-up time' % late
         resting(e)
-    e.castle('debug:set:animations:true')
+    e.clankshire('debug:set:animations:true')
     no_errors(e, e.dump())
 
 
@@ -669,7 +669,7 @@ def test_door_and_positions(e):
     time.sleep(0.3)
     d = e.dump()
     assert d['map'] == 'testfeld' and d['player']['tile'] == [16, 10], 'standing on the door must not trigger it'
-    # Position saved and restored (the world starts from scratch: layout main -> castle).
+    # Position saved and restored (the world starts from scratch: layout main -> clankshire).
     tap(e, 'a')
     resting(e)
     time.sleep(0.7)
@@ -706,7 +706,7 @@ def test_positions_saved_on_close(e):
     assert d['map'] == 'testfeld' and d['player']['tile'] == [9, 4] and d['player']['dir'] == 'right', d['player']
     start(e, 'lager', (10, 10))
     time.sleep(0.6)
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(1.0)
     d = e.dump()
     assert d['player']['moving'], d['player']
@@ -716,27 +716,27 @@ def test_positions_saved_on_close(e):
     assert x <= saved[0] <= x + 2 and saved[1:] == [10, 'right'], (x, saved)
     d = e.dump()
     assert d['player']['tile'] == saved[:2] and not d['player']['moving'], (d['player'], saved)
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     no_errors(e, d)
 
 
 def switch_back(e, saved):
-    """Layout main (close() of the map), wait until positions.json shows `saved`, back to castle."""
+    """Layout main (close() of the map), wait until positions.json shows `saved`, back to clankshire."""
     e.do('layout.switch', {'name': 'main'})
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
     pos = e.wait(lambda: (lambda p: p if p and saved(p) else None)(e.read_json(e.state_path('positions.json'))), 2,
                  what='positions.json written by close()')
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)),
            5, interval=0.02, what='first ready dump')
     return pos
 
 
 def restart_world(e):
-    """Layout main -> castle without writing state files: the mod starts from scratch and reads them."""
+    """Layout main -> clankshire without writing state files: the mod starts from scratch and reads them."""
     e.do('layout.switch', {'name': 'main'})
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     return e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)),
                   5, interval=0.02, what='first ready dump')
 
@@ -746,7 +746,7 @@ def test_interact_targets(e):
     player.interact; the HUD hint says what E would do; a gate sends ui.open projects; E on a door enters it."""
     d = start(e, 'testfeld', (4, 5))
     assert d['player']['dir'] == 'down', d['player']     # the spawn's direction, kept by debug:tp
-    e.castle('debug:spawn:1:stand:4,6')
+    e.clankshire('debug:spawn:1:stand:4,6')
     time.sleep(0.6)                                  # the HUD hint follows in the logic tick (500 ms)
     d = e.dump()
     tgt = d['player']['target']
@@ -761,10 +761,10 @@ def test_interact_targets(e):
     assert ev and ev[-1]['target'] and ev[-1]['target']['kind'] == 'figure', ev
     tests = [f for f in d['figures'] if f.get('test')]     # not the residents of the instance's space (Spec 03 §4)
     assert ev[-1]['target']['id'] == tests[0]['id'], (ev, d['figures'])
-    e.castle('debug:tp:5,7')                         # diagonal neighbour: within 1.5 tiles
+    e.clankshire('debug:tp:5,7')                         # diagonal neighbour: within 1.5 tiles
     d = resting(e)
     assert d['player']['target'] and d['player']['target']['where'] == 'near', d['player']['target']
-    e.castle('debug:tp:8,5')                         # nothing in reach
+    e.clankshire('debug:tp:8,5')                         # nothing in reach
     d = resting(e)
     assert d['player']['target'] is None and d['player']['hints'] == [], (d['player']['target'], d['player']['hints'])
     t0 = int(time.time() * 1000)
@@ -774,13 +774,13 @@ def test_interact_targets(e):
     ev = [x['data'] for x in d['events'] if x['type'] == 'player.interact' and x['t'] >= t0]
     assert ev and ev[-1]['target'] is None, ev
     # A sign under the player (testfeld: forge sign [3,3]).
-    e.castle('debug:spawn:0')
-    e.castle('debug:tp:3,3')
+    e.clankshire('debug:spawn:0')
+    e.clankshire('debug:tp:3,3')
     d = resting(e)
     assert d['player']['target'] and d['player']['target']['kind'] == 'sign', d['player']['target']
     assert d['player']['hints'][0]['kind'] == 'sign', d['player']['hints']
     # The gate [1,5]: standing on it, E sends ui.open projects.
-    e.castle('debug:tp:1,5')
+    e.clankshire('debug:tp:1,5')
     resting(e)
     t0 = int(time.time() * 1000)
     tap(e, 'e')
@@ -790,23 +790,23 @@ def test_interact_targets(e):
     assert opens and opens[-1]['panel'] == 'projects', opens
     close_projects(e)                                # C2: the list is a real panel now and would take the keys
     # Walking onto the gate sends it too.
-    e.castle('debug:tp:3,5')
+    e.clankshire('debug:tp:3,5')
     resting(e)
     t0 = int(time.time() * 1000)
-    e.castle('key:down:a')
+    e.clankshire('key:down:a')
     d = stands(e)
-    e.castle('key:up:a')
+    e.clankshire('key:up:a')
     d = e.dump()
     assert d['player']['tile'] == [1, 5], d['player']
     assert any(x['type'] == 'ui.open' and x['data']['panel'] == 'projects' and x['t'] >= t0 for x in d['events'])
     close_projects(e)
     # Standing on the door [16,10] (a spawn lies there): the target, but no change of map until E.
-    e.castle('debug:tp:16,10')
+    e.clankshire('debug:tp:16,10')
     d = resting(e)
     assert d['player']['target']['kind'] == 'door' and d['player']['target']['where'] == 'here', d['player']['target']
     assert d['map'] == 'testfeld'
     # The door in front (facing left after the walk to the gate): E walks in and the map changes.
-    e.castle('debug:tp:17,10')
+    e.clankshire('debug:tp:17,10')
     d = resting(e)
     assert d['player']['dir'] == 'left' and d['player']['target']['where'] == 'front', d['player']
     tap(e, 'e')
@@ -818,13 +818,13 @@ def test_hanging_key(e):
     """key:down:w, then a panel opens and closes: the figure stands (an open panel empties the held keys)."""
     for panel in ('test', 'pause'):
         start(e, 'testfeld', (8, 10))
-        e.castle('key:down:w')
+        e.clankshire('key:down:w')
         time.sleep(0.25)
-        e.castle('debug:open:' + panel)
+        e.clankshire('debug:open:' + panel)
         d = e.dump()
         assert d['panel'] and d['panel']['id'] == panel and d['input']['held'] == [], (d['panel'], d['input']['held'])
         time.sleep(0.4)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         time.sleep(0.5)
         d = e.dump()
         assert not d['player']['moving'] and on_anchor(e, d), d['player']
@@ -833,13 +833,13 @@ def test_hanging_key(e):
         time.sleep(0.5)
         d2 = e.dump()
         assert d2['player']['tile'] == d['player']['tile'] and not d2['player']['moving'], d2['player']
-        e.castle('key:up:w')
+        e.clankshire('key:up:w')
         # While a panel is open, keys do not walk.
-        e.castle('debug:open:' + panel)
-        e.castle('key:down:d')
+        e.clankshire('debug:open:' + panel)
+        e.clankshire('key:down:d')
         time.sleep(0.4)
         d = e.dump()
         assert not d['player']['moving'] and d['player']['tile'] == d2['player']['tile'], d['player']
-        e.castle('key:up:d')
-        e.castle('debug:close')
+        e.clankshire('key:up:d')
+        e.clankshire('debug:close')
     no_errors(e, e.dump())

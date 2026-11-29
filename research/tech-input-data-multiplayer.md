@@ -13,8 +13,8 @@ shipped docs, the local `claude` 2.1.316 binary and the local Herdr TUI 0.9.1 `-
 | `herdrdev/herdr-layout-examples` | main @ `0ec967640b` (2026-11-01) | |
 
 - Citations are `repo/path:line`. Every cited file is saved under
-  `~/herdr-castle/research/src/<repo>/<path>`.
-- Excerpts cut out of the local Claude Code binary are in `~/herdr-castle/research/evidence/`.
+  `~/clankshire/research/src/<repo>/<path>`.
+- Excerpts cut out of the local Claude Code binary are in `~/clankshire/research/evidence/`.
 - Confidence words: **confirmed in source** (I read the code that does it), **documented** (only the
   docs say so), **inferred** (follows from code, not exercised), **unknown**.
 
@@ -89,10 +89,10 @@ only `alt-`, `ctrl-`, `ctrl-shift-` chords plus `f2` and `shift-f2`; the UI kit 
 Deeper contexts win. An action is an app command, `send:<text>`, `<mod>.<command>` or the word
 `terminal`, which switches a binding off in that section. `<mod>.<command>` is delivered to
 `nextCommand()` of **every shown copy** of that mod, hidden copies get nothing. A payload works:
-`"castle.go:up"` arrives as `"go:up"`.
+`"clankshire.go:up"` arrives as `"go:up"`.
 
-Do not bind plain letters in `global` or `layout:castle`: the window root is on every focus path, so
-such a binding would also eat that letter in terminals and in every text input. `mod:castle` is safe
+Do not bind plain letters in `global` or `layout:clankshire`: the window root is on every focus path, so
+such a binding would also eat that letter in terminals and in every text input. `mod:clankshire` is safe
 because it only applies while the map has focus.
 
 **How a mod gets the keyboard.** Three ways, only the first is reliable in a map-only layout:
@@ -125,10 +125,10 @@ So after a terminal overlay closes the keyboard is on the window root, not on th
 take it back. Recommended, in this order:
 
 - Handle `"focus"` in the `nextCommand()` loop with `this.handle.focus()` (the app's own test does this).
-- The overlay's header mod implements `async close(cx)` and calls `run("castle.focus")`.
+- The overlay's header mod implements `async close(cx)` and calls `run("clankshire.focus")`.
 - The map refocuses when `focused()` changes while none of its own overlays is open.
-- Root `on_mouse_down` focuses, and one safe key in `layout:castle` (for example `f1`) maps to
-  `castle.focus` as a manual fallback.
+- Root `on_mouse_down` focuses, and one safe key in `layout:clankshire` (for example `f1`) maps to
+  `clankshire.focus` as a manual fallback.
 - At start, focus again after a short `cx.timer.after`.
 
 A blind watchdog timer that refocuses whenever `handle.is_focused()` is false is not safe: a mod
@@ -197,7 +197,7 @@ Drawing the RPG dialog box inside the map mod itself avoids all of this, since f
    `focused()` change.
 4. Open and close the palette (`ctrl-shift-p`) and a terminal overlay; check each refocus trigger.
 5. Held key, then an overlay opens before the key-up: make sure the avatar does not keep walking.
-6. `keys.json`: `mod:castle` chord, `layout:castle` `f1` to `castle.focus`, and that a `terminal`
+6. `keys.json`: `mod:clankshire` chord, `layout:clankshire` `f1` to `clankshire.focus`, and that a `terminal`
    entry with the action `terminal` really switches a binding off.
 
 ---
@@ -212,7 +212,7 @@ The shipped peek is the model to copy:
 
 ```js
 openOverlay({ kind: "dialog", width: 0.9, height: 0.9, layout: { type: "column", children: [
-  { type: "block", size: { px: 34 }, content: { mod: "castle", props: { role: "termbar", terminal: addr } } },
+  { type: "block", size: { px: 34 }, content: { mod: "clankshire", props: { role: "termbar", terminal: addr } } },
   { type: "block", content: { terminal: addr } } ] } });
 ```
 
@@ -238,7 +238,7 @@ with a layout, so Esc reaches the program (Claude needs it to interrupt). The wa
 - The shipped `ctrl-shift-w` (`tab.close`) and `ctrl-shift-x` (`pane.close`): while a dialog or popup
   is open they close it instead of the tab.
 - Any key bound to `overlay.close`; without an id it closes the top dialog or popup.
-- `closeOverlay(id)` from a mod, for example from a `castle.close-terminal` command.
+- `closeOverlay(id)` from a mod, for example from a `clankshire.close-terminal` command.
 - A click beside a non-modal dialog, a button in the header mod.
 - The terminal's program ending closes the overlay by itself.
 
@@ -408,7 +408,7 @@ is untested).
 
 ### Test in the spike
 
-1. `hc label <t> castle.act=forge` from a shell and time how long until the mod redraws.
+1. `hc label <t> clankshire.act=forge` from a shell and time how long until the mod redraws.
 2. Dump `terminals()` for a real Claude session in each state and compare with the table.
 3. `exec("sh", ["-c", "printf '%s\\n' \"$1\" | hc connect", "sh", request])` for `doc.get` and
    `doc.set`, including the `on` parameter for another machine.
@@ -520,7 +520,7 @@ Presence through labels on a world terminal: **inferred**.
 2. Create tabs from both clients at the same moment; watch for the conflict toast and that no agent
    is lost.
 3. Open the same agent's terminal on both; watch the size fight.
-4. Two clients writing `hc label burg/<world> castle.p.<name>=...` once or twice a second: measure
+4. Two clients writing `hc label burg/<world> clankshire.p.<name>=...` once or twice a second: measure
    lag and core load. Then the same with a WebSocket relay from the mod.
 5. Confirm the id prefix difference between server and laptop for the same space and terminal.
 
@@ -592,7 +592,7 @@ readable `where` ("<space> / <tab>"): `hc get "$HC_TERMINAL_ID" --json`.
 ```sh
 # PreToolUse / PostToolUse / Stop hook command; does nothing outside a core terminal
 [ -n "$HC_TERMINAL_ID" ] || exit 0
-hc label "$HC_TERMINAL_ID" castle.act=forge castle.tool=Edit >/dev/null 2>&1 &
+hc label "$HC_TERMINAL_ID" clankshire.act=forge clankshire.tool=Edit >/dev/null 2>&1 &
 ```
 
 Hook input from the binary's schemas: PreToolUse `{tool_name, tool_input, tool_use_id}`, PostToolUse
@@ -763,15 +763,15 @@ Send, keys, read behaviour: **confirmed in source**. `kind` and `msg` for Claude
   `herdr.tab` and `herdr.seen`.
 - To get the new address in a mod, call the CLI instead of `run()`:
   `await exec("herdr-app", ["do", "tab.new", JSON.stringify({...})])` prints
-  `{ "space", "tab", "terminal" }`. Then `hc(["label", terminal, "castle.char=mira"])`.
+  `{ "space", "tab", "terminal" }`. Then `hc(["label", terminal, "clankshire.char=mira"])`.
 - `tab.new` changes the model's focused pane, which takes the keyboard from the map (section 1).
 
 **`hc run` with labels.** A terminal that carries the labels appears in the app, on every client:
 
 ```sh
 hc run --bg --keep --json --name mira --cwd /srv/app \
-  --label herdr.space=<space id> --label herdr.tab=<tab id> --label castle.char=mira \
-  -- claude --append-system-prompt-file ~/castle/personas/mira.md -n Mira "first task"
+  --label herdr.space=<space id> --label herdr.tab=<tab id> --label clankshire.char=mira \
+  -- claude --append-system-prompt-file ~/clankshire/personas/mira.md -n Mira "first task"
 ```
 
 - Ids in labels are local to that core: strip the `machine/` prefix. An id the app does not know
@@ -811,7 +811,7 @@ so it does not identify the character.
 | `--permission-mode <mode>` | `acceptEdits`, `auto`, `bypassPermissions`, `manual`, `dontAsk`, `plan` |
 | `--session-id <uuid>` | Fixed session id |
 
-**Mapping a terminal to a character.** Use the label `castle.char=<id>`: it is on the terminal, live
+**Mapping a terminal to a character.** Use the label `clankshire.char=<id>`: it is on the terminal, live
 in `terminals()`, shared with every client and gone when the terminal ends. Weaker options: the core
 name (`--name`, only with `hc run`), the tab name (`agents()[i].tab_name`, people rename tabs), the
 title set by `-n` (Claude prefixes and changes titles).
@@ -863,11 +863,11 @@ the binary** but hidden from `--help`. `exec("herdr-app", ["do", ...])` from ins
 
 | Feature | Verdict | Workaround | Must be tested hands-on |
 |---|---|---|---|
-| Walking with the keyboard | **Feasible with a workaround** | The map mod owns focus itself: own handle, refocus on the triggers in section 1, held-key set from key-down and key-up, steps from a timer. No plain-key bindings outside `mod:castle`. `pane.go` and `focusable` do not help in a map-only layout | Focus at start, after `tab.new`, after overlays and the palette; repeat and key-up under Hyprland; stuck keys |
+| Walking with the keyboard | **Feasible with a workaround** | The map mod owns focus itself: own handle, refocus on the triggers in section 1, held-key set from key-down and key-up, steps from a timer. No plain-key bindings outside `mod:clankshire`. `pane.go` and `focusable` do not help in a map-only layout | Focus at start, after `tab.new`, after overlays and the palette; repeat and key-up under Hyprland; stuck keys |
 | Dialog box with quick answers | **Feasible with a workaround** | Draw it inside the map mod. Prompt text and type from `terminals()[i].report` (`kind`, `msg`). Answer with `hc keys`, because `hc send` refuses while blocked. Quick answers only for `kind === "permission"`; everything else offers the terminal | Which keys answer which Claude option; the 3 s quiet wait; other agents' reports |
 | Opening the real terminal over the map | **Feasible with a workaround** | `openOverlay({ kind: "dialog", layout })` with an own header mod. Esc cannot close it; use `ctrl-shift-w` or an own binding. The header's `close()` gives focus back to the map | Auto-focus, close keys, focus return, first resize, two viewers |
-| Name tags with task and activity | **Feasible with a workaround** | Character from the label `castle.char`; task from the tab name or Claude's `msg`; activity from Claude Code hooks that write `castle.act` with `hc label`. Nothing built in reports the current tool | Label latency and cost; hook set on every machine that runs agents |
-| An orchestrator that starts other characters | **Feasible** | Menu: `herdr-app do tab.new` through `exec`, then label. Orchestrator agent: `hc run --bg --keep --label herdr.space/tab --label castle.char` with a persona flag. Own notifications, because the app stays silent for children; `--outlive-parent` if they must survive | Adoption on all clients, parent notes, trust dialog, PATH for `hc run` |
+| Name tags with task and activity | **Feasible with a workaround** | Character from the label `clankshire.char`; task from the tab name or Claude's `msg`; activity from Claude Code hooks that write `clankshire.act` with `hc label`. Nothing built in reports the current tool | Label latency and cost; hook set on every machine that runs agents |
+| An orchestrator that starts other characters | **Feasible** | Menu: `herdr-app do tab.new` through `exec`, then label. Orchestrator agent: `hc run --bg --keep --label herdr.space/tab --label clankshire.char` with a persona flag. Own notifications, because the app stays silent for children; `--outlive-parent` if they must survive | Adoption on all clients, parent notes, trust dialog, PATH for `hc run` |
 | Two to four people sharing one world on the home server | **Feasible with a workaround** | Spaces, tabs and agents are shared natively: each laptop adds the server with `hc machine add` over SSH. Avatars need an own channel (labels on a world terminal, or a WebSocket relay). Shared per-agent state goes into labels, never `shared()`. Mod and art on every client. Everyone gets a full shell as the server account, so use a dedicated account for anyone not fully trusted | Two clients at once, conflict toast, size fight, presence lag, id prefixes |
 
 ## Things that are not possible as assumed

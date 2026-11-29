@@ -25,7 +25,7 @@ deinem Start) E1–E3; lies deren STATUS-Zeilen.
   Ein Test, der `mpv` startet, beendet ihn sicher (auch bei Fehlschlag) und prüft, dass kein Abspieler übrig bleibt.
 
 ## Auftrag
-Herdr Castle bekommt Töne (Hinweis, Tür, Bestätigung, Stufenaufstieg) und Musik je Tageszeit. Töne sind im
+Clankshire bekommt Töne (Hinweis, Tür, Bestätigung, Stufenaufstieg) und Musik je Tageszeit. Töne sind im
 Arbeitsalltag wichtig: Der Nutzer hört, dass eine Figur ihn braucht, auch wenn er woanders hinschaut. Musik ist
 Beigabe. Du baust das Ton-System, eine Wiedergabe für Musik in eigenem Prozess und einen Satz schlichter,
 selbst erzeugter Platzhalter-Töne. Es wird nichts Fremdes eingebaut: keine Musikstücke, keine Klänge aus
@@ -34,10 +34,10 @@ bestehenden Werken. Echte Musik legt der Nutzer später selbst in den Themen-Ord
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §17, §14. `plan/specs/02-engine.md` §8 (`ctx.sfx`).
 - `plan/specs/01-inhalte.md` §5 (`sounds`, `music`). `plan/facts/S2.md` (Tonformat, Verzögerung, Musik-Verfahren).
-- `mod/castle/src/host/audio.js` (Gerüst), Stellen, die `ctx.sfx` rufen (`grep -rn "sfx(" mod/castle/src`).
+- `mod/clankshire/src/host/audio.js` (Gerüst), Stellen, die `ctx.sfx` rufen (`grep -rn "sfx(" mod/clankshire/src`).
 
 ## Dir gehören
-`mod/castle/src/host/audio.js`, `mod/castle/src/systems/audio.js`, `tools/castlelib/mksfx.py`,
+`mod/clankshire/src/host/audio.js`, `mod/clankshire/src/systems/audio.js`, `tools/clankshirelib/mksfx.py`,
 `content/themes/lager/sounds/`, `content/themes/lager/music/LIESMICH.md`, `content/themes/lager/CREDITS.md`,
 `tests/tools/test_sfx*.py`, `tests/e2e/test_audio*.py`. In `registry.js`, `content/themes/lager/theme.json`
 (Abschnitte `sounds`, `music`) die Einträge.

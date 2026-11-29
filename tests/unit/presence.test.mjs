@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   promptRegion, promptHash, blockedOf, turnOf, samePrompt, answerKey, guardDecision, canon, sharedPart, mergeShared,
   reconcileShared, changedShared,
-} from "../../mod/castle/src/pure/presence.js";
+} from "../../mod/clankshire/src/pure/presence.js";
 
 const BOX = "─".repeat(40);
 const screen = (footer, cmd = "touch f0l-answer-50.txt") => [

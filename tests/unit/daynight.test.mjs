@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { phaseAt, DEFAULT_HOURS, PHASE_LEVEL } from "../../mod/castle/src/pure/daynight.js";
+import { phaseAt, DEFAULT_HOURS, PHASE_LEVEL } from "../../mod/clankshire/src/pure/daynight.js";
 
 const H = { dawn: 6, day: 8, dusk: 19, night: 21 };
 const at = (h, m = 0, s = 0) => new Date(2026, 10, 10, h, m, s);

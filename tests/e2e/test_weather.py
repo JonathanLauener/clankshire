@@ -38,7 +38,7 @@ def test_weather_rain_frames(e):
     layers = th['weather'].get('layers') or {}
     assert {'rain', 'fog', 'snow'} <= set(layers), 'weather pictures missing in the bake: %r' % sorted(layers)
     e.fresh(LAGER, client=dict(CLIENT, weather='off'))
-    e.castle('debug:weather:rain')
+    e.clankshire('debug:weather:rain')
     s = wx(until(e, lambda s: s['shown'] == 'rain' and s['layer'] and s['hud'], 'rain drawn'))
     assert s['source'] == 'debug' and s['tiles'] > 0 and s['hud'] == 'Rain', s
     f0 = s['frames_drawn']
@@ -46,21 +46,21 @@ def test_weather_rain_frames(e):
     s = wx(e.dump())
     assert s['frames_drawn'] - f0 >= 4, 'rain at 8 fps changed only %d frames in 1.5 s' % (s['frames_drawn'] - f0)
     assert e.dump()['timers']['anim'] is True
-    e.castle('debug:set:animations:false')
+    e.clankshire('debug:set:animations:false')
     e.wait(lambda: not e.dump()['timers']['anim'], 3, what='animation timer off')
     time.sleep(0.3)
     f1 = wx(e.dump())['frames_drawn']
     time.sleep(1.5)
     s = wx(e.dump())
     assert s['frames_drawn'] == f1 and s['layer'], 'the rain moved with animations off: %d -> %d' % (f1, s['frames_drawn'])
-    e.castle('debug:set:animations:"hidden"')
+    e.clankshire('debug:set:animations:"hidden"')
     for kind in ('fog', 'snow'):
-        e.castle('debug:weather:' + kind)
+        e.clankshire('debug:weather:' + kind)
         s = wx(until(e, lambda s, k=kind: s['shown'] == k and s['layer'], kind + ' drawn'))
         f0 = s['frames_drawn']
         time.sleep(1.6)
         assert wx(e.dump())['frames_drawn'] > f0, kind + ' does not move'
-    e.castle('debug:weather:auto')
+    e.clankshire('debug:weather:auto')
     s = wx(until(e, lambda s: s['source'] == 'off' and s['shown'] is None, 'weather off again'))
     assert s['tiles'] == 0 and s['hud'] is None, s
     no_errors(e.dump())
@@ -74,20 +74,20 @@ def test_weather_interior_and_switch(e):
     e.fresh(LAGER, client=dict(CLIENT, weather='random'))
     s = wx(until(e, lambda s: s['source'] == 'random' and s['until_ms'], 'random weather'))
     assert s['kind'] in ('clear', 'rain', 'fog', 'snow') and 20 * 60000 - 5000 <= s['until_ms'] <= 90 * 60000, s
-    e.castle('debug:weather:rain')
+    e.clankshire('debug:weather:rain')
     until(e, lambda s: s['layer'], 'rain drawn')
-    e.castle('debug:tp:%d,%d,%s' % (sx, sy, inner))
+    e.clankshire('debug:tp:%d,%d,%s' % (sx, sy, inner))
     s = wx(until(e, lambda s: s['shown'] is None and not s['layer'] and e.dump()['map'] == inner, 'no rain inside'))
     assert s['kind'] == 'rain' and s['hud'] is None and s['tiles'] == 0, s
     out = th['maps'][LAGER]['spawns']['default']
-    e.castle('debug:tp:%d,%d,%s' % (out[0], out[1], LAGER))
+    e.clankshire('debug:tp:%d,%d,%s' % (out[0], out[1], LAGER))
     until(e, lambda s: s['shown'] == 'rain' and s['layer'], 'rain outside again')
-    e.castle('debug:set:hide:weather')                     # hidden means not drawn (not drawn and frozen)
+    e.clankshire('debug:set:hide:weather')                     # hidden means not drawn (not drawn and frozen)
     until(e, lambda s: s['shown'] == 'rain' and not s['layer'] and s['tiles'] == 0, 'rain hidden')
-    e.castle('debug:set:hide:')
+    e.clankshire('debug:set:hide:')
     until(e, lambda s: s['shown'] == 'rain' and s['layer'], 'rain shown again')
-    e.castle('debug:weather:auto')
-    e.castle('debug:set:weather:off')
+    e.clankshire('debug:weather:auto')
+    e.clankshire('debug:set:weather:off')
     s = wx(until(e, lambda s: s['mode'] == 'off' and s['shown'] is None and s['tiles'] == 0, 'weather off'))
     assert s['hud'] is None and s['source'] == 'off', s
     no_errors(e.dump())
@@ -96,8 +96,8 @@ def test_weather_interior_and_switch(e):
 def test_weather_real_unreachable(e):
     """weather real with a wrong address: no error anywhere, silent fallback to random (dump fallback true)."""
     e.fresh(LAGER, client=dict(CLIENT, weather='off', weather_place='Bern'))
-    e.castle('debug:weather:url:' + quote(WRONG, safe=''))         # before real: never the real service
-    e.castle('debug:set:weather:real')
+    e.clankshire('debug:weather:url:' + quote(WRONG, safe=''))         # before real: never the real service
+    e.clankshire('debug:set:weather:real')
     s = wx(until(e, lambda s: s['real']['fetches'] >= 1 and not s['real']['busy'] and s['real']['ok'] is False,
                  'attempt failed', timeout=15))
     assert s['url'] == WRONG and s['fallback'] is True and s['source'] == 'random' and s['mode'] == 'real', s
@@ -146,8 +146,8 @@ def test_weather_real_stub(e):
         base = 'http://127.0.0.1:%d' % srv.server_address[1]
         Stub.seen = []
         e.fresh(LAGER, client=dict(CLIENT, weather='off', weather_place='Teststadt'))
-        e.castle('debug:weather:url:' + quote(base, safe=''))
-        e.castle('debug:set:weather:real')
+        e.clankshire('debug:weather:url:' + quote(base, safe=''))
+        e.clankshire('debug:set:weather:real')
         # hud and layer are what the last render drew: wait for the render after the change too (until then a random
         # kind from before the answer can still stand there)
         s = wx(until(e, lambda s: s['real']['ok'] is True and s['shown'] == 'snow' and s['hud'] == 'Snow',
@@ -185,22 +185,22 @@ def test_weather_perf_night_rain_crowd(e):
     e.write_state('world.json', EMPTY)
     e.fresh(LAGER, client=dict(CLIENT, movement='free', weather='off'))
     out['window_active_before'] = {'active': inactive_window(e)}
-    e.castle('debug:fake:crowd')
+    e.clankshire('debug:fake:crowd')
     e.wait(lambda: (lambda x: x if len([f for f in x['figures'] if f.get('agent')]) >= 11 else None)(e.dump()), 15,
            what='crowd figures')
     time.sleep(12)                                       # everyone walked to their places
-    e.castle('debug:fake:pause')
-    e.castle('debug:time:23:00')
+    e.clankshire('debug:fake:pause')
+    e.clankshire('debug:time:23:00')
     time.sleep(2)
     d = e.dump()
     out['night'] = dict(e.measure(6), figures=len(d['figures']))
-    e.castle('debug:weather:rain')
+    e.clankshire('debug:weather:rain')
     until(e, lambda s: s['layer'], 'rain drawn')
     time.sleep(1)
     d = e.dump()
     m = e.measure(6)
     out['night_rain'] = dict(m, figures=len(d['figures']), tiles=wx(d)['tiles'])
-    e.castle('debug:fake:off')
+    e.clankshire('debug:fake:off')
     path = os.path.join(e.dev_dir, 'perf-e1.json')
     with open(path, 'w') as f:
         json.dump(out, f, indent=1)

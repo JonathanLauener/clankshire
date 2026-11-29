@@ -6,13 +6,13 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import px  # noqa: E402
 import cutlib  # noqa: E402
 import props  # noqa: E402
 
-OUT = os.path.expanduser('~/herdr-castle/drafts/v2/camp_lpc/sheet.png')
+OUT = os.path.expanduser('~/clankshire/drafts/v2/camp_lpc/sheet.png')
 SCALE = 3
 BG = '#4a6b4f'
 WIDTH = 1500

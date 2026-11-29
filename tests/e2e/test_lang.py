@@ -8,11 +8,11 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# The texts this test compares, from mod/castle/src/strings/<lang>.js (so the test does not repeat the wording).
+# The texts this test compares, from mod/clankshire/src/strings/<lang>.js (so the test does not repeat the wording).
 PROBE = r'''
 const out = {};
 for (const lang of ["en", "de"]) {
-  const S = (await import("./mod/castle/src/strings/" + lang + ".js")).default;
+  const S = (await import("./mod/clankshire/src/strings/" + lang + ".js")).default;
   out[lang] = {
     talk: S.hints.figure,
     pause: S.pauseTitle,
@@ -58,22 +58,22 @@ def check_hint(d, lang):
 def check_panels(e, lang):
     """Pause menu and help in `lang` (opened by the debug channel, closed again)."""
     t = texts()[lang]
-    e.castle('debug:open:pause')
+    e.clankshire('debug:open:pause')
     p = e.dump()['panel']
     assert p and p['id'] == 'pause', p
     assert p['title'] == t['pause'] and p['labels'] == t['labels'] and p['hint'] == t['hint'], (lang, p)
-    e.castle('debug:open:help')
+    e.clankshire('debug:open:help')
     p = e.dump()['panel']
     assert p and p['id'] == 'help', p
     assert p['title'] == t['help'] and p['labels'] and p['labels'][0] == t['walk'], (lang, p)
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     assert e.dump()['panel'] is None
 
 
 def switch(e, lang):
     """debug:set:lang: the very next dump is in the new language, and the world is drawn again."""
     before = e.dump()
-    e.castle('debug:set:lang:' + lang)
+    e.clankshire('debug:set:lang:' + lang)
     d = e.dump()
     assert d['lang'] == lang and d['settings']['lang'] == lang, (d['lang'], d['settings'].get('lang'))
     check_hint(d, lang)
@@ -90,9 +90,9 @@ def test_lang_switch(e):
     d, _ = e.fresh('testfeld', client={'format': 1})
     assert d['lang'] == 'en' and d['settings']['lang'] == 'en', (d['lang'], d['settings'])
     # A figure in front of the player: the HUD hint says what E would do.
-    e.castle('debug:tp:4,5')
+    e.clankshire('debug:tp:4,5')
     resting(e)
-    e.castle('debug:spawn:1:stand:4,6')
+    e.clankshire('debug:spawn:1:stand:4,6')
     d = e.wait(lambda: (lambda x: x if x['player']['hints'] else None)(e.dump()), 2.0, what='HUD hint')
     check_hint(d, 'en')
     check_panels(e, 'en')
@@ -101,12 +101,12 @@ def test_lang_switch(e):
     switch(e, 'en')
     check_panels(e, 'en')
     # An unknown language: English (strings.js), the setting is kept as written.
-    e.castle('debug:set:lang:de')
-    e.castle('debug:set:lang:fr')
+    e.clankshire('debug:set:lang:de')
+    e.clankshire('debug:set:lang:fr')
     d = e.dump()
     assert d['lang'] == 'en', d['lang']
     check_hint(d, 'en')
-    e.castle('debug:spawn:0')
+    e.clankshire('debug:spawn:0')
     no_errors(e, e.dump())
     # client.json "lang": "de": the world starts in German.
     d, _ = e.fresh('testfeld', client={'format': 1, 'lang': 'de'})

@@ -4,7 +4,7 @@ import { registerHooks } from "node:module";
 import {
   rng, pickWeather, holdMinutes, nextRandom, wmoKind, geocodeUrl, forecastUrl, parseGeocode, parseForecast, available,
   MIN_HOLD, MAX_HOLD, KINDS,
-} from "../../mod/castle/src/pure/weather.js";
+} from "../../mod/clankshire/src/pure/weather.js";
 
 const ALL = ["clear", "rain", "fog", "snow"];
 
@@ -123,7 +123,7 @@ registerHooks({
     return next(spec, ctx);
   },
 });
-const DN = await import("../../mod/castle/src/systems/daynight.js");
+const DN = await import("../../mod/clankshire/src/systems/daynight.js");
 
 /** Runs the system's logic tick every `stepS` seconds from local h0:m0 for `minutes`; -> the times (ms since start)
  * at which a drawn value (world.night or the dusk plane) changed and the times at which world.dirty was set. */

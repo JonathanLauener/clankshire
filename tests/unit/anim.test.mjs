@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveAnim, frameAt, slotChain } from "../../mod/castle/src/pure/anim.js";
+import { resolveAnim, frameAt, slotChain } from "../../mod/clankshire/src/pure/anim.js";
 
 // Manifest-style sprite (Spec 01 §7): anims[slot][dir] = { row, frames, fps, loop }.
 const FULL = {

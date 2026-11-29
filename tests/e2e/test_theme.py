@@ -18,7 +18,7 @@ def clean_world(e):
 
 
 def tp(e, x, y, map_id):
-    e.castle('debug:tp:%d,%d,%s' % (x, y, map_id))
+    e.clankshire('debug:tp:%d,%d,%s' % (x, y, map_id))
     return e.wait(lambda: (lambda d: d if d['player']['map'] == map_id and d['player']['tile'] == [x, y] else None)(e.dump()),
                   3, what='player on %s %d,%d' % (map_id, x, y))
 
@@ -64,7 +64,7 @@ def test_theme_dialog_background_per_tile(e):
     for (x, y, m), (source, area, frm) in cases:
         bg = info(tp(e, x, y, m))['dialog_bg']
         assert (bg['map'], bg['tile'], bg['source'], bg['area'], bg['from']) == (m, [x, y], source, area, frm), bg
-        assert bg['size'] == [320, 180] and bg['file'] and bg['file'].startswith('data/castle/build/themes/'), bg
+        assert bg['size'] == [320, 180] and bg['file'] and bg['file'].startswith('data/clankshire/build/themes/'), bg
     d = e.dump()
     no_errors(d)
 
@@ -91,14 +91,14 @@ def test_theme_closeups_and_lines(e):
         'a character without lines speaks the theme lines (inherited from platzhalter)'
     assert ti['extra_name'] == 'Mercenary 1', ti['extra_name']
     try:
-        e.castle('debug:set:lang:de')
+        e.clankshire('debug:set:lang:de')
         d = e.wait(lambda: (lambda x: x if x['lang'] == 'de' else None)(e.dump()), 3, what='lang de')
         ti = info(d)
         assert ti['lines']['edda']['greeting'] == 'Sprich. Die Zeit läuft.', ti['lines']['edda']
         assert ti['lines']['mira']['ack'][0] == 'Gut, ich sehe mir das an.', ti['lines']['mira']
         assert (ti['extra_name'], ti['name']) == ('Söldner 1', 'Söldnerlager'), (ti['extra_name'], ti['name'])
     finally:
-        e.castle('debug:set:lang:en')
+        e.clankshire('debug:set:lang:en')
     no_errors(e.dump())
 
 
@@ -107,11 +107,11 @@ def test_theme_switch(e):
     back to lager on the same map and tile; an unknown theme leaves the theme as it is and shows an error."""
     clean_world(e)
     e.fresh(LAGER, client={'format': 1})
-    e.castle('debug:spawn:2:stand')
+    e.clankshire('debug:spawn:2:stand')
     d = e.dump()
     # Only the test figures: the residents of the instance's space stand on lager too (agents system, Spec 03 §4).
     assert len([f for f in d['figures'] if f['map'] == LAGER and f.get('test')]) == 2, d['figures']
-    e.castle('debug:set:theme:%s' % BASE)
+    e.clankshire('debug:set:theme:%s' % BASE)
     d = e.wait(lambda: (lambda x: x if x['theme'] == BASE else None)(e.dump()), 3, what='theme platzhalter')
     ti = info(d)
     assert ti['by'] == 'client' and ti['chain'] == [BASE] and ti['switches'] == 1, ti
@@ -124,7 +124,7 @@ def test_theme_switch(e):
     assert (ti['name'], ti['extra_name']) == ('Placeholder', 'Agent 1'), (ti['name'], ti['extra_name'])
     no_errors(d)
     tp(e, 3, 8, 'testfeld')
-    e.castle('debug:set:theme:%s' % LAGER)
+    e.clankshire('debug:set:theme:%s' % LAGER)
     d = e.wait(lambda: (lambda x: x if x['theme'] == LAGER else None)(e.dump()), 3, what='theme lager')
     ti = info(d)
     assert d['map'] == 'testfeld' and d['player']['tile'] == [3, 8], 'same map and tile: %r' % d['player']
@@ -132,27 +132,27 @@ def test_theme_switch(e):
     assert ti['parts']['maps.testfeld'] == BASE and ti['parts']['maps.lager'] == LAGER, ti['parts']
     assert any(ev['type'] == 'theme.changed' and ev['data']['theme'] == LAGER for ev in d['events']), 'no theme.changed event'
     no_errors(d)
-    e.castle('debug:set:theme:gibts-nicht')
+    e.clankshire('debug:set:theme:gibts-nicht')
     time.sleep(0.2)
     d = e.wait(lambda: (lambda x: x if x['errors'] else None)(e.dump()), 3, what='error for the unknown theme')
     ti = info(d)
     assert d['theme'] == LAGER and ti['unknown'] == ['gibts-nicht'] and ti['switches'] == 2, ti
     assert any('unknown theme gibts-nicht' in x['msg'] for x in d['errors']), d['errors']
     # chosen again after the errors were cleared and another pick: the error shows again
-    e.castle('debug:clear:errors')
-    e.castle('debug:set:theme:%s' % LAGER)
+    e.clankshire('debug:clear:errors')
+    e.clankshire('debug:set:theme:%s' % LAGER)
     e.wait(lambda: (lambda x: x if x['errors'] == [] and info(x)['unknown'] is None else None)(e.dump()), 3, what='errors cleared')
-    e.castle('debug:set:theme:gibts-nicht')
+    e.clankshire('debug:set:theme:gibts-nicht')
     d = e.wait(lambda: (lambda x: x if x['errors'] else None)(e.dump()), 3, what='error for the unknown theme again')
     assert any('unknown theme gibts-nicht' in x['msg'] for x in d['errors']), d['errors']
-    e.castle('debug:set:theme:%s' % LAGER)
-    e.castle('debug:clear:errors')
+    e.clankshire('debug:set:theme:%s' % LAGER)
+    e.clankshire('debug:clear:errors')
 
 
 def no_spaces(e):
     """A world without any space (fake scenario empty, package B1): no project is chosen on its own, whatever spaces
     the instance has (the agents system picks a space even without agents, Spec 03 §4)."""
-    e.castle('debug:fake:empty')
+    e.clankshire('debug:fake:empty')
     return e.wait(lambda: (lambda x: x if (x['systems']['agents'].get('fake') or {}).get('name') == 'empty'
                            and not x['systems']['agents']['pending_build'] and x['project'] is None else None)(e.dump()),
                   5, interval=0.1, what='fake scenario empty, no project')
@@ -167,17 +167,17 @@ def test_theme_per_project(e):
         e.fresh(LAGER, client={'format': 1, 'theme': LAGER})
         d = no_spaces(e)
         assert (d['theme'], info(d)['by'], d['project']) == (LAGER, 'client', None), (d['theme'], info(d)['by'], d['project'])
-        e.castle('debug:set:project:local:sp1')
+        e.clankshire('debug:set:project:local:sp1')
         d = e.wait(lambda: (lambda x: x if x['theme'] == BASE else None)(e.dump()), 3, what='theme of the project')
         ti = info(d)
         assert (d['project'], ti['by'], ti['requested'], ti['chain']) == ('local:sp1', 'project', BASE, [BASE]), (d['project'], ti)
         assert d['map'] == 'testfeld', d['map']
-        e.castle('debug:set:project:local:sp2')            # a project without its own theme: the setting
+        e.clankshire('debug:set:project:local:sp2')            # a project without its own theme: the setting
         d = e.wait(lambda: (lambda x: x if x['theme'] == LAGER else None)(e.dump()), 3, what='setting for sp2')
         assert (d['project'], info(d)['by']) == ('local:sp2', 'client'), (d['project'], info(d)['by'])
-        e.castle('debug:set:project:local:sp1')
+        e.clankshire('debug:set:project:local:sp1')
         e.wait(lambda: (lambda x: x if x['theme'] == BASE else None)(e.dump()), 3, what='theme of sp1 again')
-        e.castle('debug:set:project:null')
+        e.clankshire('debug:set:project:null')
         d = e.wait(lambda: (lambda x: x if x['theme'] == LAGER else None)(e.dump()), 3, what='no project: the setting')
         assert (d['project'], info(d)['by']) == (None, 'client'), (d['project'], info(d)['by'])
         no_errors(d)

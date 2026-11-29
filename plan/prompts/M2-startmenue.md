@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** M1 · **Instanz:** `INST=m2` (Arbeitsbereich 10: `WS=10`)
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer will beim Start ein Startmenü (Wortlaut
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer will beim Start ein Startmenü (Wortlaut
 G2: „When starting herdr there should be a start menu as well where you can select maps / spawn into them if you
 connect to an existing session.“; gewählt: „Continue · Choose project / map · Join a friend's session · Settings“).
 Du baust es.
@@ -11,16 +11,16 @@ Du baust es.
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §11 (Projekte und Reisen), §14; `plan/specs/05-mehrspieler.md` §2 (Projektschlüssel),
   `plan/specs/01-inhalte.md` §0, §6 (`world.json`, `positions.json`, `client.json`); `plan/specs/03-herdr.md` §1.
-- `mod/castle/main.js`, `src/host/store.js`, `src/host/assets.js` (Themes), `ui/settings.js` (M1), `ui/pause.js`.
+- `mod/clankshire/main.js`, `src/host/store.js`, `src/host/assets.js` (Themes), `ui/settings.js` (M1), `ui/pause.js`.
 
 ## Dir gehören
-`mod/castle/src/ui/start.js` (neu), Einhängepunkte in `main.js` und `registry.js`, `strings/en.js`, `strings/de.js`,
+`mod/clankshire/src/ui/start.js` (neu), Einhängepunkte in `main.js` und `registry.js`, `strings/en.js`, `strings/de.js`,
 `tests/e2e/test_start*.py`.
 
 ## Was zu bauen ist
 1. **Wann:** beim ersten Start der Welt nach dem App-Start (nicht bei jedem Wechsel mit `Strg+G` zurück in die
    Welt; dann geht es direkt weiter). Einstellung „Startmenü beim Start“ (Standard an) im Einstellungsmenü.
-2. **Bild:** Titel (Name des Standard-Themes, darunter „Herdr Castle“), Hintergrund aus dem Theme (Titelbild, sonst
+2. **Bild:** Titel (Name des Standard-Themes, darunter „Clankshire“), Hintergrund aus dem Theme (Titelbild, sonst
    ein Dialog-Hintergrund, sonst Themenfarbe), die Welt läuft dahinter nicht los (Takt aus, bis gewählt ist).
 3. **Einträge** (Pfeile oder `W`/`S`, `Enter`; `Esc` hier ohne Wirkung außer im Untermenü zurück):
    - **Continue / Fortsetzen** (vorgewählt; `Enter` sofort): letztes Projekt, letzte Karte, letzte Position.
@@ -67,7 +67,7 @@ Du baust es.
 4. **Karten:** Unter „Choose project / map“ erscheinen alle Karten aller Themes (auch `lager2` des Themes `lager`).
    Die Standardkarte bleibt, was das Theme als Startkarte nennt (heute `lager`).
 5. **Texte** unter `start.*` in `strings/en.js` und `de.js` (Englisch Standard). Titel: Name des Themes aus dem
-   Manifest, darunter „Herdr Castle“.
+   Manifest, darunter „Clankshire“.
 6. **Leistung:** offenes Startmenü ohne Hintergrund-Animation ≈ 0 Zeichnungen/s (Spec 02 §13), messen und im Bericht
    nennen.
 7. Sicherheit: kein Eintrag startet oder beendet etwas in Herdr außer `layout.switch main` (Klassische Ansicht).

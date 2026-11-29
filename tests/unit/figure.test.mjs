@@ -16,7 +16,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const F = await import(SRC + "ui/figure.js");
 const { posOf } = await import(SRC + "state.js");
 

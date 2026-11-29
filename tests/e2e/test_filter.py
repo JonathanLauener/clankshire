@@ -1,4 +1,4 @@
-"""C3 filter (mod/castle/src/systems/filter.js, ui/filterpanel.js; Spec 04 §8, §3, §4, §2) with the fake source.
+"""C3 filter (mod/clankshire/src/systems/filter.js, ui/filterpanel.js; Spec 04 §8, §3, §4, §2) with the fake source.
 
 two-projects: Teichner (t1 working, t2 blocked, t3 done) and Werkstatt (t4, t5 working, t6 error). "Only Teichner": the
 overview's list, the markers, the HUD counters and badge (systems.filter.hud: what ui/hud.js drew) and the notices show only
@@ -29,19 +29,19 @@ def start(e):
             break
         e.do('overlay.close')
         time.sleep(0.3)
-    if e.status().get('layout') == 'castle':
+    if e.status().get('layout') == 'clankshire':
         e.do('layout.switch', {'name': 'main'})
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         time.sleep(0.3)
     e.write_state('world.json', WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
-    e.castle('debug:tp:40,20')
+    e.clankshire('debug:tp:40,20')
     return d
 
 
 def load(e, name, n_agents):
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
 
     def ok(d):
         s = d['systems']['agents']
@@ -53,15 +53,15 @@ def load(e, name, n_agents):
 def here(e, key='local:sp1'):
     d = e.dump()
     if d['project'] != key:
-        e.castle('debug:projects:travel:' + key)
+        e.clankshire('debug:projects:travel:' + key)
         d = e.wait(lambda: (lambda d: d if d['project'] == key and d['systems']['projects']['travel']['phase'] is None
                             and d['systems']['agents']['project'] == key else None)(e.dump()), 5, what='project %s' % key)
     return d
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def panel(d, pid):
@@ -74,7 +74,7 @@ def fsys(d):
 
 
 def set_filter(e, f):
-    e.castle('debug:filter:set:' + urllib.parse.quote(json.dumps(f), safe=''))
+    e.clankshire('debug:filter:set:' + urllib.parse.quote(json.dumps(f), safe=''))
     want = dict({'projects': [], 'states': [], 'activities': [], 'chars': [], 'text': '', 'keepBlocked': True}, **f)
     return e.wait(lambda: (lambda d: d if fsys(d)['filter'] == want else None)(e.dump()), 3, what='filter %r' % f)
 
@@ -216,7 +216,7 @@ def test_filter_fields(e):
     set_filter(e, {'keepBlocked': False})
     open_filter(e)
     to_row(e, 'text')
-    e.castle('debug:filter:type:' + urllib.parse.quote('wetter'))
+    e.clankshire('debug:filter:type:' + urllib.parse.quote('wetter'))
     d = settle(e, lambda d: fsys(d)['filter']['text'] == 'wetter', 'text wetter')
     assert not panel(d, 'filter')['editing']
     close_panel(e)

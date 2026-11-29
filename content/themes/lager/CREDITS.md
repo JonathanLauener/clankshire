@@ -6,9 +6,9 @@ eigen, Teil des Projekts), die Schriften sind frei lizenziert.
 | Datei | Herkunft | Werkzeug | Lizenz |
 |---|---|---|---|
 | `maps/lager/` (Boden, Vordergrund, `props/`, `interiors/*/ground.png`, `interiors/*/props/`) | selbst erzeugt | `maps/lager/make.py` mit der Requisiten-Bibliothek `tools/proplibs/camp` | eigen |
-| `weather/` (`rain.png`, `snow.png`, `fog.png`: schlichte Striche und Punkte) | selbst erzeugt | `tools/castlelib/weatherart.py` (`tools/px.py`, fester Startwert) | eigen |
+| `weather/` (`rain.png`, `snow.png`, `fog.png`: schlichte Striche und Punkte) | selbst erzeugt | `tools/clankshirelib/weatherart.py` (`tools/px.py`, fester Startwert) | eigen |
 | `maps/lager/dialog_bg.png`, `maps/lager/dialog_feuer.png`, `maps/lager/interiors/zelt_kommando/dialog_bg.png` | selbst erzeugt (Platzhalter) | `placeholders.py` (Farbflächen, Beschriftung, `tools/px.py`) | eigen |
-| `sounds/` (alle 14 Töne aus Spec 04 §17, `sounds/*.mp3`) | Alle Töne mit `mksfx.py` selbst erzeugt (Rechteck-, Dreieck- und Rauschtöne mit Hüllkurve, nur Python-Standardbibliothek; MP3 mit `mpv --oac=libmp3lame`) | `tools/castlelib/mksfx.py` | eigen |
+| `sounds/` (alle 14 Töne aus Spec 04 §17, `sounds/*.mp3`) | Alle Töne mit `mksfx.py` selbst erzeugt (Rechteck-, Dreieck- und Rauschtöne mit Hüllkurve, nur Python-Standardbibliothek; MP3 mit `mpv --oac=libmp3lame`) | `tools/clankshirelib/mksfx.py` | eigen |
 
 ## Lokaler Bildgenerator (Karte `lager2`, Figuren)
 ComfyUI 0.45.0 lokal mit FLUX.2 klein 4B, distilled (`flux-2-klein-4b-fp8.safetensors`) und base
@@ -105,6 +105,6 @@ SIL Open Font License 1.1 (https://openfontlicense.org). Unverändert kopiert au
 
 ## Töne und Musik (E4, 2026-11-13)
 
-Alle Töne mit `mksfx.py` selbst erzeugt (`tools/castlelib/mksfx.py`, neu erzeugen: `python3 tools/castlelib/mksfx.py`).
+Alle Töne mit `mksfx.py` selbst erzeugt (`tools/clankshirelib/mksfx.py`, neu erzeugen: `python3 tools/clankshirelib/mksfx.py`).
 Keine heruntergeladenen oder fremden Klänge. Der Ordner für Musik enthält keine Stücke; eigene Stücke legt der Nutzer
 selbst ab (Anleitung `music/LIESMICH.md`) und trägt jede Datei mit Herkunft und Lizenz hier ein.

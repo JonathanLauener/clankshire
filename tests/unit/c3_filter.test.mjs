@@ -16,7 +16,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const F = await import(SRC + "systems/filter.js");
 
 test("normFilter: unique strings, a text, keepBlocked on unless false; isActive needs a restriction", () => {

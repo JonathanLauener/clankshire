@@ -42,7 +42,7 @@ def sysd(d):
 
 def load(e, name, n_agents):
     """Loads a scenario paused and waits for the world built from it (fake time 0, nothing of the timeline applied)."""
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
     fresh = lambda d: (sysd(d).get('fake') and sysd(d)['fake']['name'] == name and sysd(d)['fake']['t'] == 0
                        and sysd(d)['fake']['done'] == 0 and not sysd(d)['pending_build'] and len(d['agents']) == n_agents
                        and sysd(d)['figures'] and all(f['agent'] is None or f['agent'] in {a['address'] for a in d['agents']}
@@ -51,7 +51,7 @@ def load(e, name, n_agents):
 
 
 def step(e, ms):
-    e.castle('debug:step:%d' % ms)
+    e.clankshire('debug:step:%d' % ms)
 
 
 def fig_of(d, addr):
@@ -90,7 +90,7 @@ def wait_all(e, cond, addrs, timeout, what):
 
 
 def label_writes(d):
-    return [x for x in (d.get('fake_log') or []) if x['verb'] == 'label' and any(a.startswith('castle.char=') for a in x['args'])]
+    return [x for x in (d.get('fake_log') or []) if x['verb'] == 'label' and any(a.startswith('clankshire.char=') for a in x['args'])]
 
 
 def words(e, lang='en'):
@@ -121,9 +121,9 @@ def walking_measure(e, seconds):
         i = 0
         while not stop.is_set():
             k = 'da'[i % 2]
-            e.castle('key:down:' + k)
+            e.clankshire('key:down:' + k)
             stop.wait(1.0)
-            e.castle('key:up:' + k)
+            e.clankshire('key:up:' + k)
             i += 1
 
     th = threading.Thread(target=walk, daemon=True)
@@ -140,7 +140,7 @@ def walking_measure(e, seconds):
 
 def off(e):
     try:
-        e.castle('debug:fake:off')
+        e.clankshire('debug:fake:off')
     except RuntimeError:
         pass
 
@@ -164,7 +164,7 @@ def at_home(d, ids, homes):
 
 def load_quiet(e, name, project):
     """Loads a scenario without agents (paused) and waits until the world is built from it."""
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
     ok = lambda d: ((sysd(d).get('fake') or {}).get('name') == name and not sysd(d)['pending_build']
                     and d['project'] == project and d['agents'] == [])
     return e.wait(lambda: (lambda d: d if ok(d) else None)(e.dump()), 5, interval=0.1, what='scenario %s loaded' % name)
@@ -200,7 +200,7 @@ def test_agents_none(e):
         back = {f['id']: (f['tile'], f['dir'], f['anim']) for f in d['figures']}
         assert back == built, 'the same world as built, the view included: %r != %r' % (back, built)
         no_errors(e, d)
-        e.castle('debug:fake:empty')
+        e.clankshire('debug:fake:empty')
         d = e.wait(lambda: (lambda d: d if d['figures'] == [] and d['project'] is None else None)(e.dump()), 3, what='no space')
         no_errors(e, d)
     finally:
@@ -240,7 +240,7 @@ def test_agents_residents_quiet(e):
     try:
         if not e.window_active():
             e.skip('test window not active: draws per second would not be comparable')
-        e.castle('debug:tp:%d,%d' % WALK_ROW)
+        e.clankshire('debug:tp:%d,%d' % WALK_ROW)
         load_quiet(e, 'empty', None)
         ma0 = quiet_measure(e, 'lager ohne Bewohner, Spieler steht')
         load_quiet(e, 'residents', 'local:sp1')
@@ -336,9 +336,9 @@ def test_agents_walk_in(e):
     watch = (15, 25)                                     # row 29 from x 9 to 22 in view
     start(e)
     try:
-        e.castle('debug:tp:%d,%d,%s' % (watch[0], watch[1], LAGER))      # load the pictures there
+        e.clankshire('debug:tp:%d,%d,%s' % (watch[0], watch[1], LAGER))      # load the pictures there
         time.sleep(1.5)
-        e.castle('debug:tp:3,5,%s' % tent)
+        e.clankshire('debug:tp:3,5,%s' % tent)
         e.wait(lambda: (lambda d: d if d['map'] == tent else None)(e.dump()), 3, what='player in the tent')
         load(e, 'interior', 3)
         t_in = e.dump()['t']
@@ -359,7 +359,7 @@ def test_agents_walk_in(e):
         on_row = lambda f: f['map'] == LAGER and f['moving'] and f['tile'][1] == 29 and f['tile'][0] <= 21
         d = e.wait(lambda: (lambda d: d if on_row(fig(d, fid)) else None)(e.dump()), 20, interval=0.02, what='%s on row 29' % fid)
         t_tp = d['t']
-        e.castle('debug:tp:%d,%d,%s' % (watch[0], watch[1], LAGER))
+        e.clankshire('debug:tp:%d,%d,%s' % (watch[0], watch[1], LAGER))
         t0 = time.time()
         shots = []
         for k, delay in enumerate((0.15, 0.4, 0.8)):
@@ -425,7 +425,7 @@ def test_agents_walk_in(e):
 
 def test_agents_basic(e):
     """basic: every figure reaches a place of the right kind for every activity and shows the slot; the tag shows
-    task and activity word at once; changes every second make no walk; label castle.char once per agent; a killed
+    task and activity word at once; changes every second make no walk; label clankshire.char once per agent; a killed
     agent and one back at its shell leave free residents that walk home."""
     start(e)
     try:
@@ -464,7 +464,7 @@ def test_agents_basic(e):
                                                                      fig_of(d, a)['spot'], fig_of(d, a)['slot']) for a in TASKS)))
         writes = label_writes(d)
         assert sorted((x['terminal'], x['args'][0]) for x in writes) == [
-            ('t1', 'castle.char=bruno'), ('t2', 'castle.char=mira'), ('t3', 'castle.char=anselm')], writes
+            ('t1', 'clankshire.char=bruno'), ('t2', 'clankshire.char=mira'), ('t3', 'clankshire.char=anselm')], writes
         assert agent(d, 't1')['char'] == 'bruno', 'the label is back in terminals(): rule 1 holds'
         # 160-165 s: t1 changes its activity every second.
         step(e, 20000)
@@ -538,13 +538,13 @@ def test_agents_blocked(e):
         no_errors(e, d)
         # Reaction: keys enter on the blocked t1 -> working 500 fake ms later. The step right after debug:fake waits
         # for the scenario file (read asynchronously) and runs once it is there (commands in order, Spec 02 §11).
-        e.castle('debug:fake:blocked:paused')
+        e.clankshire('debug:fake:blocked:paused')
         step(e, 20000)
         d = e.wait(lambda: (lambda d: d if sysd(d).get('fake') and sysd(d)['fake']['t'] == 20000 and agent(d, 't1')
                             else None)(e.dump()), 5, interval=0.1, what='scenario loaded, then the step')
         assert agent(d, 't1')['status'] == 'blocked', agent(d, 't1')
         assert sysd(d)['on'] is True and sysd(d)['errors'] == 0, sysd(d)
-        e.castle('debug:act:keys:t1:enter')
+        e.clankshire('debug:act:keys:t1:enter')
         step(e, 500)
         d = e.dump()
         assert agent(d, 't1')['status'] == 'working', agent(d, 't1')
@@ -583,7 +583,7 @@ def test_agents_done(e):
 
 def test_agents_crowd(e):
     """crowd: twelve agents, five residents: extra figures named after the theme's extra_name (en, de); the leader
-    only for the orchestrator (who walks into the command tent); no spot twice; castle.char written once per
+    only for the orchestrator (who walks into the command tent); no spot twice; clankshire.char written once per
     labelled agent; Spec 02 §13 with the crowd: under 10 % of a core with the player standing, frame time under 4 ms
     with the player walking and at least 20 figures visible."""
     start(e)
@@ -604,17 +604,17 @@ def test_agents_crowd(e):
         assert len(d['figures']) == 12
         writes = label_writes(d)
         assert sorted(x['terminal'] for x in writes) == ['t1', 't12', 't2', 't3', 't4'], writes
-        e.castle('debug:set:lang:de')
+        e.clankshire('debug:set:lang:de')
         try:
             d = e.wait(lambda: (lambda d: d if fig_of(d, 't5')['tag'][0] == 'Söldner 1' else None)(e.dump()), 2, what='German names')
         finally:
-            e.castle('debug:set:lang:en')
+            e.clankshire('debug:set:lang:en')
         no_errors(e, d)
         # Spec 02 §13 with the crowd. Without the active test window the numbers say nothing: skipped, and reported so.
         if not e.window_active():
             e.skip('test window not active: no comparable frame times and CPU (rest of the crowd test passed)')
         # Row "5 working figures, player stands: under 10 % of a core": the twelve working figures, player standing.
-        e.castle('debug:tp:%d,%d' % WALK_ROW)
+        e.clankshire('debug:tp:%d,%d' % WALK_ROW)
         time.sleep(1.0)
         m = e.measure(8)
         print('      Bank crowd, 12 arbeitende Figuren, Spieler steht:', json.dumps(m))
@@ -625,7 +625,7 @@ def test_agents_crowd(e):
         # the view up to at least 20 figures besides the crowd; the player walks to and fro on row 15.
         seen = len(visible_figures(e.dump()))
         extra = max(4, 22 - seen)
-        e.castle('debug:spawn:%d:stand:%d,%d' % (extra, WALK_ROW[0], WALK_ROW[1] + 2))
+        e.clankshire('debug:spawn:%d:stand:%d,%d' % (extra, WALK_ROW[0], WALK_ROW[1] + 2))
         time.sleep(1.0)
         d0 = e.dump()
         vis0 = len(visible_figures(d0))
@@ -655,7 +655,7 @@ def test_agents_crowd(e):
     finally:
         off(e)
         try:
-            e.castle('debug:spawn:0')
+            e.clankshire('debug:spawn:0')
         except RuntimeError:
             pass
 
@@ -670,7 +670,7 @@ def test_agents_two_projects(e):
         mine = lambda d: sorted(f['agent'] for f in d['figures'] if f['agent'])
         assert mine(d) == ['t1', 't2', 't3'], mine(d)
         assert agent(d, 't3')['task'] == 'Archiv'
-        e.castle('debug:set:project:local:sp2')
+        e.clankshire('debug:set:project:local:sp2')
         d = e.wait(lambda: (lambda d: d if mine(d) == ['t4', 't5', 't6'] else None)(e.dump()), 3, what='project sp2')
         assert d['project'] == 'local:sp2' and sysd(d)['auto'] is False
         assert sysd(d)['counts'] == {'working': 3, 'waiting': 2, 'done': 1}
@@ -678,11 +678,11 @@ def test_agents_two_projects(e):
         drawn = {i for i, _ in d['depth']}
         assert not any(fig_of(d, a) for a in ('t1', 't2', 't3')) and drawn, drawn
         assert sorted(x['terminal'] for x in label_writes(d)) == ['t1', 't2', 't3', 't4', 't5', 't6']
-        e.castle('debug:set:project:null')
+        e.clankshire('debug:set:project:null')
         d = e.wait(lambda: (lambda d: d if d['project'] == 'local:sp1' else None)(e.dump()), 3, what='auto project again')
         assert mine(d) == ['t1', 't2', 't3']
         no_errors(e, d)
-        e.castle('debug:fake:off')
+        e.clankshire('debug:fake:off')
         # The real source: no agent in this instance; residents only if it has a space (they stand at home).
         d = e.wait(lambda: (lambda d: d if sysd(d)['source'] == 'real' and d['agents'] == []
                             and all(f['agent'] is None for f in d['figures']) else None)(e.dump()), 3, what='fake off')

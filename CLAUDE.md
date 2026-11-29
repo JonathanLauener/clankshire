@@ -1,4 +1,4 @@
-# Herdr Castle: Arbeitsregeln für jede Claude-Sitzung in diesem Projekt
+# Clankshire: Arbeitsregeln für jede Claude-Sitzung in diesem Projekt
 
 Begehbare Pixel-Welt als Oberfläche der Herdr-Desktop-App: Die Figur des Nutzers läuft über eine Karte, jeder KI-Agent
 ist eine Figur. Gesamtplan: `plan/PLAN.md`. Stand: `plan/STATUS.md`. Übergabe zwischen Sitzungen: `handoff.md`.
@@ -20,13 +20,13 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 - **Eigene Inhalte.** Keine Figuren, Embleme, Grafiken, Töne oder Musik aus bestehenden Werken. Nur selbst Erzeugtes
   oder frei Lizenziertes mit Quellenangabe in `content/**/CREDITS.md`.
 - **Sprache.** Pläne und Doku: Deutsch. Oberfläche: Englisch und Deutsch, umschaltbar, Standard Englisch (Nutzer, G2);
-  jeder sichtbare Text steht in `mod/castle/src/strings/en.js` und `de.js`. Code, Bezeichner, Kommentare,
+  jeder sichtbare Text steht in `mod/clankshire/src/strings/en.js` und `de.js`. Code, Bezeichner, Kommentare,
   Commit-Texte: Englisch.
 - **Abhängigkeiten.** Python 3 nur mit Standardbibliothek plus `tools/px.py`. JavaScript ohne npm-Pakete.
   Shell: POSIX `sh`. Vorhanden und erlaubt: `node` (nur für Tests), `magick`, `jq`, `mpv`, `paplay`, `wtype`, `hyprctl`,
   `curl` (Nutzer, 2026-11-12).
   Bildgenerator: lokales ComfyUI in `~/ComfyUI` (FLUX.2 klein 4B, Pixel-Art-LoRAs), nur über `tools/comfy.sh`,
-  `tools/comfy_run.py` oder den MCP-Server `comfy`; Ablauf im Skill `castle-theme` (Nutzer, 2026-11-11).
+  `tools/comfy_run.py` oder den MCP-Server `comfy`; Ablauf im Skill `clankshire-theme` (Nutzer, 2026-11-11).
 - **Nichts außerhalb des Projekts anfassen.** Erlaubt ist nur `.dev/` über `tools/dev.sh` und `~/ComfyUI` über
   `tools/comfy.sh` (starten, stoppen, erzeugen; weitere Modelle oder Knoten nur mit Freigabe). Verboten ohne ausdrückliche
   Freigabe des Nutzers (die holt nur der Orchestrator ein): `~/.config/herdr-app`, `~/.claude`, `~/.local/bin`, ufw,
@@ -35,7 +35,7 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 - **Tests gehören zum Paket.** Reine Logik: `node --test tests/unit/`. Werkzeuge: `python3 -m unittest discover -s tests/tools`.
   Verhalten in der App: `python3 tools/e2e.py <muster>`. Ein Paket ist erst fertig, wenn seine Abnahme-Befehle grün sind.
 - **Git.** Unteragenten committen nicht. Der Orchestrator committet nach bestandener Abnahme, ein Commit pro Paket:
-  Branch `pkg/<id>-<kurz>`, PR gegen `main` mit `Closes #<Issue>`, Squash-Merge. Repo: `JonathanLauener/herdr-castle` (privat).
+  Branch `pkg/<id>-<kurz>`, PR gegen `main` mit `Closes #<Issue>`, Squash-Merge. Repo: `JonathanLauener/clankshire` (privat).
 
 ## Arbeitsweise mit dem Nutzer
 - Lokale, nicht committete Regeln (Figuren, Personas, Historie vor dem Öffentlich-Machen): `CLAUDE.local.md`.
@@ -53,7 +53,7 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
   rechts), keine Konflikte mit Claude Code, Herdr und Hyprland; Konfliktwarnungen im Einstellungsmenü immer sichtbar.
   Esc nie in der Dialogansicht oder in Menüs über einem Terminal (doppeltes Esc unterbricht Claude Code).
 - **Bilder:** Ergebnisse sind Entwürfe in `drafts/`, nie live in `content/themes/`, außer auf Wunsch. Lieferung als Zip in
-  `export/` plus Befehl `scp desktop:~/herdr-castle/export/<zip> ~/Downloads/`. Referenzbilder des Nutzers mit fremden
+  `export/` plus Befehl `scp desktop:~/clankshire/export/<zip> ~/Downloads/`. Referenzbilder des Nutzers mit fremden
   Figuren nur ausmessen, nie als `--ref` oder Trainingsdaten. Nicht am Zeichenstil iterieren, außer auf Wunsch.
 
 ## Regeln für Unteragenten
@@ -80,4 +80,4 @@ Bei Widerspruch gilt die höhere Zeile. Einen Widerspruch nie still umgehen, son
 | Bildschirmfoto in Gerätepixeln | `INST=<name> tools/dev.sh shot <datei.png>` |
 | Mod-Fehler ansehen | `INST=<name> tools/dev.sh status` |
 | `hc` der Instanz | `INST=<name> tools/dev.sh hc <argumente>` |
-| Inhalte prüfen und bauen | `tools/castle validate` / `tools/castle build` |
+| Inhalte prüfen und bauen | `tools/clankshire validate` / `tools/clankshire build` |

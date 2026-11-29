@@ -39,14 +39,14 @@ für die anderen als „abwesend“ stehen.
 - Lauscht auf `127.0.0.1:<port>` und, wenn `relay.json` eine `lan`-Adresse nennt, zusätzlich genau auf dieser Adresse
   (z. B. `192.168.178.10`), nie auf `0.0.0.0`. Zugang nur mit gemeinsamem Geheimnis (§4 `challenge`). Der Nutzer gibt
   dafür selbst eine ufw-Regel frei:
-  `sudo ufw allow from 192.168.178.0/24 to any port <port> proto tcp comment 'herdr-castle relay'`.
+  `sudo ufw allow from 192.168.178.0/24 to any port <port> proto tcp comment 'clankshire relay'`.
   Das Geheimnis ist **zufällig** (mindestens 128 Bit, `secrets.token_hex(16)`), erzeugt von
-  `tools/castle remote serve --install`, nie ein gewähltes Wort; auf dem Server in `~/.local/state/castle/relay.json`
+  `tools/clankshire remote serve --install`, nie ein gewähltes Wort; auf dem Server in `~/.local/state/clankshire/relay.json`
   (Rechte 0600), auf Clients in `client.json` (`"relay": {"host": …, "port": …, "secret": …}`). Der Verkehr ist
   unverschlüsselt und nach der Anmeldung nicht geschützt (Positionen, `talk`, `stats`, `world.set`); TLS ist in der App
   nicht eingebaut (F0 Nr 3c). Der Nutzer hat das für sein Heimnetz angenommen (2026-11-13). Kein SSH-Tunnel.
-- Läuft als systemd-Benutzerdienst auf dem Server (`relay/castle-relay.service`, Einrichtung nur nach Freigabe des
-  Nutzers), Zustand in `~/.local/state/castle/`.
+- Läuft als systemd-Benutzerdienst auf dem Server (`relay/clankshire-relay.service`, Einrichtung nur nach Freigabe des
+  Nutzers), Zustand in `~/.local/state/clankshire/`.
 - Höchstens vier Spieler gleichzeitig.
 
 ## §4 Protokoll (eine JSON-Zeile je Nachricht)
@@ -107,7 +107,7 @@ verbindet neu, wenn 45 s nichts kam (F0: tote Verbindung nach 30–46 s erkannt)
 - Lokale Spaces eines Laptops (Realm `local`) sieht nur dieser Laptop. Für sie gibt es keine Mitspieler und
   keinen Dienst; `world.json` und Statistik liegen dann in den lokalen Zustandsdateien.
 - Die Projektliste trennt „Geteilt“ und „Lokal“. Reisen zwischen beiden ist möglich.
-- Ganz ohne Server: Startbefehl `tools/castle remote down` beziehungsweise `"shared_core": null`. Dann zeigt
+- Ganz ohne Server: Startbefehl `tools/clankshire remote down` beziehungsweise `"shared_core": null`. Dann zeigt
   die Welt nur lokale Projekte und baut keine Verbindung auf.
 
 ## §7 Sicherheit
@@ -119,8 +119,8 @@ verbindet neu, wenn 45 s nichts kam (F0: tote Verbindung nach 30–46 s erkannt)
   `talk`, `world.set`); keine Verschlüsselung. Der Dienst führt keine Befehle aus.
 
 ## §8 Einrichtung (liefert F2)
-`tools/castle remote setup --server <konto>@<host> --name burg`: prüft SSH, ruft `hc machine add`, klont oder
+`tools/clankshire remote setup --server <konto>@<host> --name burg`: prüft SSH, ruft `hc machine add`, klont oder
 aktualisiert das Projekt-Repository, baut und installiert, trägt `shared_core` ein. Kein Tunnel: `remote setup` trägt
 `relay.host`, `relay.port` und `relay.secret` in `client.json` ein; `remote status` zeigt Core-Verbindung und Dienst;
-`remote down` setzt `shared_core` auf `null` (§6). Auf dem Server richtet `tools/castle remote serve --install` den Dienst ein, erzeugt das Geheimnis und nennt dem
+`remote down` setzt `shared_core` auf `null` (§6). Auf dem Server richtet `tools/clankshire remote serve --install` den Dienst ein, erzeugt das Geheimnis und nennt dem
 Nutzer die ufw-Regel (§3), die er selbst freigibt.

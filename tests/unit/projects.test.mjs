@@ -1,12 +1,12 @@
-// C2: the shared building blocks of mod/castle/src/systems/projects.js (world.json per space, the project list) and
+// C2: the shared building blocks of mod/clankshire/src/systems/projects.js (world.json per space, the project list) and
 // pickTheme's rule for entries written on first sight ("auto").
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   reconcile, projectRows, themeMaps, templateOf, isEntry, countAgents, saveProject, GONE_KEEP_MS, entrySig,
-} from "../../mod/castle/src/systems/projects.js";
-import projectsSystem from "../../mod/castle/src/systems/projects.js";
-import { pickTheme } from "../../mod/castle/src/pure/theme.js";
+} from "../../mod/clankshire/src/systems/projects.js";
+import projectsSystem from "../../mod/clankshire/src/systems/projects.js";
+import { pickTheme } from "../../mod/clankshire/src/pure/theme.js";
 
 const DEF = { theme: "lager", map: "lager2" };
 const MANIFEST = {

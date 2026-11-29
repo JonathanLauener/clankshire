@@ -22,7 +22,7 @@ Seit dieser Auftrag geschrieben wurde, sind abgenommen: I1, T1–T5, W1/W2, B1�
   `WS` setzt er). Nie `FOCUS=1`, nie Fenster des Nutzers anfassen. Leistung immer mit inaktivem Testfenster messen
   (ein aktives zeichnet 60 statt etwa 26 Bilder/s, C4): Muster `inactive_window` in `tests/e2e/test_settings_c4.py`,
   Spieler-Nachgleiten mit `free_drift_after_s: 0` aus. Szenarien in `tests/fixtures/` (`crowd`, `residents`, `done`…).
-- **E1 im Besonderen:** Nachtfassungen und Lichtschein bäckt `tools/castlelib/bake.py` schon (`night_version`,
+- **E1 im Besonderen:** Nachtfassungen und Lichtschein bäckt `tools/clankshirelib/bake.py` schon (`night_version`,
   `glow_image`); prüfe im Manifest, was je Karte da ist, und zeige es nur an. `bake.py` nur ändern, wenn etwas fehlt
   (melden). `pure/daynight.js phaseAt` gibt es. Echter Wetterdienst: nur ohne Schlüssel (z. B. Open-Meteo:
   Geokodierung des Orts aus `weather_place`, dann Wetter), höchstens alle 30 min, nur bei `weather: real`; in Tests
@@ -30,7 +30,7 @@ Seit dieser Auftrag geschrieben wurde, sind abgenommen: I1, T1–T5, W1/W2, B1�
   Theme-Ordner `lager` (geerbt von `buero`, das nur `clear` hat).
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Du gibst ihr Tageszeiten nach der echten
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Du gibst ihr Tageszeiten nach der echten
 Uhrzeit und Wetter: abends wird es dunkel, Feuer und Fackeln leuchten, es regnet, schneit oder ist neblig. Das
 Ganze ist Stimmung und darf den Arbeitsalltag nie bremsen: keine Dauerlast, alles abschaltbar.
 
@@ -38,13 +38,13 @@ Ganze ist Stimmung und darf den Arbeitsalltag nie bremsen: keine Dauerlast, alle
 - `plan/specs/04-bedienung.md` §15, §14. `plan/specs/02-engine.md` §4, §5, §8, §13.
 - `plan/specs/01-inhalte.md` §5 (`daynight`, `weather`), §7 (Nachtfassungen, Lichtschein im Manifest).
 - `plan/FACTS.md` (Kosten von Deckkraft-Übergängen, Verhalten bei inaktivem Fenster).
-- `mod/castle/src/pure/daynight.js`, `src/systems/agents.js` als Muster für ein System (Kopfzeilen).
+- `mod/clankshire/src/pure/daynight.js`, `src/systems/agents.js` als Muster für ein System (Kopfzeilen).
 
 ## Dir gehören
-`mod/castle/src/systems/daynight.js`, `systems/weather.js`, `tools/castlelib/weatherart.py` (erzeugt
+`mod/clankshire/src/systems/daynight.js`, `systems/weather.js`, `tools/clankshirelib/weatherart.py` (erzeugt
 Wetter-Bilder), `content/themes/lager/weather/`, `tests/e2e/test_daynight*.py`, `test_weather*.py`,
 `tests/unit/weather.test.mjs`. In `registry.js`, `ui/hud.js` (Zeichen), `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge; in
-`tools/castlelib/bake.py` nur, falls Wetter-Bilder ins Manifest müssen.
+`tools/clankshirelib/bake.py` nur, falls Wetter-Bilder ins Manifest müssen.
 
 ## Was zu bauen ist
 1. **System `daynight`:** Phase und Mischwert aus `phaseAt` im Logik-Takt. Nachtfassung der Karten-Kacheln mit

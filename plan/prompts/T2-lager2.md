@@ -8,13 +8,13 @@ fertig erzeugt; der Nutzer hat sie am 2026-11-11 freigegeben und will sie direkt
 `drafts/` nach `content/themes/lager/`, ohne Code zu ändern und ohne Stil-Entscheidungen: Bilder werden kopiert, nicht
 bearbeitet. Die sieben Männer (bruno, till, gerold, jun, kofi, lars, rafael) kommen später; dafür bleibt der Weg offen.
 
-`drafts/` liegt nur im Hauptbaum: `~/herdr-castle/drafts/` (nur lesen, nichts dort ändern). Der Skill
-`castle-theme` liegt unversioniert unter `~/herdr-castle/.claude/skills/castle-theme/` (nur lesen):
+`drafts/` liegt nur im Hauptbaum: `~/clankshire/drafts/` (nur lesen, nichts dort ändern). Der Skill
+`clankshire-theme` liegt unversioniert unter `~/clankshire/.claude/skills/clankshire-theme/` (nur lesen):
 `SKILL.md`, `reference.md` (§3 Figur, §5 Nahansicht, §7 Besetzung, §8 Persona, §9 Karte, §10 Dialog-Hintergründe,
 §16 CREDITS), `checklist.md`.
 
 **Nachtrag (20:45):** Rollen, CREDITS-Quellen und der Stand der Transparenz stehen in
-`~/herdr-castle/.dev/coord.md` (Eintrag „Orchestrator für T2“); sie gehen dieser Datei vor.
+`~/clankshire/.dev/coord.md` (Eintrag „Orchestrator für T2“); sie gehen dieser Datei vor.
 
 ## Lies zuerst
 - Spec 01 §0–§3, §7 (Nahansicht-Formen, Slots `dialog.idle` und die vorgemerkten Gefühle, gemeinsamer Faktor #39),
@@ -59,8 +59,8 @@ in `docs/themes.md` höchstens ein Satz, falls die Anleitung etwas Neues braucht
    Figuren Herkunft, Werkzeug und Modell nach reference.md §16 (lokales ComfyUI, FLUX.2 klein 4B, Pixel-Art-LoRA,
    `tools/pixelize.py`, `tools/closeup_alpha.py`; die Namen der LoRAs aus `drafts/cast/*.log` oder den
    Werkzeugen). Was du nicht belegen kannst, nicht erfinden: als offene Frage nennen.
-4. **Prüfen:** `tools/castle validate` ohne Fehler, `tools/castle build`; nenne die Größe von `build/` vorher und
-   nachher (Spec 01 §7, Frage aus #39). `tools/castle preview map lager2 --collision --areas` erzeugt eine Vorschau
+4. **Prüfen:** `tools/clankshire validate` ohne Fehler, `tools/clankshire build`; nenne die Größe von `build/` vorher und
+   nachher (Spec 01 §7, Frage aus #39). `tools/clankshire preview map lager2 --collision --areas` erzeugt eine Vorschau
    (nur Zahlen prüfen, kein Bild nötig).
 5. **e2e-Test `tests/e2e/test_theme_lager2.py`:** Teleport auf `lager2` und in zwei Innenräume (durch eine Tür):
    keine Mod-Fehler, Karte und Requisiten gezeichnet (Dump), die übernommenen Figuren stehen an ihren Häusern, sobald
@@ -69,7 +69,7 @@ in `docs/themes.md` höchstens ein Satz, falls die Anleitung etwas Neues braucht
    ohne Fehler.
 
 ## Abnahme
-- `tools/castle validate` ohne Fehler; `tools/castle build` ok; Größe von `build/` im Bericht.
+- `tools/clankshire validate` ohne Fehler; `tools/clankshire build` ok; Größe von `build/` im Bericht.
 - `WS=10 INST=t2 FOCUS=1 python3 tools/e2e.py theme` grün (darin der neue Test), danach die ganze Suite zweimal
   grün; `node --test tests/unit/` und `python3 -m unittest discover -s tests/tools` grün.
 - Im Bericht: welche Figuren eine Nahansicht haben, welche noch warten; die Liste der fehlenden Männer-Häuser.

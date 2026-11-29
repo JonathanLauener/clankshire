@@ -17,9 +17,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Sortierbot",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -51,9 +51,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Wetterdienst",
-    "castle.act": "read",
-    "castle.tool": "Read"
+    "clankshire.task": "Wetterdienst",
+    "clankshire.act": "read",
+    "clankshire.tool": "Read"
    },
    "status": "working",
    "reported": true,
@@ -85,9 +85,9 @@
    "set": {
     "status": "done",
     "turn": 1,
-    "labels.castle.act": "rest",
-    "labels.castle.tool": null,
-    "labels.castle.last": "Fertig: 12 Dateien sortiert.",
+    "labels.clankshire.act": "rest",
+    "labels.clankshire.tool": null,
+    "labels.clankshire.last": "Fertig: 12 Dateien sortiert.",
     "report": {
      "app": "claude-code",
      "state": "done"

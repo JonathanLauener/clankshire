@@ -31,7 +31,7 @@ Seit dieser Auftrag geschrieben wurde, sind abgenommen: I1, T1–T5, W1/W2, B1�
   `run("app.update")` nie im Test auslösen (Test nur mit Fake/Stub).
 
 ## Auftrag
-In Herdr Castle stehen Bewohner ohne Auftrag bisher still an ihrem Platz. Du gibst ihnen ein eigenes Leben: Sie
+In Clankshire stehen Bewohner ohne Auftrag bisher still an ihrem Platz. Du gibst ihnen ein eigenes Leben: Sie
 sitzen am Feuer, schlendern, besuchen einander, schlafen nachts, und drehen sich zum Nutzer, wenn er
 vorbeikommt. Das macht die Welt lebendig, darf aber nie mit der Arbeit kollidieren: Sobald ein Agent Arbeit
 hat, zählt nur die Arbeit.
@@ -39,10 +39,10 @@ hat, zählt nur die Arbeit.
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §16, §3. `plan/specs/02-engine.md` §5, §7, §8.
 - `plan/specs/01-inhalte.md` §3 (Slots), §4 (`points.stroll`, `homes`, Ortsart `bed`, `campfire`).
-- `mod/castle/src/systems/agents.js` (wie Ziele gesetzt und Plätze belegt werden), `src/pure/spots.js` (Kopfzeilen).
+- `mod/clankshire/src/systems/agents.js` (wie Ziele gesetzt und Plätze belegt werden), `src/pure/spots.js` (Kopfzeilen).
 
 ## Dir gehören
-`mod/castle/src/systems/life.js`, `mod/castle/src/pure/life.js` (Entscheidungslogik, rein), `tests/unit/life.test.mjs`,
+`mod/clankshire/src/systems/life.js`, `mod/clankshire/src/pure/life.js` (Entscheidungslogik, rein), `tests/unit/life.test.mjs`,
 `tests/e2e/test_life*.py`. In `registry.js` der Eintrag. Braucht `systems/agents.js` einen Einhängepunkt, damit
 ein anderes System Ziele für freie Figuren setzen darf: als kleinste mögliche Änderung dort ergänzen und melden.
 

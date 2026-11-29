@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { levelFor, applyEvent, xpForLevel, EMPTY_STATS, levelsOf, levelUps } from "../../mod/castle/src/pure/stats.js";
+import { levelFor, applyEvent, xpForLevel, EMPTY_STATS, levelsOf, levelUps } from "../../mod/clankshire/src/pure/stats.js";
 
 test("level formula: level n needs round(100 * n^1.5) points", () => {
   assert.deepEqual([1, 2, 3, 4, 5, 10].map(xpForLevel), [100, 283, 520, 800, 1118, 3162]);
@@ -107,7 +107,7 @@ test("E3 levelUps: only rises, a new character counts from level 0", () => {
 });
 
 test("followLevels: silent at the start and on another source, an empty result changes nothing", async () => {
-  const { followLevels } = await import("../../mod/castle/src/pure/stats.js");
+  const { followLevels } = await import("../../mod/clankshire/src/pure/stats.js");
   const local = (b, f) => ({ updated: 1, levels: { bruno: { level: b, xp: 0 }, freya: { level: f, xp: 0 } } });
   let s = followLevels(null, {}, "local");                        // no stats.json yet
   assert.deepEqual([s.adopted, s.levels, s.ups], [false, {}, []]);
@@ -128,7 +128,7 @@ test("followLevels: silent at the start and on another source, an empty result c
 });
 
 test("tagLevel: the level beside the name, only where it belongs", async () => {
-  const { tagLevel } = await import("../../mod/castle/src/pure/stats.js");
+  const { tagLevel } = await import("../../mod/clankshire/src/pure/stats.js");
   const world = { settings: { levels: true }, levels: { mira: { level: 4 }, bruno: { level: 0 } } };
   assert.equal(tagLevel({ charId: "mira" }, world), 4);
   assert.equal(tagLevel({ charId: "bruno" }, world), null, "level 0 shows nothing");

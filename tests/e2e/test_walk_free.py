@@ -42,7 +42,7 @@ REACT_MS = 35
 def start_free(e, map_id, tile, **client):
     c = dict({'format': 1, 'movement': 'free'}, **client)
     e.fresh(map_id, client=c)
-    e.castle('debug:tp:%d,%d' % tuple(tile))
+    e.clankshire('debug:tp:%d,%d' % tuple(tile))
     d = resting(e)
     assert d['player']['tile'] == list(tile) and d['player']['movement'] == 'free', d['player']
     return d
@@ -52,10 +52,10 @@ def walk_off(e, keys=('d', 's'), hold=0.37):
     """Holds keys (commands) and lets go: the figure rests off the grid. -> (dump at rest, release time, release
     position from the trace)"""
     for k in keys:
-        e.castle('key:down:' + k)
+        e.clankshire('key:down:' + k)
     time.sleep(hold)
     for k in keys:
-        e.castle('key:up:' + k)
+        e.clankshire('key:up:' + k)
     d = resting(e)
     ups = [x['t'] for x in d['input']['presses'] if x['kind'] == 'up' and x['key'] == keys[-1] and x['via'] == 'command']
     return d, ups[-1], pos_at(d['player']['trace'], ups[-1])
@@ -160,7 +160,7 @@ def test_walk_free_stop_real_keys(e):
     res = {False: [], True: []}
     for run in (False, True):
         for i, keyset in enumerate((('d',), ('a',), ('s',), ('w',), ('d', 's'), ('a', 'w'))):
-            e.castle('debug:tp:%d,%d' % room(e, 'lager', keyset, 5))
+            e.clankshire('debug:tp:%d,%d' % room(e, 'lager', keyset, 5))
             resting(e)
             time.sleep(0.25)
             hold = 270 + 37 * i
@@ -195,7 +195,7 @@ def test_walk_free_stop_no_creep(e):
     k = Keys(e)
     lines = []
     for a, b, hold, gap in (('d', 's', 300, 20), ('s', 'd', 320, 15), ('d', 's', 340, 40), ('a', 's', 300, 8)):
-        e.castle('debug:tp:%d,%d' % room(e, 'lager', (a, b), 4))
+        e.clankshire('debug:tp:%d,%d' % room(e, 'lager', (a, b), 4))
         resting(e)
         time.sleep(0.4)
         t_send = k.run([(0, 'P', a), (0, 'P', b), (hold, 'p', a), (hold + gap, 'p', b)])
@@ -261,7 +261,7 @@ def test_walk_free_drift_behind_panel(e):
     start_free(e, 'lager', (10, 12), free_drift_after_s=1, free_drift_s=1, sit_after_s=1)
     d0, _, _ = walk_off(e)
     assert not on_anchor(e, d0), d0['player']['pos']
-    e.castle('debug:open:pause')
+    e.clankshire('debug:open:pause')
     seen = []
 
     def sat():
@@ -274,7 +274,7 @@ def test_walk_free_drift_behind_panel(e):
         return x if p['anim'] == 'sit' else None
     d = e.wait(sat, 5, interval=0.1, what='sitting behind the pause menu')
     assert [x for x in legs(d) if x['kind'] == 'drift'] and on_anchor(e, d), (legs(d)[-2:], d['player']['pos'])
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     print('      hinter dem Pausenmenü: geglitten und gesetzt, sit_at vorher %s ms voraus' % [round(v) for v in seen[:4]])
     no_errors(e, e.dump())
 
@@ -287,12 +287,12 @@ def test_walk_free_drift_stop(e):
     T = tile_size(e, 'lager')
     lines = []
     for key in ('a', 'shift', 'e'):
-        e.castle('debug:tp:10,12')
+        e.clankshire('debug:tp:10,12')
         resting(e)
         walk_off(e)
         wait_drift(e, 2.5)
         time.sleep(0.8)
-        e.castle('key:down:' + key)
+        e.clankshire('key:down:' + key)
         d = e.dump()
         kd = [x for x in d['input']['presses'] if x['kind'] == 'down' and x['key'] == key and x['via'] == 'command'][-1]['t']
         drift = [x for x in legs(d) if x['kind'] == 'drift'][-1]
@@ -307,7 +307,7 @@ def test_walk_free_drift_stop(e):
             drawn = [y for y in d['player']['trace'] if y['id'] == new['id']][0]['drawn']
             lines.append('a: Wegstück ab %r, gezeichnet nach %d ms' % ([round(v, 1) for v in new['from']], drawn - kd))
             assert drawn - kd <= REACT_MS, drawn - kd
-        e.castle('key:up:' + key)
+        e.clankshire('key:up:' + key)
         d = resting(e)
         if key != 'a':
             p = d['player']['pos']
@@ -333,7 +333,7 @@ def test_walk_free_drift_stop_real_key(e):
     k = Keys(e)
     res = []
     for i in range(3):
-        e.castle('debug:tp:10,12')
+        e.clankshire('debug:tp:10,12')
         resting(e)
         walk_off(e)
         wait_drift(e, 2.5)
@@ -419,35 +419,35 @@ def test_walk_free_target_and_doors(e):
     start_free(e, 'lager', (10, 12), free_drift_after_s=0, sit_after_s=0)
     T = tile_size(e, 'lager')
     x, y = free_row(e, 'lager', 3)
-    e.castle('debug:spawn:1:stand:%d,%d' % (x + 1, y))
+    e.clankshire('debug:spawn:1:stand:%d,%d' % (x + 1, y))
     fa = anchor(T, (x + 1, y))
     px = [fa[0] - 27, fa[1] - 9]
-    e.castle('debug:pos:%d,%d,lager,right' % tuple(px))
+    e.clankshire('debug:pos:%d,%d,lager,right' % tuple(px))
     d = resting(e)
     assert d['player']['pos'] == px and d['player']['tile'] == [px[0] // T, px[1] // T], d['player']
     tg = d['player']['target']
     assert tg and tg['kind'] == 'figure' and tg['where'] == 'front' and tg['at'] == [x + 1, y], tg
     assert d['player']['hints'] and d['player']['hints'][0]['kind'] == 'figure', d['player']['hints']
-    e.castle('debug:pos:%d,%d,lager,left' % tuple(px))
+    e.clankshire('debug:pos:%d,%d,lager,left' % tuple(px))
     tg = e.dump()['player']['target']
     assert tg and tg['kind'] == 'figure' and tg['where'] == 'near', tg
-    e.castle('debug:pos:%d,%d,lager,left' % (fa[0] - 60, fa[1]))
+    e.clankshire('debug:pos:%d,%d,lager,left' % (fa[0] - 60, fa[1]))
     d = e.dump()
     assert d['player']['target'] is None and d['player']['hints'] == [], (d['player']['target'], d['player']['hints'])
-    e.castle('debug:spawn:0')
+    e.clankshire('debug:spawn:0')
     # E into the tent door [22,28] from 6 px right of its line and 10 px above the anchor of the tile below.
     lager = mp(e, 'lager')
     door = [p for p in lager['portals'] if p.get('to') == TENT][0]
     sp_tent = mp(e, TENT)['spawns'][door.get('spawn') or 'default'][:2]
     below = anchor(T, (door['at'][0], door['at'][1] + 1))
     pd = [below[0] + 6, below[1] - 10]
-    e.castle('debug:pos:%d,%d,lager,up' % tuple(pd))
+    e.clankshire('debug:pos:%d,%d,lager,up' % tuple(pd))
     d = resting(e)
     tg = d['player']['target']
     assert tg and tg['kind'] == 'door' and tg['where'] == 'front' and tg['at'] == door['at'], tg
     t0 = d['t']
-    e.castle('key:down:e')
-    e.castle('key:up:e')
+    e.clankshire('key:down:e')
+    e.clankshire('key:up:e')
     d = e.wait(lambda: (lambda x: x if x['map'] == TENT and x['portal']['phase'] is None and not x['player']['moving'] else None)(e.dump()),
                4, interval=0.05, what='in the tent after E')
     auto = [x for x in legs(d) if x['t0'] >= t0 and x['auto']]
@@ -465,13 +465,13 @@ def test_walk_free_target_and_doors(e):
     sp_haus = mp(e, tdoor['to'])['spawns'][tdoor.get('spawn') or 'default'][:2]
     ap = anchor(Tt, (tdoor['at'][0] - 1, tdoor['at'][1]))
     pw = [ap[0] - 5, ap[1] - 11]
-    e.castle('debug:pos:%d,%d,testfeld,right' % tuple(pw))
+    e.clankshire('debug:pos:%d,%d,testfeld,right' % tuple(pw))
     d0 = resting(e)
     assert d0['player']['pos'] == pw, d0['player']
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     d = e.wait(lambda: (lambda x: x if x['map'] == tdoor['to'] else None)(e.dump()), 4, interval=0.02, what='in the house')
     time.sleep(0.3)
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     d = resting(e)
     tp = [x for x in d['player']['trace'] if x['kind'] == 'jump' and x['map'] == tdoor['to'] and x['t0'] >= d0['t']]
     assert tp, d['player']['trace'][-3:]
@@ -481,22 +481,22 @@ def test_walk_free_target_and_doors(e):
     # stood at the wall): the corner correction slides onto the door's line, then in.
     start_free(e, 'testfeld', (14, 10), free_drift_after_s=0, sit_after_s=0)
     pu = [ap[0] - 3, tdoor['at'][1] * Tt + 4]
-    e.castle('debug:pos:%d,%d,testfeld,right' % tuple(pu))
+    e.clankshire('debug:pos:%d,%d,testfeld,right' % tuple(pu))
     d0 = resting(e)
     tg = d0['player']['target']
     assert d0['player']['tile'] == [tdoor['at'][0] - 1, tdoor['at'][1]] and tg and tg['kind'] == 'door' and tg['where'] == 'front', (d0['player']['pos'], tg)
     assert d0['player']['hints'] and d0['player']['hints'][0]['kind'] == 'door', d0['player']['hints']
-    e.castle('key:down:e')
-    e.castle('key:up:e')
+    e.clankshire('key:down:e')
+    e.clankshire('key:up:e')
     d = e.wait(lambda: (lambda x: x if x['map'] == tdoor['to'] and x['portal']['phase'] is None and not x['player']['moving'] else None)(e.dump()),
                4, interval=0.05, what='in the house after E from the upper half')
     kinds = [x['kind'] for x in legs(d) if x['t0'] >= d0['t'] and x['auto']]
     assert 'nudge' in kinds and d['player']['blocked_entered'] == [], (kinds, d['player']['blocked_entered'])
     print('      E aus der oberen Hälfte neben der Seitentür %r: %s' % (pu, kinds))
     # debug:tp from a free position: the anchor of the tile, drawn there first.
-    e.castle('debug:pos:%d,%d,testfeld,down' % tuple(pw))
+    e.clankshire('debug:pos:%d,%d,testfeld,down' % tuple(pw))
     resting(e)
-    e.castle('debug:tp:10,4')
+    e.clankshire('debug:tp:10,4')
     d = resting(e)
     assert d['player']['pos'] == anchor(Tt, (10, 4)) and d['player']['tile'] == [10, 4], d['player']
     no_errors(e, d)
@@ -510,7 +510,7 @@ def test_walk_free_position_restart(e):
                    positions={'format': 1, 'last': 'lager', 'maps': {'lager': [12, 14, 'left']}})
     T = tile_size(e, 'lager')
     assert d['player']['pos'] == anchor(T, (12, 14)) and d['player']['dir'] == 'left', d['player']
-    e.castle('debug:tp:10,12')
+    e.clankshire('debug:tp:10,12')
     resting(e)
     d, _, _ = walk_off(e, ('d', 's'), 0.33)
     pos, tile, pdir = d['player']['pos'], d['player']['tile'], d['player']['dir']

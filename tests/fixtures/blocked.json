@@ -17,9 +17,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.act": "research",
-    "castle.tool": "WebSearch"
+    "clankshire.task": "Sortierbot",
+    "clankshire.act": "research",
+    "clankshire.tool": "WebSearch"
    },
    "status": "working",
    "reported": true,
@@ -51,9 +51,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Wetterdienst",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Wetterdienst",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -85,9 +85,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb3",
     "herdr.seen": "0",
-    "castle.task": "Kartenleser",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Kartenleser",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -119,9 +119,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb4",
     "herdr.seen": "0",
-    "castle.task": "Packer",
-    "castle.act": "shell",
-    "castle.tool": "Bash"
+    "clankshire.task": "Packer",
+    "clankshire.act": "shell",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -151,32 +151,32 @@
    "at": 10000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "shell",
-    "labels.castle.tool": "Bash"
+    "labels.clankshire.act": "shell",
+    "labels.clankshire.tool": "Bash"
    }
   },
   {
    "at": 10000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "research",
-    "labels.castle.tool": "WebFetch"
+    "labels.clankshire.act": "research",
+    "labels.clankshire.tool": "WebFetch"
    }
   },
   {
    "at": 10000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "test",
-    "labels.castle.tool": "Bash"
+    "labels.clankshire.act": "test",
+    "labels.clankshire.tool": "Bash"
    }
   },
   {
    "at": 10000,
    "terminal": "t4",
    "set": {
-    "labels.castle.act": "code",
-    "labels.castle.tool": "Write"
+    "labels.clankshire.act": "code",
+    "labels.clankshire.tool": "Write"
    }
   },
   {

@@ -1,4 +1,4 @@
-# Contributing to Herdr Castle
+# Contributing to Clankshire
 
 Bug reports, ideas, themes, maps, characters and code are welcome. Please open an issue first for anything bigger
 than a small fix, so we can agree on the approach.
@@ -15,7 +15,7 @@ than a small fix, so we can agree on the approach.
 - **The engine stays style-neutral.** Everything visible or audible belongs in a theme (`content/themes/<id>/`),
   never in code. A new theme must not need a code change.
 - **Language.** Code, identifiers, comments and commit messages in English. Every visible text of the interface
-  goes into both `mod/castle/src/strings/en.js` and `mod/castle/src/strings/de.js`. Plans and specs are in German.
+  goes into both `mod/clankshire/src/strings/en.js` and `mod/clankshire/src/strings/de.js`. Plans and specs are in German.
 
 ## Contributing a theme
 
@@ -29,16 +29,16 @@ A theme is pure data. The guide is [`docs/themes.md`](docs/themes.md) (German); 
    prompt), or third-party with author, URL and licence.
 4. Check and bake:
    ```sh
-   tools/castle validate content/themes/<id>
-   tools/castle build
-   tools/castle preview character <char-id> --theme <id> -o /tmp/char.png
-   tools/castle preview map <map-id> --theme <id> --figures -o /tmp/map.png
+   tools/clankshire validate content/themes/<id>
+   tools/clankshire build
+   tools/clankshire preview character <char-id> --theme <id> -o /tmp/char.png
+   tools/clankshire preview map <map-id> --theme <id> --figures -o /tmp/map.png
    ```
 5. Try it in a dev instance:
    ```sh
    INST=mytheme tools/dev.sh start
    INST=mytheme tools/dev.sh install
-   INST=mytheme tools/dev.sh do castle.debug:set:theme:<id>
+   INST=mytheme tools/dev.sh do clankshire.debug:set:theme:<id>
    ```
 6. Open a pull request with a few screenshots.
 
@@ -50,10 +50,10 @@ their own licence as listed in `CREDITS.md`.
 1. Tests must stay green:
    ```sh
    node --test tests/unit/                     # pure logic
-   tools/castle build                          # the simulated world reads build/manifest.json
+   tools/clankshire build                          # the simulated world reads build/manifest.json
    node --test tests/e2e/*.mjs                 # simulated world
    python3 -m unittest discover -s tests/tools # tools
-   tools/castle validate
+   tools/clankshire validate
    python3 tools/e2e.py <pattern>              # behaviour in a dev instance of the app (needs Hyprland)
    ```
 2. The contracts live in `plan/specs/` (German). If a change alters a format, an interface or behaviour, update the
@@ -64,7 +64,7 @@ Code you contribute is licensed under the [GPL-3.0-or-later](LICENSE).
 
 ## Reporting bugs
 
-Use the issue templates. Please include `herdr-app --version`, the output of `tools/castle doctor` and
-`herdr-app status`, and if possible a state dump: `herdr-app do castle.debug:dump` writes
-`~/.config/herdr-app/data/castle/state/dump.json`. Check the dump for paths or names you do not want to share
+Use the issue templates. Please include `herdr-app --version`, the output of `tools/clankshire doctor` and
+`herdr-app status`, and if possible a state dump: `herdr-app do clankshire.debug:dump` writes
+`~/.config/herdr-app/data/clankshire/state/dump.json`. Check the dump for paths or names you do not want to share
 before attaching it.

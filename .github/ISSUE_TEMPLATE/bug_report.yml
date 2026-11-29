@@ -27,19 +27,19 @@ body:
   - type: input
     id: commit
     attributes:
-      label: Herdr Castle commit
+      label: Clankshire commit
       placeholder: "output of git rev-parse --short HEAD"
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `tools/castle doctor` and `herdr-app status`
+      label: Output of `tools/clankshire doctor` and `herdr-app status`
       render: text
   - type: textarea
     id: dump
     attributes:
       label: State dump (optional)
       description: >-
-        herdr-app do castle.debug:dump writes ~/.config/herdr-app/data/castle/state/dump.json.
+        herdr-app do clankshire.debug:dump writes ~/.config/herdr-app/data/clankshire/state/dump.json.
         Check it for paths or names you do not want to share before attaching it.
   - type: input
     id: desktop

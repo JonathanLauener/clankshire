@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** B4 · **Instanz:** `INST=m1` (Arbeitsbereich 10: `WS=10`)
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer will bei G2 die Tasten in einem Menü
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer will bei G2 die Tasten in einem Menü
 umbelegen können (Wortlaut: „Shortcuts should be different. I should have the options to change them in a menu.“) und
 die Sprache umschalten (Englisch/Deutsch, Standard Englisch). Du baust das Einstellungsmenü. Es wird aus dem
 Pausenmenü (`Esc` in der Welt) geöffnet und später auch aus dem Startmenü (M2). Alles wirkt sofort und steht in
@@ -12,18 +12,18 @@ Pausenmenü (`Esc` in der Welt) geöffnet und später auch aus dem Startmenü (M
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §1 (alle Aktionen und Tasten, auch Dialogansicht §5), §14; `plan/specs/03-herdr.md`
   §11 (Akkorde, `keys.json`); `plan/specs/02-engine.md` §9, §10; `plan/specs/01-inhalte.md` §0, §6.
-- `plan/FACTS.md` (Akkorde, Bewegungsarten, Sitzen), `keys/castle.json`, `tools/castlelib/cmd_install.py`
-  (Zusammenführung der Akkorde), `mod/castle/src/input.js` (Tastenbelegung), `ui/pause.js`, `strings/`.
+- `plan/FACTS.md` (Akkorde, Bewegungsarten, Sitzen), `keys/clankshire.json`, `tools/clankshirelib/cmd_install.py`
+  (Zusammenführung der Akkorde), `mod/clankshire/src/input.js` (Tastenbelegung), `ui/pause.js`, `strings/`.
 
 ## Dir gehören
-`mod/castle/src/ui/settings.js` (neu), `mod/castle/src/host/keysfile.js` (neu: `keys.json` lesen und die
-castle-Einträge schreiben), Einträge in `ui/pause.js`, `input.js` (nur Belegung aus den Einstellungen),
+`mod/clankshire/src/ui/settings.js` (neu), `mod/clankshire/src/host/keysfile.js` (neu: `keys.json` lesen und die
+clankshire-Einträge schreiben), Einträge in `ui/pause.js`, `input.js` (nur Belegung aus den Einstellungen),
 `strings/en.js`, `strings/de.js`, `host/store.js` (Standardwerte), `tests/e2e/test_settings*.py`.
 
 ## Nachtrag des Orchestrators (2026-11-12)
 Stand: B1 (Agenten als Figuren), B3 (Dialogansicht `ui/dialog.js`, `terminal.js`, `host/actions.js`) und T2 (Theme
 `lager` mit 19 Figuren und neuer Spielerfigur `du`) sind in `main`.
-1. **B4 baut gleichzeitig** in `~/herdr-castle/.worktrees/b4` (Hinweise, Schnellantworten, Teleport,
+1. **B4 baut gleichzeitig** in `~/clankshire/.worktrees/b4` (Hinweise, Schnellantworten, Teleport,
    Wegweiser). B4 ergänzt in `input.js` `DEFAULT_KEYS` nur `waypoint: ["r"]` und `mark_read: ["x"]`. Deine Liste der
    Aktionen liest darum `DEFAULT_KEYS` (und die Tasten der Dialogansicht) zur Laufzeit und enthält keine feste Kopie;
    sie muss die beiden neuen Aktionen ohne Änderung zeigen, sobald sie da sind (Test mit einer zusätzlichen Aktion).
@@ -55,7 +55,7 @@ Stand: B1 (Agenten als Figuren), B3 (Dialogansicht `ui/dialog.js`, `terminal.js`
    - **Ton:** Töne an/aus und Lautstärke, Musik an/aus und Lautstärke (wirken ab E4; jetzt nur gespeichert).
 2. **Speichern:** Welt-Tasten, Menü-Tasten und Tasten der Dialogansicht in `client.json keys`; Akkorde (alles, was
    in `keys.json` stehen muss, damit es aus dem Terminal oder der klassischen Ansicht wirkt) über
-   `host/keysfile.js` in `<App-Home>/keys.json`: nur die castle-Einträge ersetzen, alles andere Byte für Byte
+   `host/keysfile.js` in `<App-Home>/keys.json`: nur die clankshire-Einträge ersetzen, alles andere Byte für Byte
    lassen, über Zwischendatei und `mv` (die App lädt `keys.json` live). Prüfe am laufenden Programm, ob der Mod
    dorthin schreiben darf (`fs` oder `exec`); die Zusammenführung muss dieselbe sein wie in `cmd_install.py`
    (zweimal schreiben ändert nichts).
@@ -75,6 +75,6 @@ Stand: B1 (Agenten als Figuren), B3 (Dialogansicht `ui/dialog.js`, `terminal.js`
 - `node --test tests/unit/` und `python3 -m unittest discover -s tests/tools` grün.
 
 ## Stolperfallen
-- `keys.json` gehört der App und dem Nutzer: nie ganz neu schreiben, nur die castle-Einträge.
+- `keys.json` gehört der App und dem Nutzer: nie ganz neu schreiben, nur die clankshire-Einträge.
 - Tasten, die in `keys.json` gebunden sind, erreichen `on_key_down` nicht mehr (Spec 02 §10).
 - Fremde Dateien im Arbeitsbaum (Bildgenerator-Werkzeuge einer anderen Sitzung) nicht anfassen.

@@ -1,0 +1,20 @@
+# Clankshire relay as a systemd user service (plan/specs/05-mehrspieler.md §3). Not installed by anyone but
+# `tools/clankshire remote serve --install` (package F2) after the user agreed; F1 only ships this file.
+# Paths: the repository in %h/clankshire, state and relay.json (mode 0600, the random secret) in
+# %h/.local/state/clankshire. Port 47810 on 127.0.0.1 (and the "lan" address of relay.json, if any).
+[Unit]
+Description=Clankshire relay (positions, world.json and statistics for the shared world)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/clankshire/relay/clankshire_relay.py --port 47810 --state-dir %h/.local/state/clankshire
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=%h/.local/state/clankshire
+
+[Install]
+WantedBy=default.target

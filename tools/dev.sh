@@ -1,12 +1,12 @@
 #!/bin/sh
-# Isolated dev instances of herdr-app for Herdr Castle.
+# Isolated dev instances of herdr-app for Clankshire.
 #   INST=<name> tools/dev.sh start|stop|stop-core|status|check <mod>|shot <png>|do <cmd> [json]
 #                            |hc <args...>|ls|install|install-spike|layout <name>|pid|env
 # Every instance has its own app home, core session and bench file under .dev/<INST>.
 # UPDATES=0 (tools/e2e.py sets it): the started window looks for no updates. Its update checks go to an address that
 # refuses at once, so no "herdr-core <v> is ready" pill shows over the map (plan/facts/W2-update-toast.md). Without
 # it (the user's instance) the app checks as usual.
-# CORE=<name> makes the instance a client of core session castle-<name> instead of castle-<INST>: two instances
+# CORE=<name> makes the instance a client of core session clankshire-<name> instead of clankshire-<INST>: two instances
 # with the same CORE are two windows (two people) on one shared core (plan/facts/F0.md).
 set -eu
 
@@ -16,12 +16,12 @@ dev="$root/.dev/$INST"
 mkdir -p "$dev/home"
 
 export HERDR_APP_HOME="$dev/home"
-export HC_SESSION="castle-${CORE:-$INST}"
+export HC_SESSION="clankshire-${CORE:-$INST}"
 export HERDR_APP_BENCH="$dev/bench.jsonl"
 export HERDR_TELEMETRY=0
-# E3: hook log, history and statistics of the instance stay in .dev/<INST>/state (never ~/.local/state/castle): the
+# E3: hook log, history and statistics of the instance stay in .dev/<INST>/state (never ~/.local/state/clankshire): the
 # window, its core and every agent started in it inherit this.
-export CASTLE_STATE_DIR="$dev/state"
+export CLANKSHIRE_STATE_DIR="$dev/state"
 [ "${SOUND:-0}" = 1 ] || export HERDR_APP_NO_SOUND=1
 NO_RELEASES=http://127.0.0.1:9
 if [ "${UPDATES:-1}" = 0 ]; then export HERDR_RELEASES_URL=$NO_RELEASES; else unset HERDR_RELEASES_URL; fi
@@ -72,7 +72,7 @@ case $cmd in
       if [ -n "$v" ]; then printf '{"last_run":"%s","presented":[]}\n' "$v" > "$HERDR_APP_HOME/update-notes.json"; fi
     fi
     # Hyprland 0.56 takes Lua: exec with a rules table keeps the window on the test workspace.
-    envs="HERDR_APP_HOME=$HERDR_APP_HOME HC_SESSION=$HC_SESSION CASTLE_STATE_DIR=$CASTLE_STATE_DIR HERDR_APP_BENCH=$HERDR_APP_BENCH HERDR_TELEMETRY=0${HERDR_APP_NO_SOUND:+ HERDR_APP_NO_SOUND=1}${HERDR_RELEASES_URL:+ HERDR_RELEASES_URL=$HERDR_RELEASES_URL}"
+    envs="HERDR_APP_HOME=$HERDR_APP_HOME HC_SESSION=$HC_SESSION CLANKSHIRE_STATE_DIR=$CLANKSHIRE_STATE_DIR HERDR_APP_BENCH=$HERDR_APP_BENCH HERDR_TELEMETRY=0${HERDR_APP_NO_SOUND:+ HERDR_APP_NO_SOUND=1}${HERDR_RELEASES_URL:+ HERDR_RELEASES_URL=$HERDR_RELEASES_URL}"
     hyprctl dispatch "hl.dsp.exec_cmd(\"env $envs herdr-app\", { workspace = \"$(workspace) silent\" })" >/dev/null
     wait_status 60 || { echo "dev.sh: $INST did not answer 'herdr-app status' within 30s" >&2; exit 1; }
     if [ "${FOCUS:-0}" = 1 ]; then
@@ -105,10 +105,10 @@ case $cmd in
   do) exec herdr-app do "$@" ;;
   hc) exec hc "$@" ;;
   pid) pid ;;
-  env) env | grep -E '^(HERDR_|HC_SESSION|CASTLE_STATE_DIR)' | sort ;;
+  env) env | grep -E '^(HERDR_|HC_SESSION|CLANKSHIRE_STATE_DIR)' | sort ;;
   install)
     # Copies mod/, layouts/ and build/ into this instance's home (never links; plan/facts/S1.md).
-    exec "$root/tools/castle" install --home "$HERDR_APP_HOME"
+    exec "$root/tools/clankshire" install --home "$HERDR_APP_HOME"
     ;;
   install-spike)
     # Copies the mods and layouts of spike/*/ (test packages) into this instance's home.

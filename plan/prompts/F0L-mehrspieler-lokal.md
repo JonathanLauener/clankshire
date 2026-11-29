@@ -4,7 +4,7 @@
 · **Issue:** #67
 
 ## Auftrag
-Herdr Castle soll von zwei bis vier Personen gemeinsam benutzt werden (Spec 05). Der Nutzer hat am 2026-11-13
+Clankshire soll von zwei bis vier Personen gemeinsam benutzt werden (Spec 05). Der Nutzer hat am 2026-11-13
 entschieden:
 - **Erst lokal, Laptop später.** Alles, was ohne zweiten Rechner geht, prüfst du mit zwei App-Fenstern auf diesem
   Rechner. SSH, `hc machine add` und der Laptop kommen in einem späteren Schritt mit dem Nutzer.
@@ -19,7 +19,7 @@ Du klärst, was die App 0.1.15 dafür wirklich kann, und legst den Übertragungs
   Das Programm enthält aber Zeichenketten zu `WebSocket.connect(url, options)` (read, write, close, Zeitüberschreitungen):
   ein undokumentiertes WebSocket für Mods. `net.connect` ist nicht zu finden.
 - `tools/dev.sh`: jede Instanz hat eigenes App-Home (`HERDR_APP_HOME`) und eigene Core-Sitzung
-  (`HC_SESSION=castle-$INST`). Zwei Instanzen mit **gleicher** `HC_SESSION` sollten zwei Clients desselben Cores
+  (`HC_SESSION=clankshire-$INST`). Zwei Instanzen mit **gleicher** `HC_SESSION` sollten zwei Clients desselben Cores
   sein, also zwei „Personen“ an einer geteilten Welt, wie Laptops am Server-Core.
 
 ## Lies zuerst
@@ -30,11 +30,11 @@ Du klärst, was die App 0.1.15 dafür wirklich kann, und legst den Übertragungs
 ## Dir gehören
 `spike/f0l/` (Versuchs-Mod, Versuchs-Dienst, Skripte, Rohdaten), `plan/facts/F0.md` (neu; Teil „lokal“),
 `tools/dev.sh` nur für eine Umgebungsvariable, mit der zwei Instanzen eine Core-Sitzung teilen (z. B.
-`CORE=<name>` → `HC_SESSION=castle-<name>`; ohne die Variable unverändert).
+`CORE=<name>` → `HC_SESSION=clankshire-<name>`; ohne die Variable unverändert).
 
 ## Was zu prüfen ist
 1. **Zwei Clients, ein Core:** `f0a` und `f0b` mit derselben Core-Sitzung. Sehen beide dieselben Spaces, Tabs,
-   Agenten (echte Claude-Sitzungen nur mit `--model haiku`), Labels (`castle.char`) und Zustände? Wie schnell
+   Agenten (echte Claude-Sitzungen nur mit `--model haiku`), Labels (`clankshire.char`) und Zustände? Wie schnell
    kommt ein von `f0a` gesetztes Label bei `f0b` an (Messung)? Kennungen auf beiden gleich?
 2. **Gleichzeitig:** beide legen kurz nacheinander Tabs an; beide beantworten dieselbe Rückfrage (Hinweis
    „Yes“) kurz nacheinander; beide öffnen dasselbe Terminal (Größenwechsel beobachten). Was passiert jeweils?

@@ -19,7 +19,7 @@ def no_errors(e, d):
 
 
 def tp(e, x, y, map_id):
-    e.castle('debug:tp:%d,%d,%s' % (x, y, map_id))
+    e.clankshire('debug:tp:%d,%d,%s' % (x, y, map_id))
     return e.wait(lambda: (lambda d: d if d['player']['map'] == map_id and d['player']['tile'] == [x, y]
                            and not d['player']['moving'] else None)(e.dump()), 3, what='player on %s %d,%d' % (map_id, x, y))
 
@@ -62,7 +62,7 @@ def test_buero_residents_at_home(e):
         d, _ = e.fresh(BUERO, client=dict(GRID, theme=BUERO))
         if 'agents' not in (d.get('systems') or {}):
             e.skip('no system "agents" in this tree')
-        e.castle('debug:fake:residents:paused')
+        e.clankshire('debug:fake:residents:paused')
 
         def ok():
             x = e.dump()

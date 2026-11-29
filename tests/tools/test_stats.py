@@ -1,6 +1,6 @@
-"""E3: the statistics (tools/castlelib/statslib.py, tools/castle stats; Spec 04 section 13).
+"""E3: the statistics (tools/clankshirelib/statslib.py, tools/clankshire stats; Spec 04 section 13).
 
-Every test works in a temporary folder inside the project (never ~/.local/state/castle) and in the time zone
+Every test works in a temporary folder inside the project (never ~/.local/state/clankshire) and in the time zone
 Europe/Zurich, so midnight is where the tests expect it.
 """
 import json
@@ -14,14 +14,14 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import helpers  # noqa: E402,F401  (puts tools/ and tools/castlelib/ on sys.path)
+import helpers  # noqa: E402,F401  (puts tools/ and tools/clankshirelib/ on sys.path)
 import statslib  # noqa: E402
 from statslib import Stats, level_for, xp_for_level, update  # noqa: E402
 
 ROOT = helpers.ROOT
 TEST_TMP = os.path.join(ROOT, '.dev', 'test-tmp')
 MIN = 60000
-HCS = 'castle-test'
+HCS = 'clankshire-test'
 _TZ = None
 
 
@@ -248,7 +248,7 @@ class TestOwners(Base):
 
     def test_owner_at_the_time_of_the_event(self):
         # t7 was mira; the core restarts and gives t7 to bruno (created at T), who finishes 5 rounds while no run
-        # happens (castle hidden, app closed). The next run names bruno with since=T: the rounds are his.
+        # happens (clankshire hidden, app closed). The next run names bruno with since=T: the rounds are his.
         t = self.now - 60 * MIN
         self.log(ev(t, 'prompt'), ev(t + MIN, 'stop'))
         self.up()
@@ -283,7 +283,7 @@ class TestOwners(Base):
         self.assertEqual(res['state']['pending'], {})
 
     def test_points_older_than_the_terminal_stay_unowned(self):
-        # t9 was used by agents nobody named (castle closed for days); the first owner named with since gets only
+        # t9 was used by agents nobody named (clankshire closed for days); the first owner named with since gets only
         # what happened in its own terminal
         old = self.now - 2 * 86400 * 1000
         self.log(ev(old, 'prompt', term='t9'), ev(old + MIN, 'stop', term='t9'))
@@ -309,7 +309,7 @@ class TestOwners(Base):
 
     def test_other_core_is_not_mixed_in(self):
         t = self.now - 30 * MIN
-        self.log(ev(t, 'prompt', hcs='castle-other'), ev(t + MIN, 'stop', hcs='castle-other'))
+        self.log(ev(t, 'prompt', hcs='clankshire-other'), ev(t + MIN, 'stop', hcs='clankshire-other'))
         res = self.up()
         self.assertEqual(res['ranges']['all']['chars'], {})
 
@@ -357,7 +357,7 @@ class TestLevels(unittest.TestCase):
         node = shutil.which('node')
         if not node:
             self.skipTest('node missing')
-        mod = os.path.join(ROOT, 'mod', 'castle', 'src', 'pure', 'stats.js')
+        mod = os.path.join(ROOT, 'mod', 'clankshire', 'src', 'pure', 'stats.js')
         xs = self.XPS + list(range(0, 5000, 13))
         code = ('import { levelFor } from %s; console.log(JSON.stringify(%s.map((x) => levelFor(x))));'
                 % (json.dumps('file://' + mod), json.dumps(xs)))
@@ -377,11 +377,11 @@ class TestLevels(unittest.TestCase):
 
 
 class TestCli(Base):
-    def run_castle(self, *args, env=None):
-        e = dict(os.environ, CASTLE_STATE_DIR=self.dir)
+    def run_clankshire(self, *args, env=None):
+        e = dict(os.environ, CLANKSHIRE_STATE_DIR=self.dir)
         e.pop('HC_SESSION', None)       # never ask a real core
         e.update(env or {})
-        return subprocess.run([sys.executable, helpers.CASTLE, 'stats'] + list(args), capture_output=True,
+        return subprocess.run([sys.executable, helpers.CLANKSHIRE, 'stats'] + list(args), capture_output=True,
                               text=True, env=e, timeout=30)
 
     def test_update_json_and_text(self):
@@ -389,30 +389,30 @@ class TestCli(Base):
         self.log(ev(t, 'prompt', hcs='default'), ev(t + 1, 'tool', tool='Read', hcs='default'),
                  ev(t + 2 * MIN, 'stop', hcs='default'))
         terms = json.dumps({'t7': {'char': 'mira', 'project': 'local:sp1', 'name': 'Teichner'}})
-        p = self.run_castle('--update', '--json', '--range', 'all', '--terms', terms)
+        p = self.run_clankshire('--update', '--json', '--range', 'all', '--terms', terms)
         self.assertEqual(p.returncode, 0, p.stderr)
         out = json.loads(p.stdout)
         self.assertEqual(out['chars']['mira']['rounds'], 1)
         self.assertEqual(out['chars']['mira']['xp'], 11)
         self.assertEqual(out['levels']['mira']['level'], 0)
         self.assertEqual(out['names']['projects'], {'local:sp1': 'Teichner'})
-        p = self.run_castle('--range', 'all')
+        p = self.run_clankshire('--range', 'all')
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn('mira', p.stdout)
         self.assertIn('Teichner (local:sp1)', p.stdout)
         self.assertTrue(os.path.isfile(os.path.join(self.dir, 'stats.json')))
 
     def test_log_block_lines(self):
-        p = self.run_castle('--log', 'block', '--terminal', 't7', '--char', 'mira', '--project', 'local:sp1',
-                            '--kind', 'permission', '--quiet', env={'HC_SESSION': 'castle-x'})
+        p = self.run_clankshire('--log', 'block', '--terminal', 't7', '--char', 'mira', '--project', 'local:sp1',
+                            '--kind', 'permission', '--quiet', env={'HC_SESSION': 'clankshire-x'})
         self.assertEqual((p.returncode, p.stdout), (0, ''), p.stderr)
-        p = self.run_castle('--log', 'unblock', '--terminal', 't7', '--char', 'mira', '--project', 'local:sp1',
-                            '--update', '--json', '--range', 'all', env={'HC_SESSION': 'castle-x'})
+        p = self.run_clankshire('--log', 'unblock', '--terminal', 't7', '--char', 'mira', '--project', 'local:sp1',
+                            '--update', '--json', '--range', 'all', env={'HC_SESSION': 'clankshire-x'})
         self.assertEqual(p.returncode, 0, p.stderr)
         with open(os.path.join(self.dir, 'events.jsonl')) as f:
             lines = [json.loads(l) for l in f]
         self.assertEqual([(l['event'], l['hcs'], l['terminal']) for l in lines],
-                         [('block', 'castle-x', 't7'), ('unblock', 'castle-x', 't7')])
+                         [('block', 'clankshire-x', 't7'), ('unblock', 'clankshire-x', 't7')])
         self.assertEqual(lines[0]['kind'], 'permission')
         self.assertIn('mira', json.loads(p.stdout)['chars'])
 
@@ -420,11 +420,11 @@ class TestCli(Base):
         target = os.path.join(self.dir, 'elsewhere')
         open(target, 'w').close()
         os.symlink(target, os.path.join(self.dir, 'events.jsonl'))
-        self.run_castle('--log', 'block', '--terminal', 't7', '--quiet')
+        self.run_clankshire('--log', 'block', '--terminal', 't7', '--quiet')
         self.assertEqual(os.path.getsize(target), 0)
 
     def test_log_hcs_cleaned(self):
-        p = self.run_castle('--log', 'block', '--terminal', 't7', '--quiet', env={'HC_SESSION': 'my session'})
+        p = self.run_clankshire('--log', 'block', '--terminal', 't7', '--quiet', env={'HC_SESSION': 'my session'})
         self.assertEqual(p.returncode, 0, p.stderr)
         with open(os.path.join(self.dir, 'events.jsonl')) as f:
             self.assertEqual(json.loads(f.readline())['hcs'], 'my_session')
@@ -433,13 +433,13 @@ class TestCli(Base):
     def test_failed_update_exits_1(self):
         os.chmod(self.dir, 0o500)
         self.addCleanup(os.chmod, self.dir, 0o700)
-        p = self.run_castle('--update', '--quiet')
+        p = self.run_clankshire('--update', '--quiet')
         self.assertEqual(p.returncode, 1, p.stderr)
-        self.assertIn('castle stats', p.stderr)
+        self.assertIn('clankshire stats', p.stderr)
 
     def test_bad_input(self):
-        self.assertEqual(self.run_castle('--update', '--terms', '[1]').returncode, 2)
-        self.assertEqual(self.run_castle('--log', 'block').returncode, 2)
+        self.assertEqual(self.run_clankshire('--update', '--terms', '[1]').returncode, 2)
+        self.assertEqual(self.run_clankshire('--log', 'block').returncode, 2)
 
 
 if __name__ == '__main__':

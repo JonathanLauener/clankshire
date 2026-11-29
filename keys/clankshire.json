@@ -1,0 +1,16 @@
+{
+  "global": {
+    "ctrl-escape": { "command": "layout.switch", "args": { "name": "clankshire" } }
+  },
+  "layout:clankshire": {
+    "ctrl-space": "clankshire.focus",
+    "ctrl-q": "clankshire.close-terminal",
+    "ctrl-shift-w": "clankshire.close-terminal",
+    "ctrl-shift-x": "clankshire.close-terminal",
+    "ctrl-escape": { "command": "layout.switch", "args": { "name": "main" } }
+  },
+  "mod:clankshire": {
+    "tab": "clankshire.tab",
+    "shift-tab": "clankshire.tab"
+  }
+}

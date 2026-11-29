@@ -1,6 +1,6 @@
 # Eigene Musik für das Theme `lager`
 
-Herdr Castle bringt keine Musik mit. Die Wiedergabelisten in `theme.json` sind leer, bis du eigene Stücke einträgst.
+Clankshire bringt keine Musik mit. Die Wiedergabelisten in `theme.json` sind leer, bis du eigene Stücke einträgst.
 Lege nur Stücke ab, die du selbst gemacht hast oder frei verwenden darfst.
 
 ## So geht es
@@ -15,8 +15,8 @@ Lege nur Stücke ab, die du selbst gemacht hast oder frei verwenden darfst.
    der Reihe nach und dann von vorn. Eine leere Liste heißt: in dieser Tageszeit keine Musik. `volume` (0 bis 1) ist
    die Grundlautstärke des Themes; die Einstellung „Lautstärke Musik“ wird damit multipliziert.
 3. Nenne jede Datei mit Herkunft und Lizenz in `content/themes/lager/CREDITS.md`
-   (z. B. `| music/morgenlied.mp3 | selbst eingespielt | – | eigen |`). `tools/castle validate` warnt sonst.
-4. `tools/castle build` und die Inhalte neu installieren (`tools/castle install`, siehe `docs/INSTALL.md`).
+   (z. B. `| music/morgenlied.mp3 | selbst eingespielt | – | eigen |`). `tools/clankshire validate` warnt sonst.
+4. `tools/clankshire build` und die Inhalte neu installieren (`tools/clankshire install`, siehe `docs/INSTALL.md`).
 
 Musik einschalten („Musik“), „Lautstärke Musik“ und „Musik pausiert bei Terminal“: Pausenmenü → Einstellungen → Ton.
 Ein abgeleitetes Theme (z. B. `buero`) erbt diese Listen; mit `"music": { "day": [], "night": [] }` schaltet es sie ab.

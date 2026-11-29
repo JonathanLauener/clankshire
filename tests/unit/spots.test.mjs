@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickSpot, homeSpot, spotKey } from "../../mod/castle/src/pure/spots.js";
-import { makeGrid } from "../../mod/castle/src/pure/grid.js";
+import { pickSpot, homeSpot, spotKey } from "../../mod/clankshire/src/pure/spots.js";
+import { makeGrid } from "../../mod/clankshire/src/pure/grid.js";
 import { testfeld, zelt } from "./helpers.mjs";
 
 function spotTiles(map) {

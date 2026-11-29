@@ -39,7 +39,7 @@ def start(e):
     e.write_state('world.json', LAGER_WORLD)
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     assert d['theme'] == LAGER and d['map'] == LAGER, (d['theme'], d['map'])
-    e.castle('debug:tp:40,20')
+    e.clankshire('debug:tp:40,20')
     return d
 
 
@@ -48,7 +48,7 @@ def nsys(d):
 
 
 def load(e, name, n_agents):
-    e.castle('debug:fake:%s:paused' % name)
+    e.clankshire('debug:fake:%s:paused' % name)
 
     def ok(d):
         s = d['systems']['agents']
@@ -70,10 +70,10 @@ def write_scenario(e, name, sc):
 
 
 def terminal(addr, task, created, status='working', report=None, char=None):
-    labels = {'herdr.space': 'sp1', 'herdr.tab': 'tb' + addr[1:], 'herdr.seen': '0', 'castle.task': task,
-              'castle.act': 'code'}
+    labels = {'herdr.space': 'sp1', 'herdr.tab': 'tb' + addr[1:], 'herdr.seen': '0', 'clankshire.task': task,
+              'clankshire.act': 'code'}
     if char:
-        labels['castle.char'] = char
+        labels['clankshire.char'] = char
     return {'address': addr, 'created_ms': created, 'labels': labels, 'status': status, 'turn': 0,
             'report': report or {'app': 'claude-code', 'state': 'working', 'msg': 'x'}}
 
@@ -90,7 +90,7 @@ SPACES = [{'id': 'sp1', 'name': 'Teichner', 'machine': None, 'tabs': []}]
 
 
 def step(e, ms):
-    e.castle('debug:step:%d' % ms)
+    e.clankshire('debug:step:%d' % ms)
 
 
 def wait_n(e, cond, timeout=3.0, what=''):
@@ -158,12 +158,12 @@ def test_notice_kinds(e):
     assert s['shared'] == '4/4', s['shared']
     # language: German titles at once, the notices themselves unchanged
     revs = {a: (x['rev'], x['updated']) for a, x in n.items()}
-    e.castle('debug:set:lang:de')
+    e.clankshire('debug:set:lang:de')
     d = wait_n(e, lambda s, d: by_agent(s)['t1']['title'].endswith('braucht dich'), what='German titles')
     n = by_agent(nsys(d))
     assert n['t1']['line'] == 'Bash ausführen? npm test' and n['t4']['title'] == '%s hat ein Problem' % nm['t4'], n
     assert {a: (x['rev'], x['updated']) for a, x in n.items()} == revs, 'rev/updated changed with the language'
-    e.castle('debug:set:lang:en')
+    e.clankshire('debug:set:lang:en')
     step(e, 20000)                                         # 40 s: everything goes on
     d = wait_n(e, lambda s, d: s['list'] == [], what='all gone')
     assert nsys(d)['shared'] == '0/0'
@@ -184,8 +184,8 @@ def test_notice_yes_and_no(e):
     wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices')
     time.sleep(FRESH)
     n0 = fake_n(e)
-    e.castle('key:down:1')
-    e.castle('key:down:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:down:1')
     d = wait_n(e, lambda s, d: by_agent(s)['t1']['state'] == 'sent', what='sent')
     assert keys_sent(d, n0) == [('t1', ['enter'])], keys_sent(d, n0)
     assert [k['what'] for k in nsys(d)['keys'][-2:]] == ['sent:yes', 'blocked:pending'], nsys(d)['keys'][-2:]
@@ -195,8 +195,8 @@ def test_notice_yes_and_no(e):
     assert s['top'] == 't2', s['top']
     time.sleep(TOP)
     n1 = fake_n(e)
-    e.castle('key:down:1')                                 # a question: nothing
-    e.castle('key:down:2')
+    e.clankshire('key:down:1')                                 # a question: nothing
+    e.clankshire('key:down:2')
     d = e.dump()
     assert keys_sent(d, n1) == [], keys_sent(d, n1)
     assert [k['what'] for k in nsys(d)['keys'][-2:]] == ['blocked:not_quick', 'blocked:not_quick'], nsys(d)['keys']
@@ -206,7 +206,7 @@ def test_notice_yes_and_no(e):
     wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices again')
     time.sleep(FRESH)
     n0 = fake_n(e)
-    e.castle('key:down:2')
+    e.clankshire('key:down:2')
     d = e.wait(lambda: (lambda d: d if ('label', 't1', ['herdr.seen=2']) in
                         [(x['verb'], x['terminal'], x['args']) for x in d['fake_log']] else None)(e.dump()), 3,
                what='markSeen after No')
@@ -225,12 +225,12 @@ def test_notice_new_takes_no_key(e):
     load(e, 'blocked', 4)
     n0 = fake_n(e)
     step(e, 20000)
-    e.castle('key:down:1')
+    e.clankshire('key:down:1')
     d = wait_n(e, lambda s, d: len(s['list']) == 4 and s['keys'], what='notices and the key')
     assert keys_sent(d, n0) == [], keys_sent(d, n0)
     assert last_key(d)['what'] == 'blocked:fresh', last_key(d)
     time.sleep(FRESH)
-    e.castle('key:down:1')
+    e.clankshire('key:down:1')
     d = wait_n(e, lambda s, d: by_agent(s)['t1']['state'] == 'sent', what='sent after 600 ms')
     assert keys_sent(d, n0) == [('t1', ['enter'])]
     no_errors(e, d)
@@ -250,7 +250,7 @@ def test_notice_six(e):
     assert len(s['shown']) == 4 and s['more'] == 2, (s['shown'], s['more'])
     tops = [s['top']]
     for _ in range(6):
-        e.castle('key:down:n')
+        e.clankshire('key:down:n')
         d = e.dump()
         tops.append(nsys(d)['top'])
         assert len(nsys(d)['shown']) == 4 and nsys(d)['more'] == 2
@@ -276,13 +276,13 @@ def test_notice_top_changed(e):
     time.sleep(FRESH)
     n0 = fake_n(e)
     step(e, 3000)                                          # t1 goes on: t2 is the top notice now
-    e.castle('key:down:1')
+    e.clankshire('key:down:1')
     d = wait_n(e, lambda s, d: s['top'] == 't2' and s['keys'] and s['keys'][-1]['what'].startswith('blocked'),
                what='key dropped')
     assert keys_sent(d, n0) == [], keys_sent(d, n0)
     assert last_key(d)['what'] == 'blocked:top_changed' and last_key(d)['top'] == 't2', last_key(d)
     time.sleep(TOP)
-    e.castle('key:down:1')
+    e.clankshire('key:down:1')
     d = wait_n(e, lambda s, d: by_agent(s)['t2']['state'] == 'sent', what='sent to t2')
     assert keys_sent(d, n0) == [('t2', ['enter'])], keys_sent(d, n0)
     no_errors(e, d)
@@ -315,10 +315,10 @@ def test_notice_swinging_agent(e):
 
 
 def test_notice_label_change_keeps_answer(e):
-    """A label of the agent changes (castle.task) while its Yes is on its way and it still waits at the same prompt:
+    """A label of the agent changes (clankshire.task) while its Yes is on its way and it still waits at the same prompt:
     the answer stays pending ("sent"), a second 1 sends nothing."""
     tl = [{'at': 1000, 'terminal': 't1', 'set': blocked_set('approve Bash: rm -rf build')},
-          {'at': 2000, 'terminal': 't1', 'set': {'labels.castle.task': 'Umbenannt'}}]
+          {'at': 2000, 'terminal': 't1', 'set': {'labels.clankshire.task': 'Umbenannt'}}]
     path = write_scenario(e, 'label', {'spaces': SPACES, 'terminals': [terminal('t1', 'Erster', -60000)], 'timeline': tl})
     start(e)
     load(e, path, 1)
@@ -327,14 +327,14 @@ def test_notice_label_change_keeps_answer(e):
     rev0 = nsys(d)['list'][0]['rev']
     time.sleep(FRESH)
     n0 = fake_n(e)
-    e.castle('key:down:1')
-    e.castle('key:up:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:up:1')
     wait_n(e, lambda s, d: by_agent(s)['t1']['state'] == 'sent', what='sent')
     step(e, 1000)                                          # the label lands, t1 still blocked at the same prompt
     d = wait_n(e, lambda s, d: by_agent(s)['t1']['rev'] > rev0, what='label change')
     time.sleep(1.0)                                        # past FRESH_MS and TOP_MS, a new series
-    e.castle('key:down:1')
-    e.castle('key:up:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:up:1')
     d = e.dump()
     assert keys_sent(d, n0) == [('t1', ['enter'])], keys_sent(d, n0)
     assert last_key(d)['what'] == 'blocked:pending', last_key(d)
@@ -355,8 +355,8 @@ def test_notice_same_prompt_after_answer(e):
     step(e, 1000)
     wait_n(e, lambda s, d: len(s['list']) == 1, what='first confirmation')
     time.sleep(FRESH)
-    e.castle('key:down:1')
-    e.castle('key:up:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:up:1')
     step(e, 100)                                           # the reaction: t1 works
     d = wait_n(e, lambda s, d: s['list'] == [], what='answered')
     step(e, 1900)                                          # 3 s: the same command again
@@ -387,8 +387,8 @@ def test_notice_rapid_presses(e):
     time.sleep(1.0)
     n0 = fake_n(e)
     for _ in range(12):
-        e.castle('key:down:1')
-        e.castle('key:up:1')
+        e.clankshire('key:down:1')
+        e.clankshire('key:up:1')
         time.sleep(0.15)
     d = e.dump()
     what = [k['what'] for k in nsys(d)['keys'][-12:]]
@@ -396,8 +396,8 @@ def test_notice_rapid_presses(e):
     assert keys_sent(d, n0) == [('t1', ['enter'])], keys_sent(d, n0)
     assert nsys(d)['top'] == 't2' and 'blocked:series' in what, what
     time.sleep(0.9)                                        # a pause: a new series
-    e.castle('key:down:1')
-    e.castle('key:up:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:up:1')
     d = wait_n(e, lambda s, d: by_agent(s)['t2']['state'] == 'sent', what='sent to t2 after a pause')
     assert keys_sent(d, n0) == [('t1', ['enter']), ('t2', ['enter'])], keys_sent(d, n0)
     no_errors(e, d)
@@ -417,8 +417,8 @@ def test_notice_done_in_place(e):
     d = wait_n(e, lambda s, d: len(s['list']) == 1, what='confirmation')
     c0 = nsys(d)['list'][0]['created']
     time.sleep(FRESH)
-    e.castle('key:down:1')
-    e.castle('key:up:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:up:1')
     step(e, 100)
     d = wait_n(e, lambda s, d: s['list'] and s['list'][0]['kind'] == 'done', what='done notice')
     s = nsys(d)
@@ -437,17 +437,17 @@ def test_notice_failed_still_reminds(e):
     step(e, 20000)
     wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices')
     time.sleep(FRESH)
-    e.castle('key:down:1')
-    e.castle('key:up:1')
+    e.clankshire('key:down:1')
+    e.clankshire('key:up:1')
     wait_n(e, lambda s, d: by_agent(s)['t1']['state'] == 'sent', what='sent')
     d = wait_n(e, lambda s, d: by_agent(s)['t1']['state'] == 'failed', 7, what='did not work')
     n = by_agent(nsys(d))['t1']
     assert n['keys'] == ['answer3', 'teleport'] and n['error_key'] == 'stillBlocked', n
     assert n['error'] == 'Did not work: open the terminal.', n['error']
     assert nsys(d)['remind_at'] is not None, 'no reminder for an open confirmation'
-    e.castle('debug:set:lang:de')                          # the error is looked up when drawn
+    e.clankshire('debug:set:lang:de')                          # the error is looked up when drawn
     d = wait_n(e, lambda s, d: by_agent(s)['t1']['error'].startswith('Hat nicht'), what='German error line')
-    e.castle('debug:set:lang:en')
+    e.clankshire('debug:set:lang:en')
     no_errors(e, d)
 
 
@@ -460,7 +460,7 @@ def test_notice_teleport(e):
     d = wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices')
     e.wait(lambda: (lambda d: d if not any(f['moving'] for f in d['figures'] if f['agent']) else None)(e.dump()), 15,
            interval=0.2, what='figures standing')
-    e.castle('key:down:g')
+    e.clankshire('key:down:g')
     d = e.wait(lambda: (lambda d: d if nsys(d)['teleports'] and not d['player']['moving'] and _beside(d, 't1') else None)(e.dump()),
                3, what='player next to t1')
     tp = nsys(d)['teleports'][-1]
@@ -482,15 +482,15 @@ def test_notice_teleport(e):
     for _ in range(3):
         if nsys(e.dump())['top'] == inside:
             break
-        e.castle('key:down:n')
+        e.clankshire('key:down:n')
     assert nsys(e.dump())['top'] == inside
-    e.castle('key:down:g')
+    e.clankshire('key:down:g')
     d = e.wait(lambda: (lambda d: d if d['player']['map'] == tent and _beside(d, inside) else None)(e.dump()), 3,
                what='player in the tent next to %s' % inside)
     check_free(e, d, inside)
     print('      Teleport ins Zelt: Spieler %r blickt %s, Figur %r' % (d['player']['tile'], d['player']['dir'],
                                                                       _fig(d, inside)['tile']))
-    e.castle('debug:tp:40,20,%s' % LAGER)
+    e.clankshire('debug:tp:40,20,%s' % LAGER)
     no_errors(e, e.dump())
 
 
@@ -540,40 +540,40 @@ def test_notice_waypoint(e):
     wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices')
     e.wait(lambda: (lambda d: d if not any(f['moving'] for f in d['figures'] if f['agent']) else None)(e.dump()), 15,
            interval=0.2, what='figures standing')
-    e.castle('key:down:r')                                 # top is the confirmation with quick answer: R not offered
+    e.clankshire('key:down:r')                                 # top is the confirmation with quick answer: R not offered
     d = e.dump()
     assert nsys(d)['waypoint'] is None and last_key(d)['what'] == 'not_offered', last_key(d)
-    e.castle('key:down:n')                                 # the question
+    e.clankshire('key:down:n')                                 # the question
     assert nsys(e.dump())['top'] == 't2'
     f = _fig(e.dump(), 't2')
     far = far_tile(e.manifest(LAGER)['maps'][LAGER], f['tile'])
-    e.castle('debug:tp:%d,%d' % far)
+    e.clankshire('debug:tp:%d,%d' % far)
     time.sleep(0.3)
-    e.castle('key:down:r')
+    e.clankshire('key:down:r')
     d = wait_n(e, lambda s, d: s['waypoint'] and s['waypoint']['drawn'], what='waypoint drawn')
     wp = nsys(d)['waypoint']
     assert wp['agent'] == 't2' and wp['target']['via'] == 'figure' and wp['target']['dist'] > 5, wp
     assert wp['drawn']['ring'] is True and wp['drawn']['edge'] in ('left', 'right', 'top', 'bottom'), wp
     print('      Wegweiser: %s, %d Kacheln, Pfeil am Rand %s' % (wp['target']['name'], wp['target']['dist'], wp['drawn']['edge']))
-    e.castle('key:down:escape')                            # the pause menu opens, the waypoint stays
+    e.clankshire('key:down:escape')                            # the pause menu opens, the waypoint stays
     d = e.dump()
     assert d['panel'] and d['panel']['id'] == 'pause' and nsys(d)['waypoint'], (d['panel'], nsys(d)['waypoint'])
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     # arrival: onto a free tile next to the figure
     f = _fig(e.dump(), 't2')
     m = e.manifest(LAGER)['maps'][LAGER]
     spot = next((x, y) for x, y in ((f['tile'][0], f['tile'][1] + 1), (f['tile'][0] - 1, f['tile'][1]),
                                      (f['tile'][0] + 1, f['tile'][1]), (f['tile'][0], f['tile'][1] - 1))
                 if m['collision'][y][x] != '#')
-    e.castle('debug:tp:%d,%d' % spot)
+    e.clankshire('debug:tp:%d,%d' % spot)
     d = wait_n(e, lambda s, d: s['waypoint'] is None, what='waypoint ends on arrival')
     assert nsys(d)['waypoints'][-1]['why'] == 'arrived', nsys(d)['waypoints']
     # R twice: on and off
-    e.castle('debug:tp:%d,%d' % far)
+    e.clankshire('debug:tp:%d,%d' % far)
     time.sleep(0.3)
-    e.castle('key:down:r')
+    e.clankshire('key:down:r')
     assert nsys(e.dump())['waypoint']
-    e.castle('key:down:r')
+    e.clankshire('key:down:r')
     d = e.dump()
     assert nsys(d)['waypoint'] is None and nsys(d)['waypoints'][-1]['why'] == 'key', nsys(d)['waypoints']
     no_errors(e, d)
@@ -582,10 +582,10 @@ def test_notice_waypoint(e):
 def test_notice_message(e):
     """notice:<text> from outside shows as a message and is gone after 8 s."""
     start(e)
-    e.castle('debug:fake:empty:paused')
+    e.clankshire('debug:fake:empty:paused')
     text = 'Build fertig: 3 Tests grün'
     from urllib.parse import quote
-    e.castle('notice:' + quote(text))
+    e.clankshire('notice:' + quote(text))
     d = wait_n(e, lambda s, d: any(n['kind'] == 'message' for n in s['list']), what='message')
     m = next(n for n in nsys(d)['list'] if n['kind'] == 'message')
     assert m['detail'] == text and m['title'] == 'Message' and nsys(d)['top'] == m['id'], m
@@ -597,7 +597,7 @@ def test_notice_message(e):
     no_errors(e, d)
 
 
-def real_shell(e, name='castle-b4-shell', cat=False):
+def real_shell(e, name='clankshire-b4-shell', cat=False):
     for t in json.loads(e.dev('hc', 'ls', '--json').stdout).get('terminals', []):
         if t.get('name') == name and t.get('state') in ('live', 'running', None):
             if not cat:
@@ -630,14 +630,14 @@ def term_scenario(e, addr, extra):
 def shared_value(e):
     try:
         with open(os.path.join(e.home, 'shared.json')) as f:
-            return json.load(f).get('castle.notices')
+            return json.load(f).get('clankshire.notices')
     except (OSError, ValueError):
         return None
 
 
 def test_notice_terminal_bar_count(e):
     """3 opens the agent's terminal (a command opens at once); the bar over it reads the number of waiting notices from
-    shared("castle.notices"): three waiting agents, the list is not drawn over the terminal."""
+    shared("clankshire.notices"): three waiting agents, the list is not drawn over the terminal."""
     e.ensure_running()
     ensure_space(e)
     start(e)
@@ -646,14 +646,14 @@ def test_notice_terminal_bar_count(e):
     load(e, path, 3)
     d = wait_n(e, lambda s, d: len(s['list']) == 3, what='three notices')
     assert nsys(d)['shared'] == '3/3' and nsys(d)['top'] == addr, (nsys(d)['shared'], nsys(d)['top'])
-    e.castle('key:down:3')
+    e.clankshire('key:down:3')
     d = e.wait(lambda: (lambda d: d if d['overlay'] and d['mode'] == 'terminal' else None)(e.dump()), 3,
                what='terminal open')
     assert d['overlay']['terminal'] == addr and d['overlay']['from'] == 'world', d['overlay']
     v = e.wait(lambda: (lambda v: v if v and v.get('waiting') == 3 else None)(shared_value(e)), 5, interval=0.2,
-               what='shared castle.notices')
-    print('      shared castle.notices bei offenem Terminal: %r' % v)
-    e.castle('close-terminal')
+               what='shared clankshire.notices')
+    print('      shared clankshire.notices bei offenem Terminal: %r' % v)
+    e.clankshire('close-terminal')
     e.wait(lambda: (lambda d: d if d['overlay'] is None and d['mode'] == 'walk' else None)(e.dump()), 3, what='closed')
     no_errors(e, e.dump())
 
@@ -690,7 +690,7 @@ def test_notice_three_on_release(e):
     e.ensure_running()
     ensure_space(e)
     start(e)
-    addr = real_shell(e, 'castle-b4-cat', cat=True)
+    addr = real_shell(e, 'clankshire-b4-cat', cat=True)
     try:
         path = term_scenario(e, addr, 0)
         load(e, path, 1)
@@ -710,7 +710,7 @@ def test_notice_three_on_release(e):
         out = e.dev('hc', 'read', addr, check=False).stdout or ''
         i = out.rfind('READY>')
         got = out[i + 6:].strip() if i >= 0 else '?' + out[-200:]
-        e.castle('close-terminal')
+        e.clankshire('close-terminal')
         e.wait(lambda: (lambda d: d if d['overlay'] is None else None)(e.dump()), 3, what='closed')
     finally:
         e.dev('hc', 'kill', addr, check=False)
@@ -731,11 +731,11 @@ def test_notice_hint_keys(e):
     load(e, 'blocked', 4)
     step(e, 20000)
     wait_n(e, lambda s, d: len(s['list']) == 4 and s['top'] == 't1', what='four notices, the confirmation on top')
-    e.castle('debug:set:animations:false')
+    e.clankshire('debug:set:animations:false')
     shots = {}
 
     def shot(name, keys):
-        e.castle('debug:set:keys:' + json.dumps(keys))
+        e.clankshire('debug:set:keys:' + json.dumps(keys))
         d = e.wait(lambda: (lambda d: d if (d['settings'].get('keys') or None) == (keys or None) else None)(e.dump()),
                    2, what='keys %r' % keys)
         assert nsys(d)['top'] == 't1' and by_agent(nsys(d))['t1']['keys'] == ['answer1', 'answer2', 'answer3', 'teleport']
@@ -753,8 +753,8 @@ def test_notice_hint_keys(e):
         other = shot('other', {'answer1': ['1', 'k']})
         back = shot('back', None)
     finally:
-        e.castle('debug:set:keys:null')
-        e.castle('debug:set:animations:true')
+        e.clankshire('debug:set:keys:null')
+        e.clankshire('debug:set:animations:true')
     # Only the right half: the HUD clock (top left, hud.js clockText) keeps ticking with the animations off, so a
     # minute boundary between two shots would otherwise land in every diff. The notice column sits top right.
     half = (W // 2, 0, W - W // 2, H)

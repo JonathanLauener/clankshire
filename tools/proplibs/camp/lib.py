@@ -1,4 +1,4 @@
-"""camp: prop library "camp" of Herdr Castle (own art, top-down 3/4 view, 32 px tiles).
+"""camp: prop library "camp" of Clankshire (own art, top-down 3/4 view, 32 px tiles).
 
 Interface of every prop library (Spec 01 section 11, contract in drafts/v2/BRIEF.md "Prop contract"):
 

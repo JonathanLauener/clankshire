@@ -4,7 +4,7 @@ around on the map because the hitboxes of some items are way too big").
 The test room testfeld/kollision (platzhalter, tile 32, collision_px 8) has one stone of a single cell: drawing pixels
 176..184 x 112..120, in tile (5, 3). With collision per tile it would block the whole tile (the figure would stop at
 x 152 and could not pass above it); with collision cells the free figure walks up to the stone, stands right next
-to it, passes above it and slides along it. Keys are command keys (castle.key:down/up), no window focus needed.
+to it, passes above it and slides along it. Keys are command keys (clankshire.key:down/up), no window focus needed.
 """
 import importlib.util
 import math
@@ -40,7 +40,7 @@ def box_free(m, pos, fb):
 
 def enter_room(e):
     e.fresh('testfeld', client={'format': 1, 'movement': 'free', 'free_drift_after_s': 0, 'sit_after_s': 0})
-    e.castle('debug:tp:2,3,%s' % ROOM)
+    e.clankshire('debug:tp:2,3,%s' % ROOM)
     d = e.wait(lambda: (lambda x: x if x['map'] == ROOM and not x['player']['moving'] and x['portal']['phase'] is None
                         else None)(e.dump()), 4, interval=0.05, what='in the test room')
     assert d['player']['movement'] == 'free', d['player']
@@ -48,7 +48,7 @@ def enter_room(e):
 
 
 def place(e, px, py, face='right'):
-    e.castle('debug:pos:%d,%d,%s,%s' % (px, py, ROOM, face))
+    e.clankshire('debug:pos:%d,%d,%s,%s' % (px, py, ROOM, face))
     d = resting(e)
     assert d['player']['pos'] == [px, py], d['player']['pos']
     return d
@@ -56,10 +56,10 @@ def place(e, px, py, face='right'):
 
 def hold(e, keys, seconds):
     for k in keys:
-        e.castle('key:down:' + k)
+        e.clankshire('key:down:' + k)
     time.sleep(seconds)
     for k in keys:
-        e.castle('key:up:' + k)
+        e.clankshire('key:up:' + k)
     return resting(e)
 
 

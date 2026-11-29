@@ -24,8 +24,8 @@ FAST = 6
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def life(d):
@@ -45,7 +45,7 @@ def start(e, on=True, scenario='residents', n=5):
     """A new world on lager with the scenario loaded (paused) and its figures built."""
     e.write_state('world.json', WORLD)
     e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0, 'life': on})
-    e.castle('debug:fake:%s:paused' % scenario)
+    e.clankshire('debug:fake:%s:paused' % scenario)
     ok = lambda d: ((d['systems']['agents'].get('fake') or {}).get('name') == scenario
                     and not d['systems']['agents']['pending_build'] and len(d['figures']) >= n)
     return e.wait(lambda: (lambda d: d if ok(d) else None)(e.dump()), 6, interval=0.1, what='scenario %s' % scenario)
@@ -95,8 +95,8 @@ def test_life_five_residents(e):
     stands on a blocked tile, no tile is held twice."""
     start(e)
     rows = grids(e)
-    e.castle('debug:life:time:12:00')
-    e.castle('debug:life:fast:%d' % FAST)
+    e.clankshire('debug:life:time:12:00')
+    e.clankshire('debug:life:fast:%d' % FAST)
     end = time.time() + 180.0 / FAST
     n = 0
     while time.time() < end:
@@ -128,8 +128,8 @@ def test_life_night_beds(e):
             if p['kind'] == 'bed':
                 for s in p['spots']:
                     beds.add((mid, tuple(s['at'])))
-    e.castle('debug:life:time:23:30')
-    e.castle('debug:life:fast:%d' % FAST)
+    e.clankshire('debug:life:time:23:30')
+    e.clankshire('debug:life:fast:%d' % FAST)
     t0 = time.time()
 
     def sleeping(d):
@@ -148,12 +148,12 @@ def test_life_night_beds(e):
 def test_life_visit_then_work(e):
     """A figure in a visit gets work: it goes within 3 s, the visit ends (for both)."""
     start(e)
-    e.castle('debug:life:time:12:00')
-    e.castle('debug:life:do:bruno:visit:till')
+    e.clankshire('debug:life:time:12:00')
+    e.clankshire('debug:life:do:bruno:visit:till')
     d = e.wait(lambda: (lambda d: d if (life(d)['figures'].get('bruno') or {}).get('phase') == 'talk'
                         and fig(d, 'bruno')['anim'] == 'talk' else None)(e.dump()), 30, interval=0.2, what='talking')
     assert fig(d, 'till')['bubble'] == '…' and fig(d, 'bruno')['bubble'] == '…', (fig(d, 'till'), fig(d, 'bruno'))
-    e.castle('debug:step:10000')                     # t1 and t2 come
+    e.clankshire('debug:step:10000')                     # t1 and t2 come
     t0 = time.time()
     d = e.wait(lambda: (lambda d: d if fig(d, 'bruno')['agent'] and fig(d, 'bruno')['moving'] else None)(e.dump()), 3,
                interval=0.1, what='bruno goes to work')
@@ -169,8 +169,8 @@ def test_life_turns_to_player(e):
     """The player steps next to a sitting figure: it looks at him."""
     start(e)
     rows = grids(e)
-    e.castle('debug:life:time:12:00')
-    e.castle('debug:life:do:anselm:sit')
+    e.clankshire('debug:life:time:12:00')
+    e.clankshire('debug:life:do:anselm:sit')
     d = e.wait(lambda: (lambda d: d if (life(d)['figures'].get('anselm') or {}).get('act') == 'sit'
                         and not fig(d, 'anselm')['moving'] and fig(d, 'anselm')['tile'] == life(d)['figures']['anselm']['at']
                         else None)(e.dump()), 30, interval=0.2, what='anselm sits')
@@ -178,7 +178,7 @@ def test_life_turns_to_player(e):
     nb = free_neighbour(d, rows, a)
     assert nb, 'no free tile next to anselm %s' % a['tile']
     want = face_to(a['tile'], nb)
-    e.castle('debug:tp:%d,%d,%s' % (nb[0], nb[1], a['map']))
+    e.clankshire('debug:tp:%d,%d,%s' % (nb[0], nb[1], a['map']))
     d = e.wait(lambda: (lambda d: d if fig(d, 'anselm')['dir'] == want else None)(e.dump()), 2, what='anselm looks at the player')
     time.sleep(1.2)
     d = e.dump()
@@ -191,10 +191,10 @@ def test_life_switch_off(e):
     """Switch off: every resident back at its home tile."""
     start(e)
     homes = maps(e)[LAGER]['homes']
-    e.castle('debug:life:time:12:00')
-    e.castle('debug:life:fast:%d' % FAST)
+    e.clankshire('debug:life:time:12:00')
+    e.clankshire('debug:life:fast:%d' % FAST)
     e.wait(lambda: (lambda d: d if len(life(d)['figures']) >= 2 else None)(e.dump()), 15, interval=0.3, what='life runs')
-    e.castle('debug:set:life:false')
+    e.clankshire('debug:set:life:false')
 
     def at_home(d):
         return all(not fig(d, r)['moving'] and fig(d, r)['tile'] == homes[r] and fig(d, r)['map'] == LAGER
@@ -208,10 +208,10 @@ def test_life_welcome_gate(e):
     """After 10 minutes away the figures that finished meanwhile wait at the gate, a greeting counts them; talking to
     one (the dialog view) sends it to the fire."""
     start(e, scenario='done', n=5)
-    e.castle('debug:life:away:11')
-    e.castle('debug:step:20000')                     # t1 finishes while away
+    e.clankshire('debug:life:away:11')
+    e.clankshire('debug:step:20000')                     # t1 finishes while away
     e.wait(lambda: (lambda d: d if any(a['status'] == 'done' for a in d['agents']) else None)(e.dump()), 3, what='t1 done')
-    e.castle('debug:life:back')
+    e.clankshire('debug:life:back')
     d = e.wait(lambda: (lambda d: d if life(d)['greet'] else None)(e.dump()), 3, what='greeting')
     g = life(d)['gate']
     assert len(g) == 1 and life(d)['greet']['n'] == 1, (g, life(d)['greet'])
@@ -220,12 +220,12 @@ def test_life_welcome_gate(e):
     d = e.wait(lambda: (lambda d: d if not fig(d, fid)['moving'] and fig(d, fid)['tile'] == g[fid] else None)(e.dump()),
                30, interval=0.3, what='%s at the gate' % fid)
     assert fig(d, fid)['bubble'] == '✓' and fig(d, fid)['life']['act'] == 'gate', fig(d, fid)
-    e.castle('debug:set:lang:de')
+    e.clankshire('debug:set:lang:de')
     d = e.dump()
     assert 'willkommen' in life(d)['greet']['text'].lower(), life(d)['greet']
-    e.castle('debug:open:dialog:' + fid)
+    e.clankshire('debug:open:dialog:' + fid)
     d = e.wait(lambda: (lambda d: d if life(d)['gate'] == {} else None)(e.dump()), 3, what='gate wait ended')
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     d = e.wait(lambda: (lambda d: d if fig(d, fid)['tile'] != g[fid] else None)(e.dump()), 10, interval=0.3,
                what='%s leaves the gate' % fid)
     no_errors(e, d)
@@ -243,14 +243,14 @@ def test_life_messenger(e):
                               {'headline': 'A new theme', 'detail': '', 'fixed': False, 'media': []}]}],
          'core': {'version': None, 'managed': None, 'ready': None, 'updating': False, 'error': None},
          'checked': None, 'checks': True, 'checking': False}
-    e.castle('debug:life:update:' + _enc(json.dumps(u)))
+    e.clankshire('debug:life:update:' + _enc(json.dumps(u)))
     d = e.wait(lambda: (lambda d: d if (life(d)['messenger'] or {}).get('state') == 'wait' else None)(e.dump()), 30,
                interval=0.3, what='messenger at the fire')
     m = fig(d, 'herdr-messenger')
     assert m and m['char'] == 'platzhalter' and m['tag'][0] == 'Builder of Herdr', m
     check_tiles(d, rows)
     nb = free_neighbour(d, rows, m)
-    e.castle('debug:tp:%d,%d,%s' % (nb[0], nb[1], m['map']))
+    e.clankshire('debug:tp:%d,%d,%s' % (nb[0], nb[1], m['map']))
     time.sleep(0.3)
     tap(e, 'e')
     d = e.wait(lambda: (lambda d: d if d['panel'] and d['panel']['id'] == 'news' else None)(e.dump()), 3, what='news open')
@@ -279,7 +279,7 @@ def test_life_messenger(e):
     assert life(d)['update']['dismissed'] == '9.9.9', life(d)['update']
     c = json.load(open(e.state_path('client.json')))
     assert c.get('news_seen') == '9.9.9', c
-    e.castle('debug:life:update:off')
+    e.clankshire('debug:life:update:off')
     no_errors(e, d)
 
 
@@ -293,8 +293,8 @@ def test_life_perf(e):
     life, measured with the test window visible but inactive. The life clock runs FAST times as fast, so decisions and
     walks go on during the measurement; the test checks that they did (plans, decisions, figures walking)."""
     start(e)
-    e.castle('debug:life:time:12:00')
-    e.castle('debug:life:fast:%d' % FAST)
+    e.clankshire('debug:life:time:12:00')
+    e.clankshire('debug:life:fast:%d' % FAST)
     was = inactive_window(e)
     time.sleep(8)                                    # the first decisions (staggered) are made
     now = time.localtime()

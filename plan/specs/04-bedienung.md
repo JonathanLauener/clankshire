@@ -29,7 +29,7 @@ aus dem Thema. Jedes Panel zeigt unten seine Tasten als Hinweiszeile.
 | Terminal schließen | `Strg+Q` (auch `Strg+Umschalt+W`/`X`) | Welt, Terminal |
 | Klassische Ansicht ↔ Welt | `Strg+Esc` | überall |
 | Notfall: Tastatur auf die Karte | `Strg+Leertaste` | Welt, Terminal |
-Akkorde laut Spec 03 §11 (Taste der klassischen Ansicht seit K1 `Strg+Esc`). `Tab` hat keine Aktion: Es ist auf `castle.tab` gebunden, nur damit es der Karte nicht
+Akkorde laut Spec 03 §11 (Taste der klassischen Ansicht seit K1 `Strg+Esc`). `Tab` hat keine Aktion: Es ist auf `clankshire.tab` gebunden, nur damit es der Karte nicht
 die Tastatur nimmt (Spec 02 §10). Einzelne Buchstaben wirken nur, wenn die Karte den Fokus hat, nie in Terminals
 oder Textfeldern.
 
@@ -46,7 +46,7 @@ Einstellungsmenü bleiben immer sichtbar; mit den Standardtasten zeigt keine ein
 
 | Aktion | alt | neu | Finger | Grund |
 |---|---|---|---|---|
-| Klassische Ansicht ↔ Welt (Akkord, `global` und `layout:castle`) | `Strg+G` | `Strg+Esc` | rechter äußerer + linker mittlerer Daumen | `Strg+G` öffnet in Claude Code den Prompt im Editor; der globale Akkord nahm ihm die Taste in der klassischen Ansicht. `Strg+Esc` braucht kein Programm im Terminal, Herdr und Hyprland belegen es nicht |
+| Klassische Ansicht ↔ Welt (Akkord, `global` und `layout:clankshire`) | `Strg+G` | `Strg+Esc` | rechter äußerer + linker mittlerer Daumen | `Strg+G` öffnet in Claude Code den Prompt im Editor; der globale Akkord nahm ihm die Taste in der klassischen Ansicht. `Strg+Esc` braucht kein Programm im Terminal, Herdr und Hyprland belegen es nicht |
 | Hinweis beantworten 1 / 2 / 3 | `1` / `2` / `3` | `1` / `2` / `3`, dazu `Z` / `U` / `I` | Ebene 1 bzw. rechte obere Reihe (Zeige-, Zeige-, Mittelfinger) | Ziffern brauchen Ebene 1. Die Ziffern bleiben (dieselbe Zahl wie in Claude Codes Abfrage). Die Hinweiszeile unter einem Hinweis nennt bis zu zwei Tasten je Aktion („1/Z Ja“, W2), die Hilfe (`H`) beide. Nicht H J K L: dort liegen die Pfeile der Ebene 2, ein Abrutschen von der Ebenentaste darf nie „Ja“ senden |
 | Schnellsuche | `/` | `-`, dazu `/` | rechter kleiner Finger, untere Reihe | `/` ist auf QWERTZ Umschalt+7 und 7 liegt auf Ebene 1; `-` liegt dort, wo US `/` liegt |
 | Hilfe (Welt, Menüs) | `F1`, `H` | `H` | rechter Zeigefinger | keine F-Tasten |
@@ -75,7 +75,7 @@ Einstellungsmenü bleiben immer sichtbar; mit den Standardtasten zeigt keine ein
   `z` (schläft). Die Blase wippt (`.loop`), die Figur hüpft bei `needs_you` (Wrapper mit `.loop("top")`).
 - Schrift (S1): Die App zeichnet Text immer mit Subpixel-Glättung, senkrechte Kanten bekommen Farbsäume. Im MVP
   wird das hingenommen; Schriftgrößen nur in ganzen Vielfachen der Entwurfsgröße der Schrift (dann sind die Säume
-  am kleinsten). Pixelgenaue Schilder als gebackene Bilder (`data/castle/`, Name mit Inhalts-Hash) kommen später.
+  am kleinsten). Pixelgenaue Schilder als gebackene Bilder (`data/clankshire/`, Name mit Inhalts-Hash) kommen später.
 - Gefilterte Figuren: Deckkraft 0,35, kein Schild.
 - Figuren auf anderen Karten des Projekts (Innenräume) sind hier nicht sichtbar; die Übersichtskarte zeigt sie.
 
@@ -192,8 +192,8 @@ Zweiter Reiter „Truppe“: alle Figuren des Projekts mit Zustand; Auswahl wie 
 Umsetzung C1 (`ui/dispatch.js`): Zeilen Reiter · Figur · Projekt · Aufgabenname · Aufgabe · Modus · Ordner ·
 „Losschicken“; `W`/`S` wählen, `A`/`D` (←/→) ändern eine Auswahl und auf der Reiterzeile den Reiter, `E`/`Enter`
 schreibt eine Textzeile (Textfeld: `Enter` speichert, `Esc` bricht ab) oder schickt los, `Esc` schließt. Ein vergebener
-Bewohner und die Leitung stehen nicht in der Figurenauswahl; reservierte Bewohner (Shell mit ihrem `castle.char`,
-Spec 03 §4) stehen zuletzt, wie bei `castle dispatch --char next`. Der Gang zur Anführerin ist ein Zwischenziel, das die
+Bewohner und die Leitung stehen nicht in der Figurenauswahl; reservierte Bewohner (Shell mit ihrem `clankshire.char`,
+Spec 03 §4) stehen zuletzt, wie bei `clankshire dispatch --char next`. Der Gang zur Anführerin ist ein Zwischenziel, das die
 Regie statt ihres eigenen zeigt (`world.goalOverride`, Ereignis `dispatch.via`); die Figur steht dort eine Sekunde zu ihr
 gewandt (neben ihr oder auf der Kachel, die `besideTile` dafür wählt, nie auf der des Spielers). Truppe: `Enter`
 hingehen (wie `G`), `T` Terminal.
@@ -245,8 +245,8 @@ Arbeit. Stufe n braucht insgesamt `100 × n^1,5` Punkte (gerundet). Aufstieg: Hi
 Ton, kurzer Jubel der Figur. Die Stufe steht klein neben dem Namen im Schild.
 
 Umsetzung (E3):
-- **Auswertung** `tools/castle stats [--range today|7d|all] [--json] [--update]` (`tools/castlelib/statslib.py`):
-  liest `events.jsonl` im Zustandsordner (`CASTLE_STATE_DIR`, sonst `~/.local/state/castle`; Dev-Instanzen setzen ihn
+- **Auswertung** `tools/clankshire stats [--range today|7d|all] [--json] [--update]` (`tools/clankshirelib/statslib.py`):
+  liest `events.jsonl` im Zustandsordner (`CLANKSHIRE_STATE_DIR`, sonst `~/.local/state/clankshire`; Dev-Instanzen setzen ihn
   über `tools/dev.sh` auf `.dev/<inst>/state`) ab der gemerkten Leseposition und schreibt nur `stats.json` daneben
   (Format in der Kopfzeile von `statslib.py`: `ranges.<today|7d|all>.chars|projects`, `levels`, `names`, dazu
   Leseposition, offene Runden und Blockaden, Tagessummen der letzten 7 Tage und die Tabelle Terminal → Figur unter
@@ -272,7 +272,7 @@ Umsetzung (E3):
   `[{from, char, project}]`. Ein Ereignis zählt für die Figur, die das Terminal **zum Zeitpunkt des Ereignisses**
   hatte, auch wenn der Mod erst später läuft. Dazu übergibt der Mod bei jedem Lauf die Zuteilung seiner Agenten mit
   `since`, dem Beginn der Zuteilung (`created_ms` des Terminals, sonst der Moment, in dem die Welt den Wechsel der
-  Figur sah; `--terms`, Spec 03 §4; Zusatzfiguren zählen nur für ihr Projekt); `tools/castle stats --update` ohne
+  Figur sah; `--terms`, Spec 03 §4; Zusatzfiguren zählen nur für ihr Projekt); `tools/clankshire stats --update` ohne
   `--terms` fragt `hc` (nur mit gesetztem `HC_SESSION`, `since` = `created_ms`). Ein `end` schließt die Zuteilung
   ab seinem Zeitpunkt: Was danach im Terminal geschieht, geht an die nächste dafür genannte Figur. Punkte ohne
   Figur warten und gehen an die nächste genannte Figur, deren `since` nicht nach ihnen liegt (älter als 7 Tage:
@@ -286,7 +286,7 @@ Umsetzung (E3):
   wieder gelingt. Aufstieg:
   Hinweis oben mittig 6 s (Ebene HUD, eigenes Band unter dem Störungsband, höchstens drei Zeilen), Ton `levelup`
   (`ctx.sfx`), 3 s Slot `cheer` an den Figuren der Figur im aktuellen Projekt (nicht beim Laufen, nicht unter einem
-  Geleit). Blockaden schreibt der Mod über `tools/castle stats --log block|unblock` ins Protokoll; ist die Welt
+  Geleit). Blockaden schreibt der Mod über `tools/clankshire stats --log block|unblock` ins Protokoll; ist die Welt
   verborgen (kein Logik-Takt, Spec 02 §5), liest ein Auftrag alle 5 s die Zustände der Agenten selbst und schreibt
   die Blockaden ebenso. **Lücke:** Läuft der Mod gar nicht (klassische Ansicht, App geschlossen) oder steht das
   Startmenü offen, wird keine Blockade geschrieben; deren Wartezeit fehlt in der Chronik (Hook-Ereignisse zählen
@@ -393,7 +393,7 @@ Schließen des Mods, beim Wechsel in die klassische Ansicht und beim Hot-Reload 
 Terminal (einstellbar). Schalter und Lautstärke getrennt für Töne und Musik. Die App-Einstellung „Töne aus“ gilt
 auch hier: `playSound` prüft sie nicht selbst, also vor jedem Aufruf `settings().sounds.enabled` lesen.
 
-Umsetzung E4 (`host/audio.js`, `systems/audio.js`, `tools/castlelib/mksfx.py`, 2026-11-13):
+Umsetzung E4 (`host/audio.js`, `systems/audio.js`, `tools/clankshirelib/mksfx.py`, 2026-11-13):
 - **Töne des Themas:** `lager` hat alle 14 Schlüssel als selbst erzeugte Platzhalter (`mksfx.py`: Rechteck-,
   Dreieck- und Rauschtöne mit Hüllkurve, nur Standardbibliothek; WAV-Stufe byte-gleich, MP3 mono 44,1 kHz über
   `mpv … --oac=libmp3lame`, je unter 1,5 s); `buero` erbt sie. Musiklisten bleiben leer (`music/LIESMICH.md`).
@@ -414,7 +414,7 @@ Umsetzung E4 (`host/audio.js`, `systems/audio.js`, `tools/castlelib/mksfx.py`, 2
 - **Musik:** Liste `music.night` in der Phase Nacht, sonst `music.day` (Phase aus `time.phase`, die erste aus
   `phaseAt`); Lautstärke von `mpv` = `music_volume` (Standard 60) × `music.volume` des Themas. Ein `mpv` mit
   `--loop-playlist=inf` unter der Wächter-Shell aus `plan/facts/S2.md` (unter `HERDR_APP_NO_SOUND` mit
-  `--ao=null`), Steuerkanal `<appHome>/data/castle/music.sock`, Wächter-PID in `<appHome>/data/castle/music.pid`.
+  `--ao=null`), Steuerkanal `<appHome>/data/clankshire/music.sock`, Wächter-PID in `<appHome>/data/clankshire/music.pid`.
   Beim Start der Welt und vor jedem Musikstart wird ein Wächter aus dieser Datei beendet, aber nur, wenn seine
   Kommandozeile den eigenen Socket-Pfad enthält (Hot-Reload, Absturz). Eine neue Liste während der Wiedergabe
   (Phasenwechsel, Themenwechsel) blendet in zwei Stufen über: halbe Lautstärke, nach 0,7 s die neue Liste auf halber

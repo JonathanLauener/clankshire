@@ -17,9 +17,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Kommando",
-    "castle.act": "delegate",
-    "castle.tool": "Agent"
+    "clankshire.task": "Kommando",
+    "clankshire.act": "delegate",
+    "clankshire.tool": "Agent"
    },
    "status": "working",
    "reported": true,
@@ -51,9 +51,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Boten",
-    "castle.act": "delegate",
-    "castle.tool": "Agent"
+    "clankshire.task": "Boten",
+    "clankshire.act": "delegate",
+    "clankshire.tool": "Agent"
    },
    "status": "working",
    "reported": true,
@@ -85,9 +85,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb3",
     "herdr.seen": "0",
-    "castle.task": "Schmied A",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Schmied A",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -119,9 +119,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb4",
     "herdr.seen": "0",
-    "castle.task": "Schmied B",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Schmied B",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -153,9 +153,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb5",
     "herdr.seen": "0",
-    "castle.task": "Schmied C",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Schmied C",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -187,9 +187,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb6",
     "herdr.seen": "0",
-    "castle.task": "Leser",
-    "castle.act": "read",
-    "castle.tool": "Read"
+    "clankshire.task": "Leser",
+    "clankshire.act": "read",
+    "clankshire.tool": "Read"
    },
    "status": "working",
    "reported": true,
@@ -221,9 +221,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb7",
     "herdr.seen": "0",
-    "castle.task": "Planer",
-    "castle.act": "plan",
-    "castle.tool": "TodoWrite"
+    "clankshire.task": "Planer",
+    "clankshire.act": "plan",
+    "clankshire.tool": "TodoWrite"
    },
    "status": "working",
    "reported": true,
@@ -255,9 +255,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb8",
     "herdr.seen": "0",
-    "castle.task": "Prüfer A",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Prüfer A",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -289,9 +289,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb9",
     "herdr.seen": "0",
-    "castle.task": "Prüfer B",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Prüfer B",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -323,9 +323,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb10",
     "herdr.seen": "0",
-    "castle.task": "Späher",
-    "castle.act": "research",
-    "castle.tool": "WebSearch"
+    "clankshire.task": "Späher",
+    "clankshire.act": "research",
+    "clankshire.tool": "WebSearch"
    },
    "status": "working",
    "reported": true,
@@ -357,9 +357,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb11",
     "herdr.seen": "0",
-    "castle.task": "Lager",
-    "castle.act": "shell",
-    "castle.tool": "Bash"
+    "clankshire.task": "Lager",
+    "clankshire.act": "shell",
+    "clankshire.tool": "Bash"
    },
    "status": "working",
    "reported": true,
@@ -395,10 +395,10 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb12",
      "herdr.seen": "0",
-     "castle.task": "Anführung",
-     "castle.act": "delegate",
-     "castle.tool": "Agent",
-     "castle.role": "orchestrator"
+     "clankshire.task": "Anführung",
+     "clankshire.act": "delegate",
+     "clankshire.tool": "Agent",
+     "clankshire.role": "orchestrator"
     },
     "status": "working",
     "reported": true,

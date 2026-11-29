@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** M1 · **Instanz:** `INST=k1` (Arbeitsbereich 10: `WS=10`) · **Issue:** #54
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer tippt auf einer geteilten Tastatur
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer tippt auf einer geteilten Tastatur
 (Vial, Betriebssystem-Layout **Deutsch QWERTZ**) und will (Wortlaut, 2026-11-12): „Always show [conflict warnings]
 and for the defaults find some that are non conflicting. Keep in mind that I have a split keyboard. … For example
 ctrl + shift + n is not cool since I have to move my hand because they are all on the bottom right. I would like to
@@ -11,7 +11,7 @@ keep my hands in the default position, so thumbs on the thumb rows and fingers o
 Du wählst neue Standardtasten für Welt, Dialogansicht und Akkorde, die (1) mit den Händen in Grundstellung bequem
 sind und (2) mit nichts kollidieren, und setzt sie um.
 
-## Die Tastatur (aus der Vial-Ausgabe `.dev/keyboard.vil`, im Haupt-Arbeitsbaum `~/herdr-castle/.dev/`)
+## Die Tastatur (aus der Vial-Ausgabe `.dev/keyboard.vil`, im Haupt-Arbeitsbaum `~/clankshire/.dev/`)
 Physisch, je Hälfte von außen nach innen; Tastencodes sind US-Positionen, das Betriebssystem macht daraus QWERTZ
 (KC_Y tippt „z“, KC_Z tippt „y“, KC_SCOLON „ö“, KC_QUOTE „ä“, KC_LBRACKET „ü“, KC_SLASH „-“, „/“ ist Umschalt+7).
 - **Ebene 0 links:** oben `Tab Q W E R T [LT2]`, Grundreihe `↓ A S D F G [LAlt]`, unten `LGui Z(y) X C V B`,
@@ -31,7 +31,7 @@ Griff mehr); Pfeile brauchen Ebene 2.
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §1 (Tastenbelegung), §5 (Dialogansicht), §14 (Einstellungen); `plan/FACTS.md` Zeilen
   zu Akkorden und `keys.json`; `plan/facts/S2.md` (Tastenwiederholung, Akkorde).
-- `mod/castle/src/input.js` (`DEFAULT_KEYS`), `keys/castle.json` (Akkorde), `mod/castle/src/ui/dialog.js` (Tasten der
+- `mod/clankshire/src/input.js` (`DEFAULT_KEYS`), `keys/clankshire.json` (Akkorde), `mod/clankshire/src/ui/dialog.js` (Tasten der
   Dialogansicht, Schutzregeln von B3), `src/pure/keys.js` und `src/ui/settings.js` (Warnungen, Liste der belegten
   Tasten von Claude Code, Herdr, Hyprland), `src/ui/help.js`, `src/strings/*.js` (`keyNames`, Hinweiszeilen).
 - Kollisionsquellen (nur lesen): `research/herdr-app-0.1.15/keys.json` bzw. `0.1.14` (Herdr-Standard),
@@ -39,7 +39,7 @@ Griff mehr); Pfeile brauchen Ebene 2.
   oder `ui/settings.js` hinterlegt; ergänze sie, wenn etwas fehlt, Quelle nennen).
 
 ## Dir gehören
-`mod/castle/src/input.js` (`DEFAULT_KEYS`), `keys/castle.json`, die Tastenteile von `ui/dialog.js` und `ui/help.js`,
+`mod/clankshire/src/input.js` (`DEFAULT_KEYS`), `keys/clankshire.json`, die Tastenteile von `ui/dialog.js` und `ui/help.js`,
 `src/pure/keys.js` (Kollisionsliste), `src/strings/en.js`/`de.js` (Tastennamen, Hinweise), Tests, die Standardtasten
 drücken oder erwarten (`tests/e2e/*.py`, `tests/unit/*.mjs`), `plan/specs/04-bedienung.md` §1/§5, neue Tests
 `tests/e2e/test_k1*.py`, `tests/unit/k1*.test.mjs`.
@@ -55,7 +55,7 @@ drücken oder erwarten (`tests/e2e/*.py`, `tests/unit/*.mjs`), `plan/specs/04-be
    Strg+Leertaste, Strg+Q). Esc bleibt in der Dialogansicht unbelegt (B3). Schnellantworten 1/2/3 bleiben (gleiche Zahl
    wie in Claude Codes eigener Abfrage), bekommen aber je eine bequeme zweite Taste ohne Ebene, die nicht mit anderem
    kollidiert. Hilfe und Blättern in der Dialogansicht brauchen Tasten, die es auf dieser Tastatur gibt.
-3. **Umsetzen:** `DEFAULT_KEYS`, `keys/castle.json`, Tasten der Dialogansicht, Hilfe, Hinweiszeilen, Spec 04 §1/§5
+3. **Umsetzen:** `DEFAULT_KEYS`, `keys/clankshire.json`, Tasten der Dialogansicht, Hilfe, Hinweiszeilen, Spec 04 §1/§5
    (Tabelle alt → neu mit Grund). Die Warnungen im Einstellungsmenü bleiben immer sichtbar (Nutzer); mit den neuen
    Standardtasten zeigt keine Standardtaste mehr eine Warnung (Test).
 4. **Tests anpassen**, die alte Standardtasten drücken: auf die neue Taste umstellen, keinen Test abschwächen. Die

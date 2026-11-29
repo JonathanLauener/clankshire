@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""clankshire: content tool of Clankshire. Sub commands are the modules clankshirelib/cmd_<name>.py (Spec 01 section 8)."""
+import argparse
+import importlib
+import os
+import pkgutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, 'clankshirelib'))
+import clankshirelib  # noqa: E402
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='clankshire', description='Inhalte prüfen, bauen und installieren (Clankshire).')
+    sub = ap.add_subparsers(dest='command', metavar='<befehl>')
+    pkg = os.path.join(HERE, 'clankshirelib')
+    for info in sorted(pkgutil.iter_modules([pkg]), key=lambda i: i.name):
+        if info.name.startswith('cmd_'):
+            importlib.import_module(info.name).register(sub)
+    args = ap.parse_args(argv)
+    if not getattr(args, 'func', None):
+        ap.print_help()
+        return 2
+    return args.func(args) or 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

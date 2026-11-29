@@ -5,7 +5,7 @@ Ein **Theme** ist ein selbsttragender Ordner `content/themes/<id>/` mit **allem 
 Besetzung**: Karten samt Innenräumen, Dialog-Hintergründe je Karte und Bereich, Figuren (Sprites, Nahansicht,
 Animationen für die Dialogansicht, Porträts), Namen, Rollen, Persona-Texte, Begrüßungen und Bestätigungs-Sätze
 (`lines.ack`, je Sprache), Requisiten, Farben und Schriften der Oberfläche, Töne, Musik. Ziel: Ein Agent baut ein
-neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Skill `.claude/skills/castle-theme/`.
+neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Skill `.claude/skills/clankshire-theme/`.
 - Ordner (Vorgabe für T1; Einzelheiten legt T1 fest und trägt sie in §1–§11 ein):
   ```
   content/themes/<id>/
@@ -20,7 +20,7 @@ neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Ski
   mitgelieferte Platzhalter-Theme füllt jede Lücke, sodass jedes Theme sofort lädt.
 - **Auswahl:** Standard-Theme in den Einstellungen (`client.json theme`), je Projekt eigenes Theme
   (`world.json projects.<key>.theme`), wählbar im Startmenü und in der Projektliste.
-- **Prüfen:** `tools/castle validate` prüft jedes Theme vollständig (fehlende Pflichtteile, Größen, Slots,
+- **Prüfen:** `tools/clankshire validate` prüft jedes Theme vollständig (fehlende Pflichtteile, Größen, Slots,
   Sprachen) und nennt je Fehler, was zu tun ist. Kein eigener Gerüst-Befehl: Vorlage ist das Platzhalter-Theme.
 - **Dialogansicht** (Spec 04 §5): Hintergrund aus `maps/<mid>/map.json` `dialog_bg` oder einem `areas`-Eintrag
   (Rechteck in Kacheln mit eigenem `dialog_bg`, z. B. „am Feuer“), sonst `dialog/` des Themes, sonst Themenfarbe.
@@ -31,9 +31,9 @@ neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Ski
 ## §1 Grundsatz und Ordner (umgesetzt mit T1)
 Die Engine enthält keine Grafik und keine Stil-Annahme. Alles Sichtbare, Hörbare und die Besetzung kommen aus
 Theme-Paketen in `content/themes/`. Wer andere Sprites, Karten oder Figuren will, legt ein Theme an oder tauscht
-Dateien darin und ruft `tools/castle build` und `tools/castle install` auf. Code ändert sich dabei nie. Quellen
+Dateien darin und ruft `tools/clankshire build` und `tools/clankshire install` auf. Code ändert sich dabei nie. Quellen
 liegen in Zeichengröße vor (1 Bildpunkt der Zeichnung = 1 Pixel der Datei, „Zeichenpixel“, zp). Der Build vergrößert
-ganzzahlig. Anleitung für Menschen: `docs/themes.md`; für Agenten der Projekt-Skill `.claude/skills/castle-theme/`.
+ganzzahlig. Anleitung für Menschen: `docs/themes.md`; für Agenten der Projekt-Skill `.claude/skills/clankshire-theme/`.
 
 ```
 content/
@@ -199,9 +199,9 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   (PNG: `size[0]·k × size[1]·k` Pixel). Beispiel: `tile` 32, `collision_px` 8: ein Fass von 20 × 24 zp sperrt 3 × 3
   Zellen statt einer ganzen Kachel. Die Figur des Spielers stößt in `free` an Zellen; Wegsuche, Spawns, Plätze,
   Portale und Figuren bleiben auf Kacheln: Eine Kachel ist begehbar, wenn der Fußkasten einer Figur auf ihrem
-  Ankerpunkt keine gesperrte Zelle berührt (Spec 02 §6, dieselbe Regel in `validate`, `tools/castlelib/collision.py`).
+  Ankerpunkt keine gesperrte Zelle berührt (Spec 02 §6, dieselbe Regel in `validate`, `tools/clankshirelib/collision.py`).
   Erzeugen: `mapkit.MapKit(…, collision_px=8)` mit `block` (Kacheln) und `block_px` (Rechteck in zp);
-  ansehen: `castle preview map <id> --collision` (eine Marke je gesperrter Zelle).
+  ansehen: `clankshire preview map <id> --collision` (eine Marke je gesperrter Zelle).
 - `places`: Orte mit `kind` (Ortsart). `spots` sind Arbeitsplätze, je einer pro Figur, mit Blickrichtung `face`
   und optional `anim` (sonst `work.<kind>`). Ortsarten der Engine: `forge`, `table`, `training`, `lookout`,
   `supply`, `command`, `campfire`, `bed`. Themen dürfen eigene hinzufügen. `sign`: Kachel für das Ortsschild.
@@ -271,17 +271,17 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   beim Mischen mit dem Eltern-Theme als dieselbe Tabelle für jede Sprache).
 - `leader` und `orchestrator.md` (C1, 2026-11-13): `leader` ist die Figur der Leitung (Anführer oder Anführerin, je
   nach Theme), des Orchestrator-Agenten
-  eines Projekts (`tools/castle leader start`, Label `castle.role=orchestrator`). Ihr angehängter System-Prompt
+  eines Projekts (`tools/clankshire leader start`, Label `clankshire.role=orchestrator`). Ihr angehängter System-Prompt
   besteht aus drei Teilen: der `persona.md` der Figur `leader`, dann `orchestrator.md` des Themes (optional, eine Datei
   neben `theme.json`; erbt über `extends`, die eigene vor geerbten, eine leere Datei beendet das Erben), dann dem
-  theme-neutralen Rollentext der Engine mit den Befehlen (`tools/castlelib/cmd_leader.py` `ROLE` und
-  `skills/castle-orchestrator/SKILL.md`, Englisch, mit dem absoluten Pfad von `tools/castle` und der Space-Kennung).
+  theme-neutralen Rollentext der Engine mit den Befehlen (`tools/clankshirelib/cmd_leader.py` `ROLE` und
+  `skills/clankshire-orchestrator/SKILL.md`, Englisch, mit dem absoluten Pfad von `tools/clankshire` und der Space-Kennung).
   `orchestrator.md` gibt nur den Ton der Rolle in diesem Theme und nennt **keinen Namen, kein Geschlecht und keinen
   Schauplatz** (Name, Eigenart und Umgebung kommen aus der Persona der Figur), damit ein erbendes Theme mit anderer
   Anführer-Figur (`buero`, `leader: ethan`) sie übernehmen kann; wer das nicht will, legt eine eigene (oder leere)
   Datei an. Wie jede Persona färbt sie nur den Ton, nie Gründlichkeit oder Arbeitsregeln. Fehlt sie in der
   ganzen Kette, gelten Persona und Rollentext allein. Der Prompt liegt nach dem Start in
-  `<App-Home>/data/castle/leader/<Projektschlüssel>.md`, jedes Zeichen außer `[A-Za-z0-9_.-]` als `_`
+  `<App-Home>/data/clankshire/leader/<Projektschlüssel>.md`, jedes Zeichen außer `[A-Za-z0-9_.-]` als `_`
   (`local:sp1` → `local_sp1.md`).
 - `messenger` (E2, 2026-11-13; optional, erbt über `extends`): die Figur des Boten „Erbauer von Herdr“, der ein
   bereitliegendes Herdr-Update ins Lager bringt (Spec 04 §16). Muss eine Figur des Themes oder seiner Kette sein
@@ -307,7 +307,7 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
 - Töne: Schlüssel siehe Spec 04 §17 (MP3 mono 44,1 kHz, unter 2 s). Fehlende Schlüssel bleiben stumm, `null` schaltet
   einen geerbten Ton ab. Musik: Wiedergabelisten `day`, `night` (Pfade relativ zum Theme), `volume` 0 bis 1.
   E4: `lager` liefert alle Schlüssel als `sounds/<schlüssel mit _ statt .>.mp3`, selbst erzeugt mit
-  `tools/castlelib/mksfx.py` (`python3 tools/castlelib/mksfx.py` erzeugt sie neu, byte-gleich); `buero` erbt sie.
+  `tools/clankshirelib/mksfx.py` (`python3 tools/clankshirelib/mksfx.py` erzeugt sie neu, byte-gleich); `buero` erbt sie.
   `day` spielt in den Phasen Morgen, Tag und Abend, `night` in der Nacht; mehrere Stücke laufen der Reihe nach und
   wiederholen sich; eine leere Liste heißt Stille. Musik läuft in einem eigenen `mpv`, also jedes Format und jede
   Länge, die `mpv` kann. `volume` multipliziert die Einstellung „Lautstärke Musik“. Musiklisten sind leer; eigene
@@ -324,7 +324,7 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   `drift` wechseln die Bilder mit `fps` (höchstens 8, der Animations-Takt; Regen, Schnee); mit `drift` (je Bild ein
   Paar `[dx, dy]` in zp je Sekunde) ist jedes Bild eine eigene Fläche, alle liegen übereinander und wandern in Schritten
   von 1/`fps` s (Nebel). Durchsichtigkeit steckt im Bild. `lager` liefert schlichte Striche und Punkte aus
-  `tools/castlelib/weatherart.py` (`content/themes/lager/weather/`), `buero` erbt sie und zeigt nur `clear`.
+  `tools/clankshirelib/weatherart.py` (`content/themes/lager/weather/`), `buero` erbt sie und zeigt nur `clear`.
   `validate`: Datei vorhanden und lesbar, Breite = `frames` × Höhe, `frames` ganze Zahl ab 1, `fps` über 0 bis 8,
   `drift` so viele Paare wie `frames`, `kinds` nur bekannte Arten (Fehler); unbekannte Art in `layers`: Warnung.
 - `view.min_tiles` (W1, G3-Spieltest 2026-11-12): wie nah der Laufblick kommt. So viele Kacheln müssen mindestens in die
@@ -336,7 +336,7 @@ Bildgenerators (`happy`, `proud`, `thinking`, `focused`, `curious`, `flustered`,
   unbekannte Schlüssel in `view` als Warnung; der Build trägt `view` ins Manifest (§7, Theme-Eintrag).
 
 ## §6 Zustandsdateien (keine Quellen, vom Mod geschrieben)
-Liegen in `<App-Home>/data/castle/state/`. Der Mod darf nur unter dem App-Home schreiben. Geschrieben wird über
+Liegen in `<App-Home>/data/clankshire/state/`. Der Mod darf nur unter dem App-Home schreiben. Geschrieben wird über
 `<name>.tmp` und `mv`; fehlt eine Datei oder ist sie kaputt, gelten die Standardwerte (`host/store.js`).
 | Datei | Inhalt | Geteilt mit Mitspielern |
 |---|---|---|
@@ -362,8 +362,8 @@ sonst `client.json theme`, sonst `world.json default_theme` (nur ältere Dateien
 weiter; nennt `last` eine Karte, die das Theme nicht hat, startet die Welt auf dessen `map_template`.
 
 ## §7 Build-Ergebnis: `build/`
-`tools/castle build` schreibt alles nach `build/` und `tools/castle install` kopiert es nach
-`<App-Home>/data/castle/build/` (Schriften zusätzlich nach `mods/castle/fonts/`, alte Dateien in der Instanz
+`tools/clankshire build` schreibt alles nach `build/` und `tools/clankshire install` kopiert es nach
+`<App-Home>/data/clankshire/build/` (Schriften zusätzlich nach `mods/clankshire/fonts/`, alte Dateien in der Instanz
 entfernt, Unterordner wie `manifest/` eingeschlossen). Der Mod liest nur `build/manifest.json`, die dort genannten
 Theme-Dateien und die in ihnen genannten Dateien.
 - **Manifest in Teilen (T5):** `build/manifest.json` ist ein **Index**: alle Felder des Manifests außer `themes`,
@@ -371,14 +371,14 @@ Theme-Dateien und die in ihnen genannten Dateien.
   Eintrag `themes.<id>` (kompakt, UTF-8, eine Zeile mit Zeilenende); der Hash im Namen ist der Inhalts-Hash wie bei
   den Bildern, so heißt „Index byte-gleich“ weiter „Bau gleich“ (`tools/e2e.py` `install_current` vergleicht nur
   `manifest.json`). Alte Theme-Dateien räumt der Build weg. Alle Leser bekommen das zusammengesetzte Objekt (wie im
-  Beispiel unten, `themes` an der Stelle von `theme_files`): Python `castlelib/manifest.py load_built(build_dir)`,
+  Beispiel unten, `themes` an der Stelle von `theme_files`): Python `clankshirelib/manifest.py load_built(build_dir)`,
   Mod `pure/manifest.js assemble(index, readTheme)` über `host/assets.js loadManifest()`. Fehlt eine Theme-Datei
   oder ist sie kaputt, nennt die Fehlermeldung die Datei. **Übergang:** ein altes Manifest mit `themes` (ohne
   `theme_files`, Bau vor T5) lesen beide Lader unverändert.
 - **Größe je Datei:** Der Mod liest jede Datei mit `readTextFile`, das höchstens 1 MiB liefert und Größeres still
   abschneidet (`herdr.d.ts`, App 0.1.15; T4). Der Build bricht deshalb ab, wenn der Index oder eine Theme-Datei
   größer als 1 MiB würde (`MOD_READ_LIMIT`; Meldung mit Datei und Größe), und warnt ab 75 % der Grenze je Datei.
-  `tools/castle build` nennt jede Manifest-Datei mit Größe und Anteil an der Grenze. Stand T5: Index 610 Bytes,
+  `tools/clankshire build` nennt jede Manifest-Datei mit Größe und Anteil an der Grenze. Stand T5: Index 610 Bytes,
   `buero` 386 KB, `lager` 332 KB, `platzhalter` 13 KB.
 - **Vergrößerung:** jede Bilddatei der Welt für jede Stufe N aus `--scales` (Standard `2,3`), Punktabtastung.
   Dateinamen tragen einen Inhalts-Hash: `sheet@2x.ab12cd34.png`.
@@ -460,19 +460,19 @@ Theme-Dateien und die in ihnen genannten Dateien.
   `activityWord`, `dialogBackground(map, tile)`, `closeup(char)`, `closeupSlot`, `dialogFrame`, `title`, `parts`
   antworten für dieses Theme in der Sprache der Oberfläche.
 
-## §8 Befehle von `tools/castle`
-Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools/castlelib/cmd_<name>.py` mit
+## §8 Befehle von `tools/clankshire`
+Ein Python-Einstieg ohne Abhängigkeiten. Jeder Unterbefehl ist ein Modul `tools/clankshirelib/cmd_<name>.py` mit
 `register(subparsers)` und wird automatisch gefunden. So können Pakete Befehle ergänzen, ohne dieselbe Datei zu ändern.
 | Befehl | Wirkung | Paket |
 |---|---|---|
 | `validate [pfad]` | prüft alle Themes (§9), Ausgabe eine Zeile je Meldung mit Datei, Feld, Fehler und Abhilfe (nach „→“), Rückgabe 1 bei Fehlern; mit Pfad (z. B. `content/themes/<id>`) nur Meldungen zu diesem Ordner, Fehler anderswo werden gezählt und geben ebenfalls Rückgabe 1; ein Pfad, den es nicht gibt oder der nicht unter `content/` liegt, ist ein Fehler | A1, T1 |
 | `build [--scales 2,3] [--frames] [--out build] [--force]` | backt alle Themes (§7) | A1, T1 |
-| `install [--home <pfad> \| --real] [--dry-run]` | kopiert `mod/`, `layouts/`, `build/` ins App-Home und trägt `keys/castle.json` in dessen `keys.json` ein. Ohne `--home` das der Dev-Instanz. Das echte Home nur mit `--real` (nur mit Freigabe des Nutzers): sichert jede ersetzte oder entfernte Datei vorher nach `<home>/castle-backup/<Datum>-<Zeit>/`, `keys.json` nach `keys.json.castle-backup-<Datum>-<Zeit>`, und legt `~/.local/bin/castle` an (Startskript für `tools/castle`); vom Programm erzeugte `jsconfig.json`/`*.d.ts` im Mod-Ordner bleiben. Eine unlesbare `keys.json` bleibt unverändert (Warnung, Rückgabe 1). `--dry-run` listet jede Schreibung samt Sicherungen und schreibt nichts. `--real` und `--home` zusammen werden abgewiesen | A1, A4, C4 |
+| `install [--home <pfad> \| --real] [--dry-run]` | kopiert `mod/`, `layouts/`, `build/` ins App-Home und trägt `keys/clankshire.json` in dessen `keys.json` ein. Ohne `--home` das der Dev-Instanz. Das echte Home nur mit `--real` (nur mit Freigabe des Nutzers): sichert jede ersetzte oder entfernte Datei vorher nach `<home>/clankshire-backup/<Datum>-<Zeit>/`, `keys.json` nach `keys.json.clankshire-backup-<Datum>-<Zeit>`, und legt `~/.local/bin/clankshire` an (Startskript für `tools/clankshire`); vom Programm erzeugte `jsconfig.json`/`*.d.ts` im Mod-Ordner bleiben. Eine unlesbare `keys.json` bleibt unverändert (Warnung, Rückgabe 1). `--dry-run` listet jede Schreibung samt Sicherungen und schreibt nichts. `--real` und `--home` zusammen werden abgewiesen. Eine Installation von vor der Umbenennung (Mod-ID `castle`) wird vorher umgezogen: `data/castle/` wird `data/clankshire/`, `mods/castle/`, `layouts/castle.json`, die `castle`-Einträge der `keys.json` und mit `--real` `~/.local/bin/castle` (nur das alte Startskript) werden entfernt | A1, A4, C4 |
 | `preview character\|map <id> -o <png> [--theme <id>] [--night] [--figures] [--collision] [--areas]` | Vorschau-PNG für Menschen (Figur mit Nahansicht-Slots; Karte mit Bereichen der Dialogansicht); ohne `--theme` das Standard-Theme, sonst das erste Theme mit dieser Kennung | A1, T1 |
 | `doctor [--home <pfad> \| --real]` | prüft Werkzeuge, App-Version gegen `plan/FACTS.md`, Installation, Tasten, Hook und Inhalte, eine Zeile je Punkt, Rückgabe 1 bei Fehlern; `--real` liest das echte Home nur | A1, C4 |
 | `hooks install\|uninstall\|status` | Claude-Code-Hook | B2 |
-| `dispatch --char <id\|next> --task <text> [--title] [--space] [--cwd] [--mode normal\|plan\|accept-edits] [--model] [--outlive-parent] [--json] [--dry-run]`, `roster [--space] [--json]`, `leader start\|status\|stop [--space] [--cwd] [--model] [--dispatch-model] [--task] [--ensure] [--json] [--dry-run]` | Agenten als Figur starten (Spec 03 §9), Besetzung mit Zustand auflisten (`free` in der Reihenfolge von `--char next`), Leitung des Projekts (höchstens eine) starten, prüfen, beenden; schreiben `<App-Home>/data/castle/tools.json` (`{ castle, python }`, nicht bei `--dry-run`), damit der Mod die Leitung über `leader start --ensure` startet | C1 |
-| `keys install\|uninstall\|status [--home <pfad> \| --real] [--dry-run]` | Tasten aus `keys/castle.json` in `keys.json` ein- oder austragen (Spec 03 §11), fremde Einträge bleiben, jede Änderung mit Sicherung `keys.json.castle-backup-<Datum>-<Zeit>`, zweiter Lauf ändert nichts; `uninstall` stellt die Sicherung byte-gleich wieder her, wenn die Datei seit `install` unverändert ist; `status` Rückgabe 0 nur bei vollständigem Eintrag | C4 |
+| `dispatch --char <id\|next> --task <text> [--title] [--space] [--cwd] [--mode normal\|plan\|accept-edits] [--model] [--outlive-parent] [--json] [--dry-run]`, `roster [--space] [--json]`, `leader start\|status\|stop [--space] [--cwd] [--model] [--dispatch-model] [--task] [--ensure] [--json] [--dry-run]` | Agenten als Figur starten (Spec 03 §9), Besetzung mit Zustand auflisten (`free` in der Reihenfolge von `--char next`), Leitung des Projekts (höchstens eine) starten, prüfen, beenden; schreiben `<App-Home>/data/clankshire/tools.json` (`{ clankshire, python }`, nicht bei `--dry-run`), damit der Mod die Leitung über `leader start --ensure` startet | C1 |
+| `keys install\|uninstall\|status [--home <pfad> \| --real] [--dry-run]` | Tasten aus `keys/clankshire.json` in `keys.json` ein- oder austragen (Spec 03 §11), fremde Einträge bleiben, jede Änderung mit Sicherung `keys.json.clankshire-backup-<Datum>-<Zeit>`, zweiter Lauf ändert nichts; `uninstall` stellt die Sicherung byte-gleich wieder her, wenn die Datei seit `install` unverändert ist; `status` Rückgabe 0 nur bei vollständigem Eintrag | C4 |
 | `character new\|import\|inspect\|list\|remove\|assign` | Figuren verwalten | D1 |
 | `map new\|list\|assign\|check` | Karten verwalten | D2 |
 | `stats` | Statistik aus dem Ereignisprotokoll | E3 |
@@ -555,7 +555,7 @@ Problem eines geerbten Teils wird einmal gemeldet, beim Theme, aus dem es kommt.
   (der vorhandene Generator `tools/chibi_retro/chibi.py`).
 - **Requisiten-Bibliothek:** `tools/proplibs/<name>/` stellt Bodenmaler und benannte Requisiten bereit
   (Vertrag wie in `drafts/v2/BRIEF.md`, Abschnitt „Prop contract“). Erste Bibliothek: `camp` (aus `tools/camp_own/`).
-  Karten-Skripte (`content/themes/<id>/maps/<mid>/make.py`) setzen Requisiten mit `tools/castlelib/mapkit.py`.
+  Karten-Skripte (`content/themes/<id>/maps/<mid>/make.py`) setzen Requisiten mit `tools/clankshirelib/mapkit.py`.
 - Welche Bibliotheken gelten, steht im Theme: `"spritemaker": "retro"`, `"proplib": "camp"`.
 
 ## §12 Oberfläche der Dialogansicht (`ui.dialog` in `theme.json`; B3, Mockup des Nutzers 2026-11-11)
@@ -602,7 +602,7 @@ Schlüssel für Schlüssel mit dem Eltern-Theme (§1). Ohne ihn sehen die Panels
   stehen; mit „Animationen aus“ steht alles.
 - Ein Rahmenbild (`dialog.bubble` für das Antwort-Panel, `dialog.box` für das Eingabe-Panel, §5) ersetzt Fläche und
   Linie; Titel, Schatten und Schweben kommen weiter aus `ui.dialog`.
-- **Slots der Nahansicht, die die Ansicht benutzt** (eine Liste: `tools/castlelib/formats.py` `DIALOG_SLOTS`, gewählt
+- **Slots der Nahansicht, die die Ansicht benutzt** (eine Liste: `tools/clankshirelib/formats.py` `DIALOG_SLOTS`, gewählt
   in `ui/dialog.js` `slotOf`): `dialog.talk` (neuer Satz in der Blase), `dialog.think` (der Agent arbeitet), sonst
   `dialog.idle`. Nur diese backt der Build (§7); fehlt einer, gilt `dialog.idle` (`pure/theme.js` `closeupSlot`). Die
   vorgemerkten Gefühle `dialog.<gefühl>` bleiben Quellbilder im Theme und stehen im Manifest unter `unbaked`, bis ein

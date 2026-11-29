@@ -17,7 +17,7 @@ ROOT = HERE
 while not os.path.isfile(os.path.join(ROOT, 'tools', 'px.py')):        # the repository root above content/
     ROOT = os.path.dirname(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'clankshirelib'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'proplibs', 'camp'))
 import lib  # noqa: E402
 from px import Img  # noqa: E402

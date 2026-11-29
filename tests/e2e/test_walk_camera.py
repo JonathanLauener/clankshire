@@ -90,18 +90,18 @@ def test_walk_camera_turn_after_clamp_line(e):
     out = []
     try:
         for late in (0, 40, 40, 0, 40, 40):
-            e.castle('debug:set:camera_wake_late:%d' % late)
-            e.castle('debug:tp:%d,%d' % tile)
+            e.clankshire('debug:set:camera_wake_late:%d' % late)
+            e.clankshire('debug:tp:%d,%d' % tile)
             W.resting(e)
             d0 = W.whole_camera(e)
             y0 = d0['player']['pos'][1]
             t_press = d0['t']
-            e.castle('key:down:w')
+            e.clankshire('key:down:w')
             time.sleep((y0 - line) / (SPEED * T) + 0.22)     # across the line by about 1 tile
-            e.castle('key:down:s')                           # the newer of two opposite keys: back down
+            e.clankshire('key:down:s')                           # the newer of two opposite keys: back down
             time.sleep(0.12)
-            e.castle('key:up:w')                             # s still held: on down, then the stop (way down)
-            e.castle('key:up:s')
+            e.clankshire('key:up:w')                             # s still held: on down, then the stop (way down)
+            e.clankshire('key:up:s')
             W.resting(e)
             d = W.whole_camera(e)
             label = 'late %d ms' % late
@@ -115,7 +115,7 @@ def test_walk_camera_turn_after_clamp_line(e):
             out.append('%s: Abstand Kamera/Figur höchstens %.2f px, Halt %.2f px vor, zurück %.2f/%.2f px' % (
                 label, dev, fwd, back_f, back_c))
     finally:
-        e.castle('debug:set:camera_wake_late:0')
+        e.clankshire('debug:set:camera_wake_late:0')
     print('      ' + '; '.join(out))
     W.no_errors(e, e.dump())
 
@@ -135,7 +135,7 @@ def test_walk_camera_back_into_zone(e):
     px_ms = SPEED * T / 1000.0
     out = []
     for delta, gap in ((10, 59), (10, 47), (6, 23), (6, 35), (10, 29), (6, 11), (10, 17), (6, 53)):
-        e.castle('debug:tp:%d,%d' % tile)
+        e.clankshire('debug:tp:%d,%d' % tile)
         W.resting(e)
         d0 = W.whole_camera(e)
         t1 = (d0['player']['pos'][1] - line) / px_ms + delta / px_ms + 8

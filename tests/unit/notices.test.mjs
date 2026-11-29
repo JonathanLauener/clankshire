@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parsePrompt, buildNotices, quickAnswer, noticeKind, clipMiddle, noticeView, nextPick, answerBlock, soundKey,
-  FRESH_MS, TOP_MS, SERIES_MS, DONE_HIDE_MS } from "../../mod/castle/src/pure/notices.js";
-import { normalizeAgents } from "../../mod/castle/src/pure/model.js";
+  FRESH_MS, TOP_MS, SERIES_MS, DONE_HIDE_MS } from "../../mod/clankshire/src/pure/notices.js";
+import { normalizeAgents } from "../../mod/clankshire/src/pure/model.js";
 import { agent, testfeld, zelt } from "./helpers.mjs";
-import { createWorld, makeFigure, addFigure, mapOf, placePlayer } from "../../mod/castle/src/state.js";
-import { besideTile, faceTo, teleportPlan, doorToward, standTile, figureOf, agentName } from "../../mod/castle/src/teleport.js";
+import { createWorld, makeFigure, addFigure, mapOf, placePlayer } from "../../mod/clankshire/src/state.js";
+import { besideTile, faceTo, teleportPlan, doorToward, standTile, figureOf, agentName } from "../../mod/clankshire/src/teleport.js";
 
 const DUMPS = fileURLToPath(new URL("../../spike/s3/dumps/", import.meta.url));
 // A title table of the test's own (the interface passes none: it looks titles up when it draws, strings noticeTitles).

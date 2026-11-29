@@ -1,4 +1,4 @@
-"""castle install enters the chords of keys/castle.json into <home>/keys.json (Spec 03 section 11, package A4) and
+"""clankshire install enters the chords of keys/clankshire.json into <home>/keys.json (Spec 03 section 11, package A4) and
 keeps the chords the settings menu changed (package T3: the menu's rule, pure/keys.js applyChordsText, run by node)."""
 import contextlib
 import io
@@ -8,14 +8,14 @@ import types
 import unittest
 from unittest import mock
 
-import helpers  # noqa: F401  (puts tools/ and tools/castlelib/ on sys.path)
+import helpers  # noqa: F401  (puts tools/ and tools/clankshirelib/ on sys.path)
 from helpers import ROOT, Tmp, write
 
 import cmd_install
 import keystext
 
-KEYS = os.path.join(ROOT, 'keys', 'castle.json')
-SPIKE_KEYS = os.path.join(ROOT, 'spike', 's2', 'keys.castle.json')
+KEYS = os.path.join(ROOT, 'keys', 'clankshire.json')
+SPIKE_KEYS = os.path.join(ROOT, 'spike', 's2', 'keys.clankshire.json')
 DEFAULT_KEYS = os.path.join(ROOT, 'research', 'herdr-app-0.1.14', 'keys.json')
 
 
@@ -35,27 +35,27 @@ class KeysFile(unittest.TestCase):
         k, spike = load(KEYS), load(SPIKE_KEYS)
         self.assertEqual(sorted(k), sorted(spike))
         for chord in ('ctrl-shift-w', 'ctrl-shift-x'):
-            self.assertEqual(k['layout:castle'][chord], 'castle.close-terminal')
+            self.assertEqual(k['layout:clankshire'][chord], 'clankshire.close-terminal')
 
-    def test_only_chords_outside_mod_castle(self):
-        """Single letters only in mod:castle, never global (Spec 03 section 11); never ctrl-shift-u (fcitx5)."""
+    def test_only_chords_outside_mod_clankshire(self):
+        """Single letters only in mod:clankshire, never global (Spec 03 section 11); never ctrl-shift-u (fcitx5)."""
         for section, entries in load(KEYS).items():
             for key in entries:
                 self.assertNotEqual(key, 'ctrl-shift-u')
-                if section != 'mod:castle':
+                if section != 'mod:clankshire':
                     self.assertIn('-', key, '%s in %s is not a chord' % (key, section))
 
     def test_spec_table(self):
         k = load(KEYS)
         # Chords chosen by the user at G2 (plan/STATUS.md), classic on ctrl-escape since K1; ctrl-shift-w/x stay
         # so no agent tab closes in the world.
-        self.assertEqual(k['layout:castle']['ctrl-space'], 'castle.focus')
-        self.assertEqual(k['layout:castle']['ctrl-q'], 'castle.close-terminal')
-        self.assertEqual(k['layout:castle']['ctrl-shift-w'], 'castle.close-terminal')
-        self.assertEqual(k['layout:castle']['ctrl-shift-x'], 'castle.close-terminal')
-        self.assertEqual(k['layout:castle']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
-        self.assertEqual(k['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
-        self.assertEqual(k['mod:castle'], {'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
+        self.assertEqual(k['layout:clankshire']['ctrl-space'], 'clankshire.focus')
+        self.assertEqual(k['layout:clankshire']['ctrl-q'], 'clankshire.close-terminal')
+        self.assertEqual(k['layout:clankshire']['ctrl-shift-w'], 'clankshire.close-terminal')
+        self.assertEqual(k['layout:clankshire']['ctrl-shift-x'], 'clankshire.close-terminal')
+        self.assertEqual(k['layout:clankshire']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertEqual(k['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'clankshire'}})
+        self.assertEqual(k['mod:clankshire'], {'tab': 'clankshire.tab', 'shift-tab': 'clankshire.tab'})
 
 
 class InstallKeys(Tmp):
@@ -63,12 +63,12 @@ class InstallKeys(Tmp):
         build = os.path.join(self.tmp, 'build')
         os.makedirs(build)
         write(os.path.join(build, 'manifest.json'), '{}')
-        mod = os.path.join(self.tmp, 'mod', 'castle')
+        mod = os.path.join(self.tmp, 'mod', 'clankshire')
         os.makedirs(mod)
         write(os.path.join(mod, 'main.js'), '1')
         lay = os.path.join(self.tmp, 'layouts')
         os.makedirs(lay)
-        write(os.path.join(lay, 'castle.json'), '{}')
+        write(os.path.join(lay, 'clankshire.json'), '{}')
         return build, os.path.join(self.tmp, 'mod'), lay
 
     def install(self, home, **kw):
@@ -104,7 +104,7 @@ class InstallKeys(Tmp):
         own = {
             'global': {'ctrl-shift-t': 'tab.new', 'ctrl-escape': 'app.palette'},
             'terminal': {'f1': 'terminal'},
-            'mod:castle': {'ctrl-e': 'castle.chord', 'tab': 'something.else'},
+            'mod:clankshire': {'ctrl-e': 'clankshire.chord', 'tab': 'something.else'},
             'mod:other': {'x': 'other.x'},
         }
         with open(os.path.join(home, 'keys.json'), 'w') as f:
@@ -112,11 +112,11 @@ class InstallKeys(Tmp):
         self.assertEqual(self.install(home)['keys'], 'written')
         got = load(os.path.join(home, 'keys.json'))
         self.assertEqual(got['global']['ctrl-shift-t'], 'tab.new')
-        self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
+        self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'clankshire'}})
         self.assertEqual(got['terminal'], {'f1': 'terminal'})
         self.assertEqual(got['mod:other'], {'x': 'other.x'})
-        self.assertEqual(got['mod:castle'], {'ctrl-e': 'castle.chord', 'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
-        self.assertEqual(got['layout:castle'], load(KEYS)['layout:castle'])
+        self.assertEqual(got['mod:clankshire'], {'ctrl-e': 'clankshire.chord', 'tab': 'clankshire.tab', 'shift-tab': 'clankshire.tab'})
+        self.assertEqual(got['layout:clankshire'], load(KEYS)['layout:clankshire'])
         self.assertNotIn('alt-1', got['global'])                # an existing file is the base, not the defaults
         self.assertEqual(self.install(home)['keys'], 'unchanged')
 
@@ -139,7 +139,7 @@ class InstallKeys(Tmp):
         self.assertFalse(os.path.exists(os.path.join(home, 'keys.json')))
 
     def test_real_never_touches_keys(self):
-        """--real goes through install_real (C4: keys through tools/castle keys with a backup, tests/tools/
+        """--real goes through install_real (C4: keys through tools/clankshire keys with a backup, tests/tools/
         test_keys_c4.py); install() itself never writes keys there; a dev home gets them from install()."""
         calls, real = [], []
         fake_home = os.path.join(self.tmp, 'h')
@@ -157,12 +157,12 @@ class InstallKeys(Tmp):
         self.assertEqual([r.get('link') for r in real], [True])
 
     def test_cli_twice_into_a_test_home(self):
-        """The real command: tools/castle install --home <h> twice."""
+        """The real command: tools/clankshire install --home <h> twice."""
         import subprocess
         import sys
         home = os.path.join(self.tmp, 'home')
         for i in range(2):
-            r = subprocess.run([sys.executable, helpers.CASTLE, 'install', '--home', home], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, helpers.CLANKSHIRE, 'install', '--home', home], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             if i == 0:
                 self.assertIn('Tasten eingetragen', r.stdout)
@@ -171,8 +171,8 @@ class InstallKeys(Tmp):
                 self.assertIn('Tasten unverändert', r.stdout)
                 self.assertEqual(raw(os.path.join(home, 'keys.json')), first)
         got = load(os.path.join(home, 'keys.json'))
-        self.assertEqual(got['mod:castle']['tab'], 'castle.tab')
-        self.assertEqual(got['layout:castle']['ctrl-space'], 'castle.focus')
+        self.assertEqual(got['mod:clankshire']['tab'], 'clankshire.tab')
+        self.assertEqual(got['layout:clankshire']['ctrl-space'], 'clankshire.focus')
 
 
 NODE_APPLY = """
@@ -187,7 +187,7 @@ process.stdout.write(JSON.stringify(out));
 def menu(cases):
     """What the settings menu writes (pure/keys.js applyChordsText in node) for each [text, chords]."""
     import subprocess
-    url = 'file://' + os.path.join(ROOT, 'mod', 'castle', 'src', 'pure', 'keys.js')
+    url = 'file://' + os.path.join(ROOT, 'mod', 'clankshire', 'src', 'pure', 'keys.js')
     r = subprocess.run(['node', '--input-type=module', '-e', NODE_APPLY % json.dumps(url)],
                        input=json.dumps(cases), capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
@@ -202,9 +202,9 @@ def py_apply(text, chords):
         return {'error': str(e)}
 
 
-def installed_text(base=None, castle=None):
+def installed_text(base=None, clankshire=None):
     base = load(DEFAULT_KEYS) if base is None else base
-    return cmd_install.dump_keys(cmd_install.merge_keys(base, load(KEYS) if castle is None else castle))
+    return cmd_install.dump_keys(cmd_install.merge_keys(base, load(KEYS) if clankshire is None else clankshire))
 
 
 MOVES = [
@@ -226,21 +226,21 @@ class MenuRule(unittest.TestCase):
         inst = installed_text()
         b = load(KEYS)
         b = cmd_install.merge_keys(load(DEFAULT_KEYS), b)
-        b['layout:castle']['f9'] = 'app.help'
-        b['layout:castle']['ctrl-w'] = 'app.user'
-        b['global']['f8'] = 'castle.focus'
+        b['layout:clankshire']['f9'] = 'app.help'
+        b['layout:clankshire']['ctrl-w'] = 'app.user'
+        b['global']['f8'] = 'clankshire.focus'
         b['mod:other'] = {'ctrl-y': 'other.go'}
-        compact = ('{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "castle"}}},\n'
-                   ' "layout:castle": {"ctrl-space": "castle.focus", "ctrl-q": "castle.close-terminal", "ctrl-shift-w": '
-                   '"castle.close-terminal", "ctrl-shift-x": "castle.close-terminal", "ctrl-escape": {"command": "layout.switch", '
-                   '"args": {"name": "main"}}},\n "mod:castle": {"tab": "castle.tab", "shift-tab": "castle.tab"},\n'
+        compact = ('{"global": {"ctrl-shift-t": "tab.new", "ctrl-escape": {"command": "layout.switch", "args": {"name": "clankshire"}}},\n'
+                   ' "layout:clankshire": {"ctrl-space": "clankshire.focus", "ctrl-q": "clankshire.close-terminal", "ctrl-shift-w": '
+                   '"clankshire.close-terminal", "ctrl-shift-x": "clankshire.close-terminal", "ctrl-escape": {"command": "layout.switch", '
+                   '"args": {"name": "main"}}},\n "mod:clankshire": {"tab": "clankshire.tab", "shift-tab": "clankshire.tab"},\n'
                    ' "x": {"n": 1.50, "e": 1E3, "s": "ä\\u00e9\\n"}}\n')
         with open(DEFAULT_KEYS, encoding='utf-8', newline='') as f:
             default = f.read()
         return [inst, cmd_install.dump_keys(b), compact, default, '{}', '{}\n', '{"global": {}}',
-                '{\n  "global": {\n    "ctrl-g": {"command": "layout.switch", "args": {"name": "castle"}}\n  }\n}\n',
-                '{"layout:castle": {"ctrl-q": "castle.close-terminal", "ctrl-q": "castle.close-terminal", "f1": "x"}}',
-                '{"layout:castle": "nope", "global": {"ctrl-g": "app.palette"}}', '[1, 2]', '{"global": {']
+                '{\n  "global": {\n    "ctrl-g": {"command": "layout.switch", "args": {"name": "clankshire"}}\n  }\n}\n',
+                '{"layout:clankshire": {"ctrl-q": "clankshire.close-terminal", "ctrl-q": "clankshire.close-terminal", "f1": "x"}}',
+                '{"layout:clankshire": "nope", "global": {"ctrl-g": "app.palette"}}', '[1, 2]', '{"global": {']
 
     def test_same_bytes_as_the_menu(self):
         cases = [[t, c] for t in self.texts() for c in MOVES]
@@ -261,7 +261,7 @@ class MenuRule(unittest.TestCase):
 
 
 class InstallKeepsChords(Tmp):
-    """Package T3: a chord changed in the settings menu survives `tools/castle install` (client.json "keys")."""
+    """Package T3: a chord changed in the settings menu survives `tools/clankshire install` (client.json "keys")."""
 
     def setUp(self):
         super().setUp()
@@ -269,11 +269,11 @@ class InstallKeepsChords(Tmp):
         self.path = os.path.join(self.home, 'keys.json')
 
     def client(self, keys):
-        os.makedirs(os.path.join(self.home, 'data', 'castle', 'state'), exist_ok=True)
+        os.makedirs(os.path.join(self.home, 'data', 'clankshire', 'state'), exist_ok=True)
         d = {'format': 1, 'lang': 'en'}
         if keys is not None:
             d['keys'] = keys
-        with open(os.path.join(self.home, 'data', 'castle', 'state', 'client.json'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(self.home, 'data', 'clankshire', 'state', 'client.json'), 'w', encoding='utf-8') as f:
             json.dump(d, f)
 
     def test_without_chords_the_bytes_of_before(self):
@@ -285,7 +285,7 @@ class InstallKeepsChords(Tmp):
             self.assertEqual(cmd_install.install_keys(self.home), 'written')
             self.assertEqual(raw(self.path), installed_text().encode('utf-8'), keys)
             self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
-        write(os.path.join(self.home, 'data', 'castle', 'state', 'client.json'), '{ broken')
+        write(os.path.join(self.home, 'data', 'clankshire', 'state', 'client.json'), '{ broken')
         os.remove(self.path)
         self.assertEqual(cmd_install.install_keys(self.home), 'written')
         self.assertEqual(raw(self.path), installed_text().encode('utf-8'))
@@ -322,33 +322,33 @@ class InstallKeepsChords(Tmp):
             self.assertEqual(cmd_install.install_keys(self.home), 'unchanged', c)
 
     def test_foreign_file_keeps_its_bytes(self):
-        """A hand-written keys.json with every castle entry: only the moved chord changes, formatting stays."""
+        """A hand-written keys.json with every clankshire entry: only the moved chord changes, formatting stays."""
         os.makedirs(self.home, exist_ok=True)
         text = MenuRule.texts(self)[2]
         write(self.path, text)
         self.client({'close_terminal': ['ctrl-w']})
         self.assertEqual(cmd_install.install_keys(self.home), 'written')
-        self.assertEqual(raw(self.path).decode('utf-8'), text.replace('"ctrl-q": "castle.close-terminal"',
-                                                                     '"ctrl-w": "castle.close-terminal"'))
+        self.assertEqual(raw(self.path).decode('utf-8'), text.replace('"ctrl-q": "clankshire.close-terminal"',
+                                                                     '"ctrl-w": "clankshire.close-terminal"'))
         self.assertEqual(raw(self.path).decode('utf-8'), menu([[text, {'close_terminal': ['ctrl-w']}]])[0])
 
-    def test_missing_castle_entry_is_added_and_chord_kept(self):
-        """A file without mod:castle (a castle entry the menu does not own): install adds it and keeps ctrl-w."""
+    def test_missing_clankshire_entry_is_added_and_chord_kept(self):
+        """A file without mod:clankshire (a clankshire entry the menu does not own): install adds it and keeps ctrl-w."""
         b = json.loads(menu([[installed_text(), {'close_terminal': ['ctrl-w']}]])[0])
-        del b['mod:castle']
+        del b['mod:clankshire']
         os.makedirs(self.home, exist_ok=True)
         write(self.path, cmd_install.dump_keys(b))
         self.client({'close_terminal': ['ctrl-w']})
         self.assertEqual(cmd_install.install_keys(self.home), 'written')
         got = load(self.path)
-        self.assertEqual(got['mod:castle'], {'tab': 'castle.tab', 'shift-tab': 'castle.tab'})
-        self.assertEqual(got['layout:castle'].get('ctrl-w'), 'castle.close-terminal')
-        self.assertNotIn('ctrl-q', got['layout:castle'])
+        self.assertEqual(got['mod:clankshire'], {'tab': 'clankshire.tab', 'shift-tab': 'clankshire.tab'})
+        self.assertEqual(got['layout:clankshire'].get('ctrl-w'), 'clankshire.close-terminal')
+        self.assertNotIn('ctrl-q', got['layout:clankshire'])
         self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
 
     def test_foreign_entry_on_a_chord_key_stays(self):
-        """A keys.json without castle's entries whose own entries hold castle's chord keys (global ctrl-g, ctrl-q in
-        layout:castle): with menu chords install never writes over them, like the menu (review finding)."""
+        """A keys.json without clankshire's entries whose own entries hold clankshire's chord keys (global ctrl-g, ctrl-q in
+        layout:clankshire): with menu chords install never writes over them, like the menu (review finding)."""
         base = {'global': {'ctrl-g': 'pane.zoom'}, 'terminal': {'ctrl-b': 'pane.split'}}
         base_text = cmd_install.dump_keys(base)
         os.makedirs(self.home, exist_ok=True)
@@ -360,7 +360,7 @@ class InstallKeepsChords(Tmp):
         self.assertEqual(load(self.path)['global']['ctrl-g'], 'pane.zoom')
         self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
         for base in ({'global': {'Ctrl-G': 'pane.zoom'}},
-                     {'global': {'ctrl-g': 'pane.zoom'}, 'layout:castle': {'ctrl-q': 'app.quit', 'f1': 'x'}}):
+                     {'global': {'ctrl-g': 'pane.zoom'}, 'layout:clankshire': {'ctrl-q': 'app.quit', 'f1': 'x'}}):
             for c in MOVES[1:]:
                 write(self.path, cmd_install.dump_keys(base))
                 self.client(c)
@@ -371,24 +371,24 @@ class InstallKeepsChords(Tmp):
                         self.assertEqual(got[sec].get(k), v, (base, c, sec, k))
                 self.assertEqual(cmd_install.install_keys(self.home), 'unchanged', (base, c))
 
-    def test_chord_moved_in_keys_castle_json(self):
-        """keys/castle.json moves a chord (K1: classic view ctrl-g -> ctrl-escape): an update install takes the old
-        castle chord entries out instead of keeping them next to the new ones; without menu chords."""
-        castle = load(KEYS)
-        self.assertEqual(keystext.castle_chords(castle)['classic'], ['ctrl-escape'])
-        old = json.loads(json.dumps(castle))                       # the file as it was before K1
+    def test_chord_moved_in_keys_clankshire_json(self):
+        """keys/clankshire.json moves a chord (K1: classic view ctrl-g -> ctrl-escape): an update install takes the old
+        clankshire chord entries out instead of keeping them next to the new ones; without menu chords."""
+        clankshire = load(KEYS)
+        self.assertEqual(keystext.clankshire_chords(clankshire)['classic'], ['ctrl-escape'])
+        old = json.loads(json.dumps(clankshire))                       # the file as it was before K1
         old['global'] = {'ctrl-g': old['global'].pop('ctrl-escape')}
-        old['layout:castle']['ctrl-g'] = old['layout:castle'].pop('ctrl-escape')
-        kf = os.path.join(self.tmp, 'castle-old.json')
+        old['layout:clankshire']['ctrl-g'] = old['layout:clankshire'].pop('ctrl-escape')
+        kf = os.path.join(self.tmp, 'clankshire-old.json')
         with open(kf, 'w', encoding='utf-8') as f:
             json.dump(old, f)
         self.assertEqual(cmd_install.install_keys(self.home, keys_file=kf), 'written')
-        self.assertEqual(load(self.path)['layout:castle']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'main'}})
-        self.assertEqual(cmd_install.install_keys(self.home), 'written')    # update to the current keys/castle.json
+        self.assertEqual(load(self.path)['layout:clankshire']['ctrl-g'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertEqual(cmd_install.install_keys(self.home), 'written')    # update to the current keys/clankshire.json
         got = load(self.path)
-        self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'castle'}})
-        self.assertEqual(got['layout:castle']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
-        self.assertNotIn('ctrl-g', got['layout:castle'])
+        self.assertEqual(got['global']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'clankshire'}})
+        self.assertEqual(got['layout:clankshire']['ctrl-escape'], {'command': 'layout.switch', 'args': {'name': 'main'}})
+        self.assertNotIn('ctrl-g', got['layout:clankshire'])
         self.assertEqual(got['global'].get('ctrl-g'), load(DEFAULT_KEYS)['global'].get('ctrl-g'))
         self.assertEqual(cmd_install.install_keys(self.home), 'unchanged')
         # a fresh home: exactly merge_keys + json.dump (nothing stale to take out)

@@ -2,8 +2,8 @@
 
 The agent's terminal is a real shell of the instance's core (hc run bash); a scenario written at run time (in the
 instance folder, .dev/<INST>/) makes it the terminal of mira's agent for the fake source. Opened from the dialog view
-(Ctrl+T) and from the world (T, C), closed over every way that needs no click: castle.close-terminal (Ctrl+Q's
-command), overlay.close, the emergency command castle.focus, the agent's end, and with the active test window the real
+(Ctrl+T) and from the world (T, C), closed over every way that needs no click: clankshire.close-terminal (Ctrl+Q's
+command), overlay.close, the emergency command clankshire.focus, the agent's end, and with the active test window the real
 chords Ctrl+Q, Ctrl+Shift+W, Ctrl+Shift+X and the palette over the terminal. Checks go through the dump (overlay,
 mode, panel, focus) and `herdr-app status`.
 """
@@ -36,7 +36,7 @@ def close_overlays(e):
         time.sleep(0.3)
 
 
-def real_shell(e, name='castle-b3-shell'):
+def real_shell(e, name='clankshire-b3-shell'):
     """A running bash in the instance's core without tab (as test_focus.py): the agent's terminal."""
     for t in json.loads(e.dev('hc', 'ls', '--json').stdout).get('terminals', []):
         if t.get('name') == name and t.get('state') in ('live', 'running', None):
@@ -61,8 +61,8 @@ def scenario_with(e, addr):
         'spaces': [{'id': 'sp1', 'name': 'Teichner', 'machine': None, 'tabs': []}],
         'terminals': [{
             'address': addr, 'created_ms': -60000,
-            'labels': {'herdr.space': 'sp1', 'herdr.tab': 'tb1', 'herdr.seen': '1', 'castle.char': 'mira',
-                       'castle.task': 'Shell'},
+            'labels': {'herdr.space': 'sp1', 'herdr.tab': 'tb1', 'herdr.seen': '1', 'clankshire.char': 'mira',
+                       'clankshire.task': 'Shell'},
             'status': 'idle', 'turn': 1, 'report': {'app': 'claude-code', 'state': 'idle'},
             'history': [{'ts': 1, 'session': 's', 'role': 'user', 'text': 'Hallo'},
                         {'ts': 2, 'session': 's', 'role': 'agent', 'text': 'Hallo zurück.'}],
@@ -74,7 +74,7 @@ def scenario_with(e, addr):
     return path
 
 
-def cat_shell(e, name='castle-b3-cat'):
+def cat_shell(e, name='clankshire-b3-cat'):
     """A terminal that shows every key it gets (cat -v after READY>, no echo, no signals): the agent's terminal of
     test_terminal_held_key. A new one each time; the caller kills it."""
     for t in json.loads(e.dev('hc', 'ls', '--json').stdout).get('terminals', []):
@@ -97,14 +97,14 @@ def start(e, shell=None):
     d, _ = e.fresh(LAGER, client={'format': 1, 'sit_after_s': 0, 'free_drift_after_s': 0})
     addr = shell(e) if shell else real_shell(e)
     path = scenario_with(e, addr)
-    e.castle('debug:fake:%s:paused' % path)
+    e.clankshire('debug:fake:%s:paused' % path)
 
     def ok(d):
         s = d['systems']['agents']
         return s.get('fake') and s['fake']['name'] == path and len(d['agents']) == 1 and not s['pending_build'] \
             and any(f['agent'] == addr for f in d['figures'])
     d = e.wait(lambda: (lambda d: d if ok(d) else None)(e.dump()), 6, interval=0.1, what='scenario with the shell')
-    e.castle('debug:tp:40,20')
+    e.clankshire('debug:tp:40,20')
     return addr, next(f for f in d['figures'] if f['agent'] == addr)['id']
 
 
@@ -114,7 +114,7 @@ def panel(d):
 
 
 def open_dialog(e, fig):
-    e.castle('debug:open:dialog:' + fig)
+    e.clankshire('debug:open:dialog:' + fig)
     return e.wait(lambda: (lambda d: d if panel(d) and panel(d)['phase'] == 'shown' and panel(d)['input_focused'] else None)(e.dump()),
                   3, interval=0.05, what='dialog shown with the field focused')
 
@@ -152,11 +152,11 @@ def active_window(e):
 def close_by(e, way):
     """Closes the open terminal one way."""
     if way == 'command':
-        e.castle('close-terminal')
+        e.clankshire('close-terminal')
     elif way == 'overlay.close':
         e.do('overlay.close')
     elif way == 'focus':
-        e.castle('focus')
+        e.clankshire('focus')
     else:
         e.guard()
         keys = {'ctrl-q': ['-M', 'ctrl', '-k', 'q', '-m', 'ctrl'],
@@ -179,7 +179,7 @@ def test_terminal_from_dialog_and_world(e):
     try:
         for way in ways:
             open_dialog(e, fig)
-            e.castle('key:down:ctrl-t')
+            e.clankshire('key:down:ctrl-t')
             d = wait_terminal(e, addr, 'dialog')
             assert d['timers']['anim'] is False, 'animation timer runs under the terminal'
             if real and way.startswith('ctrl'):
@@ -188,11 +188,11 @@ def test_terminal_from_dialog_and_world(e):
             close_by(e, way)
             back_in_dialog(e)
             times['dialog/' + way] = round(time.time() - t0, 2)
-            e.castle('debug:close')
+            e.clankshire('debug:close')
             back_in_world(e)
             # from the world: T opens the nearest agent's terminal
-            e.castle('key:down:t')
-            e.castle('key:up:t')
+            e.clankshire('key:down:t')
+            e.clankshire('key:up:t')
             wait_terminal(e, addr, 'world')
             t0 = time.time()
             close_by(e, way)
@@ -200,7 +200,7 @@ def test_terminal_from_dialog_and_world(e):
             times['world/' + way] = round(time.time() - t0, 2)
     finally:
         close_overlays(e)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     print('      zurück nach (s): %r%s' % (times, '' if real else ' (echte Akkorde übersprungen: Fenster nicht aktiv)'))
     if real:
         # E, then Ctrl+T: two real keys from the world into the terminal
@@ -208,7 +208,7 @@ def test_terminal_from_dialog_and_world(e):
         f = next(x for x in d['figures'] if x['id'] == fig)
         T = e.manifest(LAGER)['maps'][LAGER]['tile']
         tx, ty = f['tile']
-        e.castle('debug:pos:%d,%d,%s,up' % (tx * T + T // 2, (ty + 1) * T + T - 1, LAGER))
+        e.clankshire('debug:pos:%d,%d,%s,up' % (tx * T + T // 2, (ty + 1) * T + T - 1, LAGER))
         e.wait(lambda: (lambda d: d if d['player']['tile'] == [tx, ty + 1] else None)(e.dump()), 2, what='below mira')
         e.guard()
         e.key('e')
@@ -262,7 +262,7 @@ def test_terminal_held_key(e):
         back_in_dialog(e)
     finally:
         close_overlays(e)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         e.dev('hc', 'kill', addr, check=False)
     print('      gehaltene Taste, Bildschirm des Programms: %r' % marks)
     assert not marks['open_while_held'], 'the terminal opened while T was still held'
@@ -279,21 +279,21 @@ def test_terminal_twenty_times(e):
             way = 'ctrl-q' if real and i % 2 else 'command'
             if i % 2 == 0:
                 open_dialog(e, fig)
-                e.castle('key:down:ctrl-t')
+                e.clankshire('key:down:ctrl-t')
                 wait_terminal(e, addr, 'dialog')
                 close_by(e, way)
                 back_in_dialog(e)
-                e.castle('close-terminal')           # Ctrl+Q in the dialog view leaves it
+                e.clankshire('close-terminal')           # Ctrl+Q in the dialog view leaves it
                 back_in_world(e)
             else:
-                e.castle('key:down:t')
-                e.castle('key:up:t')
+                e.clankshire('key:down:t')
+                e.clankshire('key:up:t')
                 wait_terminal(e, addr, 'world')
                 close_by(e, way)
                 back_in_world(e)
     finally:
         close_overlays(e)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     d = e.dump()
     assert d['terminal']['opened'] >= 20, d['terminal']
     no_errors(e, d)
@@ -304,24 +304,24 @@ def test_terminal_agent_ends(e):
     close, the map has the keyboard, the world says "<Name> is gone"."""
     addr, fig = start(e)
     try:
-        e.castle('key:down:t')
-        e.castle('key:up:t')
+        e.clankshire('key:down:t')
+        e.clankshire('key:up:t')
         wait_terminal(e, addr, 'world')
-        e.castle('debug:act:kill:%s' % addr)        # the fake source: the agent's terminal is gone
+        e.clankshire('debug:act:kill:%s' % addr)        # the fake source: the agent's terminal is gone
         d = back_in_world(e)
         assert d['terminal']['notice'] and d['terminal']['notice']['text'] == 'Mira is gone', d['terminal']
         assert 'layout' not in overlays(e)
         # again, with the dialog view under the terminal
         start(e)
         open_dialog(e, fig)
-        e.castle('key:down:ctrl-t')
+        e.clankshire('key:down:ctrl-t')
         wait_terminal(e, addr, 'dialog')
-        e.castle('debug:act:kill:%s' % addr)
+        e.clankshire('debug:act:kill:%s' % addr)
         d = back_in_world(e)
         assert 'layout' not in overlays(e)
     finally:
         close_overlays(e)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     # the shell itself goes on (no hc kill)
     names = [t.get('address') for t in json.loads(e.dev('hc', 'ls', '--json').stdout).get('terminals', [])]
     assert addr in names, (addr, names)
@@ -348,7 +348,7 @@ def test_terminal_palette(e):
                    what='text field focused after Esc on the palette')
         took_dialog = time.time() - t0
         assert panel(d)['esc_ignored'] == 0, 'the Esc for the palette reached the view'
-        e.castle('key:down:ctrl-t')
+        e.clankshire('key:down:ctrl-t')
         wait_terminal(e, addr, 'dialog')
         reopened = e.dump()['terminal']['reopened']
         e.do('app.palette')
@@ -366,7 +366,7 @@ def test_terminal_palette(e):
         print('      nach Esc auf der Palette: Textfeld %.2f s, Terminal %.2f s' % (took_dialog, took_term))
     finally:
         close_overlays(e)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
     no_errors(e, e.dump())
 
 
@@ -382,8 +382,8 @@ def test_terminal_own_shell(e):
                      if tb.get('name') == 'My tent']
     e.wait(lambda: not tents(), 3, what='no tab "My tent" before the test')
     try:
-        e.castle('key:down:c')
-        e.castle('key:up:c')
+        e.clankshire('key:down:c')
+        e.clankshire('key:up:c')
         d = e.wait(lambda: (lambda d: d if d['overlay'] and d['overlay']['type'] == 'shell' else None)(e.dump()), 4,
                    what='own shell open')
         term = d['overlay']['terminal']
@@ -392,8 +392,8 @@ def test_terminal_own_shell(e):
         assert [tb for tb in tabs if tb.get('name') == 'My tent'], tabs
         close_by(e, 'command')
         back_in_world(e)
-        e.castle('key:down:c')
-        e.castle('key:up:c')
+        e.clankshire('key:down:c')
+        e.clankshire('key:up:c')
         d = e.wait(lambda: (lambda d: d if d['overlay'] and d['overlay']['type'] == 'shell' else None)(e.dump()), 4,
                    what='own shell again')
         assert d['overlay']['terminal'] == term, (d['overlay'], term)
@@ -410,12 +410,12 @@ def test_terminal_orphan_after_reload(e):
     closes that dialog (no overlay left over a map that knows nothing of it) and has the keyboard."""
     addr, fig = start(e)
     try:
-        e.castle('key:down:t')
-        e.castle('key:up:t')
+        e.clankshire('key:down:t')
+        e.clankshire('key:up:t')
         wait_terminal(e, addr, 'world')
         # a hot reload: every write into a file of the mod, the same content too (plan/facts/S2.md 16); install
         # writes nothing when the instance is current
-        main = os.path.join(e.home, 'mods', 'castle', 'main.js')
+        main = os.path.join(e.home, 'mods', 'clankshire', 'main.js')
         with open(main, 'rb') as f:
             data = f.read()
         with open(main, 'wb') as f:
@@ -445,8 +445,8 @@ def test_terminal_bar_close_key(e):
             keys['close_terminal'] = chords
         c['keys'] = keys
         e.write_state('client.json', c)              # the bar reads it when it starts
-        e.castle('key:down:t')
-        e.castle('key:up:t')
+        e.clankshire('key:down:t')
+        e.clankshire('key:up:t')
         wait_terminal(e, addr, 'world')
         time.sleep(0.6)                              # the bar's first frames (theme, portrait, client.json)
         shots[name] = e.shot(os.path.join(e.dev_dir, 'termbar-%s.png' % name))

@@ -23,9 +23,9 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Sortierbot",
-    "castle.act": "code",
-    "castle.tool": "Edit"
+    "clankshire.task": "Sortierbot",
+    "clankshire.act": "code",
+    "clankshire.tool": "Edit"
    },
    "status": "working",
    "reported": true,
@@ -57,9 +57,9 @@
     "herdr.space": "sp2",
     "herdr.tab": "tb4",
     "herdr.seen": "0",
-    "castle.task": "Hobel",
-    "castle.act": "test",
-    "castle.tool": "Bash"
+    "clankshire.task": "Hobel",
+    "clankshire.act": "test",
+    "clankshire.tool": "Bash"
    },
    "status": "blocked",
    "reported": true,

@@ -17,7 +17,7 @@ Every frame is 32x48 RGBA with the feet centred on x=16 and the soles on row 46.
 import os
 import sys
 
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from px import Img, col, mix  # noqa: E402
 import maps as M  # noqa: E402

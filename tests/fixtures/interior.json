@@ -15,8 +15,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "0",
-    "castle.task": "Bote 1",
-    "castle.act": "rest"
+    "clankshire.task": "Bote 1",
+    "clankshire.act": "rest"
    },
    "status": "working",
    "reported": true,
@@ -34,8 +34,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb2",
     "herdr.seen": "0",
-    "castle.task": "Bote 2",
-    "castle.act": "rest"
+    "clankshire.task": "Bote 2",
+    "clankshire.act": "rest"
    },
    "status": "working",
    "reported": true,
@@ -53,8 +53,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb3",
     "herdr.seen": "0",
-    "castle.task": "Bote 3",
-    "castle.act": "rest"
+    "clankshire.task": "Bote 3",
+    "clankshire.act": "rest"
    },
    "status": "working",
    "reported": true,
@@ -72,42 +72,42 @@
    "at": 10000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "delegate"
+    "labels.clankshire.act": "delegate"
    }
   },
   {
    "at": 10000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "delegate"
+    "labels.clankshire.act": "delegate"
    }
   },
   {
    "at": 10000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "delegate"
+    "labels.clankshire.act": "delegate"
    }
   },
   {
    "at": 40000,
    "terminal": "t1",
    "set": {
-    "labels.castle.act": "code"
+    "labels.clankshire.act": "code"
    }
   },
   {
    "at": 40000,
    "terminal": "t2",
    "set": {
-    "labels.castle.act": "code"
+    "labels.clankshire.act": "code"
    }
   },
   {
    "at": 40000,
    "terminal": "t3",
    "set": {
-    "labels.castle.act": "code"
+    "labels.clankshire.act": "code"
    }
   },
   {
@@ -118,8 +118,8 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb4",
      "herdr.seen": "0",
-     "castle.task": "Bote 4",
-     "castle.act": "code"
+     "clankshire.task": "Bote 4",
+     "clankshire.act": "code"
     },
     "status": "working",
     "reported": true,
@@ -139,8 +139,8 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb5",
      "herdr.seen": "0",
-     "castle.task": "Bote 5",
-     "castle.act": "code"
+     "clankshire.task": "Bote 5",
+     "clankshire.act": "code"
     },
     "status": "working",
     "reported": true,

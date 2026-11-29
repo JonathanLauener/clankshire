@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { splitAddress, stripMachine, terminalNumber, compareAddress, projectKey, realmOf } from "../../mod/castle/src/pure/ids.js";
+import { splitAddress, stripMachine, terminalNumber, compareAddress, projectKey, realmOf } from "../../mod/clankshire/src/pure/ids.js";
 
 test("splitAddress and stripMachine", () => {
   assert.deepEqual(splitAddress("burg/t7"), { machine: "burg", id: "t7" });

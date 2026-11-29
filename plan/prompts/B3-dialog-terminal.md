@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** B1 · **Instanz:** `INST=b3`
 
 ## Auftrag
-In Herdr Castle läuft der Nutzer zu einer Figur und spricht sie an (`E`). Die Welt blendet über Schwarz in eine
+In Clankshire läuft der Nutzer zu einer Figur und spricht sie an (`E`). Die Welt blendet über Schwarz in eine
 **Dialogansicht**: groß die Nahansicht des Agenten vor dem Hintergrund des Bereichs, in dem der Spieler steht
 (Zeltinneres, draußen, am Feuer …), daneben eine Sprechblase mit der ganzen letzten Antwort des Agenten (seitenweise,
 mit Verlauf), unten eine große Box zum Schreiben. Von hier aus öffnet sich auf Wunsch das echte Terminal des
@@ -17,12 +17,12 @@ Claude Code auszulösen, was der Nutzer nicht wollte. Der Nutzer hat die Ansicht
   Nahansicht, `lines`).
 - `plan/FACTS.md`, `plan/facts/S2.md` und `plan/facts/S3.md` („Festlegungen“), `spike/s2/mods/focuslab/`.
 - `plan/specs/02-engine.md` §9 (Panel-Schnittstelle, `focusTarget`), §10.
-- `mod/castle/src/ui/skin.js`, `src/input.js`, `src/systems/agents.js`, `src/host/assets.js` (Funktionen für
-  Hintergrund, Nahansicht, Sätze aus T1), `hooks/castle-hook.sh`, `docs/hook.md` (Kopfzeilen, Ereignisse).
+- `mod/clankshire/src/ui/skin.js`, `src/input.js`, `src/systems/agents.js`, `src/host/assets.js` (Funktionen für
+  Hintergrund, Nahansicht, Sätze aus T1), `hooks/clankshire-hook.sh`, `docs/hook.md` (Kopfzeilen, Ereignisse).
 
 ## Nachtrag des Nutzers (2026-11-11 abends, zweite Fassung, geht allem anderen vor)
 Der Nutzer hat entschieden: Die Dialogansicht richtet sich nach dem **Mockup**
-`~/herdr-castle/drafts/dialog-mockup/dialog_mockup.png` (1920 × 1080) und `dialog_float.gif`; alle Maße und
+`~/clankshire/drafts/dialog-mockup/dialog_mockup.png` (1920 × 1080) und `dialog_float.gif`; alle Maße und
 Farben stehen in `drafts/dialog-mockup/make.py` (nur lesen). Die erste Fassung dieses Nachtrags (Sprechblase) gilt
 nicht mehr. Spec 04 §5 im Arbeitsbaum ist angepasst.
 1. **Nahansicht rechts**, oben ausgerichtet, rechts mit Abstand zum Rand. Skalierung bleibt nach #39: derselbe
@@ -55,10 +55,10 @@ nicht mehr. Spec 04 §5 im Arbeitsbaum ist angepasst.
    Bericht genannt werden, eine männliche Figur (z. B. bruno oder gerold).
 
 ## Dir gehören
-`mod/castle/src/ui/dialog.js` (Dialogansicht), `mod/castle/src/ui/termbar.js`, `mod/castle/src/host/actions.js`,
-`mod/castle/src/host/history.js` (neu: Verlauf lesen), `mod/castle/src/terminal.js`, in `mod/castle/src/pure/theme.js`
+`mod/clankshire/src/ui/dialog.js` (Dialogansicht), `mod/clankshire/src/ui/termbar.js`, `mod/clankshire/src/host/actions.js`,
+`mod/clankshire/src/host/history.js` (neu: Verlauf lesen), `mod/clankshire/src/terminal.js`, in `mod/clankshire/src/pure/theme.js`
 nur die Faktor-Wahl der Dialogansicht (#39) samt `tests/unit/theme*.test.mjs`, in `docs/themes.md` nur der Abschnitt
-zu Dialog-Hintergründen und Nahansichten (Empfehlung 960 × 540 zp), `hooks/castle-hook.sh` und
+zu Dialog-Hintergründen und Nahansichten (Empfehlung 960 × 540 zp), `hooks/clankshire-hook.sh` und
 `tests/tools/test_hooks.py` (nur der Verlauf nach Spec 03 §5), `docs/hook.md`, `tests/e2e/test_dialog*.py`,
 `tests/e2e/test_terminal*.py`. In `main.js`, `registry.js`, `strings/en.js`, `strings/de.js` nur die nötigen Einträge.
 
@@ -102,7 +102,7 @@ zu Dialog-Hintergründen und Nahansichten (Empfehlung 960 × 540 zp), `hooks/cas
    **`Esc` wirkt in der Dialogansicht nie** (doppeltes `Esc` unterbricht Claude Code; der Nutzer will keine
    Verwechslung). Buchstaben gehen immer ins Textfeld.
 5. **Terminal über der Karte** nach Spec 03 §8 und Spec 02 §10 (Vorlage `spike/s2/mods/focuslab/`): als `dialog`,
-   Leiste (Rolle `termbar`, ruft in `close()` `castle.closed:<id>` nur bei gezeigter Karte, meldet sich mit
+   Leiste (Rolle `termbar`, ruft in `close()` `clankshire.closed:<id>` nur bei gezeigter Karte, meldet sich mit
    `termbar:<id>:<terminal>` beim Start und auf `hello`), Schließen mit `Strg+Q` und allen anderen Wegen, Modus
    `terminal` mit angehaltenem Animations-Takt, Weg „terminal“, `close()` der Karte schließt ihren Dialog, eine
    neue Karte schließt fremde Dialoge. Aus der Dialogansicht geöffnet, führt das Schließen zurück in die

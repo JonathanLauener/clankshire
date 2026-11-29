@@ -10,7 +10,7 @@ Test-Instanzen, die Ordner stehen. Danach können die Prüf-Agenten sofort arbei
      `herdr` (0.9.1) bleibt unberührt.
    - Welcher Hyprland-Arbeitsbereich für Testfenster frei bleibt (Vorschlag: 9). Hinweis an den Nutzer: Während
      der Messungen in Phase 1 muss das Testfenster sichtbar und aktiv sein, es poppt also zeitweise auf.
-2. **Git:** `git init` in `~/herdr-castle`. `.gitignore`: `.dev/`, `build/`, `__pycache__/`, `*.pyc`,
+2. **Git:** `git init` in `~/clankshire`. `.gitignore`: `.dev/`, `build/`, `__pycache__/`, `*.pyc`,
    `research/src/`, `assets/lpc/cache/`. Kein Remote anlegen (nur auf Wunsch des Nutzers, dann privat über `gh`).
 3. **Aufräumen ohne Löschen:** nach `archive/` verschieben: `tools/chibi_a`, `tools/chibi_b`, `tools/chibi_c`,
    `tools/camp_lpc`, `tools/lpc_compose.py`, `tools/chibi_lineup.py`, `tools/v2_scene.py`, `assets/lpc`,
@@ -22,7 +22,7 @@ Test-Instanzen, die Ordner stehen. Danach können die Prüf-Agenten sofort arbei
 4. **Installieren** (nach Freigabe). Versionen festhalten: `herdr-app --version`, `hc --version`.
 5. **`tools/dev.sh` schreiben** (POSIX-Shell, etwa 60 Zeilen). Verhalten:
    - `INST` (Standard `main`) wählt die Instanz. Umgebung für jeden Unterbefehl:
-     `HERDR_APP_HOME=<projekt>/.dev/$INST/home`, `HC_SESSION=castle-$INST`,
+     `HERDR_APP_HOME=<projekt>/.dev/$INST/home`, `HC_SESSION=clankshire-$INST`,
      `HERDR_APP_BENCH=<projekt>/.dev/$INST/bench.jsonl`, `HERDR_APP_NO_SOUND=1` (außer `SOUND=1` ist gesetzt).
    - `start`: startet `herdr-app` über `hyprctl dispatch exec "[workspace <n> silent] …"` auf dem freigegebenen
      Arbeitsbereich (Nummer in `.dev/workspace`), wartet, bis `herdr-app status` antwortet. `FOCUS=1` holt das
@@ -30,7 +30,7 @@ Test-Instanzen, die Ordner stehen. Danach können die Prüf-Agenten sofort arbei
    - `stop`, `status`, `check <mod>`, `shot <png>`, `do <befehl> [json]`, `hc <args…>`: reichen mit dieser
      Umgebung an `herdr-app` beziehungsweise `hc` durch.
    - `install`: kopiert `mod/*` nach `$HERDR_APP_HOME/mods/`, `layouts/*` nach `…/layouts/`, `build/` nach
-     `…/data/castle/build/`. Ab Paket A1 ruft es stattdessen `tools/castle install --home "$HERDR_APP_HOME"`.
+     `…/data/clankshire/build/`. Ab Paket A1 ruft es stattdessen `tools/clankshire install --home "$HERDR_APP_HOME"`.
    - `layout <name>`: schaltet die Instanz auf dieses Layout.
 6. **Rauchtest:** `INST=p0 tools/dev.sh start`, `status`, `shot .dev/p0/first.png`, `stop`. Dann zwei Instanzen
    gleichzeitig (`p0`, `p0b`) und prüfen, dass `do` und `shot` jeweils nur die eigene treffen. Schlägt das fehl:

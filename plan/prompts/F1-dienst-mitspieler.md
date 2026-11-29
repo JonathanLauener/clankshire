@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** F0 (Teil lokal, F0L #67) · **Instanzen:** `INST=f1` und `INST=f1b` mit `CORE=f1` (zwei Clients an einem Core) · **Issue:** #73
 
 ## Auftrag
-In Herdr Castle sollen sich zwei bis vier Personen in derselben Welt sehen: Jeder sieht die Figuren der anderen
+In Clankshire sollen sich zwei bis vier Personen in derselben Welt sehen: Jeder sieht die Figuren der anderen
 laufen, alle sehen dieselben Agenten, und niemand beantwortet versehentlich dieselbe Rückfrage doppelt. Herdr
 teilt Spaces und Agenten selbst. Du baust, was fehlt: den kleinen Dienst auf dem Server, die Verbindung im Mod,
 die Anzeige der Mitspieler und die gemeinsame Ablage von Projektzuordnung und Statistik.
@@ -34,28 +34,28 @@ die Anzeige der Mitspieler und die gemeinsame Ablage von Projektzuordnung und St
 - **Der fokussierte Terminal-Dialog-Test** (Spec 05 §5) läuft nicht in F1: er braucht den Fokus und wartet, bis der
   Nutzer weg ist.
 - App-Tests nur hinter der Sperre über
-  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> f1 <log> <muster>`
+  `/tmp/claude-1000/-home-deep-clankshire/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> f1 <log> <muster>`
   (ohne FOCUS; zeigt Arbeitsbereich 10 auf dem rechten Monitor und stellt zurück). Echte Agenten nur mit `--model haiku`.
 
 ## Lies zuerst
 - `plan/specs/05-mehrspieler.md` ganz. `plan/facts/F0.md` (ganz), `spike/f0l/`.
 - `plan/specs/02-engine.md` §4, §8. `plan/specs/04-bedienung.md` §3, §4, §7, §11.
-- `mod/castle/src/host/store.js`, `src/player.js`, `src/ui/overview.js`, `src/ui/notices.js`,
+- `mod/clankshire/src/host/store.js`, `src/player.js`, `src/ui/overview.js`, `src/ui/notices.js`,
   `src/ui/termbar.js` (Kopfzeilen).
 
 ## Dir gehören
-`relay/`, `mod/castle/src/host/net.js`, `mod/castle/src/systems/presence.js`, `tests/tools/test_relay*.py`,
+`relay/`, `mod/clankshire/src/host/net.js`, `mod/clankshire/src/systems/presence.js`, `tests/tools/test_relay*.py`,
 `tests/e2e/test_presence*.py`. In `host/store.js` die Umschaltung der Quelle für `world.json` und Statistik,
 in `registry.js`, `ui/tag.js`, `ui/overview.js`, `ui/notices.js`, `ui/termbar.js`, `ui/projects.js`,
 `strings/en.js` und `strings/de.js` (gleiche Schlüssel) nur die Anzeige-Ergänzungen aus Spec 05 §5.
 
 ## Was zu bauen ist
-1. **Dienst `relay/castle_relay.py`** nach Spec 05 §3 und §4: `asyncio`, JSON-Zeilen, alle Nachrichten der
+1. **Dienst `relay/clankshire_relay.py`** nach Spec 05 §3 und §4: `asyncio`, JSON-Zeilen, alle Nachrichten der
    Tabelle, höchstens vier Spieler, Zustand je Spieler (letzte Position), `world.json` mit Versionszähler
    (veraltete Änderung wird abgelehnt und der aktuelle Stand zurückgeschickt), Statistik aus
-   `~/.local/state/castle/stats.json`. Bindung nur an `127.0.0.1`, Port aus Argument. Eingaben werden geprüft
+   `~/.local/state/clankshire/stats.json`. Bindung nur an `127.0.0.1`, Port aus Argument. Eingaben werden geprüft
    und in der Größe begrenzt (Zeile höchstens 64 KB), unbekannte Nachrichten verworfen, eine kaputte Verbindung
-   stört die anderen nicht. Der Dienst führt nie Befehle aus. `relay/castle-relay.service` als
+   stört die anderen nicht. Der Dienst führt nie Befehle aus. `relay/clankshire-relay.service` als
    systemd-Benutzerdienst (nur Datei, nicht einrichten).
 2. **`host/net.js`:** Verbindung mit Wiederaufbau alle 5 s, Senden, Empfangen, Zustand „verbunden“. Verbindet
    nur, wenn `shared_core` gesetzt ist und das aktuelle Projekt im Realm `shared` liegt.

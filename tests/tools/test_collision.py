@@ -1,5 +1,5 @@
-"""W1 fine collision (Spec 01 section 4 collision_px, section 9): tools/castlelib/collision.py computes the tile grid
-like mod/castle/src/pure/grid.js; validate, build, preview and mapkit use it."""
+"""W1 fine collision (Spec 01 section 4 collision_px, section 9): tools/clankshirelib/collision.py computes the tile grid
+like mod/clankshire/src/pure/grid.js; validate, build, preview and mapkit use it."""
 import glob
 import json
 import os
@@ -11,7 +11,7 @@ import helpers
 from helpers import Tmp, wj
 from px import Img
 
-sys.path.insert(0, os.path.join(helpers.ROOT, 'tools', 'castlelib'))
+sys.path.insert(0, os.path.join(helpers.ROOT, 'tools', 'clankshirelib'))
 import collision  # noqa: E402
 import manifest  # noqa: E402
 import mapkit  # noqa: E402
@@ -187,7 +187,7 @@ class Tools(Tmp):
         self.assertEqual(lines[0], '#' * 16)
         self.assertEqual(lines[8], '.....##.........')
         self.assertEqual(lines[4], '.' * 16)
-        out = tempfile.mkdtemp(prefix='castle-test-')
+        out = tempfile.mkdtemp(prefix='clankshire-test-')
         self.addCleanup(__import__('shutil').rmtree, out, True)
         d = kit.write(out, Img(128, 96), id='x', name='X')
         self.assertEqual(d['collision_px'], 8)
@@ -198,7 +198,7 @@ class Tools(Tmp):
         kit = mapkit.MapKit(4, 3, {}, 32)
         kit.block(1, 1)
         self.assertEqual(kit.lines(), ['....', '.#..', '....'])
-        out = tempfile.mkdtemp(prefix='castle-test-')
+        out = tempfile.mkdtemp(prefix='clankshire-test-')
         self.addCleanup(__import__('shutil').rmtree, out, True)
         self.assertNotIn('collision_px', kit.write(out, Img(128, 96), id='x', name='X'))
 

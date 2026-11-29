@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** I1 · **Instanz:** `INST=t1`
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer will später eigene Themes bauen lassen
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer will später eigene Themes bauen lassen
 (Wortlaut: „each map, each background of talking with the characters (which are map based), the characters
 themselves and anything view related (like animations when the character is in dialog mode etc) are easily
 replaceable and themable … so that my agent does not have to do a lot of work to create new themes. It should also
@@ -16,13 +16,13 @@ schreibst Anleitung und Skill so, dass ein frischer Agent damit allein ein neues
 ## Lies zuerst
 - `plan/specs/01-inhalte.md` ganz, besonders §0 (Vorgabe), `plan/specs/04-bedienung.md` §5 (Dialogansicht, braucht
   Hintergründe je Bereich und Nahansicht), `plan/specs/02-engine.md` §1.
-- `tools/castle`, `tools/castlelib/` (Build, Prüfung, Installation aus A1), `docs/inhalte.md`,
-  `mod/castle/src/host/assets.js`, `host/store.js`, `content/`.
+- `tools/clankshire`, `tools/clankshirelib/` (Build, Prüfung, Installation aus A1), `docs/inhalte.md`,
+  `mod/clankshire/src/host/assets.js`, `host/store.js`, `content/`.
 
 ## Dir gehören
-`content/` (Umbau), `tools/castlelib/` (Build, `validate`, `install`, `preview` auf Theme-Pakete), `tests/tools/`,
-`mod/castle/src/host/assets.js` und die Theme-Auswahl (in `main.js` nur Einhängepunkte), `docs/themes.md` (neu),
-`docs/inhalte.md`, `.claude/skills/castle-theme/` (neu), `plan/specs/01-inhalte.md` (§1–§11 an die Umsetzung
+`content/` (Umbau), `tools/clankshirelib/` (Build, `validate`, `install`, `preview` auf Theme-Pakete), `tests/tools/`,
+`mod/clankshire/src/host/assets.js` und die Theme-Auswahl (in `main.js` nur Einhängepunkte), `docs/themes.md` (neu),
+`docs/inhalte.md`, `.claude/skills/clankshire-theme/` (neu), `plan/specs/01-inhalte.md` (§1–§11 an die Umsetzung
 angleichen; §0 bleibt Vorgabe), Anpassungen in `tests/e2e/`, wo Pfade oder Kennungen sich ändern.
 
 ## Was zu bauen ist
@@ -42,7 +42,7 @@ angleichen; §0 bleibt Vorgabe), Anpassungen in `tests/e2e/`, wo Pfade oder Kenn
    - optional Rahmen für Box und Sprechblase im Theme (sonst aus den Farben gezeichnet).
    - optional ein Titelbild des Themes für das Startmenü (M2), Ersatz ein Dialog-Hintergrund.
    Alle Platzhalter-Bilder per Skript selbst erzeugt (Standardbibliothek + `tools/px.py`), Herkunft in `CREDITS.md`.
-3. **Build, Prüfung, Installation** je Theme, mit Vererbung. `tools/castle validate` nennt je Fehler, was genau
+3. **Build, Prüfung, Installation** je Theme, mit Vererbung. `tools/clankshire validate` nennt je Fehler, was genau
    fehlt und wie man es behebt (Datei, Größe, Slot, Sprache). Bestehende Befehle bleiben gleich zu bedienen.
 4. **Mod:** lädt das Theme je Projekt (`world.json`) mit Standard aus `client.json theme`, Ersatz über `extends`
    bis zum Platzhalter-Theme; Befehl `debug:set:theme:<id>`; der Dump zeigt das Theme und woher jedes Teil kam
@@ -50,7 +50,7 @@ angleichen; §0 bleibt Vorgabe), Anpassungen in `tests/e2e/`, wo Pfade oder Kenn
    Kachel, Nahansicht einer Figur, Sätze in der gewählten Sprache) als Funktionen in `host/assets.js`.
 5. **Anleitung** `docs/themes.md` (deutsch, für Menschen): Was ein Theme ist, Ordner, Pflicht und optional, jedes
    Teil mit Größe, Format und wo es im Spiel erscheint, Checkliste, Beispiel, Prüfen und Ausprobieren.
-6. **Projekt-Skill** `.claude/skills/castle-theme/` (liegt schon als Entwurf vor, vom Nutzer geprüft und eventuell
+6. **Projekt-Skill** `.claude/skills/clankshire-theme/` (liegt schon als Entwurf vor, vom Nutzer geprüft und eventuell
    geändert: an die Umsetzung angleichen, Änderungen des Nutzers nicht überschreiben, Markierungen „vorläufig, T1
    legt fest“ auflösen). `SKILL.md` (mit `name`/`description` im Kopf, wird von jeder
    Claude-Sitzung im Projekt gefunden): Schritt für Schritt ein neues Theme anlegen, was Pflicht ist, wie man
@@ -74,13 +74,13 @@ angleichen; §0 bleibt Vorgabe), Anpassungen in `tests/e2e/`, wo Pfade oder Kenn
    - `props[].light.dx/dy` (vom Build schon benutzt) in Spec 01 §4 aufnehmen.
    - Spätere Skills (D1, D2) liegen ebenfalls unter `.claude/skills/`, nicht unter `skills/` (PLAN.md §5 anpassen
      ist Sache des Orchestrators: unter „Braucht Änderung außerhalb“ nennen).
-   - Der Skill `.claude/skills/castle-theme/` ist noch nicht eingecheckt und wurde von einer anderen Sitzung um den
+   - Der Skill `.claude/skills/clankshire-theme/` ist noch nicht eingecheckt und wurde von einer anderen Sitzung um den
      lokalen Bildgenerator (ComfyUI, `tools/comfy*.py`, `tools/pixelize.py`) ergänzt: diese Teile unverändert
      lassen, nur die Theme-Formate angleichen. Die Werkzeuge dieser Sitzung (tools/comfy*, tools/pixelize.py,
      tools/figure_batch.py, tests/tools/test_pixelize.py, drafts/cast/, drafts/gen1/) nicht anfassen.
 
 ## Abnahme
-- `tools/castle validate` ohne Fehler für alle Themes; `python3 -m unittest discover -s tests/tools` grün (neue
+- `tools/clankshire validate` ohne Fehler für alle Themes; `python3 -m unittest discover -s tests/tools` grün (neue
   Tests: Vererbung, fehlende Pflichtteile mit verständlicher Meldung, Sprachen, Dialog-Teile).
 - `node --test tests/unit/` grün; `WS=10 FOCUS=1 INST=t1 python3 tools/e2e.py` zweimal komplett grün, darunter ein
   neuer Test: Umschalten zwischen Platzhalter-Theme und `lager` per `debug:set:theme`, Dump zeigt Herkunft der Teile,

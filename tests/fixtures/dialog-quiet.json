@@ -18,8 +18,8 @@
     "herdr.space": "sp1",
     "herdr.tab": "tb1",
     "herdr.seen": "1",
-    "castle.task": "Kartenleser",
-    "castle.char": "mira"
+    "clankshire.task": "Kartenleser",
+    "clankshire.char": "mira"
    },
    "status": "idle",
    "reported": true,
@@ -67,9 +67,9 @@
      "herdr.space": "sp1",
      "herdr.tab": "tb9",
      "herdr.seen": "0",
-     "castle.char": "anselm",
-     "castle.task": "Started task",
-     "castle.act": "read"
+     "clankshire.char": "anselm",
+     "clankshire.task": "Started task",
+     "clankshire.act": "read"
     },
     "status": "working",
     "report": {

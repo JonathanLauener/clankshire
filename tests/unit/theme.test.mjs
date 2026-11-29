@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   textOf, tableOf, fillN, linesOf, pickAck, pickTheme, areaAt, dialogBackground, closeupSlot, factorsOf, fitInteger, titleOf,
   dialogFit, DIALOG_OVERFLOW,
-} from "../../mod/castle/src/pure/theme.js";
+} from "../../mod/clankshire/src/pure/theme.js";
 
 const pic = (w, h, ks = [1, 2, 3]) => ({ size: [w, h], files: Object.fromEntries(ks.map((k) => [String(k), `p@${k}x.png`])) });
 

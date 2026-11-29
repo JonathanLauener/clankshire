@@ -36,7 +36,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const { hintKeys, noticeHints, HINT_KEYS } = await import(SRC + "ui/notices.js");
 const { closeKey, closeKeyLabel } = await import(SRC + "ui/termbar.js");
 const { DEFAULT_KEYS, buildKeymap } = await import(SRC + "input.js");

@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { normalizeAgents, agentStatus, isAgentTerminal } from "../../mod/castle/src/pure/model.js";
+import { normalizeAgents, agentStatus, isAgentTerminal } from "../../mod/clankshire/src/pure/model.js";
 
 const DUMPS = fileURLToPath(new URL("../../spike/s3/dumps/", import.meta.url));
 const SPACE = "sp843d059392df52f89e5ac69e2c92076c";
 const PROJECT = "shared:" + SPACE;
 const TAB_B = "tb2df416ae39efb050729b3b78e86a5305";
 const TAB_A = "tb3e9d622582aaf2f12126022bbd0e7fba";
-const WORK = "/home/user/herdr-castle/spike/s3/work";
+const WORK = "/home/user/herdr-castle/spike/s3/work";   // the cwd recorded in the dumps (before the rename to Clankshire)
 
 function load(name) {
   return JSON.parse(readFileSync(DUMPS + name + ".json", "utf8"));
@@ -60,7 +60,7 @@ const EXPECTED = {
     }),
   },
   "blocked-permission-hook-waiting": {
-    // t3 fell back to its shell without castle.char: not an agent. t8, t11: no herdr.seen and turn 1 -> done.
+    // t3 fell back to its shell without clankshire.char: not an agent. t8, t11: no herdr.seen and turn 1 -> done.
     list: ["t8:done", "t9:idle", "t11:done", "t12:blocked"],
     subject: Object.assign({}, PROBE_B, {
       id: "t12", address: "t12", tab: "tb-s3-perm", tabName: "4", char: "wache", task: null,
@@ -147,9 +147,9 @@ test("other agents of the snapshots: children, labels, last only when done/idle"
   assert.equal(by.t8.char, "kind2");
   assert.equal(by.t8.last, "Hallo!");
   assert.equal(by.t8.activity, null);
-  assert.equal(by.t11.last.length, 300, "castle.last as written by the hook");
+  assert.equal(by.t11.last.length, 300, "clankshire.last as written by the hook");
   assert.equal(by.t9.last, null);
-  // error: castle.act "plan" is stale and must not show.
+  // error: clankshire.act "plan" is stale and must not show.
   const e = run(load("error")).find((a) => a.address === "t4");
   assert.equal(e.activity, null);
 });
@@ -181,14 +181,24 @@ test("statusMs: kept while the status stays, now on a change, changed_at on firs
   assert.equal(noTab[0].task, null);
 });
 
-test("agent condition: live, herdr.space, status or castle.char", () => {
+test("labels written before the rename to Clankshire (castle.*) still count, the new ones win", () => {
+  const t = { address: "t1", state: "live", status: "working", turn: 0,
+    labels: { "herdr.space": "sp1", "castle.char": "mira", "castle.task": "alt", "castle.act": "code", "clankshire.task": "neu" } };
+  const [a] = normalizeAgents({ terminals: [t], spaces: [], now: 1000 });
+  assert.equal(a.char, "mira");
+  assert.equal(a.task, "neu");
+  assert.equal(a.activity, "code");
+  assert.equal(isAgentTerminal(Object.assign({}, t, { status: null })), true);
+});
+
+test("agent condition: live, herdr.space, status or clankshire.char", () => {
   const base = { address: "t1", state: "live", labels: { "herdr.space": "sp1" }, status: "working", turn: 0 };
   assert.equal(isAgentTerminal(base), true);
   assert.equal(isAgentTerminal(Object.assign({}, base, { state: "finished" })), false);
   assert.equal(isAgentTerminal(Object.assign({}, base, { state: undefined })), true, "fake fixtures may omit state");
   assert.equal(isAgentTerminal(Object.assign({}, base, { labels: {} })), false);
   assert.equal(isAgentTerminal(Object.assign({}, base, { status: null })), false, "plain shell");
-  assert.equal(isAgentTerminal(Object.assign({}, base, { status: null, labels: { "herdr.space": "sp1", "castle.char": "mira" } })), true);
+  assert.equal(isAgentTerminal(Object.assign({}, base, { status: null, labels: { "herdr.space": "sp1", "clankshire.char": "mira" } })), true);
   assert.equal(isAgentTerminal(null), false);
 });
 
@@ -209,9 +219,9 @@ test("status rule", () => {
 
 test("machine prefix is cut everywhere except address; fake-style terminals", () => {
   const terminals = [
-    { address: "burg/t7", labels: { "herdr.space": "sp3", "herdr.tab": "tb9", "castle.task": "Sortierbot", "castle.act": "code" },
+    { address: "burg/t7", labels: { "herdr.space": "sp3", "herdr.tab": "tb9", "clankshire.task": "Sortierbot", "clankshire.act": "code" },
       status: "working", report: { state: "working", msg: "…", title: "Titel" }, reported: true, parent: "burg/t5", turn: 2 },
-    { address: "t7", labels: { "herdr.space": "sp1", "castle.act": "fliegen" }, status: "working", turn: 0,
+    { address: "t7", labels: { "herdr.space": "sp1", "clankshire.act": "fliegen" }, status: "working", turn: 0,
       report: { state: "working", title: "Bericht-Titel", progress: 0.5 } },
     { address: "t2", labels: { "herdr.space": "sp1" }, status: "blocked", turn: 1, report: { state: "blocked", kind: "weird", msg: "x" } },
   ];
@@ -226,7 +236,7 @@ test("machine prefix is cut everywhere except address; fake-style terminals", ()
   assert.equal(remote.machine, "burg");
   assert.equal(remote.project, "shared:sp3");
   assert.equal(remote.parent, "t5");
-  assert.equal(remote.task, "Sortierbot", "castle.task wins over the tab name");
+  assert.equal(remote.task, "Sortierbot", "clankshire.task wins over the tab name");
   assert.equal(remote.spaceName, "Teichner");
   assert.equal(remote.activity, "code");
   const local = a[1];
@@ -256,12 +266,12 @@ test("output does not depend on the order of the terminals", () => {
 });
 
 test("rule 'beendet': a tab.new terminal back at its shell is no agent (Spec 03 §2, exited-to-shell.json)", () => {
-  // The real dump after /exit in a tab.new terminal: status null, foreground bash, program shell, turn 1, castle.*
-  // labels left behind (castle.act, castle.last). Without a SessionEnd hook castle.char stays too: add it.
+  // The real dump after /exit in a tab.new terminal: status null, foreground bash, program shell, turn 1, clankshire.*
+  // labels left behind (clankshire.act, clankshire.last). Without a SessionEnd hook clankshire.char stays too: add it.
   const d = load("exited-to-shell");
   const withChar = (patch) => {
     const terminals = d.terminals.map((t) => (t.address !== d.subject ? t
-      : Object.assign({}, t, { labels: Object.assign({}, t.labels, { "castle.char": "mira" }) }, patch || {})));
+      : Object.assign({}, t, { labels: Object.assign({}, t.labels, { "clankshire.char": "mira" }) }, patch || {})));
     return normalizeAgents({ terminals, spaces: d.spaces, client: null, now: d.captured_ms, prev: null });
   };
   const subject = d.terminals.find((t) => t.address === d.subject);
@@ -284,7 +294,7 @@ test("rule 'beendet': a tab.new terminal back at its shell is no agent (Spec 03 
 });
 
 test("rule 'beendet' in isAgentTerminal: turn, age (now - created_ms), foreground", () => {
-  const base = { address: "t1", state: "live", labels: { "herdr.space": "sp1", "castle.char": "mira" }, status: null,
+  const base = { address: "t1", state: "live", labels: { "herdr.space": "sp1", "clankshire.char": "mira" }, status: null,
     turn: 0, created_ms: 100000, foreground: { name: "bash" } };
   const now = 100000 + 15000;
   assert.equal(isAgentTerminal(base, now), true, "exactly 15 s: not older yet");

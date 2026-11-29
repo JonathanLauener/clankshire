@@ -11,7 +11,7 @@ def test_bench_20_walking(e):
     e.fresh('testfeld')
     if not e.window_active():
         e.skip('test window not active: frame times and CPU would not be comparable')
-    e.castle('debug:spawn:20')
+    e.clankshire('debug:spawn:20')
     time.sleep(1.5)
     m = e.measure(10)
     d = e.dump()
@@ -32,10 +32,10 @@ def test_bench_5_working(e):
     e.fresh('testfeld')
     if not e.window_active():
         e.skip('test window not active')
-    e.castle('debug:spawn:5:stand:9,5')
+    e.clankshire('debug:spawn:5:stand:9,5')
     for f in e.dump()['figures']:
         if f.get('test'):                                  # not the residents of the instance's space (Spec 03 §4)
-            e.castle('debug:fig:%s:anim:"work.forge"' % f['id'])
+            e.clankshire('debug:fig:%s:anim:"work.forge"' % f['id'])
     time.sleep(1)
     m = e.measure(10)
     print('      Bank 5 arbeitende Figuren:', json.dumps(m))

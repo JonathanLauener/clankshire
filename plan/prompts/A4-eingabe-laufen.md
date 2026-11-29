@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** A3 · **Instanz:** `INST=a4`
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Das Gerüst zeichnet Karte und Figuren. Du
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Das Gerüst zeichnet Karte und Figuren. Du
 machst daraus eine spielbare Welt: Die Karte hält die Tastatur, der Nutzer läuft mit seiner Figur, die Kamera
 folgt, Türen führen in Innenräume. Das Paket endet mit dem ersten Test durch den Nutzer. Er wird vor allem
 merken, ob das Laufen sich gut anfühlt und ob die Tastatur je „weg“ ist. Beides ist wichtiger als jede
@@ -13,12 +13,12 @@ Zusatzfunktion.
 - `plan/specs/02-engine.md` §6, §9, §10, §11. `plan/specs/04-bedienung.md` §1, §12, §14.
 - `plan/facts/S2.md` Abschnitt „Festlegungen“ und `spike/s2/mods/focuslab/` (das erprobte Fokus-Muster: übernimm
   es, erfinde kein eigenes). `plan/facts/S1.md` zu Lauf-Technik und Kamera.
-- `mod/castle/main.js`, `src/input.js` (Gerüst aus A3), `src/pure/motion.js`, `src/pure/grid.js` (Kopfzeilen).
+- `mod/clankshire/main.js`, `src/input.js` (Gerüst aus A3), `src/pure/motion.js`, `src/pure/grid.js` (Kopfzeilen).
 
 ## Dir gehören
-`mod/castle/src/input.js`, `mod/castle/src/player.js` (neu), `mod/castle/src/camera.js` (neu),
-`mod/castle/src/portals.js` (neu), `mod/castle/src/ui/pause.js` und `ui/help.js` (neu, einfache Fassung),
-`tests/e2e/test_walk*.py`, `tests/e2e/test_focus*.py`, `keys/castle.json` (neu), in `tools/castlelib/cmd_install.py`
+`mod/clankshire/src/input.js`, `mod/clankshire/src/player.js` (neu), `mod/clankshire/src/camera.js` (neu),
+`mod/clankshire/src/portals.js` (neu), `mod/clankshire/src/ui/pause.js` und `ui/help.js` (neu, einfache Fassung),
+`tests/e2e/test_walk*.py`, `tests/e2e/test_focus*.py`, `keys/clankshire.json` (neu), in `tools/clankshirelib/cmd_install.py`
 und `tests/tools/test_install*.py` nur das Eintragen der Akkorde. In `main.js` und `registry.js` nur die nötigen
 Einhängepunkte.
 
@@ -27,9 +27,9 @@ Einhängepunkte.
    (`focus`, `closed:<id>`, Klick, `focused()`-Weg mit Prüfung der Überlagerungen, „verloren“), Tab-Selbstbindung
    per `cx.bind_keys` unter eigenem `key_context`, Befehl `tab` ohne Wirkung, Notfall-Akkord. Im Dump steht
    `focused` wahrheitsgemäß, dazu `window_active`.
-1a. **Akkorde:** `keys/castle.json` mit dem Inhalt von `spike/s2/keys.castle.json` (Spec 03 §11).
-   `tools/castle install --home <h>` trägt ihn in `<h>/keys.json` ein: Grundlage ist die vorhandene Datei, sonst
-   `research/herdr-app-0.1.14/keys.json`; nur die Einträge aus `keys/castle.json` werden gesetzt, alles andere bleibt
+1a. **Akkorde:** `keys/clankshire.json` mit dem Inhalt von `spike/s2/keys.clankshire.json` (Spec 03 §11).
+   `tools/clankshire install --home <h>` trägt ihn in `<h>/keys.json` ein: Grundlage ist die vorhandene Datei, sonst
+   `research/herdr-app-0.1.14/keys.json`; nur die Einträge aus `keys/clankshire.json` werden gesetzt, alles andere bleibt
    erhalten; zweimal installieren ändert nichts. Bei `--real` keine Tasten (das baut C4 mit Sicherung).
 2. **Tasten zu Aktionen:** Belegung aus Spec 04 §1 als Tabelle, überschreibbar aus `client.json`. Menge
    gedrückter Tasten, geleert bei Panel, Terminal, Fokusverlust und inaktivem Fenster (Spec 02 §10). Befehle `key:down:<taste>` und `key:up:<taste>`
@@ -66,7 +66,7 @@ Einhängepunkte.
   - Die Tests mit echten Tasten, Palette, Einstellungen, Hilfe und der Test-Überlagerung (ohne Leiste kommt die
     Tastatur nur über den Weg „verloren“ zurück) laufen nur bei aktivem Testfenster (Spec 02 §12); vorher prüfen,
     sonst als übersprungen melden.
-  - `tools/castle install` zweimal in eine Test-Home: `keys.json` enthält die Akkorde, sonst unverändert
+  - `tools/clankshire install` zweimal in eine Test-Home: `keys.json` enthält die Akkorde, sonst unverändert
     (`python3 -m unittest discover -s tests/tools` grün).
 - Echte Tasten: derselbe Lauf-Test einmal mit echten Tastendrücken bei aktivem Testfenster (`wtype -P`/`-p` oder
   `hl.dsp.send_key_state`; Spec 02 §12). `send_shortcut` an ein inaktives Fenster nur für einzelne Drücke.
@@ -76,7 +76,7 @@ Einhängepunkte.
 - Nicht auf Auto-Wiederholung (`is_held`) laufen. Start beim ersten Druck, Ende beim Loslassen.
 - Es gibt kein Ereignis „Übergang fertig“: Die Position kommt immer aus `posAt(leg, now)`.
 - Spieler und Kamera müssen dieselbe Dauer und Kurve haben, sonst zittert die Figur.
-- Einzelne Buchstaben nur im Abschnitt `mod:castle` der Tastendatei, nie global.
+- Einzelne Buchstaben nur im Abschnitt `mod:clankshire` der Tastendatei, nie global.
 - Kein blinder Fokus-Wächter: „verloren“ und der `focused()`-Weg holen die Tastatur nur, wenn `herdr-app status`
   keine Überlagerung außer Toasts listet.
 - Tasten, die in `keys.json` gebunden sind, lösen kein `on_key_down` aus (nur `on_key_up`).

@@ -74,7 +74,7 @@ class Comfy:
 
     def upload(self, path):
         boundary = uuid.uuid4().hex
-        name = 'castle_' + uuid.uuid4().hex[:8] + '_' + os.path.basename(path)
+        name = 'clankshire_' + uuid.uuid4().hex[:8] + '_' + os.path.basename(path)
         with open(path, 'rb') as f:
             data = f.read()
         body = (('--%s\r\nContent-Disposition: form-data; name="overwrite"\r\n\r\ntrue\r\n'
@@ -136,7 +136,7 @@ def build(a, ref_names):
     out = [node('SamplerCustomAdvanced', noise=noise, guider=guider, sampler=sampler, sigmas=sigmas,
                 latent_image=latent), 0]
     image = [node('VAEDecode', samples=out, vae=vae), 0]
-    node('SaveImage', images=image, filename_prefix='castle/' + a.name)
+    node('SaveImage', images=image, filename_prefix='clankshire/' + a.name)
     return g
 
 
@@ -200,7 +200,7 @@ def main(argv=None):
     for i in range(a.count):
         a.seed = seed0 + i
         graph = c.fill_defaults(build(a, ref_names))
-        pid = c.post_json('/prompt', {'prompt': graph, 'client_id': 'castle'})['prompt_id']
+        pid = c.post_json('/prompt', {'prompt': graph, 'client_id': 'clankshire'})['prompt_id']
         t0 = time.time()
         while True:
             hist = json.loads(c.get('/history/' + pid)).get(pid)

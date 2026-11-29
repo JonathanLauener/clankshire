@@ -2,7 +2,7 @@
 
 The app runs muted (tools/dev.sh: HERDR_APP_NO_SOUND): sounds go to playSound, which stays silent, and the music
 player runs with --ao=null. Every check reads the dump (audio: last sounds and music state, systems.audio) and the
-process list (pgrep for our socket path), never the speakers. Music uses a 5-s tune that tools/castlelib/mksfx.py
+process list (pgrep for our socket path), never the speakers. Music uses a 5-s tune that tools/clankshirelib/mksfx.py
 writes into the instance folder (.dev/<inst>/e4-tune.mp3); no theme has music. Every test that starts mpv ends it in a
 finally block and checks that no player is left."""
 import importlib.util
@@ -15,7 +15,7 @@ import time
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'clankshirelib'))
 import mksfx  # noqa: E402
 
 LAGER = 'lager'
@@ -39,8 +39,8 @@ def no_errors(e, d):
 
 
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def au(d):
@@ -50,11 +50,11 @@ def au(d):
 
 
 def sock(e):
-    return os.path.join(e.home, 'data', 'castle', 'music.sock')
+    return os.path.join(e.home, 'data', 'clankshire', 'music.sock')
 
 
 def pidfile(e):
-    return os.path.join(e.home, 'data', 'castle', 'music.pid')
+    return os.path.join(e.home, 'data', 'clankshire', 'music.pid')
 
 
 def players(e):
@@ -116,7 +116,7 @@ def music(e, cond, what, timeout=4.0):
 
 def probe(e, cond, what, timeout=4.0):
     def get():
-        e.castle('debug:music:probe')
+        e.clankshire('debug:music:probe')
         time.sleep(0.15)
         p = au(e.dump())['music']['probe']
         return p if p and cond(p) else None
@@ -124,7 +124,7 @@ def probe(e, cond, what, timeout=4.0):
 
 
 def start_music(e, path):
-    e.castle('debug:music:file:' + urllib.parse.quote(path, safe=''))
+    e.clankshire('debug:music:file:' + urllib.parse.quote(path, safe=''))
     d = music(e, lambda m: m['state'] == 'playing' and m['pid'], 'music playing')
     e.wait(lambda: len(mpvs(e)) == 1, 3, interval=0.1, what='one mpv with our socket')
     return d
@@ -144,18 +144,18 @@ def test_audio_sounds_follow_events(e):
     a = au(d)
     assert a['muted'] is True, 'the app is not muted in the test (HERDR_APP_NO_SOUND): %r' % a['muted']
     assert a['music']['state'] == 'off' and not players(e), (a['music'], players(e))
-    e.castle('debug:tp:40,20')
+    e.clankshire('debug:tp:40,20')
     # a notice: blocked.json at 20 s (systems/notices.js calls ctx.sfx with the kind's key)
-    e.castle('debug:fake:blocked:paused')
+    e.clankshire('debug:fake:blocked:paused')
     e.wait(lambda: (lambda d: d if (d['systems']['agents'].get('fake') or {}).get('name') == 'blocked'
                     and len(d['agents']) == 4 else None)(e.dump()), 6, interval=0.1, what='scenario blocked')
-    e.castle('debug:step:20000')
+    e.clankshire('debug:step:20000')
     d = heard(e, 'notify.permission', what='notify.permission for the confirmation')
     x = last(d, 'notify.permission')[-1]
     assert x['via'] == 'playSound' and x['vol'] == 100, x
     # a panel: open, move, confirm, close
     quiet(e)
-    e.castle('debug:open:settings')
+    e.clankshire('debug:open:settings')
     heard(e, 'ui.open', 'ui.open:settings')
     quiet(e)
     tap(e, 'down')
@@ -165,35 +165,35 @@ def test_audio_sounds_follow_events(e):
     d = heard(e, 'ui.confirm', 'key:settings')
     assert d['panel'] and d['panel']['id'] == 'settings', d['panel']
     quiet(e)
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     heard(e, 'ui.close', 'ui.close:settings')
     # a door: into an interior and back
     inner = next(k for k in e.manifest(LAGER)['maps'] if k.startswith(LAGER + '/'))
     sx, sy = next(iter(e.manifest(LAGER)['maps'][inner]['spawns'].values()))[:2]
     n0 = len(last(e.dump(), 'door'))
     quiet(e)
-    e.castle('debug:tp:%d,%d,%s' % (sx, sy, inner))
+    e.clankshire('debug:tp:%d,%d,%s' % (sx, sy, inner))
     d = e.wait(lambda: (lambda d: d if len(last(d, 'door')) > n0 else None)(e.dump()), 3, what='door')
     assert last(d, 'door')[-1]['played'] and last(d, 'door')[-1]['why'] == 'map:' + inner, last(d, 'door')
-    e.castle('debug:tp:40,20,' + LAGER)
+    e.clankshire('debug:tp:40,20,' + LAGER)
     # a send-off (C1): dispatch.via start
-    e.castle('debug:fake:dispatch:paused')
+    e.clankshire('debug:fake:dispatch:paused')
     e.wait(lambda: (lambda d: d if (d['systems']['agents'].get('fake') or {}).get('name') == 'dispatch'
                     and not d['systems']['agents']['pending_build'] and d['systems']['agents']['figures'] else None)(e.dump()),
            6, interval=0.1, what='scenario dispatch')
-    e.castle('debug:open:dispatch:till')
-    e.castle('debug:dispatch:set:' + urllib.parse.quote(json.dumps({'task': 'Zähle die Zelte.'}), safe=''))
+    e.clankshire('debug:open:dispatch:till')
+    e.clankshire('debug:dispatch:set:' + urllib.parse.quote(json.dumps({'task': 'Zähle die Zelte.'}), safe=''))
     quiet(e)
-    e.castle('debug:dispatch:go')
+    e.clankshire('debug:dispatch:go')
     heard(e, 'dispatch', 'send:')
     # a travel (C2): travel.js plays "travel" at its start
     quiet(e)
-    e.castle('debug:projects:travel:local:sp2')
+    e.clankshire('debug:projects:travel:local:sp2')
     heard(e, 'travel', timeout=4)
     e.wait(lambda: (lambda d: d if d['systems']['projects']['travel']['phase'] is None else None)(e.dump()), 4,
            what='travel over')
     quiet(e)
-    e.castle('debug:sfx:levelup')
+    e.clankshire('debug:sfx:levelup')
     d = heard(e, 'levelup', 'debug')
     s = d['systems']['audio']
     assert s['counts'].get('ui.open', 0) >= 1 and s['keys'] >= 2, s
@@ -206,7 +206,7 @@ def test_audio_limits_and_switches(e):
     d, _ = e.fresh(LAGER, client=CLIENT)
     keys = list(mksfx.KEYS[:10])
     n0 = len(au(d)['last'])
-    e.castle('debug:sfx:' + ','.join(keys))
+    e.clankshire('debug:sfx:' + ','.join(keys))
     d = e.dump()
     got = au(d)['last'][-10:]
     assert [x['key'] for x in got] == keys, got
@@ -214,22 +214,22 @@ def test_audio_limits_and_switches(e):
     assert 1 <= len(played) <= 4 and all(x['skip'] == 'busy' for x in got if not x['played']), got
     assert au(d)['playing'] <= 4, au(d)
     time.sleep(1.7)                                  # HOLD_MS: the four are over
-    e.castle('debug:sfx:' + ','.join(['ui.open'] * 10))
+    e.clankshire('debug:sfx:' + ','.join(['ui.open'] * 10))
     got = au(e.dump())['last'][-10:]
     assert sum(1 for x in got if x['played']) == 1 and all(x['skip'] == 'again' for x in got[1:]), got
     time.sleep(0.2)
-    e.castle('debug:set:sounds_on:false')
-    e.castle('debug:sfx:ui.close')
+    e.clankshire('debug:set:sounds_on:false')
+    e.clankshire('debug:sfx:ui.close')
     assert au(e.dump())['last'][-1]['skip'] == 'off'
-    e.castle('debug:set:sounds_on:true')
-    e.castle('debug:set:sounds_volume:0')
-    e.castle('debug:sfx:ui.close')
+    e.clankshire('debug:set:sounds_on:true')
+    e.clankshire('debug:set:sounds_volume:0')
+    e.clankshire('debug:sfx:ui.close')
     assert au(e.dump())['last'][-1]['skip'] == 'volume0'
-    e.castle('debug:set:sounds_volume:100')
-    e.castle('debug:sfx:step')
+    e.clankshire('debug:set:sounds_volume:100')
+    e.clankshire('debug:sfx:step')
     assert au(e.dump())['last'][-1]['skip'] == 'step_off'
-    e.castle('debug:set:sound_steps:true')
-    e.castle('debug:sfx:step')
+    e.clankshire('debug:set:sound_steps:true')
+    e.clankshire('debug:sfx:step')
     assert au(e.dump())['last'][-1]['played'] is True
     # the app's switch (settings.json of the instance, read live by settings())
     path = os.path.join(e.home, 'settings.json')
@@ -242,7 +242,7 @@ def test_audio_limits_and_switches(e):
 
         def app_off():
             time.sleep(0.2)
-            e.castle('debug:sfx:door')
+            e.clankshire('debug:sfx:door')
             return au(e.dump())['last'][-1]['skip'] == 'app_off'
         e.wait(app_off, 4, interval=0.1, what='the app switch off holds every sound')
     finally:
@@ -279,31 +279,31 @@ def test_audio_music_start_volume_pause_stop(e):
         p = probe(e, lambda p: p['volume'] is not None, 'mpv answers')
         assert round(p['volume']) == 20 and p['pause'] is False and p['path'] == path, p
         # volume
-        e.castle('debug:set:music_volume:80')
+        e.clankshire('debug:set:music_volume:80')
         music(e, lambda m: m['volume'] == 32, 'volume 32')
         probe(e, lambda p: round(p['volume']) == 32, 'mpv volume 32')
         # pause over an open terminal (the agent's real shell, T from the world)
         addr = TT.real_shell(e)
         sc = TT.scenario_with(e, addr)
-        e.castle('debug:fake:%s:paused' % sc)
+        e.clankshire('debug:fake:%s:paused' % sc)
         e.wait(lambda: (lambda d: d if any(f['agent'] == addr for f in d['figures']) else None)(e.dump()), 6,
                interval=0.1, what='scenario with the shell')
-        e.castle('debug:tp:40,20')
+        e.clankshire('debug:tp:40,20')
         tap(e, 't')
         e.wait(lambda: (lambda d: d if d['mode'] == 'terminal' else None)(e.dump()), 3, what='terminal open')
         music(e, lambda m: m['paused'] and m['state'] == 'paused', 'music paused over the terminal')
         probe(e, lambda p: p['pause'] is True, 'mpv paused')
-        e.castle('close-terminal')
+        e.clankshire('close-terminal')
         e.wait(lambda: (lambda d: d if d['mode'] != 'terminal' else None)(e.dump()), 3, what='terminal closed')
         music(e, lambda m: not m['paused'] and m['state'] == 'playing', 'music on again')
         probe(e, lambda p: p['pause'] is False, 'mpv playing')
         # the switch: no pause over a terminal
-        e.castle('debug:set:music_terminal_pause:false')
+        e.clankshire('debug:set:music_terminal_pause:false')
         tap(e, 't')
         e.wait(lambda: (lambda d: d if d['mode'] == 'terminal' else None)(e.dump()), 3, what='terminal open again')
         time.sleep(1.2)
         assert au(e.dump())['music']['paused'] is False
-        e.castle('close-terminal')
+        e.clankshire('close-terminal')
         TT.close_overlays(e)
         assert len(mpvs(e)) == 1, players(e)
         # close(): the layout switch ends the world and its music
@@ -314,7 +314,7 @@ def test_audio_music_start_volume_pause_stop(e):
     finally:
         left = players(e)
         kill_players(e)
-        e.castle('debug:fake:off') if e.status().get('layout') == 'castle' else None
+        e.clankshire('debug:fake:off') if e.status().get('layout') == 'clankshire' else None
     assert not left, 'players left: %r' % left
     assert not players(e)
 
@@ -341,7 +341,7 @@ def test_audio_music_hard_kill_and_hot_reload(e):
         # hot reload
         d = start_music(e, path)
         old = au(d)['music']['pid']
-        main = os.path.join(e.home, 'mods', 'castle', 'main.js')
+        main = os.path.join(e.home, 'mods', 'clankshire', 'main.js')
         with open(main, 'rb') as f:
             src = f.read()
         with open(main, 'wb') as f:
@@ -352,7 +352,7 @@ def test_audio_music_hard_kill_and_hot_reload(e):
         no_player(e, 3.0, 'no player after the hot reload')
         start_music(e, path)
         assert len(mpvs(e)) == 1, players(e)
-        e.castle('debug:music:theme')
+        e.clankshire('debug:music:theme')
         music(e, lambda m: m['state'] == 'off', 'music off with the theme lists (empty)')
         no_player(e, 3.0, 'no player after an empty list')
         no_errors(e, e.dump())

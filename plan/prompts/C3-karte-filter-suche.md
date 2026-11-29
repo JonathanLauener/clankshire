@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** C2 (in main seit #75) · **Instanz:** `INST=c3` · **Issue:** #76
 
 ## Auftrag
-In Herdr Castle arbeitet der Nutzer mit vielen KI-Agenten in mehreren Projekten. Er braucht drei Werkzeuge, um
+In Clankshire arbeitet der Nutzer mit vielen KI-Agenten in mehreren Projekten. Er braucht drei Werkzeuge, um
 einen bestimmten Agenten schnell zu finden: eine aufklappbare Übersichtskarte, auf der alle Figuren in Echtzeit
 zu sehen sind, Filter (nur bestimmte Projekte, Zustände, Tätigkeiten, Figuren) und eine Schnellsuche per Text.
 Von überall führt ein Tastendruck zum Teleport, zum Wegweiser oder direkt ins Terminal. Du baust diese drei.
@@ -14,7 +14,7 @@ Von überall führt ein Tastendruck zum Teleport, zum Wegweiser oder direkt ins 
   W1 (feine Kollision `collision_px`: Marker stehen auf Kacheln, Figuren laufen frei), Themes `lager` und `buero`.
   Reisen zu einem anderen Projekt geht über `travel.js` bzw. `project.travel`, nicht neu bauen.
 - **Tasten** aus Spec 04 §1 (Übersicht `M`, Filter `F`, Suche `-` oder `/`; K1), Belegung über
-  `keys/castle.json`/Tastenmenü, keine Kollision (Unit-Test aus K1).
+  `keys/clankshire.json`/Tastenmenü, keine Kollision (Unit-Test aus K1).
 - **Mehrspieler (F1) läuft parallel** (Branch `pkg/f1-mitspieler`): Mitspieler-Marker nur vorbereiten (leere Liste aus
   `world.players`, wenn vorhanden). Gemeinsame Dateien (`registry.js`, `strings/*.js`, `ui/hud.js`, `ui/notices.js`)
   nur an deinen Stellen ändern.
@@ -22,17 +22,17 @@ Von überall führt ein Tastendruck zum Teleport, zum Wegweiser oder direkt ins 
   das ist gewollt. Reihenfolge stabil halten (nicht bei jedem Takt neu setzen, nur bei Änderung).
 - Die Minikarte steht im Manifest je Karte (`mini`), Faktor ganzzahlig.
 - App-Tests nur hinter der Sperre über
-  `/tmp/claude-1000/-home-deep-herdr-castle/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c3 <log> <muster>`
+  `/tmp/claude-1000/-home-deep-clankshire/fc87ba1c-b630-42ef-8e11-7cb979d1c326/scratchpad/e2e_log.sh <worktree> c3 <log> <muster>`
   (ohne FOCUS). Echte Agenten nur mit `--model haiku`.
 
 ## Lies zuerst
 - `plan/specs/04-bedienung.md` §7, §8, §9, §3 (abgedunkelte Figuren), §4 (Filter und Hinweise).
 - `plan/specs/02-engine.md` §9. `plan/specs/01-inhalte.md` §7 (Minikarte im Manifest).
-- `mod/castle/src/pure/filters.js`, `fuzzy.js`, `src/teleport.js`, `src/ui/waypoint.js`, `src/travel.js`,
+- `mod/clankshire/src/pure/filters.js`, `fuzzy.js`, `src/teleport.js`, `src/ui/waypoint.js`, `src/travel.js`,
   `src/terminal.js`, `src/ui/skin.js` (Kopfzeilen).
 
 ## Dir gehören
-`mod/castle/src/ui/overview.js`, `ui/filterpanel.js`, `ui/finder.js`, `mod/castle/src/systems/filter.js`,
+`mod/clankshire/src/ui/overview.js`, `ui/filterpanel.js`, `ui/finder.js`, `mod/clankshire/src/systems/filter.js`,
 `tests/e2e/test_overview*.py`, `test_filter*.py`, `test_finder*.py`. In `registry.js`, `ui/hud.js`,
 `strings/en.js` und `strings/de.js` (gleiche Schlüssel) die Einträge.
 

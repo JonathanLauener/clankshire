@@ -17,7 +17,7 @@ import os
 import random
 import sys
 
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import px  # noqa: E402
 import cutlib  # noqa: E402

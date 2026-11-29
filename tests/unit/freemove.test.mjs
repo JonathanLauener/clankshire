@@ -1,12 +1,12 @@
 // pure/freemove.js: free movement against the tile grid (G2 rework, movement mode "free").
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { makeGrid } from "../../mod/castle/src/pure/grid.js";
-import { tileCenter } from "../../mod/castle/src/pure/motion.js";
+import { makeGrid } from "../../mod/clankshire/src/pure/grid.js";
+import { tileCenter } from "../../mod/clankshire/src/pure/motion.js";
 import {
   footBox, boxAt, boxFree, unit, nearestTile, cast, footCross, opening, nudge, settleTarget, plan, MIN_MOVE,
   footTile, restPoint, restCandidates, driftTarget,
-} from "../../mod/castle/src/pure/freemove.js";
+} from "../../mod/clankshire/src/pure/freemove.js";
 
 const T = 16;
 const ROWS = [

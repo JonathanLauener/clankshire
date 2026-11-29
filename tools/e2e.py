@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end tests of the castle mod in a dev instance of herdr-app (plan/specs/02-engine.md §12).
+"""End-to-end tests of the clankshire mod in a dev instance of herdr-app (plan/specs/02-engine.md §12).
 
     INST=<name> python3 tools/e2e.py [pattern ...]
 
@@ -16,13 +16,13 @@ instance folder names the launch e2e started (pid and process start).
 Every instance e2e starts (also <inst>b of a test, through e.env) looks for no updates: UPDATES=0 for tools/dev.sh
 points HERDR_RELEASES_URL at an address that refuses, so the app's own "herdr-core <v> is ready" pill never draws
 over the map (plan/facts/W2-update-toast.md). A running launch without that variable is restarted like a foreign one.
-The mod must be installed first: tools/castle build, then INST=<name> tools/dev.sh install. The tests read the
+The mod must be installed first: tools/clankshire build, then INST=<name> tools/dev.sh install. The tests read the
 bake from the repository's build/ (e.manifest()); a run stops at once when the copy in the instance differs
 from it (manifest.json not byte-equal: install again).
 
 API of the object `e` handed to every test (template: spike/s2/drive.sh and spike/s2/lab.py):
     e.do(cmd, args=None)        app command (herdr-app do), returns the parsed answer
-    e.castle(cmd)               command to the mod: castle.<cmd>; raises if not delivered (mod not shown)
+    e.clankshire(cmd)               command to the mod: clankshire.<cmd>; raises if not delivered (mod not shown)
     e.dump(timeout=3)           sends debug:dump:<token>, waits until valid JSON with that "req" is on disk
     e.shot(path)                screenshot in device pixels
     e.diff_box(a, b, crop=None) bounding box (x, y, w, h) of the pixels two screenshots differ in, None if equal; crop
@@ -35,7 +35,7 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
                                 residents stand at home, E2; E1: daynight false and weather "off" unless the
                                 test sets them: every run looks the same at any hour; weather_url NO_WEATHER:
                                 the real weather service is never asked; a key set to None is left out), switches the
-                                layout to main and back to castle (the mod starts from scratch), waits for the
+                                layout to main and back to clankshire (the mod starts from scratch), waits for the
                                 first ready dump; returns (dump, seconds from the switch to that dump)
     e.status(), e.pid(), e.state_path(name), e.write_state(name, obj)
     e.start()                   starts the instance without the update pills and records the launch
@@ -48,7 +48,7 @@ API of the object `e` handed to every test (template: spike/s2/drive.sh and spik
     e.installed_manifest_path() manifest.json of the copy in the instance
     e.window_active(), e.focus_window(), e.guard()   real keys only while the test window is active
     e.key(key)                  one real key press: wtype if the window is active, else
-                                hl.dsp.send_shortcut to the window's pid (send castle.focus before that)
+                                hl.dsp.send_shortcut to the window's pid (send clankshire.focus before that)
     e.key_down(key) / e.key_up(key)   held real keys (wtype -P / -p), only with an active window, else skip
     e.bench_offset(), e.bench_since(offset)   HERDR_APP_BENCH lines (one per second)
     e.launch_age()              seconds since the running app process started
@@ -73,8 +73,8 @@ import time
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from castlelib import collision as _collision  # noqa: E402  (tile grid from fine cells, W1)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'castlelib'))
+from clankshirelib import collision as _collision  # noqa: E402  (tile grid from fine cells, W1)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'clankshirelib'))
 from manifest import load_built  # noqa: E402  (build/manifest.json index plus theme files as one object, T5)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -105,7 +105,7 @@ class E2E:
         self.core = core
         self.dev_dir = os.path.join(ROOT, '.dev', inst)
         self.home = os.path.join(self.dev_dir, 'home')
-        self.state_dir = os.path.join(self.home, 'data', 'castle', 'state')
+        self.state_dir = os.path.join(self.home, 'data', 'clankshire', 'state')
         self.dump_path = os.path.join(self.state_dir, 'dump.json')
         self.bench_path = os.path.join(self.dev_dir, 'bench.jsonl')
         self.launch_path = os.path.join(self.dev_dir, 'e2e-launch.json')
@@ -228,10 +228,10 @@ class E2E:
         except ValueError:
             return {'ok': False, 'code': r.returncode, 'raw': (r.stdout + r.stderr).strip()}
 
-    def castle(self, cmd):
-        r = self.dev('do', 'castle.' + cmd, check=False)
+    def clankshire(self, cmd):
+        r = self.dev('do', 'clankshire.' + cmd, check=False)
         if r.returncode != 0:
-            raise RuntimeError('castle.%s not delivered (mod not shown?): %s' % (cmd, (r.stdout + r.stderr).strip()))
+            raise RuntimeError('clankshire.%s not delivered (mod not shown?): %s' % (cmd, (r.stdout + r.stderr).strip()))
         return True
 
     def read_json(self, path):
@@ -246,7 +246,7 @@ class E2E:
         self._n += 1
         tok = 'e%d-%d-%d' % (os.getpid(), self._n, int(time.time() * 1000))
         t0 = time.time()
-        self.castle('debug:dump:' + tok)
+        self.clankshire('debug:dump:' + tok)
         while time.time() - t0 < timeout:
             d = self.read_json(self.dump_path)
             if isinstance(d, dict) and d.get('req') == tok:
@@ -298,7 +298,7 @@ class E2E:
         return (x + crop[0], y + crop[1], w, h) if crop else (x, y, w, h)
 
     def fake(self, scenario):
-        return self.castle('debug:fake:' + scenario)
+        return self.clankshire('debug:fake:' + scenario)
 
     def status(self):
         return json.loads(self.dev('status').stdout)
@@ -327,7 +327,7 @@ class E2E:
         return dict(m, maps=t.get('maps', {}), characters=t.get('characters', {}), theme=tid)
 
     def installed_manifest_path(self):
-        return os.path.join(self.home, 'data', 'castle', 'build', 'manifest.json')
+        return os.path.join(self.home, 'data', 'clankshire', 'build', 'manifest.json')
 
     def install_current(self):
         """Whether the instance's copy of the bake is the repository's build/ (manifest.json byte-equal)."""
@@ -349,10 +349,10 @@ class E2E:
         os.replace(tmp, self.state_path(name))
 
     def fresh(self, map='testfeld', client=None, positions=None, timeout=5.0):
-        """A new world: state files written, layout main -> castle (the mod starts from scratch)."""
+        """A new world: state files written, layout main -> clankshire (the mod starts from scratch)."""
         self.ensure_running()
         # Leave the world first: close() of the map writes positions.json, which must not overwrite ours.
-        if self.status().get('layout') == 'castle':
+        if self.status().get('layout') == 'clankshire':
             self.do('layout.switch', {'name': 'main'})
             self.wait(lambda: self.status().get('layout') == 'main', 5, what='layout main')
             time.sleep(0.3)
@@ -367,7 +367,7 @@ class E2E:
         c = {k: v for k, v in c.items() if v is not None}   # a key set to None is left out (its default applies)
         self.write_state('client.json', c)
         t0 = time.time()
-        self.do('layout.switch', {'name': 'castle'})
+        self.do('layout.switch', {'name': 'clankshire'})
         try:
             d = self.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(self.try_dump(0.5)),
                           timeout, interval=0.02, what='first ready dump')
@@ -524,11 +524,11 @@ def main(argv):
         return 1
     e = E2E(inst)
     e.ensure_running()
-    if not os.path.isfile(os.path.join(e.home, 'mods', 'castle', 'main.js')):
-        print('e2e.py: Mod fehlt in %s: tools/castle build && INST=%s tools/dev.sh install' % (e.home, inst), file=sys.stderr)
+    if not os.path.isfile(os.path.join(e.home, 'mods', 'clankshire', 'main.js')):
+        print('e2e.py: Mod fehlt in %s: tools/clankshire build && INST=%s tools/dev.sh install' % (e.home, inst), file=sys.stderr)
         return 1
     if not e.install_current():
-        print('e2e.py: Inhalte in %s weichen von build/ ab: tools/castle build && INST=%s tools/dev.sh install'
+        print('e2e.py: Inhalte in %s weichen von build/ ab: tools/clankshire build && INST=%s tools/dev.sh install'
               % (e.home, inst), file=sys.stderr)
         return 1
     failed, skipped, passed = [], [], []

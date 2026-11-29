@@ -1,8 +1,8 @@
 {
   "env": {
-    "CASTLE_STATE": "/home/user/herdr-castle/spike/s3/state",
-    "CASTLE_RUN": "/home/user/herdr-castle/spike/s3/state/run",
-    "CASTLE_HOOK_DUMP": "/home/user/herdr-castle/spike/s3/hook-inputs/raw",
+    "CASTLE_STATE": "/home/user/clankshire/spike/s3/state",
+    "CASTLE_RUN": "/home/user/clankshire/spike/s3/state/run",
+    "CASTLE_HOOK_DUMP": "/home/user/clankshire/spike/s3/hook-inputs/raw",
     "CASTLE_PERM_WAIT": "20"
   },
   "hooks": {
@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -23,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -63,7 +63,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -73,7 +73,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -83,7 +83,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/hook.sh"
+            "command": "/home/user/clankshire/spike/s3/hook.sh"
           }
         ]
       }
@@ -94,7 +94,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/user/herdr-castle/spike/s3/permreq.sh",
+            "command": "/home/user/clankshire/spike/s3/permreq.sh",
             "timeout": 60
           }
         ]

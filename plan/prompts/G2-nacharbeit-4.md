@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** T1 · **Instanz:** `INST=g2r4` (Arbeitsbereich 10: `WS=10`)
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer hat bei G2 verlangt: jede Taste wirkt
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App. Der Nutzer hat bei G2 verlangt: jede Taste wirkt
 sofort, kein Einrasten, die Figur bleibt beim Loslassen dort stehen, wo sie gezeichnet ist (Bewegungsart `free`,
 Spec 02 §6, `plan/FACTS.md` „Bewegungsarten“). Die Kamera darf beim Halt nie zurückgehen. Ein Test zeigt, dass sie
 es manchmal doch tut. Finde die Ursache und behebe sie.
@@ -24,11 +24,11 @@ steht die Kamera bei 574. Figur und Kamera laufen auf der Nebenachse also nicht 
 
 ## Lies zuerst
 - `plan/specs/02-engine.md` §6, `plan/FACTS.md` (Bewegungsarten, Sprünge mit Dauer 0).
-- `mod/castle/src/camera.js` (Kopfkommentar), `src/player.js` (Halt in `free`, `drawnAt`), `src/ui/figure.js`
+- `mod/clankshire/src/camera.js` (Kopfkommentar), `src/player.js` (Halt in `free`, `drawnAt`), `src/ui/figure.js`
   (`trackMotion`, `sampleMotion`), `src/pure/freemove.js`, `tests/e2e/test_walk_modes.py` (`check_stop`, `mash_events`).
 
 ## Dir gehören
-`mod/castle/src/camera.js`, `src/player.js`, `src/ui/figure.js`, `src/ui/world.js` (nur falls nötig),
+`mod/clankshire/src/camera.js`, `src/player.js`, `src/ui/figure.js`, `src/ui/world.js` (nur falls nötig),
 `src/pure/freemove.js`, `tests/e2e/test_walk_modes.py`, `tests/e2e/test_walk_camera*.py` (neu), `tests/unit/`
 (nur Tests zu diesen Modulen).
 

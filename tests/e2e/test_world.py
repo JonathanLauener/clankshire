@@ -36,7 +36,7 @@ def no_errors(e, d):
 
 
 def test_start(e):
-    """Dump shows map testfeld, N, scale, no errors; switch to castle until the first ready dump < 1.5 s."""
+    """Dump shows map testfeld, N, scale, no errors; switch to clankshire until the first ready dump < 1.5 s."""
     d, secs = e.fresh('testfeld')
     print('      Start: %.3f s bis zum ersten Dump (im Mod %s ms bis zum ersten Bild), N %s, Skalierung %s (%s)'
           % (secs, d['start_ms'], d['n'], d['scale'], d['scale_how']))
@@ -64,7 +64,7 @@ def proc_start(pid):
 def test_cold_start(e):
     """App start (process start) until the first dump with a drawn world: under 1.5 s (Spec 02 §13). The dump is
     polled while tools/dev.sh start still runs (it asks herdr-app status only every 0.5 s)."""
-    e.fresh('testfeld')                  # castle is the layout the app opens with
+    e.fresh('testfeld')                  # clankshire is the layout the app opens with
     e.dev('stop')
     e.seed_update_notes()                # the new launch shows no update pill (tools/e2e.py "launch state")
     t_launch = time.time()
@@ -93,7 +93,7 @@ def test_cold_start(e):
 def test_spawn_walk(e):
     """debug:spawn:20: after 10 s every figure has moved, none stands on a blocked tile, depth sorted by y."""
     e.fresh('testfeld')
-    e.castle('debug:spawn:20')
+    e.clankshire('debug:spawn:20')
     d0 = e.dump()
     assert len(spawned(d0)) == 20, len(spawned(d0))
     rows = collision(e, 'testfeld')
@@ -144,8 +144,8 @@ def test_quiet(e):
 def test_faulty_system(e):
     """A deliberately broken system is switched off after three errors; the world runs on; errors in the dump."""
     e.fresh('testfeld')
-    e.castle('debug:spawn:5')
-    e.castle('debug:system:faulty')
+    e.clankshire('debug:spawn:5')
+    e.clankshire('debug:system:faulty')
     d = e.wait(lambda: (lambda x: x if not x['systems'].get('faulty', {}).get('on', True) else None)(e.dump()),
                4, interval=0.2, what='faulty switched off')
     sysd = d['systems']['faulty']
@@ -161,27 +161,27 @@ def test_faulty_system(e):
     assert sum(f['steps'] for f in spawned(d2)) > steps0, 'figures stopped walking'
     assert d2['renders'] > r0, 'world stopped drawing'
     assert d2['systems']['wander']['on'] is True
-    e.castle('debug:clear')
+    e.clankshire('debug:clear')
     assert e.dump()['errors'] == []
 
 
 def test_panel_and_events(e):
     """debug:open/debug:close with the test panel; mode, panel field and the events ui.open / ui.close."""
     e.fresh('testfeld')
-    e.castle('debug:open:test:hallo')
+    e.clankshire('debug:open:test:hallo')
     d = e.dump()
     assert d['mode'] == 'test' and d['panel']['id'] == 'test' and d['panel']['args'] == 'hallo', (d['mode'], d['panel'])
     assert any(ev['type'] == 'ui.open' and ev['data']['panel'] == 'test' for ev in d['events']), d['events']
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     d = e.dump()
     assert d['mode'] == 'walk' and d['panel'] is None, (d['mode'], d['panel'])
     assert any(ev['type'] == 'ui.close' for ev in d['events'])
-    e.castle('debug:open:nichtda')
+    e.clankshire('debug:open:nichtda')
     d = e.dump()
     assert d['mode'] == 'walk' and any('unknown panel' in x['msg'] for x in d['errors']), d['errors']
-    e.castle('debug:clear')
+    e.clankshire('debug:clear')
     # The way back from a panel to the engine: the test panel closes itself through ctx.after and ctx.closePanel.
-    e.castle('debug:open:test:close-after-300')
+    e.clankshire('debug:open:test:close-after-300')
     d = e.dump()
     assert d['mode'] == 'test' and d['panel']['ctx'] is True and d['panel']['timer'] is True, d['panel']
     d = e.wait(lambda: (lambda x: x if x['mode'] == 'walk' else None)(e.dump()), 2, interval=0.05,
@@ -194,14 +194,14 @@ def test_panel_and_events(e):
 def test_teleport_and_maps(e):
     """debug:tp on the same map and into the interior; the camera follows; events player.moved / player.map."""
     e.fresh('testfeld')
-    e.castle('debug:tp:3,8')
+    e.clankshire('debug:tp:3,8')
     d = e.dump()
     assert d['player']['tile'] == [3, 8] and d['player']['map'] == 'testfeld'
-    e.castle('debug:tp:2,2,testfeld/haus')
+    e.clankshire('debug:tp:2,2,testfeld/haus')
     d = e.dump()
     assert d['map'] == 'testfeld/haus' and d['player']['map'] == 'testfeld/haus' and d['player']['tile'] == [2, 2], d['player']
     assert any(ev['type'] == 'player.map' and ev['data']['map'] == 'testfeld/haus' for ev in d['events'])
-    e.castle('debug:tp:10,4,testfeld')
+    e.clankshire('debug:tp:10,4,testfeld')
     d = e.dump()
     assert d['map'] == 'testfeld' and d['player']['tile'] == [10, 4]
     no_errors(e, d)
@@ -228,14 +228,14 @@ def test_lager_and_fallback(e):
 def test_figure_looks(e):
     """Bubble, hop (needs_you), dimmed figure and a work slot draw without errors; slot fallbacks hold."""
     e.fresh('testfeld')
-    e.castle('debug:spawn:3:stand:5,5')
+    e.clankshire('debug:spawn:3:stand:5,5')
     d = e.dump()
     ids = [f['id'] for f in spawned(d)]
-    e.castle('debug:fig:%s:state:"needs_you"' % ids[0])
-    e.castle('debug:fig:%s:bubble:"!"' % ids[0])
-    e.castle('debug:fig:%s:dim:true' % ids[1])
-    e.castle('debug:fig:%s:anim:"work.forge"' % ids[2])
-    e.castle('debug:fig:%s:dir:"left"' % ids[2])
+    e.clankshire('debug:fig:%s:state:"needs_you"' % ids[0])
+    e.clankshire('debug:fig:%s:bubble:"!"' % ids[0])
+    e.clankshire('debug:fig:%s:dim:true' % ids[1])
+    e.clankshire('debug:fig:%s:anim:"work.forge"' % ids[2])
+    e.clankshire('debug:fig:%s:dir:"left"' % ids[2])
     time.sleep(0.5)
     d = e.dump()
     f = {x['id']: x for x in spawned(d)}

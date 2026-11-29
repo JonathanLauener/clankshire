@@ -1,4 +1,4 @@
-# Herdr Castle: Gesamtplan
+# Clankshire: Gesamtplan
 
 Stand 2026-11-10. Dieser Plan ist die Übergabe an den ausführenden Orchestrator (Opus) und seine Unteragenten.
 Regeln: `CLAUDE.md`. Verträge: `plan/specs/`. Aufträge: `plan/prompts/`. Start: `plan/START.md`.
@@ -48,14 +48,14 @@ Genaues Verhalten: Spec 04. Hier die Übersicht, wie mit dem Nutzer besprochen.
 
 ## 4. Aufbau in Kürze
 - **herdr-core** führt Terminals und Agenten aus und zeichnet nichts. **herdr-app** ist das Fenster. Die Welt ist
-  ein Mod der App (`castle`) plus ein Layout (`castle.json`), das nur diesen Mod zeigt.
-- **Mod `castle`** (Spec 02): reine Logik (Wege, Regie, Zuteilung: mit Node testbar), eine dünne Schicht zu Herdr
+  ein Mod der App (`clankshire`) plus ein Layout (`clankshire.json`), das nur diesen Mod zeigt.
+- **Mod `clankshire`** (Spec 02): reine Logik (Wege, Regie, Zuteilung: mit Node testbar), eine dünne Schicht zu Herdr
   (Daten lesen, Aktionen auslösen), Zeichnen (Karte, Figuren, Schilder, Panels), Eingabe und Fokus,
   austauschbare Systeme (Tag/Nacht, Wetter, Eigenleben, Statistik, Ton, Mitspieler).
-- **Inhalte** (Spec 01): Quellen in `content/`, `tools/castle build` prüft und backt sie in die Laufzeitform
+- **Inhalte** (Spec 01): Quellen in `content/`, `tools/clankshire build` prüft und backt sie in die Laufzeitform
   (ganzzahlig vergrößerte Bilder, Karten in Kacheln geschnitten, ein `manifest.json`).
 - **Anbindung an Agenten** (Spec 03): Zustand aus `terminals()`, Figur und Tätigkeit über Terminal-Labels
-  (`castle.char`, `castle.act`), Tätigkeit geliefert von einem Claude-Code-Hook, Antworten über `hc keys`.
+  (`clankshire.char`, `clankshire.act`), Tätigkeit geliefert von einem Claude-Code-Hook, Antworten über `hc keys`.
 - **Mehrspieler** (Spec 05): Spaces und Agenten teilt Herdr selbst (`hc machine add` über SSH). Die Positionen
   der Mitspieler laufen über einen kleinen eigenen Dienst auf dem Server.
 
@@ -63,10 +63,10 @@ Genaues Verhalten: Spec 04. Hier die Übersicht, wie mit dem Nutzer besprochen.
 | Ordner | Inhalt |
 |---|---|
 | `plan/` | dieser Plan, Verträge, Aufträge, Fakten, Stand |
-| `mod/castle/` | der Mod (Toast-Senke `mod/castle-toast/` erst mit einer App-Version, die sie zulässt; S2) |
-| `layouts/`, `keys/` | `castle.json`; Akkorde `castle.json` |
+| `mod/clankshire/` | der Mod (Toast-Senke `mod/clankshire-toast/` erst mit einer App-Version, die sie zulässt; S2) |
+| `layouts/`, `keys/` | `clankshire.json`; Akkorde `clankshire.json` |
 | `content/` | Theme-Pakete `themes/<id>/` mit Karten, Figuren, Dialog-Bildern (Quellen in Zeichengröße), `defaults.json` |
-| `tools/` | `castle` (Befehlszeile), `dev.sh`, `e2e.py`, `px.py`, `spritemakers/`, `proplibs/`, `mapkit/` |
+| `tools/` | `clankshire` (Befehlszeile), `dev.sh`, `e2e.py`, `px.py`, `spritemakers/`, `proplibs/`, `mapkit/` |
 | `hooks/`, `.claude/skills/`, `relay/` | Claude-Code-Hook, Projekt-Skills, Mehrspieler-Dienst |
 | `tests/` | `unit/` (Node), `tools/` (Python), `e2e/` |
 | `spike/` | Versuche aus Phase 1 |
@@ -85,15 +85,15 @@ Modell: Empfehlung. Opus für alles mit Fokus, Zeitverhalten oder Architektur, S
 | | S2 | Tasten, Fokus, Überlagerungen, Steuerung von außen | Opus | S1 (Fenster muss aktiv sein) | S3 | `plan/facts/S2.md` |
 | | S3 | Daten, Labels, Hook, Antworten, Agenten starten | Opus | P0 | S1, S2 | `plan/facts/S3.md`, echte Dumps |
 | | G1 | Gate: Fakten abgleichen | Orchestrator | S1–S3 | | `plan/FACTS.md`, angepasste Specs |
-| 2 Gerüst | A1 | Inhalte und Build | Sonnet | G1 | A2 | `tools/castle`, Entwicklungs-Inhalte |
-| | A2 | Reine Logik | Opus | G1 | A1 | `mod/castle/src/pure/`, Unit-Tests |
+| 2 Gerüst | A1 | Inhalte und Build | Sonnet | G1 | A2 | `tools/clankshire`, Entwicklungs-Inhalte |
+| | A2 | Reine Logik | Opus | G1 | A1 | `mod/clankshire/src/pure/`, Unit-Tests |
 | | A3 | Mod-Gerüst und Zeichnen | Opus | A1, A2 | | Welt sichtbar, Debug-Kanal, E2E |
 | | A4 | Eingabe, Laufen, Kamera, Türen | Opus | A3 | | spielbare Welt |
 | | G2 | Gate: Nutzer läuft herum | Nutzer | A4 | | |
 | 2b Nacharbeit G2 | I1 | Sprachen Englisch/Deutsch (Standard Englisch) | Opus | G2 | | `strings/en.js`, `strings/de.js` |
-| | T1 | Theme-Pakete, Anleitung, Projekt-Skill | Opus | I1 | | `content/themes/<id>/` selbsttragend, `docs/themes.md`, `.claude/skills/castle-theme/` |
+| | T1 | Theme-Pakete, Anleitung, Projekt-Skill | Opus | I1 | | `content/themes/<id>/` selbsttragend, `docs/themes.md`, `.claude/skills/clankshire-theme/` |
 | 3 Agenten | B1 | Agenten als Figuren | Opus | T1 | B2 | Figuren folgen Agenten |
-| | B2 | Hook für Tätigkeit | Sonnet | G2 | B1 | `hooks/`, `castle hooks` |
+| | B2 | Hook für Tätigkeit | Sonnet | G2 | B1 | `hooks/`, `clankshire hooks` |
 | | B3 | Dialogansicht und Terminal | Opus | B1 | | Ansprechen in Nahansicht, Terminal über der Karte |
 | | B4 | Hinweise und Schnellantworten | Opus | B3 | | „braucht dich“ oben rechts |
 | | M1 | Einstellungsmenü mit Tastenbelegung und Sprache | Opus | B4 | | Wunsch aus G2 |
@@ -114,7 +114,7 @@ Modell: Empfehlung. Opus für alles mit Fokus, Zeitverhalten oder Architektur, S
 | | G6 | Gate: Extras | Nutzer | E1–E4 | | |
 | 7 Mehrspieler | F0 | Prüfen mit Laptop | Opus | G4, Nutzer am Laptop | | `plan/facts/F0.md` |
 | | F1 | Dienst und Mitspieler | Opus | F0 | | `relay/`, Mitspieler sichtbar |
-| | F2 | Einrichtung Laptop, Nur-lokal | Sonnet | F1 | | `castle remote` |
+| | F2 | Einrichtung Laptop, Nur-lokal | Sonnet | F1 | | `clankshire remote` |
 | | G7 | Gate: zwei Personen | Nutzer | F2 | | |
 | 8 Abschluss | Z1 | Unabhängige Prüfung | Opus | alles | | Mängelliste, dann Korrekturen |
 
@@ -142,7 +142,7 @@ Der Orchestrator fragt jeweils einmal, kurz, mit dem genauen Befehl.
 |---|---|
 | P0 | Herdr-App installieren (`curl -fsSL https://releases.herdr.dev/app/install.sh \| sh`, landet in `~/.local/bin`). Welcher Hyprland-Arbeitsbereich für Testfenster frei bleibt. |
 | G3 | Hook in `~/.claude/settings.json` eintragen (mit Sicherung, rückbaubar). Bis dahin laufen Hooks nur über `claude --settings <datei>`. |
-| G4 | Installation ins echte `~/.config/herdr-app`, `castle` nach `~/.local/bin`, Tasten in `keys.json`. |
+| G4 | Installation ins echte `~/.config/herdr-app`, `clankshire` nach `~/.local/bin`, Tasten in `keys.json`. |
 | G5 | Skills nach `~/.claude/skills/` verlinken. |
 | F0 | Welches Konto auf dem Server die geteilte Welt führt (eigenes Konto empfohlen), SSH-Zugang für die Laptops, Tunnel oder LAN-Port mit ufw-Regel. |
 | jederzeit | Privates GitHub-Repository anlegen (`gh repo create --private`): nur auf Wunsch. |
@@ -152,19 +152,19 @@ Der Orchestrator fragt jeweils einmal, kurz, mit dem genauen Befehl.
 |---|---|---|
 | R1 | Ausschnitt aus einem Sprite-Sheet (Clip-Fenster) funktioniert nicht sauber | Build erzeugt ein Bild pro Frame, gestapelt mit Deckkraft 0/1 (in fremdem Mod erprobt) |
 | R2 | Pixel bei Skalierung 1,25 nicht scharf zu bekommen | Skalierung manuell einstellen, Rechteck-SVG-Weg, notfalls leichte Unschärfe hinnehmen und dem Nutzer zeigen |
-| R3 | Tastatur-Fokus geht der Karte verloren | Dialoge nur im Mod zeichnen, Terminal als Stapel im Layout statt Überlagerung, Notfall-Taste `castle.focus` |
+| R3 | Tastatur-Fokus geht der Karte verloren | Dialoge nur im Mod zeichnen, Terminal als Stapel im Layout statt Überlagerung, Notfall-Taste `clankshire.focus` |
 | R4 | Dauer-Animation kostet zu viel | Gemeinsamer Zeitgeber langsamer, Welt pausiert unter dem Terminal und bei inaktivem Fenster, Schalter „Animationen aus“ |
-| R5 | Mod-Befehle von außen (`herdr-app do castle.…`) gehen nicht | Befehls-Eingang über überwachten Ordner, sonst `wtype` / `hyprctl sendshortcut` |
+| R5 | Mod-Befehle von außen (`herdr-app do clankshire.…`) gehen nicht | Befehls-Eingang über überwachten Ordner, sonst `wtype` / `hyprctl sendshortcut` |
 | R6 | Welche Taste welche Claude-Rückfrage beantwortet, ist unzuverlässig | `PermissionRequest`-Hook, der auf die Antwort aus der Welt wartet |
 | R7 | Labels vertragen keine langen Werte | Letzte Nachricht aus Datei (lokal) oder `hc read` (über Rechner hinweg) |
-| R8 | App-Update ändert die Mod-Schnittstelle (Version 0.1.x, schnelle Folge) | Version in `plan/FACTS.md` festhalten, `castle doctor` warnt, Updates nur bewusst |
+| R8 | App-Update ändert die Mod-Schnittstelle (Version 0.1.x, schnelle Folge) | Version in `plan/FACTS.md` festhalten, `clankshire doctor` warnt, Updates nur bewusst |
 | R9 | Zwei Personen ändern gleichzeitig | Herdr meldet den Konflikt selbst; Anzeige „X spricht gerade mit Mira“; erste Antwort gilt |
 | R10 | Unteragent kommt nach zwei Korrekturrunden nicht ans Ziel | Frischen Agenten mit Fehlerbericht starten, Paket notfalls teilen |
 
 ## 10. Eigene Sprites und Karten später einsetzen
-Das ist der Kern von Leitentscheidung 3 und wird in A1 als Anleitung `docs/inhalte.md` geliefert (seit T1: `docs/themes.md` und Skill `castle-theme`):
+Das ist der Kern von Leitentscheidung 3 und wird in A1 als Anleitung `docs/inhalte.md` geliefert (seit T1: `docs/themes.md` und Skill `clankshire-theme`):
 - **Figur:** Ordner `content/themes/<theme>/characters/<id>/` mit `character.json` und einem Sheet in beliebiger Anordnung
-  (Raster mit Zuordnung, einzelne Frame-Dateien oder eine Voreinstellung). `tools/castle build && tools/castle install`.
+  (Raster mit Zuordnung, einzelne Frame-Dateien oder eine Voreinstellung). `tools/clankshire build && tools/clankshire install`.
 - **Karte:** Ordner `content/themes/<theme>/maps/<id>/` mit gemaltem Boden-Bild, optionalem Vordergrund-Bild und `map.json`
   (begehbare Fläche, Orte, Türen).
 - **Ganzer Stil auf einmal:** ein neuer „Spritemaker“ (`tools/spritemakers/<name>/`) und eine neue

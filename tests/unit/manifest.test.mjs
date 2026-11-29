@@ -1,7 +1,7 @@
 // pure/manifest.js assemble (T5): the split build manifest (index + one file per theme) as one object.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { assemble } from "../../mod/castle/src/pure/manifest.js";
+import { assemble } from "../../mod/clankshire/src/pure/manifest.js";
 
 const THEMES = {
   lager: { id: "lager", chain: ["lager", "platzhalter"], maps: { lager: { tile: 32 } }, characters: { edda: { name: "Edda" } } },
@@ -37,7 +37,7 @@ test("assemble: a missing theme file fails with its name and the build hint", as
   delete files["manifest/platzhalter.22ccdd33.json"];
   await assert.rejects(assemble(INDEX, reader(files)), (e) => {
     assert.match(e.message, /build\/manifest\/platzhalter\.22ccdd33\.json missing/);
-    assert.match(e.message, /tools\/castle build and install/);
+    assert.match(e.message, /tools\/clankshire build and install/);
     return true;
   });
 });

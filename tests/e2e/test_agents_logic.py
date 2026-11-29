@@ -1,4 +1,4 @@
-"""Agents as figures outside the app: node --test tests/e2e/agents_logic.test.mjs (B1; needs tools/castle build)."""
+"""Agents as figures outside the app: node --test tests/e2e/agents_logic.test.mjs (B1; needs tools/clankshire build)."""
 import os
 import subprocess
 

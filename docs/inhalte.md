@@ -1,6 +1,6 @@
 # Eigene Inhalte einsetzen
 
-Alles, was in Herdr Castle zu sehen ist, liegt als Dateien in `content/themes/<theme>/`: Ein **Theme** bündelt
+Alles, was in Clankshire zu sehen ist, liegt als Dateien in `content/themes/<theme>/`: Ein **Theme** bündelt
 Karten, Figuren, Dialog-Bilder, Texte, Farben, Schriften und Töne. Wie Themes zusammenhängen (Basis-Theme
 `platzhalter`, `extends`, Auswahl) und wie man ein neues baut, steht in **`docs/themes.md`**. Diese Seite ist die
 Ergänzung für Sprites, Animationen und Karten im Einzelnen. Am Programm ändert sich nie etwas. Bilder liegen in
@@ -18,18 +18,18 @@ Kennungen (`id`) bestehen aus `a-z`, `0-9`, `_` und `-` (bis 32 Zeichen) und mü
 
 ## Prüfen, bauen, installieren
 ```
-tools/castle validate                 # prüft alle Themes; je Meldung Datei, Feld, Fehler und Abhilfe (nach "→")
-tools/castle validate content/themes/lager   # nur Meldungen zu diesem Theme (Fehler anderswo: gezählt, Rückgabe 1)
-tools/castle build                    # backt nach build/ (Standard stufen 2 und 3, nur Geändertes wird neu gebacken)
-tools/castle install                  # kopiert in die Dev-Instanz (oder: INST=<name> tools/dev.sh install)
-tools/castle preview character mira -o /tmp/mira.png && imv -u nearest_neighbour /tmp/mira.png
-tools/castle preview map lager -o /tmp/lager.png --figures --collision --areas && imv /tmp/lager.png
-tools/castle doctor                   # Werkzeuge, App-Version, Installation
+tools/clankshire validate                 # prüft alle Themes; je Meldung Datei, Feld, Fehler und Abhilfe (nach "→")
+tools/clankshire validate content/themes/lager   # nur Meldungen zu diesem Theme (Fehler anderswo: gezählt, Rückgabe 1)
+tools/clankshire build                    # backt nach build/ (Standard stufen 2 und 3, nur Geändertes wird neu gebacken)
+tools/clankshire install                  # kopiert in die Dev-Instanz (oder: INST=<name> tools/dev.sh install)
+tools/clankshire preview character mira -o /tmp/mira.png && imv -u nearest_neighbour /tmp/mira.png
+tools/clankshire preview map lager -o /tmp/lager.png --figures --collision --areas && imv /tmp/lager.png
+tools/clankshire doctor                   # Werkzeuge, App-Version, Installation
 ```
 Vorschau: `--theme <id>` wählt das Theme (sonst das Standard-Theme, sonst das erste mit dieser Kennung); die
 Figurenvorschau zeigt unter den Slots die Nahansicht. Schalter der Kartenvorschau: `--night` (Nachtfassung),
 `--figures` (Platzhalter-Figur an jedem Arbeitsplatz), `--collision` (gesperrte Kacheln halb durchsichtig rot),
-`--areas` (Bereiche der Dialogansicht), `--scale 2`. Das echte App-Home fasst nur `tools/castle install --real` an,
+`--areas` (Bereiche der Dialogansicht), `--scale 2`. Das echte App-Home fasst nur `tools/clankshire install --real` an,
 und das nur mit Freigabe.
 
 ## Eine eigene Figur einsetzen

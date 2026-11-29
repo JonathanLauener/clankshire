@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac, createHash } from "node:crypto";
-import { sha256, hmacSha256Hex, hex, utf8Bytes, utf8Text } from "../../mod/castle/src/pure/hmac.js";
+import { sha256, hmacSha256Hex, hex, utf8Bytes, utf8Text } from "../../mod/clankshire/src/pure/hmac.js";
 
 const h = (s) => Uint8Array.from(s.match(/../g).map((x) => parseInt(x, 16)));
 const rep = (b, n) => new Uint8Array(n).fill(b);
@@ -35,16 +35,16 @@ test("SHA-256: empty, abc, two blocks, and agreement with node:crypto", () => {
   }
 });
 
-test("relay login: secret and nonce as text, the same answer as node:crypto and relay/castle_relay.py", () => {
+test("relay login: secret and nonce as text, the same answer as node:crypto and relay/clankshire_relay.py", () => {
   const secret = "f1-test-secret-0123456789abcdef0123", nonce = "0123456789abcdef0123456789abcdef";
   assert.equal(hmacSha256Hex(secret, nonce), createHmac("sha256", secret).update(nonce).digest("hex"));
-  // the value tests/tools/test_relay.py checks against castle_relay.auth_of
+  // the value tests/tools/test_relay.py checks against clankshire_relay.auth_of
   assert.equal(hmacSha256Hex("key", "The quick brown fox jumps over the lazy dog"),
     "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8");
 });
 
 test("UTF-8: round trip, umlauts, astral characters, broken bytes", () => {
-  for (const s of ["", "Lau", "Jürg", "\u{1F3F0} castle", "aé中"]) {
+  for (const s of ["", "Lau", "Jürg", "\u{1F3F0} clankshire", "aé中"]) {
     assert.deepEqual(Array.from(utf8Bytes(s)), Array.from(Buffer.from(s, "utf8")));
     assert.equal(utf8Text(utf8Bytes(s)), s);
   }

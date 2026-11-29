@@ -2,10 +2,10 @@
 level-up notice for one more round, the chronicle's rows, no notice again after a restart, the blockades written to
 the log, the "show levels" switch.
 
-The state folder is the instance's own .dev/<INST>/state (tools/dev.sh sets CASTLE_STATE_DIR for the window, its core
-and its agents; never ~/.local/state/castle). The log is prepared here; the assignment terminal -> character is made
-once with tools/castle stats --update --terms (as the mod hands it over), then the world reads the statistics through
-its own runs of tools/castle stats (systems/stats.js; tools.json from tools/castle install). Checks go through the dump
+The state folder is the instance's own .dev/<INST>/state (tools/dev.sh sets CLANKSHIRE_STATE_DIR for the window, its core
+and its agents; never ~/.local/state/clankshire). The log is prepared here; the assignment terminal -> character is made
+once with tools/clankshire stats --update --terms (as the mod hands it over), then the world reads the statistics through
+its own runs of tools/clankshire stats (systems/stats.js; tools.json from tools/clankshire install). Checks go through the dump
 (systems.stats, panel) and the log file. Every test removes the files it wrote.
 """
 import importlib.util
@@ -21,7 +21,7 @@ _S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_S)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CASTLE = os.path.join(ROOT, 'tools', 'castle')
+CLANKSHIRE = os.path.join(ROOT, 'tools', 'clankshire')
 LAGER = 'lager'
 LAGER_WORLD = {'format': 1, 'projects': {'local:sp1': {'map': LAGER, 'name': 'Teichner'}}}
 MIN = 60000
@@ -35,7 +35,7 @@ def state_dir(e):
 
 
 def hcs(e):
-    return 'castle-%s' % e.inst
+    return 'clankshire-%s' % e.inst
 
 
 def clean(e):
@@ -71,9 +71,9 @@ def read_log(e):
     return out
 
 
-def castle_stats(e, *args):
-    env = dict(os.environ, CASTLE_STATE_DIR=state_dir(e), HC_SESSION=hcs(e))
-    p = subprocess.run([sys.executable, CASTLE, 'stats'] + list(args), capture_output=True, text=True, env=env,
+def clankshire_stats(e, *args):
+    env = dict(os.environ, CLANKSHIRE_STATE_DIR=state_dir(e), HC_SESSION=hcs(e))
+    p = subprocess.run([sys.executable, CLANKSHIRE, 'stats'] + list(args), capture_output=True, text=True, env=env,
                        timeout=30)
     assert p.returncode == 0, p.stderr
     return p.stdout
@@ -100,7 +100,7 @@ def write_prepared(e):
     with open(os.path.join(state_dir(e), 'events.jsonl'), 'w') as f:
         for l in prepared_log(e):
             f.write((json.dumps(l) if isinstance(l, dict) else l) + '\n')
-    out = json.loads(castle_stats(e, '--update', '--json', '--range', 'all', '--terms', json.dumps(TERMS)))
+    out = json.loads(clankshire_stats(e, '--update', '--json', '--range', 'all', '--terms', json.dumps(TERMS)))
     assert {c: v['level'] for c, v in out['levels'].items()} == {'bruno': 1, 'freya': 2}, out['levels']
     assert out['bad'] == 1, out
 
@@ -110,7 +110,7 @@ def scenario(e):
     for i, (addr, char) in enumerate((('t1', 'bruno'), ('t2', 'freya'))):
         terms.append({'address': addr, 'created_ms': -60000 + i, 'status': 'working', 'turn': 0,
                       'labels': {'herdr.space': 'sp1', 'herdr.tab': 'tb%d' % (i + 1), 'herdr.seen': '0',
-                                 'castle.task': 'Task %d' % (i + 1), 'castle.act': 'code', 'castle.char': char},
+                                 'clankshire.task': 'Task %d' % (i + 1), 'clankshire.act': 'code', 'clankshire.char': char},
                       'report': {'app': 'claude-code', 'state': 'working', 'msg': 'x'}})
     tl = [{'at': 10000, 'terminal': 't1', 'set': {'status': 'blocked', 'turn': 1, 'report': {
               'app': 'claude-code', 'state': 'blocked', 'kind': 'permission', 'msg': 'approve Bash: ls'}}},
@@ -134,7 +134,7 @@ def wait_s(e, cond, timeout=8.0, what=''):
 
 
 def start_world(e):
-    """The window with CASTLE_STATE_DIR of tools/dev.sh (a window started before E3 lacks it: started again)."""
+    """The window with CLANKSHIRE_STATE_DIR of tools/dev.sh (a window started before E3 lacks it: started again)."""
     for attempt in range(2):
         e.ensure_running()
         e.write_state('world.json', LAGER_WORLD)
@@ -163,19 +163,19 @@ def test_stats_levels_levelup_chronicle(e):
         d = wait_s(e, lambda s, d: s['adopted'] and s['levels'] == {'bruno': 1, 'freya': 2}, what='levels taken over')
         s = ss(d)
         assert s['dir'] == state_dir(e), s['dir']
-        assert s['tool'] and s['tool'].endswith('tools/castle'), s['tool']
+        assert s['tool'] and s['tool'].endswith('tools/clankshire'), s['tool']
         assert s['levelups'] == [] and s['banner'] == [], s
         assert s['last']['error'] is None, s['last']
         no_errors(d)
         # the fake agents with their characters: the world hands over the same assignment
-        e.castle('debug:stats:fake:on')
-        e.castle('debug:fake:%s:paused' % scenario(e))
+        e.clankshire('debug:stats:fake:on')
+        e.clankshire('debug:fake:%s:paused' % scenario(e))
         e.wait(lambda: (lambda d: d if len(d['agents']) == 2 and d['systems']['agents']['figures'] else None)(e.dump()),
                6, interval=0.1, what='scenario')
         # a blockade of t1: start and end land in the log with bruno and the project
-        e.castle('debug:step:10000')
+        e.clankshire('debug:step:10000')
         wait_s(e, lambda s, d: s['blocked'] == ['t1'], 4, 'blocked t1')
-        e.castle('debug:step:10000')
+        e.clankshire('debug:step:10000')
         wait_s(e, lambda s, d: s['blocked'] == [], 4, 'unblocked t1')
         log = e.wait(lambda: (lambda l: l if len([x for x in l if x['event'] in ('block', 'unblock')]) == 2 else None)(
             read_log(e)), 6, interval=0.1, what='block lines in the log')
@@ -183,7 +183,7 @@ def test_stats_levels_levelup_chronicle(e):
         assert [(x['event'], x['terminal'], x.get('char'), x.get('project'), x['hcs']) for x in bl] == [
             ('block', 't1', 'bruno', 'local:sp1', hcs(e)), ('unblock', 't1', 'bruno', 'local:sp1', hcs(e))], bl
         assert bl[0].get('kind') == 'permission', bl[0]
-        e.castle('debug:stats:run')
+        e.clankshire('debug:stats:run')
         d = wait_s(e, lambda s, d: s['runs'] >= 2 and not s['busy'] and s['terms'] == 2, what='run with the assignment')
         assert ss(d)['levelups'] == [], ss(d)['levelups']
         # the hand-over says since when each terminal has its owner: the fake terminals' created_ms (start - 60 s)
@@ -192,32 +192,32 @@ def test_stats_levels_levelup_chronicle(e):
         assert set(since) == {'t1', 't2'} and since['t2'] - since['t1'] == 1, since
         assert now - 10 * MIN < since['t1'] < now - 50000, since
         # the poll of a hidden world (forced here: the world is shown) reads the same states and writes nothing new
-        e.castle('debug:stats:poll')
+        e.clankshire('debug:stats:poll')
         d = wait_s(e, lambda s, d: s['polls'] >= 1, 3, 'hidden poll')
         assert ss(d)['blocked'] == [] and len(ss(d)['logged']) == 2, ss(d)['logged']
         # one more round of bruno (4 hours of work): level 2, exactly one notice, cheer, the sound key
         now = int(time.time() * 1000)
         append(e, [line(e, now - 245 * MIN, 'prompt', 't1'), line(e, now - 5 * MIN, 'stop', 't1')])
-        e.castle('debug:stats:run')
+        e.clankshire('debug:stats:run')
         d = wait_s(e, lambda s, d: s['levelups'], what='level-up')
         s = ss(d)
         assert [(u['char'], u['from'], u['to']) for u in s['levelups']] == [('bruno', 1, 2)], s['levelups']
         assert s['banner'] == [{'char': 'bruno', 'level': 2}], s['banner']
         assert 'bruno' in s['cheer'], s['cheer']
         assert s['levels'] == {'bruno': 2, 'freya': 2}, s['levels']
-        e.castle('debug:stats:run')
+        e.clankshire('debug:stats:run')
         d = wait_s(e, lambda s, d: s['runs'] >= 4 and not s['busy'], what='another run')
         assert len(ss(d)['levelups']) == 1, ss(d)['levelups']
         # the chronicle: K opens it, troop of all time, then the projects tab
-        e.castle('key:down:k')
-        e.castle('key:up:k')
+        e.clankshire('key:down:k')
+        e.clankshire('key:up:k')
         d = e.wait(lambda: (lambda d: d if chron(d) else None)(e.dump()), 3, what='chronicle open')
         p = chron(d)
         assert (p['tab'], p['range']) == ('troop', 'today'), p
-        e.castle('key:down:enter')
-        e.castle('key:up:enter')
-        e.castle('key:down:enter')
-        e.castle('key:up:enter')
+        e.clankshire('key:down:enter')
+        e.clankshire('key:up:enter')
+        e.clankshire('key:down:enter')
+        e.clankshire('key:up:enter')
         p = chron(e.dump())
         assert p['range'] == 'all' and p['state'] == 'ok', p
         rows = {r['id']: r for r in p['rows']}
@@ -228,25 +228,25 @@ def test_stats_levels_levelup_chronicle(e):
         assert rows['bruno']['wait_ms'] > 0, rows['bruno']
         assert [r['id'] for r in p['rows']] == ['freya', 'bruno'], 'most points first (310, 290)'
         assert p['lines'][0].startswith('Freya') and p['lines'][1].startswith('Bruno'), p['lines']
-        e.castle('key:down:right')
-        e.castle('key:up:right')
+        e.clankshire('key:down:right')
+        e.clankshire('key:up:right')
         p = chron(e.dump())
         assert p['tab'] == 'projects' and [r['id'] for r in p['rows']] == ['local:sp1'], p
         assert p['rows'][0]['name'] == 'Teichner' and p['rows'][0]['rounds'] == 41 and p['rows'][0]['chars'] == 2, p['rows']
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         # a restart takes the levels over silently: no notice again
-        e.castle('debug:fake:off')
+        e.clankshire('debug:fake:off')
         e.do('layout.switch', {'name': 'main'})
         e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
         time.sleep(0.3)
-        e.do('layout.switch', {'name': 'castle'})
+        e.do('layout.switch', {'name': 'clankshire'})
         d = wait_s(e, lambda s, d: s['adopted'], what='levels after the restart')
         assert ss(d)['levels'] == {'bruno': 2, 'freya': 2} and ss(d)['levelups'] == [], ss(d)
         no_errors(d)
         print('      levels 1/2 from the log, bruno 1 -> 2 once (banner, cheer), chronicle rows, silent after restart')
     finally:
         try:
-            e.castle('debug:fake:off')
+            e.clankshire('debug:fake:off')
         except RuntimeError:
             pass
         clean(e)
@@ -262,21 +262,21 @@ def test_stats_failed_run_alert(e):
         wait_s(e, lambda s, d: s['adopted'] and s['levels'] == {'bruno': 1, 'freya': 2}, what='levels')
         os.remove(path)
         os.mkdir(path)                  # stats.json can no longer be written (nor read)
-        e.castle('debug:stats:run')
+        e.clankshire('debug:stats:run')
         d = wait_s(e, lambda s, d: [a for a in d.get('alerts') or [] if a['code'] == 'stats'], what='alert stats')
         s = ss(d)
-        assert s['last']['code'] == 1 and 'castle stats' in s['last']['error'], s['last']
+        assert s['last']['code'] == 1 and 'clankshire stats' in s['last']['error'], s['last']
         a = [x for x in d['alerts'] if x['code'] == 'stats'][0]
         assert 'chronicle could not be updated' in a['text'], a
         assert s['levels'] == {'bruno': 1, 'freya': 2} and s['levelups'] == [], 'an empty result keeps the levels'
-        e.castle('key:down:k')
-        e.castle('key:up:k')
+        e.clankshire('key:down:k')
+        e.clankshire('key:up:k')
         p = e.wait(lambda: chron(e.dump()), 3, what='chronicle open')
-        assert p['error'] and 'castle stats' in p['error'], p
-        e.castle('debug:close')
+        assert p['error'] and 'clankshire stats' in p['error'], p
+        e.clankshire('debug:close')
         os.rmdir(path)
-        castle_stats(e, '--update', '--terms', json.dumps(TERMS))  # the table terminal -> character lived in it
-        e.castle('debug:stats:run')
+        clankshire_stats(e, '--update', '--terms', json.dumps(TERMS))  # the table terminal -> character lived in it
+        e.clankshire('debug:stats:run')
         d = wait_s(e, lambda s, d: s['last'] and s['last']['code'] == 0 and not s['busy'] and not [
             a for a in d.get('alerts') or [] if a['code'] == 'stats'], what='alert cleared')
         assert ss(d)['levelups'] == [], 'the statistics made again from the log: no level-up after the fact'
@@ -293,7 +293,7 @@ def test_stats_show_levels_switch(e):
     try:
         start_world(e)
         wait_s(e, lambda s, d: s['adopted'] and s['levels'] == {'bruno': 1, 'freya': 2}, what='levels')
-        e.castle('debug:open:settings')
+        e.clankshire('debug:open:settings')
         e.wait(lambda: _S.sp(e.dump()), 3, what='settings')
         p = _S.section(e, 'world')
         assert _S.rowof(p, 'levels')['value'] is True, p['rows']
@@ -302,10 +302,10 @@ def test_stats_show_levels_switch(e):
         assert _S.rowof(_S.sp(e.dump()), 'levels')['value'] is False
         e.wait(lambda: (lambda d: d if d['settings'].get('levels') is False else None)(e.dump()), 3, what='levels off')
         e.wait(lambda: _S.client(e).get('levels') is False, 3, what='client.json levels')
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         now = int(time.time() * 1000)
         append(e, [line(e, now - 245 * MIN, 'prompt', 't1'), line(e, now - 5 * MIN, 'stop', 't1')])
-        e.castle('debug:stats:run')
+        e.clankshire('debug:stats:run')
         d = wait_s(e, lambda s, d: s['levelups'], what='level-up while off')
         s = ss(d)
         assert s['levels']['bruno'] == 2 and s['banner'] == [] and s['cheer'] == [], s

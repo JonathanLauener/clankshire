@@ -7,11 +7,11 @@ import os
 import struct
 import sys
 
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 import px  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TILES = os.path.expanduser('~/herdr-castle/assets/tiles')
+TILES = os.path.expanduser('~/clankshire/assets/tiles')
 CACHE = os.path.join(HERE, '.cache')
 _mem = {}
 

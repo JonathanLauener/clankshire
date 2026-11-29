@@ -33,7 +33,7 @@ registerHooks({
   },
 });
 
-const SRC = new URL("../../mod/castle/src/", import.meta.url).href;
+const SRC = new URL("../../mod/clankshire/src/", import.meta.url).href;
 const { makeGrid } = await import(SRC + "pure/grid.js");
 const { tileCenter } = await import(SRC + "pure/motion.js");
 const { footBox, boxAt, boxFree, cast, unit, plan, nudge, settleRoute, settleTarget } = await import(SRC + "pure/freemove.js");

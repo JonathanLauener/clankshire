@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F0L test relay for Herdr Castle multiplayer (Spec 05 §3/§4), standard library only (asyncio).
+"""F0L test relay for Clankshire multiplayer (Spec 05 §3/§4), standard library only (asyncio).
 
 Two listeners on 127.0.0.1 share one player table:
   --port      WebSocket (RFC 6455 subset: handshake, text frames, continuation, ping/pong, close)

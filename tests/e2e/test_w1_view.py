@@ -12,7 +12,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BUILD = os.path.join(ROOT, 'build')
-sys.path.insert(0, os.path.join(ROOT, 'tools', 'castlelib'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'clankshirelib'))
 from manifest import load_built  # noqa: E402  (index and theme files as one object, T5)
 _spec = importlib.util.spec_from_file_location('w1_dialog_helpers', os.path.join(ROOT, 'tests', 'e2e', 'test_dialog.py'))
 D = importlib.util.module_from_spec(_spec)
@@ -61,9 +61,9 @@ def test_w1_view_n_from_theme(e):
         assert d['n'] == want, (tid, 'N from the theme', d['n'], want, width, tile, mt)
         # the override stays first: client.json "n" (here for this run) over the theme
         for n in (2, 3):
-            e.castle('debug:set:n:%d' % n)
+            e.clankshire('debug:set:n:%d' % n)
             wait_n(e, n, '%s: n %d' % (tid, n))
-        e.castle('debug:set:n:null')
+        e.clankshire('debug:set:n:null')
         d = wait_n(e, want, '%s: back to the theme N' % tid)
         assert d['errors'] == [], d['errors']
         seen.append((tid, width, tile, mt, want))
@@ -83,7 +83,7 @@ def test_w1_view_dialog_font(e):
     till = D.fig_of(d, 't4')['id']
     got = {}
     for n in (2, 3):
-        e.castle('debug:set:n:%d' % n)
+        e.clankshire('debug:set:n:%d' % n)
         wait_n(e, n, 'n %d' % n)
         d = D.open_dialog(e, till)
         p = D.panel(d)
@@ -103,7 +103,7 @@ def test_w1_view_dialog_font(e):
         ax, ay, aw, ah = lay['answer']
         assert ax + aw <= lay['view'][0] and ay + ah <= lay['input'][1], (n, lay['answer'], lay['input'])
         for _ in range(max(0, p['bubble']['pages'] - 1)):
-            e.castle('key:down:ctrl-f')
+            e.clankshire('key:down:ctrl-f')
             q = D.panel(e.dump())
             assert len(q['bubble']['lines']) <= lay['rows'] and q['layout']['answer'] == lay['answer'], (n, q['bubble'])
         got[n] = {k: lay[k] for k in ('ts', 'title_size', 'hint_size', 'line', 'cols', 'rows', 'border', 'margin')}
@@ -112,5 +112,5 @@ def test_w1_view_dialog_font(e):
     print('      Dialog bei n 2 / 3: %r / %r' % (got[2], got[3]))
     for k in ('ts', 'title_size', 'hint_size', 'line'):
         assert got[2][k] == got[3][k], ('independent of N', k, got)
-    e.castle('debug:set:n:null')
+    e.clankshire('debug:set:n:null')
     D.no_errors(e, e.dump())

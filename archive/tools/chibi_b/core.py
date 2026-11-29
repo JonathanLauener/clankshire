@@ -11,7 +11,7 @@ import math
 import os
 import sys
 
-sys.path.insert(0, os.path.expanduser('~/herdr-castle/tools'))
+sys.path.insert(0, os.path.expanduser('~/clankshire/tools'))
 from px import Img, col, mix  # noqa: E402
 
 W, H = 32, 48

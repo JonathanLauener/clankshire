@@ -10,7 +10,7 @@ import unittest
 import wave
 
 import helpers
-from helpers import Tmp, grid_sheet, wj, write, CASTLE
+from helpers import Tmp, grid_sheet, wj, write, CLANKSHIRE
 from px import Img
 import bake
 import check
@@ -644,10 +644,10 @@ class RealContent(unittest.TestCase):
     def test_preview_with_theme(self):
         import tempfile
         d = tempfile.mkdtemp()
-        r = subprocess.run([sys.executable, CASTLE, 'preview', 'character', 'bruno', '--theme', 'lager', '-o', os.path.join(d, 'b.png')],
+        r = subprocess.run([sys.executable, CLANKSHIRE, 'preview', 'character', 'bruno', '--theme', 'lager', '-o', os.path.join(d, 'b.png')],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        r = subprocess.run([sys.executable, CASTLE, 'preview', 'map', 'lager', '--theme', 'platzhalter', '-o', os.path.join(d, 'x.png')],
+        r = subprocess.run([sys.executable, CLANKSHIRE, 'preview', 'map', 'lager', '--theme', 'platzhalter', '-o', os.path.join(d, 'x.png')],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 1)
         self.assertIn('content/themes/platzhalter/maps/', r.stdout)

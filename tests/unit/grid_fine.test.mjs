@@ -5,11 +5,11 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeGrid, tileBoxCells, collisionK, gridOf, findPath } from "../../mod/castle/src/pure/grid.js";
-import { tileCenter } from "../../mod/castle/src/pure/motion.js";
+import { makeGrid, tileBoxCells, collisionK, gridOf, findPath } from "../../mod/clankshire/src/pure/grid.js";
+import { tileCenter } from "../../mod/clankshire/src/pure/motion.js";
 import {
   footBox, boxAt, boxFree, cast, plan, restPoint, opening, settleTarget, driftTarget, nudge, MIN_MOVE,
-} from "../../mod/castle/src/pure/freemove.js";
+} from "../../mod/clankshire/src/pure/freemove.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const close = (a, b, eps = 1e-6) => Math.abs(a - b) <= eps;
@@ -73,7 +73,7 @@ test("collisionK: tile / collision_px, 1 without the key or for a value that doe
   assert.equal(collisionK(null), 1);
 });
 
-test("the shared fixture (tests/fixtures/collision_k4.json): the same tile grid as tools/castlelib/collision.py", () => {
+test("the shared fixture (tests/fixtures/collision_k4.json): the same tile grid as tools/clankshirelib/collision.py", () => {
   const fx = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "collision_k4.json"), "utf8"));
   const g = gridOf(fx);
   assert.equal(g.k, 4);

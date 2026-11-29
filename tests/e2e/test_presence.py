@@ -1,5 +1,5 @@
 """F1 acceptance in the app: two windows (INST=<inst> and <inst>b with CORE=<inst>, plan/facts/F0.md) on one core, both
-with "shared_core": "self", and the relay relay/castle_relay.py on 127.0.0.1 (started here, state in .dev/<inst>/relay,
+with "shared_core": "self", and the relay relay/clankshire_relay.py on 127.0.0.1 (started here, state in .dev/<inst>/relay,
 a fixed test secret, away time AWAY_S instead of 30 min). Both load the fake scenario two-projects (paused): the same
 spaces sp1/sp2 (projects shared:sp1, shared:sp2) and agents t1..t6 in both windows. Person A = <inst>, B = <inst>b.
 Checks go through the dumps (systems.presence, figures, players, net, fake_log).
@@ -17,7 +17,7 @@ import time
 import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-RELAY = os.path.join(ROOT, 'relay', 'castle_relay.py')
+RELAY = os.path.join(ROOT, 'relay', 'clankshire_relay.py')
 SECRET = 'f1-e2e-secret-0123456789abcdef0123'
 AWAY_S = 8
 MAP = 'lager'
@@ -93,7 +93,7 @@ def until(e, cond, timeout=4.0, what=''):
 
 
 def load(e):
-    e.castle('debug:fake:%s:paused' % SCENARIO)
+    e.clankshire('debug:fake:%s:paused' % SCENARIO)
 
     def ok(d):
         s = d['systems']['agents']
@@ -106,7 +106,7 @@ def world(e, name, cid, tile):
     e.write_state('world.json', WORLD)
     e.fresh(MAP, client=client(name, cid))
     load(e)
-    e.castle('debug:tp:%d,%d,%s' % (tile[0], tile[1], MAP))
+    e.clankshire('debug:tp:%d,%d,%s' % (tile[0], tile[1], MAP))
     return until(e, lambda d: pres(d)['connected'] and d['player']['tile'] == list(tile), 8, '%s connected' % name)
 
 
@@ -164,12 +164,12 @@ def test_presence_walk_same_tile(e):
     b = setup(e)
     a_id, _ = ids()
     n0 = pres(b.dump())['counts']['moves_in']
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     time.sleep(0.45)
-    e.castle('key:down:s')
+    e.clankshire('key:down:s')
     time.sleep(0.3)
-    e.castle('key:up:s')
-    e.castle('key:up:d')
+    e.clankshire('key:up:s')
+    e.clankshire('key:up:d')
     da = until(e, lambda d: not d['player']['moving'], 4, 'A stands')
     time.sleep(0.2)
     da = e.dump()
@@ -195,8 +195,8 @@ def test_presence_overview_marker(e):
     b = setup(e)
     _, b_id = ids()
     db = b.dump()
-    e.castle('key:down:m')
-    e.castle('key:up:m')
+    e.clankshire('key:down:m')
+    e.clankshire('key:up:m')
     d = until(e, lambda x: overview_panel(x) is not None, 3, 'A: overview open')
     d = until(e, lambda x: any(m['id'] == 'mate:' + b_id for m in (overview_panel(x) or {}).get('markers', [])), 3,
               'A: marker of B')
@@ -204,8 +204,8 @@ def test_presence_overview_marker(e):
     print('      overview marker of B: %r (B on %s)' % (m, db['player']['tile']))
     assert m['kind'] == 'mate' and m['name'] == 'Bert' and m['away'] is False, m
     assert m['tile'] == db['player']['tile'], (m['tile'], db['player']['tile'])
-    e.castle('key:down:escape')
-    e.castle('key:up:escape')
+    e.clankshire('key:down:escape')
+    e.clankshire('key:up:escape')
     until(e, lambda x: overview_panel(x) is None, 3, 'A: overview closed')
 
 
@@ -214,29 +214,29 @@ def test_presence_map_and_project(e):
     b = setup(e)
     a_id, _ = ids()
     mp, t = OTHER_MAP
-    e.castle('debug:tp:%d,%d,%s' % (t[0], t[1], mp))
+    e.clankshire('debug:tp:%d,%d,%s' % (t[0], t[1], mp))
     db = until(b, lambda d: peer_of(d, a_id) is None and d['players'][a_id]['map'] == mp, 3, 'A gone from B (map)')
-    e.castle('debug:tp:%d,%d,%s' % (A_TILE[0], A_TILE[1], MAP))
+    e.clankshire('debug:tp:%d,%d,%s' % (A_TILE[0], A_TILE[1], MAP))
     da = until(e, lambda d: d['player']['tile'] == list(A_TILE) and d['map'] == MAP, 3, 'A back')
     until(b, lambda d: (lambda f: f and f['pos'] == da['player']['pos'])(peer_of(d, a_id)), 3, 'A back on B')
-    e.castle('debug:set:project:shared%3Asp2')
+    e.clankshire('debug:set:project:shared%3Asp2')
     until(e, lambda d: d['project'] == 'shared:sp2', 3, 'A in shared:sp2')
     until(b, lambda d: peer_of(d, a_id) is None and d['players'][a_id]['project'] == 'shared:sp2', 3, 'A gone (project)')
     # B's project list (P, C2) names A in shared:sp2 only
-    b.castle('key:down:p')
-    b.castle('key:up:p')
+    b.clankshire('key:down:p')
+    b.clankshire('key:up:p')
     dp = until(b, lambda d: projects_panel(d) is not None, 3, 'B: project list open')
     rows = {r['id']: r for r in projects_panel(dp)['rows']}
     print('      B project list: %s' % [r['text'] for r in projects_panel(dp)['rows'] if r['kind'] == 'project'])
     assert rows['project:shared:sp2']['others'] == ['Anna'], rows['project:shared:sp2']
     assert rows['project:shared:sp1']['others'] == [], rows['project:shared:sp1']
     assert 'Anna' in rows['project:shared:sp2']['text'], rows['project:shared:sp2']['text']
-    b.castle('key:down:escape')
-    b.castle('key:up:escape')
+    b.clankshire('key:down:escape')
+    b.clankshire('key:up:escape')
     until(b, lambda d: projects_panel(d) is None, 3, 'B: project list closed')
-    e.castle('debug:set:project:shared%3Asp1')
+    e.clankshire('debug:set:project:shared%3Asp1')
     until(e, lambda d: d['project'] == 'shared:sp1', 3, 'A in shared:sp1')
-    e.castle('debug:tp:%d,%d,%s' % (A_TILE[0], A_TILE[1], MAP))
+    e.clankshire('debug:tp:%d,%d,%s' % (A_TILE[0], A_TILE[1], MAP))
     da = until(e, lambda d: d['player']['tile'] == list(A_TILE) and d['map'] == MAP, 3, 'A on its tile')
     db = until(b, lambda d: (lambda f: f and f['pos'] == da['player']['pos'])(peer_of(d, a_id)), 3, 'A back (project)')
     no_errors(b, db)
@@ -249,16 +249,16 @@ def test_presence_talk_shows_on_it(e):
     da = e.dump()
     f2 = agent_fig(da, 't2')
     assert f2, 'no figure for t2 in A'
-    e.castle('debug:open:dialog:' + f2['id'])
+    e.clankshire('debug:open:dialog:' + f2['id'])
     db = until(b, lambda d: (lambda f: f and len(f['tag']) == 3)(agent_fig(d, 't2')), 3, 'B: t2 tag with a third line')
     tag = agent_fig(db, 't2')['tag']
     print('      B: tag of t2 %r' % tag)
     assert tag[2] == 'Anna is on it', tag
     assert db['players'][a_id]['talk'] == 't2'
-    b.castle('debug:set:lang:de')
+    b.clankshire('debug:set:lang:de')
     db = until(b, lambda d: agent_fig(d, 't2')['tag'][2:] == ['Anna ist dran'], 2, 'German text')
-    b.castle('debug:set:lang:en')
-    e.castle('debug:close')
+    b.clankshire('debug:set:lang:en')
+    e.clankshire('debug:close')
     until(b, lambda d: len(agent_fig(d, 't2')['tag']) == 2 and d['players'][a_id]['talk'] is None, 3, 'talk over')
 
 
@@ -272,12 +272,12 @@ def test_presence_answer_first_wins(e):
     b = setup(e)
     time.sleep(1.0)                                   # the notice is older than FRESH_MS in both
     na, nb = len(keys_t2(e.dump())), len(keys_t2(b.dump()))
-    procs = [subprocess.Popen([os.path.join(ROOT, 'tools', 'dev.sh'), 'do', 'castle.key:down:1'], env=x.env,
+    procs = [subprocess.Popen([os.path.join(ROOT, 'tools', 'dev.sh'), 'do', 'clankshire.key:down:1'], env=x.env,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) for x in (e, b)]
     for p in procs:
         p.wait(5)
-    e.castle('key:up:1')
-    b.castle('key:up:1')
+    e.clankshire('key:up:1')
+    b.clankshire('key:up:1')
     time.sleep(1.0)
     da, db = e.dump(), b.dump()
     ka, kb = len(keys_t2(da)) - na, len(keys_t2(db)) - nb
@@ -296,7 +296,7 @@ def test_presence_world_set(e):
     v0 = pres(b.dump())['world_v']
     logins = (e.dump()['net']['connects'], b.dump()['net']['connects'])
     key = urllib.parse.quote('shared:sp1', safe='')
-    e.castle('debug:presence:project:%s:%s' % (key, urllib.parse.quote(json.dumps({'map': 'buero', 'theme': 'buero'}))))
+    e.clankshire('debug:presence:project:%s:%s' % (key, urllib.parse.quote(json.dumps({'map': 'buero', 'theme': 'buero'}))))
     db = until(b, lambda d: d['theme'] == 'buero', 5, 'B switched to buero')
     # A's change, and the project system (C2) may fill in the entry's name once: then the version stays put (no
     # back and forth between the two windows)
@@ -310,18 +310,18 @@ def test_presence_world_set(e):
         rel = json.load(f)['world']['projects']['shared:sp1']
     print('      relay entry shared:sp1: %r' % rel)
     assert rel['theme'] == 'buero', rel
-    e.castle('debug:presence:project:%s:%s' % (key, urllib.parse.quote(json.dumps({'map': MAP}))))
+    e.clankshire('debug:presence:project:%s:%s' % (key, urllib.parse.quote(json.dumps({'map': MAP}))))
     until(b, lambda d: d['theme'] == 'lager', 5, 'B back on lager')
     until(e, lambda d: d['theme'] == 'lager', 5, 'A back on lager')
     # a theme switch changes the player's character: {"t":"me"}, no new login (review fix)
     now = (e.dump()['net']['connects'], b.dump()['net']['connects'])
     assert now == logins, 'theme switch logged in again: %r -> %r' % (logins, now)
     for x, t in ((e, A_TILE), (b, B_TILE)):
-        x.castle('debug:tp:%d,%d,%s' % (t[0], t[1], MAP))
+        x.clankshire('debug:tp:%d,%d,%s' % (t[0], t[1], MAP))
     # statistics come from the relay in the shared realm
     with open(os.path.join(ST['state'], 'stats.json'), 'w') as f:
         json.dump({'figures': {'mira': {'xp': 120}}}, f)
-    e.castle('debug:presence:stats:7d')
+    e.clankshire('debug:presence:stats:7d')
     da = until(e, lambda d: (pres(d)['stats'] or {}).get('source') == 'relay', 3, 'stats from the relay')
     assert pres(da)['stats']['stats'] == {'figures': {'mira': {'xp': 120}}}, pres(da)['stats']
 
@@ -334,7 +334,7 @@ def test_presence_relay_restart(e):
     relay_stop()
     until(e, lambda d: not pres(d)['connected'] and d['players'] == {} and peer_of(d, b_id) is None, 3, 'A alone')
     until(b, lambda d: not pres(d)['connected'] and d['players'] == {} and peer_of(d, a_id) is None, 3, 'B alone')
-    e.castle('debug:tp:%d,%d,%s' % (A_TILE[0] + 1, A_TILE[1], MAP))     # the world goes on
+    e.clankshire('debug:tp:%d,%d,%s' % (A_TILE[0] + 1, A_TILE[1], MAP))     # the world goes on
     da = until(e, lambda d: d['player']['tile'] == [A_TILE[0] + 1, A_TILE[1]], 3, 'A moved without relay')
     no_errors(e, da)
     time.sleep(1.0)
@@ -357,8 +357,8 @@ def test_presence_local_project_and_away(e):
     b = setup(e)
     a_id, b_id = ids()
     until(b, lambda d: peer_of(d, a_id) is not None, 10, 'B draws A')
-    e.castle('debug:set:shared_core:null')            # no shared world any more: every space is local (Spec 05 §6)
-    e.castle('debug:set:project:local%3Asp1')         # and A travels to the local project
+    e.clankshire('debug:set:shared_core:null')            # no shared world any more: every space is local (Spec 05 §6)
+    e.clankshire('debug:set:project:local%3Asp1')         # and A travels to the local project
     da = until(e, lambda d: d['project'] == 'local:sp1' and not d['net']['want'] and d['players'] == {}, 4, 'A local')
     assert peer_of(da, b_id) is None
     db = until(b, lambda d: d['players'].get(a_id, {}).get('away') is True, 3, 'A away in B')
@@ -368,7 +368,7 @@ def test_presence_local_project_and_away(e):
     until(b, lambda d: a_id not in d['players'] and peer_of(d, a_id) is None, AWAY_S + 4, 'A left (leave)')
     # a shared project saved while A has no session reaches the relay with the next welcome (review fix)
     key = urllib.parse.quote('shared:sp9', safe='')
-    e.castle('debug:presence:project:%s:%s' % (key, urllib.parse.quote(json.dumps({'map': MAP, 'note': 'offline'}))))
+    e.clankshire('debug:presence:project:%s:%s' % (key, urllib.parse.quote(json.dumps({'map': MAP, 'note': 'offline'}))))
     shared_again(e)
     da = e.dump()
     until(b, lambda d: peer_of(d, pres(da)['id']) is not None, 4, 'B draws A again')
@@ -384,13 +384,13 @@ def test_presence_local_project_and_away(e):
     e.wait(lambda: on_relay() == {'map': MAP, 'note': 'offline'} or None, 3, interval=0.1,
            what='offline entry on the relay (raw: %r)' % (raw(),))
     print('      offline entry on the relay: %r' % (raw(),))
-    e.castle('debug:presence:project:%s:null' % key)
+    e.clankshire('debug:presence:project:%s:null' % key)
     e.wait(lambda: on_relay() is None or None, 3, interval=0.1, what='offline entry removed again')
 
 
 def shared_again(e):
-    e.castle('debug:set:shared_core:%22self%22')
-    e.castle('debug:set:project:shared%3Asp1')
+    e.clankshire('debug:set:shared_core:%22self%22')
+    e.clankshire('debug:set:project:shared%3Asp1')
     return until(e, lambda d: d['project'] == 'shared:sp1' and pres(d)['connected'], 8, 'A shared again')
 
 
@@ -448,7 +448,7 @@ def test_presence_three_walking_players_performance(e):
         shared_again(e)
     b.stop()                                          # four players at most: B leaves (away, then leave)
     until(e, lambda d: b_id not in d['players'], AWAY_S + 5, 'B left')
-    e.castle('debug:tp:%d,%d,%s' % (A_TILE[0], A_TILE[1], MAP))
+    e.clankshire('debug:tp:%d,%d,%s' % (A_TILE[0], A_TILE[1], MAP))
     rows = e.tile_rows(e.manifest()['maps'][MAP])
     lanes = []
     for y in range(A_TILE[1] - 4, A_TILE[1] + 5):

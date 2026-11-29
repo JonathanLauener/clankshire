@@ -365,7 +365,7 @@ def sit_frames(e, d):
 def start(e, map_id, tile, client=None):
     # The movement mode grid unless the client says otherwise (G2 made free the default; these tests pin grid).
     e.fresh(map_id, client=dict({'format': 1, 'movement': 'grid'}, **(client or {})))
-    e.castle('debug:tp:%d,%d' % tuple(tile))
+    e.clankshire('debug:tp:%d,%d' % tuple(tile))
     d = resting(e)
     assert d['player']['tile'] == list(tile), d['player']
     return d
@@ -453,7 +453,7 @@ def test_walk_response_reverse(e):
     k = Keys(e)
     rs = []
     for i in range(10):
-        e.castle('debug:tp:10,10')
+        e.clankshire('debug:tp:10,10')
         resting(e)
         h = 290 + i * 13                                   # 1.3 .. 1.83 tiles: different places within the tile
         t_send = k.run([(0, 'P', 'd'), (h, 'p', 'd'), (h, 'P', 'a'), (h + 40, 'p', 'a')], split=False)
@@ -490,7 +490,7 @@ def test_walk_response_turns(e):
     k = Keys(e)
     rs = []
     for i in range(6):
-        e.castle('debug:tp:10,10')
+        e.clankshire('debug:tp:10,10')
         resting(e)
         h = 260 + i * 31
         t_send = k.run([(0, 'P', 'd'), (h, 'P', 's'), (h + 40, 'p', 's'), (h + 40, 'p', 'd')])
@@ -507,7 +507,7 @@ def test_walk_response_turns(e):
     print('      rechter Winkel d -> s: Druck -> Render der Wende %r (ms, Weg zur Kachelmitte in ms)'
           % [(round(r), round(m)) for r, m in rs])
     # Only the newest right angle is kept (no chain): s and w within the same tile -> one tile up, never down.
-    e.castle('debug:tp:10,10')
+    e.clankshire('debug:tp:10,10')
     resting(e)
     t_send = k.run([(0, 'P', 'd'), (300, 'P', 's'), (330, 'p', 's'), (345, 'P', 'w'), (375, 'p', 'w'), (380, 'p', 'd')])
     d = resting(e)
@@ -519,7 +519,7 @@ def test_walk_response_turns(e):
     # one only when a newer press came before its anchor (newest wins, no queue). A turn shows within the way to
     # the next anchor plus a frame.
     for seq in ('dsdsdsds', 'dsdwdsdw', 'ddssddss'):
-        e.castle('debug:tp:10,10')
+        e.clankshire('debug:tp:10,10')
         resting(e)
         ev = []
         for i, key in enumerate(seq):
@@ -533,7 +533,7 @@ def test_walk_response_turns(e):
         assert on_anchor(e, d), d['player']
         continuous(d['player']['trace'])
     # Back and forth (d a d a at 8/s): every press turns in the next frame.
-    e.castle('debug:tp:10,10')
+    e.clankshire('debug:tp:10,10')
     resting(e)
     ev = []
     for i, key in enumerate('dadadada'):
@@ -547,7 +547,7 @@ def test_walk_response_turns(e):
     assert on_anchor(e, d), d['player']
     continuous(d['player']['trace'])
     # Held d, a mistaken s, d again before the anchor: the newest press (d) wins, the s is never walked (review a4r).
-    e.castle('debug:tp:10,10')
+    e.clankshire('debug:tp:10,10')
     resting(e)
     t_send = k.run([(0, 'P', 'd'), (300, 'p', 'd'), (320, 'P', 's'), (350, 'p', 's'), (380, 'P', 'd'), (420, 'p', 'd')],
                    split=False)
@@ -570,7 +570,7 @@ def test_walk_response_press_at_leg_end(e):
     k = Keys(e)
     kinds = []
     for x in range(-4, 6):
-        e.castle('debug:tp:10,18')
+        e.clankshire('debug:tp:10,18')
         resting(e)
         t_send = k.run([(0, 'P', 'd'), (40, 'p', 'd'), (100, 'P', 's'), (140, 'p', 's'), (222 + x, 'P', 'a'),
                         (262 + x, 'p', 'a')], split=False)
@@ -660,35 +660,35 @@ def test_walk_sit(e):
     if not plays:
         assert d['renders'] - r0 <= 2, d['renders'] - r0
     # A walking key: the leg starts in the turn of the key (no time to get up), slot walk.
-    e.castle('key:down:d')
+    e.clankshire('key:down:d')
     d = e.dump()
     kd = presses(d, 0, key='d', via='command')[-1]['t']
     leg = d['player']['trace'][-1]
     assert d['player']['moving'] and d['player']['anim'] == 'walk' and leg['why'] == 'press' and leg['t0'] - kd <= 1, \
         (d['player']['anim'], leg, kd)
-    e.castle('key:up:d')
+    e.clankshire('key:up:d')
     d = resting(e)
     assert d['player']['tile'] == [11, 4] and d['player']['anim'] == 'idle', d['player']
     # It sits again; E (no walk) stands it up without moving; then it sits again.
     e.wait(lambda: e.dump()['player']['anim'] == 'sit', 2.5, what='sitting again')
-    e.castle('key:down:e')
-    e.castle('key:up:e')
+    e.clankshire('key:down:e')
+    e.clankshire('key:up:e')
     d = e.dump()
     assert d['player']['anim'] == 'idle' and d['player']['tile'] == [11, 4] and not d['player']['moving'], d['player']
     e.wait(lambda: e.dump()['player']['anim'] == 'sit', 2.5, what='sitting after E')
     # A walking key held against the wall: no sitting while it is held.
-    e.castle('debug:tp:1,1')
+    e.clankshire('debug:tp:1,1')
     resting(e)
-    e.castle('key:down:w')                                 # [1,0] is a wall: the figure only turns
+    e.clankshire('key:down:w')                                 # [1,0] is a wall: the figure only turns
     time.sleep(1.6)
     d = e.dump()
     assert d['player']['anim'] == 'idle' and d['player']['dir'] == 'up' and not d['player']['moving'], d['player']
-    e.castle('key:up:w')
+    e.clankshire('key:up:w')
     e.wait(lambda: e.dump()['player']['anim'] == 'sit', 2.5, what='sitting after letting go')
     # 0 = never.
-    e.castle('debug:set:sit_after_s:0')
-    e.castle('key:down:s')
-    e.castle('key:up:s')
+    e.clankshire('debug:set:sit_after_s:0')
+    e.clankshire('key:down:s')
+    e.clankshire('key:up:s')
     resting(e)
     time.sleep(1.6)
     d = e.dump()

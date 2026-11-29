@@ -1,4 +1,4 @@
-"""Life of the residents outside the app: node --test tests/e2e/life_logic.test.mjs (E2; needs tools/castle build)."""
+"""Life of the residents outside the app: node --test tests/e2e/life_logic.test.mjs (E2; needs tools/clankshire build)."""
 import os
 import subprocess
 

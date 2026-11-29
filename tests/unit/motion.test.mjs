@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { tileCenter, tileAt, legsFromPath, posAt, stopAtNextTile, legDir } from "../../mod/castle/src/pure/motion.js";
+import { tileCenter, tileAt, legsFromPath, posAt, stopAtNextTile, legDir } from "../../mod/clankshire/src/pure/motion.js";
 
 const T = 32;
 

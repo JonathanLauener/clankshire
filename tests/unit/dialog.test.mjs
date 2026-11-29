@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import {
   situation, boxOptions, menuItems, keymap, actionOf, KEYS, safeId, parseHistory, historyEntries, markdownBlocks,
   wrapBlocks, paginate, bookOf, stepPage, composeText, charUnits, floatLift, nineSlice, MIN_TILE,
-} from "../../mod/castle/src/pure/dialog.js";
+} from "../../mod/clankshire/src/pure/dialog.js";
 
 const ag = (o) => Object.assign({ address: "t1", id: "t1", status: "idle", kind: null, msg: null, starting: false, turn: 1 }, o);
 
@@ -76,7 +76,7 @@ test("keys of the dialog view: defaults, client.json overrides by action, Esc is
 });
 
 test("history file: one JSON line per entry, the running session, lines being written are skipped", () => {
-  assert.equal(safeId("castle-b3"), "castle-b3");
+  assert.equal(safeId("clankshire-b3"), "clankshire-b3");
   assert.equal(safeId("a/b c"), "a_b_c");
   assert.equal(safeId(".."), "_");
   const lines = [

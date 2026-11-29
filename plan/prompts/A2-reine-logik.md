@@ -3,7 +3,7 @@
 **Modell:** Opus · **Braucht:** G1 · **Instanz:** keine (du startest die App nicht) · **Gleichzeitig erlaubt mit:** A1
 
 ## Auftrag
-Herdr Castle ist eine begehbare Pixel-Welt als Mod der Herdr-App: Der Nutzer läuft über eine Karte, KI-Agenten
+Clankshire ist eine begehbare Pixel-Welt als Mod der Herdr-App: Der Nutzer läuft über eine Karte, KI-Agenten
 sind Figuren, die je nach Tätigkeit an Orte gehen. Du schreibst den Kern, der entscheidet und rechnet, aber
 nichts zeichnet: Wege, Bewegung über die Zeit, Regie der Figuren, Zuteilung von Figuren zu Agenten, Filter,
 Hinweise. Diese Module laufen im Mod (QuickJS) und unverändert in Node, wo sie getestet werden. Fehler hier
@@ -18,7 +18,7 @@ finden. Darum: gründliche Tests, auch der Randfälle.
 - `spike/s3/dumps/*.json` (echte Form von `terminals()`), `plan/FACTS.md`.
 
 ## Dir gehören
-`mod/castle/src/pure/` und `tests/unit/`.
+`mod/clankshire/src/pure/` und `tests/unit/`.
 
 ## Was zu bauen ist
 Alle Module aus Spec 02 §14 mit genau diesen Namen und Signaturen: `grid.js`, `motion.js`, `model.js`,
@@ -43,7 +43,7 @@ Regeln:
   - Hinweise: Reihenfolge, ein Hinweis je Agent, Aktualisierung an Ort und Stelle, Verschwinden.
   - Filter, unscharfe Suche, Tagesphasen an den Grenzen, Stufenformel, Projektschlüssel für alle drei Fälle von `shared_core`.
   - Animation: jede Ersatzkette, Figur mit nur einem Bild.
-- `grep -rE "from ['\"](herdr|gpui)" mod/castle/src/pure/` findet nichts.
+- `grep -rE "from ['\"](herdr|gpui)" mod/clankshire/src/pure/` findet nichts.
 
 ## Stolperfallen
 - Kachelkoordinaten und Zeichenpixel nicht mischen: Wege in Kacheln, Wegstücke in Zeichenpixeln des Ankerpunkts

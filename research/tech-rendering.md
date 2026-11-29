@@ -1,4 +1,4 @@
-# Herdr Castle: tech research, rendering
+# Clankshire: tech research, rendering
 
 Topic: what a Herdr mod can draw and animate, read from source. Written 2026-11-10.
 Nothing was installed or launched; every statement below comes from reading code or docs.
@@ -245,7 +245,7 @@ Confirmed in source. Generating PNGs in pure JS (zlib plus an own PNG writer) is
 
 ### Test in the spike
 
-1. Write a PNG from the mod (ImageMagick first, pure JS second) into `data/castle/` and show it; change it and check whether the picture updates under the same name or needs a new file name.
+1. Write a PNG from the mod (ImageMagick first, pure JS second) into `data/clankshire/` and show it; change it and check whether the picture updates under the same name or needs a new file name.
 2. Night: a translucent quad over the world, and a night copy of the map cross-faded by an `.opacity` transition; check cost and look.
 
 ---

@@ -5,9 +5,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import en from "../../mod/castle/src/strings/en.js";
-import de from "../../mod/castle/src/strings/de.js";
-import S, { setLang, getLang, langOf, merge, keyName, fmt, LANGS, DEFAULT_LANG } from "../../mod/castle/src/strings.js";
+import en from "../../mod/clankshire/src/strings/en.js";
+import de from "../../mod/clankshire/src/strings/de.js";
+import S, { setLang, getLang, langOf, merge, keyName, fmt, LANGS, DEFAULT_LANG } from "../../mod/clankshire/src/strings.js";
 
 function plain(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v);
@@ -191,8 +191,8 @@ test("fmt fills {name} placeholders (Spec 04 §18) and leaves unknown ones and n
   assert.equal(fmt(f, { n: 1 }), f, "a function text is returned as it is");
 });
 
-test("no module under mod/castle/ imports the old strings.de.js or a language table directly", () => {
-  const root = fileURLToPath(new URL("../../mod/castle/", import.meta.url));
+test("no module under mod/clankshire/ imports the old strings.de.js or a language table directly", () => {
+  const root = fileURLToPath(new URL("../../mod/clankshire/", import.meta.url));
   const files = [];
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {

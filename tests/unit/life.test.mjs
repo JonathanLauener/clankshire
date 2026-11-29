@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   nextIdle, decideAt, weightsFor, possibleAct, rand, ACTS, DECIDE_MIN_MS, DECIDE_MAX_MS, FIRST_MAX_MS, ROUND_STOPS,
   VISIT_MIN_MS, VISIT_MAX_MS,
-} from "../../mod/castle/src/pure/life.js";
+} from "../../mod/clankshire/src/pure/life.js";
 
 const ENV = { now: 1000000, phase: "day", seed: 7, free: ["bruno", "mira"], stroll: 8, stops: 12 };
 

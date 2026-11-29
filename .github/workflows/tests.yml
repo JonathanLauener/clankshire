@@ -26,10 +26,10 @@ jobs:
       - name: Unit tests (pure logic)
         run: node --test tests/unit/
       - name: Build content (the simulated world reads build/manifest.json)
-        run: tools/castle build
+        run: tools/clankshire build
       - name: Simulated world
         run: node --test tests/e2e/*.mjs
       - name: Tool tests
         run: python3 -m unittest discover -s tests/tools
       - name: Validate themes
-        run: tools/castle validate
+        run: tools/clankshire validate

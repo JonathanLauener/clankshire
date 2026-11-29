@@ -1,10 +1,10 @@
-"""The start menu (package M2, mod/castle/src/ui/start.js; Spec 04 §11, §14).
+"""The start menu (package M2, mod/clankshire/src/ui/start.js; Spec 04 §11, §14).
 
 Shown at the first start of the world after the app start (client.json "start_menu", default on; tools/e2e.py fresh()
 writes start_menu false unless a test sets it). A module flag remembers that the app run had its start, so a layout
 switch (Ctrl+G there and back) goes straight on. debug:start:arm makes the next copy of the world (fresh(): layout main
--> castle) show the menu as after an app start; test_start_after_launch restarts the app for real.
-Keys from outside (castle.key:down|up, like test_settings.py); Enter after the real app start as a real key when the
+-> clankshire) show the menu as after an app start; test_start_after_launch restarts the app for real.
+Keys from outside (clankshire.key:down|up, like test_settings.py); Enter after the real app start as a real key when the
 test window is active.
 """
 import json
@@ -18,7 +18,7 @@ EMPTY_WORLD = {'format': 1, 'projects': {}}
 PROBE = r'''
 const out = {};
 for (const lang of ["en", "de"]) {
-  const S = (await import("./mod/castle/src/strings/" + lang + ".js")).default;
+  const S = (await import("./mod/clankshire/src/strings/" + lang + ".js")).default;
   out[lang] = { join: S.start.joinLocked, locked: S.start.lockedItem(S.start.items.join), classic: S.pauseItems.classic,
                 title: S.title, newProject: S.start.newProjectHint, project: S.start.projectHint, setup: S.start.setupHint,
                 map: S.start.mapHint };
@@ -38,8 +38,8 @@ def texts():
 
 # ---- helpers ------------------------------------------------------------------------------------------------
 def tap(e, key):
-    e.castle('key:down:' + key)
-    e.castle('key:up:' + key)
+    e.clankshire('key:down:' + key)
+    e.clankshire('key:up:' + key)
 
 
 def no_errors(e, d):
@@ -63,8 +63,8 @@ def client(e):
 
 def open_menu(e, map='testfeld', client=None, positions=None):
     """The world as after an app start with the start menu on: arm, then a new copy of the world (fresh())."""
-    e.fresh(map)                                     # the world is shown (no menu), so castle.debug:start:arm arrives
-    e.castle('debug:start:arm')
+    e.fresh(map)                                     # the world is shown (no menu), so clankshire.debug:start:arm arrives
+    e.clankshire('debug:start:arm')
     c = {'format': 1, 'start_menu': True}
     c.update(client or {})
     e.fresh(map, client=c, positions=positions)
@@ -153,7 +153,7 @@ def test_start_after_launch(e):
     app's own start-up redraws are over); Enter continues at the last position; the classic view and back shows no
     menu."""
     e.fresh('testfeld')
-    e.castle('debug:tp:12,4')
+    e.clankshire('debug:tp:12,4')
     d = e.wait(lambda: (lambda x: x if x and x['player']['tile'] == [12, 4] else None)(e.try_dump(0.5)), 2, what='tile 12,4')
     e.wait(lambda: (lambda p: p if p and p.get('last') == 'testfeld' and (p.get('maps') or {}).get('testfeld', [0, 0])[:2] == [12, 4]
                     else None)(e.read_json(e.state_path('positions.json'))), 3, what='positions.json at 12,4')
@@ -201,7 +201,7 @@ def test_start_after_launch(e):
     e.do('layout.switch', {'name': 'main'})
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main')
     time.sleep(0.3)
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     d = e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5, what='world back')
     assert d['start']['reason'] == 'again' and not d['start']['active'] and d['panel'] is None, (d['start'], d['panel'])
     assert d['map'] == 'testfeld' and d['player']['tile'] == [12, 4], (d['map'], d['player']['tile'])
@@ -310,7 +310,7 @@ def test_start_project(e):
         print('      Projekt mit Eintrag: sofort hin (platzhalter/testfeld, letzte Position 12,4); Werkstatt neu: lager/lager2')
 
         # after a restart Continue goes back there (the project's theme, its map, the position there)
-        e.castle('debug:tp:12,4')
+        e.clankshire('debug:tp:12,4')
         e.wait(lambda: (lambda x: x if x and x['player']['tile'] == [12, 4] else None)(e.try_dump(0.5)), 2, what='tile 12,4')
         e.dev('stop')
         e.start()
@@ -390,7 +390,7 @@ def test_start_map_settings_join_off(e):
         d = e.wait(lambda: (lambda x: x if start_panel(x) else None)(e.dump()), 2, what='back in the start menu')
         select(e, 'continue')
         tap(e, 'enter')
-        e.castle('debug:start:arm')
+        e.clankshire('debug:start:arm')
         d, _ = e.fresh('lager', client=client(e), positions={'format': 1, 'last': 'lager', 'maps': {}})
         time.sleep(0.3)
         d = e.dump()
@@ -407,21 +407,21 @@ def test_start_classic(e):
     tap(e, 'up')                                     # wraps to the last line
     p = start_panel(e.dump())
     assert p['item'] == 'classic', p
-    e.castle('key:down:enter')                       # the world goes with it: no key-up
+    e.clankshire('key:down:enter')                       # the world goes with it: no key-up
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main from the start menu')
     time.sleep(0.3)
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     d = e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5, what='world back')
     assert d['panel'] is None and not d['start']['active'] and d['start']['reason'] == 'again', (d['panel'], d['start'])
     # the pause menu's line (Spec 04 §14)
-    e.castle('debug:open:pause')
+    e.clankshire('debug:open:pause')
     tap(e, 'up')
     p = e.dump()['panel']
     assert p['id'] == 'pause' and p['item'] == 'classic' and p['labels'][-1] == texts()['en']['classic'], p
-    e.castle('key:down:enter')
+    e.clankshire('key:down:enter')
     e.wait(lambda: e.status().get('layout') == 'main', 5, what='layout main from the pause menu')
     time.sleep(0.3)
-    e.do('layout.switch', {'name': 'castle'})
+    e.do('layout.switch', {'name': 'clankshire'})
     d = e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5, what='world back')
     assert d['panel'] is None and d['map'] == 'testfeld', d['panel']
     print('      Klassische Ansicht aus Startmenü und Pausenmenü, zurück ohne Startmenü')
@@ -433,9 +433,9 @@ def test_start_quiet_settings(e):
     acts: a theme set there applies with the choice (no theme.changed before), debug:step waits for the choice; then
     the agents that are blocked already show up with their notices."""
     open_menu(e, 'lager', positions={'format': 1, 'last': 'lager', 'maps': {}})
-    e.castle('debug:fake:blocked:paused')
+    e.clankshire('debug:fake:blocked:paused')
     wait_fake(e, 'blocked')
-    e.castle('debug:step:25000')                     # all four stopped (permission, question, auth, error)
+    e.clankshire('debug:step:25000')                     # all four stopped (permission, question, auth, error)
     d = e.dump()
     quiet(d)
     assert d['start']['held'] == ['debug:step:25000'], d['start']
@@ -491,7 +491,7 @@ def test_start_run_theme_restart(e):
         assert d['theme'] == 'lager' and d['map'] == 'lager2', (d['theme'], d['map'])
         assert d['player']['tile'] == spawn(e, 'lager', 'lager2')[:2], d['player']['tile']
         assert d['start']['placed']['by'] == ('tor' if 'tor' in e.manifest('lager')['maps']['lager2']['spawns'] else 'default'), d['start']
-        e.castle('debug:tp:25,22')
+        e.clankshire('debug:tp:25,22')
         e.wait(lambda: (lambda x: x if x and x['player']['tile'] == [25, 22] else None)(e.try_dump(0.5)), 2, what='tile 25,22')
         e.wait(lambda: (lambda p: p if p and p.get('last') == 'lager2' and (p.get('maps') or {}).get('lager2', [0, 0])[:2] == [25, 22]
                         else None)(e.read_json(e.state_path('positions.json'))), 3, what='positions.json lager2 25,22')

@@ -1,5 +1,5 @@
 """K1 acceptance in the app: the default keys for the user's split keyboard (plan/prompts/K1-tasten.md, Spec 04 §1,
-§5). With the defaults the settings menu shows no warning for any key (keys.json of the instance as `tools/castle
+§5). With the defaults the settings menu shows no warning for any key (keys.json of the instance as `tools/clankshire
 install` wrote it, Hyprland's bindings read live), the warnings themselves stay visible; the new keys work: Z and U
 answer a notice like 1 and 2, Ctrl+W/Ctrl+S choose in the dialog view, Ctrl+R/Ctrl+F page, Ctrl+G is its help; with the
 active test window the real Ctrl+Esc switches to the classic view and back and Ctrl+G no longer does.
@@ -56,9 +56,9 @@ def test_k1_defaults_without_warnings(e):
         assert {a: d['input']['keys'][a] for a in WORLD} == WORLD, d['input']['keys']
         assert d['input']['chords'] == CHORDS, d['input']['chords']
         doc = json.loads(original)
-        castle = _S.castle_entries(doc)
-        assert sorted(castle['global']) == ['ctrl-escape'], castle
-        assert 'ctrl-g' not in castle['layout:castle'] and 'ctrl-escape' in castle['layout:castle'], castle
+        clankshire = _S.clankshire_entries(doc)
+        assert sorted(clankshire['global']) == ['ctrl-escape'], clankshire
+        assert 'ctrl-g' not in clankshire['layout:clankshire'] and 'ctrl-escape' in clankshire['layout:clankshire'], clankshire
         p = _S.open_settings(e)
         assert p['keys_file']['state'] == 'ok' and p['keys_file']['chords'] == CHORDS, p['keys_file']
         assert p['hypr']['state'] == 'ok' and p['hypr']['count'] > 0, p['hypr']
@@ -78,12 +78,12 @@ def test_k1_defaults_without_warnings(e):
                          'classic reset')
         assert _S.read_text(kp) == original, 'keys.json not byte-equal after the reset'
         print('      %d Aktionen, keine Warnung; Hyprland %d Bindungen gelesen' % (len(rows), p['hypr']['count']))
-        e.castle('debug:close')
+        e.clankshire('debug:close')
         _S.no_errors(e, e.dump())
     finally:
         if _S.read_text(kp) != original:
             _S.write_text(kp, original)
-        e.castle('debug:close')
+        e.clankshire('debug:close')
 
 
 def test_k1_answers_on_the_base_layer(e):
@@ -94,8 +94,8 @@ def test_k1_answers_on_the_base_layer(e):
     _N.wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices')
     time.sleep(_N.FRESH)
     n0 = _N.fake_n(e)
-    e.castle('key:down:z')
-    e.castle('key:up:z')
+    e.clankshire('key:down:z')
+    e.clankshire('key:up:z')
     d = _N.wait_n(e, lambda s, d: _N.by_agent(s)['t1']['state'] == 'sent', what='sent with Z')
     assert _N.keys_sent(d, n0) == [('t1', ['enter'])], _N.keys_sent(d, n0)
     _N.load(e, 'blocked', 4)
@@ -103,8 +103,8 @@ def test_k1_answers_on_the_base_layer(e):
     _N.wait_n(e, lambda s, d: len(s['list']) == 4, what='four notices again')
     time.sleep(_N.FRESH)
     n0 = _N.fake_n(e)
-    e.castle('key:down:u')
-    e.castle('key:up:u')
+    e.clankshire('key:down:u')
+    e.clankshire('key:up:u')
     d = e.wait(lambda: (lambda d: d if _N.keys_sent(d, n0) else None)(e.dump()), 3, what='No with U')
     assert _N.keys_sent(d, n0) == [('t1', ['esc'])], _N.keys_sent(d, n0)
     _N.no_errors(e, d)
@@ -117,26 +117,26 @@ def test_k1_dialog_keys(e):
     d = _D.load(e, 'dialog-states', 5)
     mira = _D.fig_of(d, 't1')['id']
     _D.open_dialog(e, mira)
-    e.castle('tab')
+    e.clankshire('tab')
     p = _D.panel(e.dump())
     assert p['box']['mode'] == 'menu' and p['box']['sel'] == 0, p['box']
-    e.castle('key:down:ctrl-s')
+    e.clankshire('key:down:ctrl-s')
     assert _D.panel(e.dump())['box']['sel'] == 1, _D.panel(e.dump())['box']
-    e.castle('key:down:ctrl-w')
+    e.clankshire('key:down:ctrl-w')
     assert _D.panel(e.dump())['box']['sel'] == 0, _D.panel(e.dump())['box']
-    e.castle('tab')
-    e.castle('key:down:pagedown')
-    e.castle('key:down:f1')
+    e.clankshire('tab')
+    e.clankshire('key:down:pagedown')
+    e.clankshire('key:down:f1')
     p = _D.panel(e.dump())
     assert p['box']['mode'] == 'text' and p['bubble']['mode'] != 'help', (p['box'], p['bubble']['mode'])
-    e.castle('key:down:ctrl-g')
+    e.clankshire('key:down:ctrl-g')
     p = _D.panel(e.dump())
     assert p['bubble']['mode'] == 'help', p['bubble']
     lines = p['bubble']['lines']
     for k in ('Ctrl+R Ctrl+F', '↑ ↓ / Ctrl+W Ctrl+S', 'Ctrl+T', 'Ctrl+G', 'Ctrl+Q'):
         assert any(k in l for l in lines), (k, lines)
     assert not any(x in l for l in lines for x in ('F1', 'PgUp', 'PgDn')), lines
-    e.castle('key:down:ctrl-g')
+    e.clankshire('key:down:ctrl-g')
     _D.close_dialog(e)
     # paging: Till's long reply
     d = e.dump()
@@ -144,10 +144,10 @@ def test_k1_dialog_keys(e):
     p = _D.panel(_D.open_dialog(e, till))
     assert p['bubble']['pages'] > 1, p['bubble']
     page0, entry0 = p['bubble']['page'], p['bubble']['entry']
-    e.castle('key:down:ctrl-r')
+    e.clankshire('key:down:ctrl-r')
     p = _D.panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['page']) != (entry0, page0), ('Ctrl+R pages back', p['bubble'])
-    e.castle('key:down:ctrl-f')
+    e.clankshire('key:down:ctrl-f')
     p = _D.panel(e.dump())
     assert (p['bubble']['entry'], p['bubble']['page']) == (entry0, page0), ('Ctrl+F pages on', p['bubble'])
     _D.close_dialog(e)
@@ -158,8 +158,8 @@ def test_k1_help_rows(e):
     """The help (H) names both keys of an action, apart by a word, not by " / " (the search's second key is "/"):
     search "- or /", answers "1 2 3 or Z U I", in German with "oder"."""
     e.fresh('testfeld', client=dict(GRID))
-    e.castle('key:down:h')
-    e.castle('key:up:h')
+    e.clankshire('key:down:h')
+    e.clankshire('key:up:h')
     p = e.wait(lambda: (lambda d: d['panel'] if d['panel'] and d['panel']['id'] == 'help' else None)(e.dump()), 2,
                what='help open')
     rows = dict(zip(p['labels'], p['keys']))
@@ -167,14 +167,14 @@ def test_k1_help_rows(e):
     assert rows['Answer a notice'] == '1 2 3 or Z U I', rows
     assert rows['Walk'] == 'W A S D or ↑ ← ↓ →', rows
     assert not any(' / ' in k for k in p['keys']), p['keys']
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     d, _ = e.fresh('testfeld', client=dict(GRID, lang='de'))
-    e.castle('key:down:h')
-    e.castle('key:up:h')
+    e.clankshire('key:down:h')
+    e.clankshire('key:up:h')
     p = e.wait(lambda: (lambda d: d['panel'] if d['panel'] and d['panel']['id'] == 'help' else None)(e.dump()), 2,
                what='Hilfe offen')
     assert '- oder /' in p['keys'], p['keys']
-    e.castle('debug:close')
+    e.clankshire('debug:close')
     _S.no_errors(e, e.dump())
 
 
@@ -211,7 +211,7 @@ def _layout(e):
 
 
 def test_k1_classic_chord_real_keys(e):
-    """Real keys (only with the active test window): Ctrl+Esc switches the world to the classic view (layout:castle)
+    """Real keys (only with the active test window): Ctrl+Esc switches the world to the classic view (layout:clankshire)
     and back (global), without opening the pause menu; Ctrl+G no longer switches."""
     e.fresh('testfeld', client=dict(GRID))
     if not _D.active_window(e):
@@ -219,7 +219,7 @@ def test_k1_classic_chord_real_keys(e):
     e.wait_focused()
     _S.wtype_chord(e, ['ctrl'], 'g')
     time.sleep(0.4)
-    assert _layout(e) == 'castle', 'Ctrl+G still switches: %s' % _layout(e)
+    assert _layout(e) == 'clankshire', 'Ctrl+G still switches: %s' % _layout(e)
     d = e.dump()
     assert d['panel'] is None, d['panel']
     e.wait(lambda: _D.active_window(e), 1)
@@ -228,7 +228,7 @@ def test_k1_classic_chord_real_keys(e):
     time.sleep(0.3)
     e.wait(lambda: _D.active_window(e), 1)
     _S.wtype_chord(e, ['ctrl'], 'Escape')
-    e.wait(lambda: _layout(e) == 'castle', 3, what='Ctrl+Esc: back to the world')
+    e.wait(lambda: _layout(e) == 'clankshire', 3, what='Ctrl+Esc: back to the world')
     d = e.wait(lambda: (lambda x: x if x and x.get('ready') and x.get('map') else None)(e.try_dump(0.5)), 5,
                interval=0.05, what='world ready')
     time.sleep(0.5)

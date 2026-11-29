@@ -1,4 +1,4 @@
-# Herdr Castle: custom Herdr desktop app frontend (handoff)
+# Clankshire: custom Herdr desktop app frontend (handoff)
 
 Goal: an over-the-top custom frontend for the **Herdr desktop app** (herdr-app), built from mods/layouts,
 in the style of the Griffith Castle Omarchy theme (`~/griffith-castle-theme/handoff.md`), maybe with pixel art.
@@ -29,7 +29,7 @@ Status (2026-11-09): **research done, v0 concept PNGs rendered, user is picking 
 ## v0 concept drafts (`drafts/v0/`)
 `drafts/render.sh <page> <out.png> [query]` (headless Chromium 1536x864 @1.25 = real monitors). Sources `drafts/v0/src/`
 (`common.css`, `px.js` = pixel-sprite renderer + fake terminals). PNGs `drafts/v0/png/`:
-01 Burg lebt (castle scene, torches = agents, banners = spaces) · 02 Lager der Falken (pixel camp strip, tent = space,
+01 Burg lebt (clankshire scene, torches = agents, banners = spaces) · 02 Lager der Falken (pixel camp strip, tent = space,
 mercenary pose = status) · 03 Kriegsrat (parchment war map, wax seal = blocked) · 04 16-Bit-RPG-Menü (party, CTX bars,
 permission as dialog box) · 05/06/07 style variants of one neutral layout: HD-2D mix / full 16-bit (VT323 in terminal) / pixel accents.
 Assets: `assets/castle-hd.png`, `assets/px/*` (pixelated castle via magick, brand 30px), `assets/fonts/` (OFL: Jacquard 12/24,
@@ -144,18 +144,18 @@ to Opus for execution.
   `plan/specs/01..05` (contracts: content formats + build, engine, Herdr integration, controls/UI, multiplayer),
   `plan/prompts/*.md` (P0, S1-S3, G1, A1-A4, B1-B4, C1-C4, D1-D2, E1-E4, F0-F2, Z1), `CLAUDE.md` (project rules).
 - Key design: engine is style-neutral; everything visible is a content pack (`content/characters|maps|themes`), any cell
-  size / sheet layout / animation set, fallback chains (a one-image sprite works); `tools/castle build` bakes integer-scaled
+  size / sheet layout / animation set, fallback chains (a one-image sprite works); `tools/clankshire build` bakes integer-scaled
   runtime assets + `manifest.json`. Swappable "spritemaker" (first: `retro` = `tools/chibi_retro`) and prop library
   (first: `camp` = `tools/camp_own`). Mod has a debug channel + state dump + fake agent source so agents can test without
   looking at images or burning Claude sessions.
 - Phase 1 verifies the unverified research hands-on (needs the app installed: user approval pending).
 - Nothing was built in this step. `tools/chibi_{a,b,c}`, LPC and old tools get archived in P0 (not deleted).
-- To start execution: open a session in `~/herdr-castle` with Opus and give it `plan/START.md`.
+- To start execution: open a session in `~/clankshire` with Opus and give it `plan/START.md`.
 
 ## Umsetzung gestartet (2026-11-10)
 User: "Setz das erste MVP um, pfleg das gut mit Branches in GitHub, neues Repo." Decisions (asked once):
 **official installer** (approved), **MVP = through G3** (packages P0, S1-S3, G1, A1-A4, G2, B1-B4, G3),
-**subagents as in the plan**. Repo: https://github.com/JonathanLauener/herdr-castle (private), milestone
+**subagents as in the plan**. Repo: https://github.com/JonathanLauener/clankshire (private), milestone
 "MVP (bis G3)", issues #1-#15 = one per package (table in `plan/STATUS.md`). Workflow: branch `pkg/<id>-<slug>`,
 PR with `Closes #n`, squash-merge after acceptance. Reference images without a cleared licence are gitignored.
 - **P0 done:** app 0.1.14, core 0.1.19 in `~/.local/bin`. `tools/dev.sh` (start/stop/stop-core/status/shot/do/hc/
@@ -169,7 +169,7 @@ PR with `Closes #n`, squash-merge after acceptance. Reference images without a c
 - **S2 key facts** (all in `plan/FACTS.md`, details `plan/facts/S2.md`): focus pattern template
   `spike/s2/mods/focuslab/` (init + 300 ms focus, "lost" poll every 200 ms only when unfocused and only if
   `herdr-app status` lists no overlay, "terminal" path reopens the dialog, Tab self-bound via `cx.bind_keys`);
-  chords in `spike/s2/keys.castle.json` (ctrl-shift-space focus, ctrl-shift-w/x close terminal, ctrl-shift-g
+  chords in `spike/s2/keys.clankshire.json` (ctrl-shift-space focus, ctrl-shift-w/x close terminal, ctrl-shift-g
   switch); **no toast sink in 0.1.14**; `tab.new` wraps argv in a shell, so the world must close the terminal
   itself when an agent ends; hot reload never calls `close()`; dumps via tmp + mv with a token.
 - **User environment:** idle/screensaver set to stay awake for tests (`omarchy toggle idle stay-awake`); switch
@@ -178,9 +178,9 @@ PR with `Closes #n`, squash-merge after acceptance. Reference images without a c
 - **A3 done** (f62f648): mod scaffold, engine (systems/panels/ctx), drawing, `tools/e2e.py`; pixel probe exact at
   N=2/N=3. The app draws an "Updated to 0.1.14" pill on a fresh home's first launch: `dev.sh start` seeds
   `update-notes.json`, e2e only runs in its own launch.
-- **A4 done** (48df280): focus pattern, walking, camera, doors, pause/help, `keys/castle.json` merged by install.
+- **A4 done** (48df280): focus pattern, walking, camera, doors, pause/help, `keys/clankshire.json` merged by install.
 - **G2 (now):** user test in instance `INST=g2` on workspace 9 (lager, 20 test figures). Open questions for the user:
   walking feel, keyboard ever lost, standing player still frame vs idle animation, gate on enter vs only E, chords.
   Record wishes under "Wünsche und Mängel aus den Gates" in `plan/STATUS.md`.
 - **Then:** B1 (#11; also the "ended" rule in `pure/model.js`), B3 (#13), B4 (#14) → G3 user gate (#15, needs
-  approval for `tools/castle hooks install --real`).
+  approval for `tools/clankshire hooks install --real`).
