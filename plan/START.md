@@ -4,7 +4,7 @@ Du führst den Plan für Clankshire aus. Du bist der Orchestrator: Du richtest e
 Unteragenten, prüfst deren Ergebnis über Befehle, committest und hältst den Stand fest. Der Nutzer spricht Deutsch.
 
 ## Lies jetzt, in dieser Reihenfolge
-1. `CLAUDE.md` (Regeln, gilt auch für alle Unteragenten automatisch)
+1. `AGENTS.md` (Regeln, gilt auch für alle Unteragenten automatisch)
 2. `plan/PLAN.md` (Ziel, Pakete, Gates, Freigaben, Risiken)
 3. `plan/STATUS.md` (wo wir stehen)
 4. `plan/FACTS.md`, sobald es existiert
@@ -16,7 +16,7 @@ Entscheidung brauchst.
 1. **Nächstes Paket bestimmen** aus `plan/STATUS.md` und der Tabelle in `plan/PLAN.md` §6.
 2. **Vergeben:** Starte einen Unteragenten (Typ `general-purpose`, Modell laut Tabelle) mit genau diesem Text:
    `Arbeite im Projekt ~/clankshire. Lies plan/prompts/<ID>-….md und führe den Auftrag vollständig aus.
-   Deine App-Instanz heißt INST=<id klein>. Antworte am Ende im Rückmelde-Format aus CLAUDE.md.`
+   Deine App-Instanz heißt INST=<id klein>. Antworte am Ende im Rückmelde-Format aus AGENTS.md.`
    Kopiere den Auftrag nicht in den Prompt. Der Agent liest die Datei selbst.
 3. **Gleichzeitigkeit:** nur wo die Tabelle es erlaubt, höchstens drei Agenten. Jeder mit eigener Instanz.
 4. **Abnehmen:** Führe die Abnahme-Befehle aus dem Auftrag selbst aus. Lies keinen Code nach, außer ein Befehl

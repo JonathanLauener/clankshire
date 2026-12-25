@@ -347,7 +347,7 @@ Streifen aus `frames` quadratischen, nahtlos kachelbaren Zellen, mit `fps` (höc
 
 ### CREDITS.md
 Pflicht, eine Datei je Theme. Jede Bild-, Ton- und Schriftdatei kommt vor: Herkunft, Werkzeug oder Modell (mit
-Prompt-Kurzform), Lizenz. Nur selbst Erzeugtes oder frei Lizenziertes, nichts aus bestehenden Werken (`CLAUDE.md`
+Prompt-Kurzform), Lizenz. Nur selbst Erzeugtes oder frei Lizenziertes, nichts aus bestehenden Werken (`AGENTS.md`
 „Eigene Inhalte“). Als genannt gilt eine Datei, wenn
 - ihr Pfad (`characters/kapitaenin/closeup.png`) oder ihr Dateiname als eigenes Wort dasteht (nicht als Ende eines
   anderen Pfads: `characters/lotse/closeup.png` nennt nicht `characters/kapitaenin/closeup.png`), oder
