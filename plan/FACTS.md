@@ -1,6 +1,6 @@
 # Fakten (am laufenden Programm geprüft)
 
-Höchste Quelle laut `CLAUDE.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 (S1, S2, S3), 2026-11-10; V1 (Abgleich mit 0.1.15), 2026-11-12.
+Höchste Quelle laut `AGENTS.md`. Einzelheiten in `plan/facts/<ID>.md`. Stand: G1 (S1, S2, S3), 2026-11-10; V1 (Abgleich mit 0.1.15), 2026-11-12.
 
 ## Versionen und Umgebung (P0)
 herdr-app 0.1.15, `hc` 0.1.20, Claude Code 2.1.316, Hyprland 0.56.2 (Lua), zwei Monitore 1920x1080 mit

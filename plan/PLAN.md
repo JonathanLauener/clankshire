@@ -1,7 +1,7 @@
 # Clankshire: Gesamtplan
 
 Stand 2026-11-10. Dieser Plan ist die Übergabe an den ausführenden Orchestrator (Opus) und seine Unteragenten.
-Regeln: `CLAUDE.md`. Verträge: `plan/specs/`. Aufträge: `plan/prompts/`. Start: `plan/START.md`.
+Regeln: `AGENTS.md`. Verträge: `plan/specs/`. Aufträge: `plan/prompts/`. Start: `plan/START.md`.
 
 ## 1. Ziel
 Eine eigene Oberfläche für die Herdr-Desktop-App als Mod: eine begehbare Pixel-Welt von oben, wie gather.town.

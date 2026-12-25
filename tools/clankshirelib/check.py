@@ -702,7 +702,7 @@ class Checker:
         if base and tid not in self.broken:
             self.base_complete(where, d)
         if not os.path.isfile(os.path.join(t['dir'], 'CREDITS.md')):
-            self.err(self.theme_rel(tid, 'CREDITS.md'), '', 'Datei fehlt (Herkunft jeder Datei ist Pflicht, CLAUDE.md "Eigene Inhalte")',
+            self.err(self.theme_rel(tid, 'CREDITS.md'), '', 'Datei fehlt (Herkunft jeder Datei ist Pflicht, AGENTS.md "Eigene Inhalte")',
                      'CREDITS.md anlegen: je Bild, Ton und Schrift Herkunft, Werkzeug, Lizenz (%s)' % DOCS)
         else:
             self.credits(tid, t)

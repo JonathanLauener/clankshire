@@ -14,7 +14,7 @@ neues Theme, ohne Code anzufassen, nur nach `docs/themes.md` und dem Projekt-Ski
     maps/<mid>/         map.json (inkl. dialog_bg, areas), ground.png, front.png, props/, interiors/<iid>/…
     dialog/             Dialog-Hintergründe (Ersatz für Karten ohne eigenen), Rahmen der Box und Blase
     fonts/ sounds/ music/ ui/
-    CREDITS.md          Herkunft jeder Datei (Pflicht, CLAUDE.md „Eigene Inhalte“)
+    CREDITS.md          Herkunft jeder Datei (Pflicht, AGENTS.md „Eigene Inhalte“)
   ```
 - **Vererbung:** Ein Theme darf `"extends": "<id>"` nennen; fehlende Teile kommen aus diesem Theme. Das
   mitgelieferte Platzhalter-Theme füllt jede Lücke, sodass jedes Theme sofort lädt.
